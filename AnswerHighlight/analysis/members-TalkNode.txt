@@ -1,0 +1,18 @@
+﻿type Heluo.Wulin.TalkNode : System.Object
+-- fields --
+  Int32 m_iOrder
+  Int32 m_iNpcNameID
+  String m_strManager
+  String m_strVoice
+  Int32 m_iInFields
+  List`1 m_TalkButtonNodeList
+  List`1 m_TalkRewardNodeList
+  String m_strImage
+  String m_strEndMovie
+  Int32 m_iMasgPlace
+  List`1 m_TalkNpcQHeadNodeList
+  Int32 m_iPromptID
+  Int32 m_iNextBtnID
+  Int32 m_iNextQuestID
+-- properties --
+-- methods --

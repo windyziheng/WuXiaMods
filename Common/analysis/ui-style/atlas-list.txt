@@ -1,0 +1,26 @@
+﻿UIAtlas loaded = 23
+AchievementAtlas  sprites=16  tex=AchievementAtlas 1024x1024
+Wooden Atlas  sprites=37  tex=Wooden Atlas 1024x512
+DevelopBase  sprites=68  tex=DevelopBase 2048x1024
+PuzzleBase  sprites=8  tex=PuzzleBase 1024x2048
+BackpackBase  sprites=38  tex=BackpackBase 2048x2048
+RelayBase  sprites=18  tex=RelayBase 1024x1024
+StoreBase  sprites=30  tex=StoreBase 1024x1024
+SaveLoad  sprites=9  tex=SaveLoad 1024x1024
+StartBase  sprites=33  tex=StartBase 1024x1024
+BattleUIAtlas  sprites=268  tex=BattleUIAtlas 2048x2048
+BookBase  sprites=39  tex=BookBase 1024x1024
+New Atlas  sprites=2  tex=New Atlas 256x128
+KnightBase  sprites=3  tex=KnightBase 256x256
+CharacterBase  sprites=6  tex=CharacterBase 512x512
+Titlebase  sprites=11  tex=Titlebase 1024x1024
+SystemBase  sprites=7  tex=SystemBase 1024x1024
+UISettingAtlas  sprites=7  tex=UISettingAtlas 1024x1024
+TimeBase  sprites=19  tex=TimeBase 1024x512
+TestAtlas  sprites=16  tex=TestAtlas 2048x1024
+TalkBubbleBase  sprites=3  tex=TalkBubbleBase 128x256
+CustomAtlas_TBTK  sprites=81  tex=CustomAtlas_TBTK 2048x1024
+DevelopBase  sprites=68  tex=DevelopBase 2048x1024
+StartBase  sprites=22  tex=StartBase 1024x1024
+
+

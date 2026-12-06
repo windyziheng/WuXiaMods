@@ -1,0 +1,143 @@
+﻿GO BtnSystemBase active=False local=(-126.0, 257.0, 0.0) world=(-0.2, 5000.5, 0.0)
+-- UnityEngine.Transform
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+-- UISprite
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIRect.leftAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.rightAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.bottomAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.topAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.updateAnchors (AnchorUpdate) = OnUpdate
+  UIRect.mGo (GameObject) = null
+  UIRect.mTrans (Transform) = null
+  UIRect.mChildren (BetterList`1) = BetterList`1[UIRect]
+  UIRect.mChanged (Boolean) = True
+  UIRect.mStarted (Boolean) = False
+  UIRect.mParentFound (Boolean) = False
+  UIRect.mUpdateAnchors (Boolean) = True
+  UIRect.mUpdateFrame (Int32) = -1
+  UIRect.mAnchorsCached (Boolean) = False
+  UIRect.finalAlpha (Single) = 1
+  UIRect.mRoot (UIRoot) = null
+  UIRect.mParent (UIRect) = null
+  UIRect.mRootSet (Boolean) = False
+  UIRect.mCam (Camera) = null
+  UIRect.mSides (Vector3[]) = Vector3[][4] {Vector3{...}, Vector3{...}, Vector3{...}, Vector3{...}}
+  UIWidget.mColor (Color) = RGBA(1.000, 1.000, 1.000, 1.000)
+  UIWidget.mPivot (Pivot) = TopLeft
+  UIWidget.mWidth (Int32) = 380
+  UIWidget.mHeight (Int32) = 74
+  UIWidget.mDepth (Int32) = 104
+  UIWidget.onChange (OnDimensionsChanged) = null
+  UIWidget.onPostFill (OnPostFillCallback) = null
+  UIWidget.mOnRender (OnRenderCallback) = null
+  UIWidget.autoResizeBoxCollider (Boolean) = True
+  UIWidget.hideIfOffScreen (Boolean) = False
+  UIWidget.keepAspectRatio (AspectRatioSource) = Free
+  UIWidget.aspectRatio (Single) = 5.135135
+  UIWidget.hitCheck (HitCheck) = null
+  UIWidget.panel (UIPanel) = null
+  UIWidget.geometry (UIGeometry) = UIGeometry
+  UIWidget.fillGeometry (Boolean) = True
+  UIWidget.mPlayMode (Boolean) = True
+  UIWidget.mDrawRegion (Vector4) = (0.0, 0.0, 1.0, 1.0)
+  UIWidget.mLocalToPanel (Matrix4x4) = 0.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	0.00000
+
+  UIWidget.mIsVisibleByAlpha (Boolean) = True
+  UIWidget.mIsVisibleByPanel (Boolean) = True
+  UIWidget.mIsInFront (Boolean) = True
+  UIWidget.mLastAlpha (Single) = 0
+  UIWidget.mMoved (Boolean) = False
+  UIWidget.drawCall (UIDrawCall) = null
+  UIWidget.mCorners (Vector3[]) = Vector3[][4] {Vector3{...}, Vector3{...}, Vector3{...}, Vector3{...}}
+  UIWidget.mAlphaFrameID (Int32) = -1
+  UIWidget.mMatrixFrame (Int32) = -1
+  UIWidget.mOldV0 (Vector3) = (0.0, 0.0, 0.0)
+  UIWidget.mOldV1 (Vector3) = (0.0, 0.0, 0.0)
+  UIBasicSprite.mType (Type) = Simple
+  UIBasicSprite.mFillDirection (FillDirection) = Radial360
+  UIBasicSprite.mFillAmount (Single) = 1
+  UIBasicSprite.mInvert (Boolean) = False
+  UIBasicSprite.mFlip (Flip) = Nothing
+  UIBasicSprite.mInnerUV (Rect) = (x:0.00, y:0.00, width:0.00, height:0.00)
+  UIBasicSprite.mOuterUV (Rect) = (x:0.00, y:0.00, width:0.00, height:0.00)
+  UIBasicSprite.centerType (AdvancedType) = Sliced
+  UIBasicSprite.leftType (AdvancedType) = Sliced
+  UIBasicSprite.rightType (AdvancedType) = Sliced
+  UIBasicSprite.bottomType (AdvancedType) = Sliced
+  UIBasicSprite.topType (AdvancedType) = Sliced
+  UIBasicSprite.mTempPos (Vector2[]) = Vector2[][4] {Vector2{...}, Vector2{...}, Vector2{...}, Vector2{...}}
+  UIBasicSprite.mTempUVs (Vector2[]) = Vector2[][4] {Vector2{...}, Vector2{...}, Vector2{...}, Vector2{...}}
+  UISprite.mAtlas (UIAtlas) = UIAtlas(SystemBase)
+  UISprite.mSpriteName (String) = "set-paper"
+  UISprite.mFillCenter (Boolean) = True
+  UISprite.mSprite (UISpriteData) = null
+  UISprite.mSpriteSet (Boolean) = False
+-- UnityEngine.BoxCollider
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+-- Heluo.Wulin.UI.SelectBtn
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  SelectBtn.m_iIndex (Int32) = 4
+-- TweenPosition
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UITweener.current (UITweener) = null
+  UITweener.method (Method) = Linear
+  UITweener.style (Style) = Once
+  UITweener.animationCurve (AnimationCurve) = UnityEngine.AnimationCurve
+  UITweener.ignoreTimeScale (Boolean) = True
+  UITweener.delay (Single) = 0.2
+  UITweener.duration (Single) = 0.6
+  UITweener.steeperCurves (Boolean) = False
+  UITweener.tweenGroup (Int32) = 0
+  UITweener.onFinished (List`1) = List`1[0] {}
+  UITweener.eventReceiver (GameObject) = null
+  UITweener.callWhenFinished (String) = ""
+  UITweener.mStarted (Boolean) = False
+  UITweener.mStartTime (Single) = 0
+  UITweener.mDuration (Single) = 0
+  UITweener.mAmountPerDelta (Single) = 1000
+  UITweener.mFactor (Single) = 0
+  UITweener.mTemp (List`1) = null
+  TweenPosition.from (Vector3) = (-126.0, 257.0, 0.0)
+  TweenPosition.to (Vector3) = (-126.0, -122.0, 0.0)
+  TweenPosition.worldSpace (Boolean) = False
+  TweenPosition.mTrans (Transform) = null
+  TweenPosition.mRect (UIRect) = null
+-- UIPlaySound
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIPlaySound.audioClip (AudioClip) = AudioClip(Slide02)
+  UIPlaySound.trigger (Trigger) = OnMouseOver
+  UIPlaySound.volume (Single) = 1
+  UIPlaySound.pitch (Single) = 1
+  UIPlaySound.mIsOver (Boolean) = False
+-- UIPlaySound
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIPlaySound.audioClip (AudioClip) = AudioClip(Select01)
+  UIPlaySound.trigger (Trigger) = OnClick
+  UIPlaySound.volume (Single) = 1
+  UIPlaySound.pitch (Single) = 1
+  UIPlaySound.mIsOver (Boolean) = False
+-- UIEventListener
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIEventListener.parameter (Object) = null
+  UIEventListener.onSubmit (VoidDelegate) = null
+  UIEventListener.onClick (VoidDelegate) = UIEventListener+VoidDelegate
+  UIEventListener.onDoubleClick (VoidDelegate) = null
+  UIEventListener.onHover (BoolDelegate) = UIEventListener+BoolDelegate
+  UIEventListener.onPress (BoolDelegate) = null
+  UIEventListener.onSelect (BoolDelegate) = null
+  UIEventListener.onScroll (FloatDelegate) = null
+  UIEventListener.onDragStart (VoidDelegate) = null
+  UIEventListener.onDrag (VectorDelegate) = null
+  UIEventListener.onDragOver (VoidDelegate) = null
+  UIEventListener.onDragOut (VoidDelegate) = null
+  UIEventListener.onDragEnd (VoidDelegate) = null
+  UIEventListener.onDrop (ObjectDelegate) = null
+  UIEventListener.onKey (KeyCodeDelegate) = null
+  UIEventListener.onTooltip (BoolDelegate) = null
+child: SelectLbl local=(190.0, -46.0, 0.0)
+
+

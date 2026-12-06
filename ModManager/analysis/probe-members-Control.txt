@@ -1,0 +1,27 @@
+﻿type Heluo.Wulin.Control : System.Object
+-- fields --
+  GameObject gameObject
+  UIEventListener listener
+  UILabel label
+  UITexture texture
+  UISprite sprite
+  UIPanel panel
+  UISlider Slider
+  static Single WidthFactor
+  static Single HeightFactor
+-- properties --
+  String Text
+  Int32 LineCount
+  Single X
+  Single Y
+  Single Width
+  Single Height
+  Texture Texture
+  String SpriteName
+  Single sliderValue
+  Single Alpha
+  GameObject GameObject
+-- methods --
+  T GetComponent()
+
+

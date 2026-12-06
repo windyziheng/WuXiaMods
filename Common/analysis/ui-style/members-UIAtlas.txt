@@ -1,0 +1,31 @@
+﻿type UIAtlas : UnityEngine.MonoBehaviour
+-- fields --
+  Material material
+  List`1 mSprites
+  Single mPixelSize
+  UIAtlas mReplacement
+  Coordinates mCoordinates
+  List`1 sprites
+  Int32 mPMA
+  Dictionary`2 mSpriteIndices
+  static Comparison`1 <>f__am$cache8
+-- properties --
+  Material spriteMaterial
+  Boolean premultipliedAlpha
+  List`1 spriteList
+  Texture texture
+  Single pixelSize
+  UIAtlas replacement
+-- methods --
+  UISpriteData GetSprite(String name)
+  Void MarkSpriteListAsChanged()
+  Void SortAlphabetically()
+  BetterList`1 GetListOfSprites()
+  BetterList`1 GetListOfSprites(String match)
+  Boolean References(UIAtlas atlas)
+  Boolean CheckIfRelated(UIAtlas a, UIAtlas b)
+  Void MarkAsChanged()
+  Boolean Upgrade()
+  Int32 <SortAlphabetically>m__13(UISpriteData s1, UISpriteData s2)
+
+

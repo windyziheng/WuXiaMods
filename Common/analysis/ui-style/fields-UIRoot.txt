@@ -1,0 +1,15 @@
+﻿instance: UIRoot
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIRoot.list (List`1) = List`1[1] {UIRoot(UI Root)}
+  UIRoot.scalingStyle (Scaling) = Constrained
+  UIRoot.manualWidth (Int32) = 1920
+  UIRoot.manualHeight (Int32) = 1080
+  UIRoot.minimumHeight (Int32) = 1080
+  UIRoot.maximumHeight (Int32) = 1536
+  UIRoot.fitWidth (Boolean) = True
+  UIRoot.fitHeight (Boolean) = True
+  UIRoot.adjustByDPI (Boolean) = False
+  UIRoot.shrinkPortraitUI (Boolean) = False
+  UIRoot.mTrans (Transform) = Transform(UI Root)
+
+

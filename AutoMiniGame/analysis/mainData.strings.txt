@@ -1,0 +1,609 @@
+﻿4.6.9f1
+sharedassets0.assets
+resources.assets
+library/unity default resources
+resources/unity_builtin_extra
+HeluoGames
+Tale of Wuxia
+com.Company.ProductName
+Horizontal
+left
+right
+Vertical
+down
+Fire1
+left ctrl
+mouse 0
+Fire2
+left alt
+mouse 1
+Fire3
+left cmd
+mouse 2
+Jump
+space
+Mouse X
+Mouse Y
+Mouse ScrollWheel
+joystick button 0
+joystick button 1
+joystick button 2
+joystick button 3
+Submit
+return
+enter
+Cancel
+escape
+Ground
+Enemy
+Death
+Collider
+Npc_Shop
+Item
+SpawnHero
+TreasureBox
+UIRoot
+DynamicEffect
+SmallGame
+WorldTime
+audio
+River
+Lookat
+cForm
+ground
+explosion
+breath
+missile
+shield
+Effects
+MapNpc
+Room_2F
+Chest
+EventCube
+GameSetting
+Directional light
+HerdChild
+Water
+Animal
+Arrow
+Exploder
+Default
+TransparentFX
+Ignore Raycast
+Player
+MinimapSign
+NonRender
+ColliderForHighlighting
+ColliderForPushCamera
+ColliderForDisapper
+HerdSim
+Hidden/Unlit/Text 2
+Hidden/Amplify Color/Blend
+Xffect/displacement-dissolve/additive
+Shaq/transparentwithshadow
+Hidden/TerrainEngine/BillboardTree
+Hidden/Amplify Color/BlendMaskLinear3d
+Hidden/Unlit/Text 1
+Hidden/Unlit/Premultiplied Colored (TextureClip)
+Unlit/Transparent Colored (Packed) (TextureClip)
+Hidden/Unlit/Transparent Colored 2
+Xffect/PP/color_inverse
+Hidden/Unlit/Premultiplied Colored 3
+Shader Forge/ghost
+Xffect/PP/glitch
+Custom/Vertex Colored
+Hidden/Amplify Color/BlendCache
+Shaq/FemalShadow
+Hidden/Unlit/Transparent Colored (TextureClip)
+Hidden/Amplify Color/BlendMaskLinear
+Xffect/PP/glow_downsample
+Hidden/Highlighted/Blur
+Particles/Alpha Blended+1
+Hidden/Highlighted/StencilTransparent
+Xffect/displacement/additive
+Hidden/PP/Xffect/glow_per_obj/replacement
+Hidden/Amplify Color/BlendMask
+Xffect/mask/additive
+Xffect/PP/radial_blur
+Hidden/Unlit/Transparent Colored 1
+Xffect/Object/spherical_billboard_add
+Hidden/Unlit/Transparent Colored 3
+Hidden/Amplify Color/Base3d
+Hidden/Highlighted/Composite
+Hidden/Unlit/Premultiplied Colored 2
+Hidden/Amplify Color/Mask
+Hidden/Amplify Color/Base
+Hidden/Amplify Color/BlendLinear
+Hidden/Unlit/Text 3
+Particles/AdditiveBlend
+Hidden/Unlit/Transparent Packed 2
+Xffect/PP/glow_conetap
+Hidden/Highlighted/StencilOpaqueZ
+Hidden/Amplify Color/BlendMask3d
+Hidden/Unlit/Transparent Packed 1
+Hidden/Unlit/Premultiplied Colored 1
+Unlit/Premultiplied Colored
+Hidden/TerrainEngine/Details/WavingDoublePass
+Hidden/FogVolume
+Unlit/Transparent Colored
+Self-Illumin/VertexLit
+Hidden/Highlighted/StencilOpaque
+Unlit/Text
+Unlit/Transparent Packed
+Hidden/Unlit/Transparent Packed 3
+Xffect/Object/volume_fog
+Shaq/Bum Spec Ill_CutOff
+Hidden/Amplify Color/Mask3d
+Hidden/Camera-DepthNormalTexture
+Hidden/Amplify Color/MaskLinear3d
+Hidden/Amplify Color/Blend3d
+Hidden/Amplify Color/BaseLinear
+Projector/HexTileMulti
+Hidden/Camera-DepthTexture
+Hidden/Amplify Color/BaseLinear3d
+Hidden/Amplify Color/MaskLinear
+Xffect/PP/glow_per_obj/particle_additive
+Hidden/Amplify Color/BlendLinear3d
+Hidden/PP/Xffect/glow_per_obj/blend
+Diffuse
+Hidden/Unlit/Text (TextureClip)
+Xffect/PP/glow_compose
+Xffect/displacement/screen
+Hidden/Highlighted/StencilTransparentZ
+Hidden/TerrainEngine/Details/Vertexlit
+Projector/Additive Tinted
+Xffect/PP/radial_blur_mask
+Shaq/Player/Player_Hair
+Hidden/Shadow-ScreenBlur
+Hidden/Internal-PrePassLighting
+Hidden/Internal-PrePassCollectShadows
+Hidden/Internal-CombineDepthNormals
+Hidden/BlitCopy
+Hidden/Shadow-ScreenBlurRotated
+Hidden/InternalClear
+Hidden/Internal-Flare
+Hidden/Internal-Halo
+Hidden/Internal-GUITextureClip
+Hidden/Internal-GUITextureClipText
+Hidden/Internal-GUITexture
+Hidden/Internal-GUITextureBlit
+GUI/Text Shader
+Sprites/Default
+VertexLit
+Legacy Shaders/Diffuse Fast
+Bumped Diffuse
+Specular
+Bumped Specular
+Diffuse Detail
+Self-Illumin/Diffuse
+Self-Illumin/Bumped Diffuse
+Self-Illumin/Specular
+Self-Illumin/Bumped Specular
+Reflective/VertexLit
+Reflective/Bumped Unlit
+Reflective/Diffuse
+Reflective/Bumped Diffuse
+Reflective/Bumped VertexLit
+Reflective/Specular
+Reflective/Bumped Specular
+Transparent/VertexLit
+Transparent/Diffuse
+Transparent/Bumped Diffuse
+Transparent/Specular
+Transparent/Bumped Specular
+Transparent/Cutout/VertexLit
+Transparent/Cutout/Diffuse
+Transparent/Cutout/Bumped Diffuse
+Transparent/Cutout/Specular
+Transparent/Cutout/Bumped Specular
+Parallax Diffuse
+Parallax Specular
+Self-Illumin/Parallax Diffuse
+Self-Illumin/Parallax Specular
+Reflective/Parallax Diffuse
+Reflective/Parallax Specular
+Transparent/Parallax Diffuse
+Transparent/Parallax Specular
+Decal
+FX/Flare
+RenderFX/Skybox Cubed
+RenderFX/Skybox
+Particles/Additive
+Particles/~Additive-Multiply
+Particles/Additive (Soft)
+Particles/Alpha Blended
+Particles/Multiply
+Particles/Multiply (Double)
+Particles/Alpha Blended Premultiply
+Particles/VertexLit Blended
+Sprites/Diffuse
+Transparent/Cutout/Soft Edge Unlit
+Hidden/TerrainEngine/Details/BillboardWavingDoublePass
+Nature/Terrain/Diffuse
+Hidden/TerrainEngine/Splatmap/Lightmap-AddPass
+Legacy Shaders/Lightmapped/VertexLit
+Legacy Shaders/Lightmapped/Diffuse
+Legacy Shaders/Lightmapped/Bumped Diffuse
+Legacy Shaders/Lightmapped/Specular
+Legacy Shaders/Lightmapped/Bumped Specular
+Hidden/Nature/Tree Soft Occlusion Bark Rendertex
+Nature/Tree Soft Occlusion Bark
+Hidden/Nature/Tree Soft Occlusion Leaves Rendertex
+Nature/Tree Soft Occlusion Leaves
+Nature/Tree Creator Bark
+Nature/Tree Creator Leaves
+Hidden/Nature/Tree Creator Bark Rendertex
+Hidden/Nature/Tree Creator Leaves Rendertex
+Hidden/Nature/Tree Creator Bark Optimized
+Hidden/Nature/Tree Creator Leaves Optimized
+Nature/Tree Creator Leaves Fast
+Hidden/Nature/Tree Creator Leaves Fast Optimized
+Nature/Terrain/Bumped Specular
+Hidden/Nature/Terrain/Bumped Specular AddPass
+Mobile/Skybox
+Mobile/VertexLit
+Mobile/Diffuse
+Mobile/Bumped Diffuse
+Mobile/Bumped Specular
+Mobile/Bumped Specular (1 Directional Light)
+Mobile/VertexLit (Only Directional Lights)
+Mobile/Unlit (Supports Lightmap)
+Mobile/Particles/Additive
+Mobile/Particles/Alpha Blended
+Mobile/Particles/VertexLit Blended
+Mobile/Particles/Multiply
+Unlit/Transparent
+Unlit/Transparent Cutout
+Unlit/Texture
+Hidden/InternalErrorShader
+UI/Unlit/Transparent
+UI/Unlit/Detail
+UI/Unlit/Text
+UI/Unlit/Text Detail
+UI/Lit/Transparent
+UI/Lit/Bumped
+UI/Lit/Detail
+UI/Lit/Refraction (Pro Only)
+UI/Lit/Refraction Detail (Pro Only)
+UI/Default
+UI/Default Font
+UnityEngine.dll
+Assembly-CSharp-firstpass.dll
+Assembly-CSharp.dll
+Assembly-UnityScript-firstpass.dll
+Assembly-UnityScript.dll
+UnityEngine.UI.dll
+Poly2Tri.dll
+JsonFx.Json.dll
+DecalSystem.Runtime.dll
+Hayate.dll
+HOTween.dll
+uSequencerRuntime.dll
+Assets/GameMain.unity
+1e0f557ea28fb488224bc4fb2b1f24643fdb7f745a018a90ef3d205d1ddea067f5b58b7a6713e7a0|
+R=c<
+4QF~@
+,+>`
+:Q`6
+?h\a
+Fastest
+Fast
+Simple
+Good
+Beautiful
+Fantastic
+_freeelements/blank button
+_freeelements/button
+_freeelements/button pressed
+_freeelements/next keyframe button
+_freeelements/pause button
+_freeelements/play button
+_freeelements/prev keyframe button
+_freeelements/record button
+_freeelements/seperator
+_freeelements/stop button
+_proelements/blank button
+_proelements/button
+_proelements/button pressed
+_proelements/next keyframe button
+_proelements/pause button
+_proelements/play button
+_proelements/prev keyframe button
+_proelements/record button
+_proelements/seperator
+_proelements/stop button
+artist/audio/pieonsflying
+artist/audio/ravenflying
+artist/audio/waterfall
+artist/normaluseprefabs/effects/forcharacter/charactershadoweffect
+artist/normaluseprefabs/effects/forcharacter/footsplat/eff_player01
+artist/normaluseprefabs/effects/forcharacter/footsplat/eff_player02
+artist/normaluseprefabs/effects/forcharacter/footsplat/eff_player03
+artist/normaluseprefabs/effects/forcharacter/footsplat/eff_player04
+artist/normaluseprefabs/effects/forcharacter/footsplat/eff_player05
+artist/normaluseprefabs/effects/forcharacter/selectenemy
+artist/normaluseprefabs/effects/forcharacter/selectenemysm
+artist/normaluseprefabs/effects/forcharacter/selectnpc
+artist/normaluseprefabs/effects/forcharacter/selectnpcsm
+artist/normaluseprefabs/effects/forcharacter/weaponeffecttrail
+artist/normaluseprefabs/materials/charactershadows/character_shadow
+artist/normaluseprefabs/materials/charactershadows/character_shadow 1
+artist/normaluseprefabs/materials/charactershadows/character_shadow 2
+artist/normaluseprefabs/materials/charactershadows/shiyan_shadow 2
+artist/objects/interactive object/chest/anichest01
+artist/objects/interactive object/chest/anichest02
+artist/objects/interactive object/chest/anichest03
+artist/objects/interactive object/chest/anichest04
+artist/objects/interactive object/chest/anichest05
+artist/objects/interactive object/chest/fbx/big_chest_animated
+artist/objects/interactive object/chest/fbx/captain_chest_animated
+artist/objects/interactive object/chest/fbx/casket_animated
+artist/objects/interactive object/chest/fbx/chest01fbx
+artist/objects/interactive object/chest/fbx/idle
+artist/objects/interactive object/chest/fbx/small_chest_animated
+artist/objects/interactive object/chest/materials/big_chest_color
+artist/objects/interactive object/chest/materials/captain_chest_color
+artist/objects/interactive object/chest/materials/casket_color
+artist/objects/interactive object/chest/materials/chestmaterial
+artist/objects/interactive object/chest/materials/small_chest_color
+artist/objects/interactive object/chest/textures/big_chest_color
+artist/objects/interactive object/chest/textures/big_chest_normals
+artist/objects/interactive object/chest/textures/captain_chest_color
+artist/objects/interactive object/chest/textures/captain_chest_normals
+artist/objects/interactive object/chest/textures/casket_color
+artist/objects/interactive object/chest/textures/casket_normals
+artist/objects/interactive object/chest/textures/chesttex_normal
+artist/objects/interactive object/chest/textures/chesttexture
+artist/objects/interactive object/chest/textures/small_chest_color
+artist/objects/interactive object/chest/textures/small_chest_normals
+artist/objects/interactive object/fbx/frog01@idle01_io
+artist/objects/interactive object/fbx/frog01@idle02_io
+artist/objects/interactive object/fbx/frog01@run_io
+artist/objects/interactive object/fbx/pigen01
+artist/objects/interactive object/fbx/pigen01_fly
+artist/objects/interactive object/fbx/pigen01_idle02
+artist/objects/interactive object/fbx/pigen01_landing
+artist/objects/interactive object/fbx/pigen01_takeoff
+artist/objects/interactive object/fbx/raven01
+artist/objects/interactive object/fbx/raven01_fly
+artist/objects/interactive object/fbx/raven01_idle02
+artist/objects/interactive object/fbx/raven01_idle03
+artist/objects/interactive object/fbx/raven01_landing
+artist/objects/interactive object/fbx/raven01_takeoff
+artist/objects/interactive object/frog
+artist/objects/interactive object/materials/frog01
+artist/objects/interactive object/materials/frog02
+artist/objects/interactive object/materials/pigeons01
+artist/objects/interactive object/materials/pigeons02
+artist/objects/interactive object/materials/raven01
+artist/objects/interactive object/pigeon01
+artist/objects/interactive object/pigeonstand01
+artist/objects/interactive object/raven01
+artist/objects/interactive object/raven02_stand
+artist/objects/interactive object/textures/crow0101
+artist/objects/interactive object/textures/crow0101_emissionl
+artist/objects/interactive object/textures/crow0101_normal
+artist/objects/interactive object/textures/frog0101
+artist/objects/interactive object/textures/frog0102
+artist/objects/interactive object/textures/pigeons01
+artist/objects/interactive object/textures/pigeons02
+base
+base3d
+baselinear
+baselinear3d
+battlefield/animationmoveoffest
+blend
+blend3d
+blendcache
+blendlinear
+blendlinear3d
+blendmask
+blendmask3d
+blendmasklinear
+blendmasklinear3d
+common
+common3d
+cornerbit
+curvecolourindicator
+darkkeyframe
+desktopicon/exe_icon
+dragareatexture
+fogvolum
+highlightingblur
+highlightingcomposite
+highlightinginclude
+highlightingstencilopaque
+highlightingstencilopaquez
+highlightingstenciltransparent
+highlightingstenciltransparentz
+iconalt2
+iconcommunity
+iconcontact
+icondocumentation
+iconfeedback
+iconhelp
+icons/exit_icon
+icons/gear_icon
+icons/normal_icon
+icons/object_icon
+icons/triangle_icon
+icons/undo_icon
+icons/uv_icon
+icons/vertex_icon
+icons/wrench_icon
+icons/wrench_plus_icon
+iconvideos
+iconwebsite
+lightkeyframe
+localization
+lostshader
+mask
+mask3d
+masklinear
+masklinear3d
+mat_stone_tiled1
+mat_stone_tiled2
+material/natureterrain
+material/natureterrainbump
+material/self-illumin_diffuse
+material/transparentwithshadow
+materials/vertex colored
+mouseimage/cursor-attack
+mouseimage/cursor-locktarget
+mouseimage/cursor-normal 
+mouseimage/cursor-npc talk
+mouseimage/cursor-pick
+mouseimage/cursor_fishing
+mouseimage/cursor_herb
+mouseimage/cursor_hunt
+mouseimage/cursor_view
+pctk/effects/trails/banner
+pctk/generic/darkbackground
+pctk/generic/justborder
+pctk/generic/lightbackground
+pctk/generic/lightborder
+pctk/generic/nobackgrounddarksideborder
+playbackmarker
+postprocess/textures/noise
+postprocess/textures/radial_mask1
+postprocess/textures/radial_mask2
+postprocess/textures/radial_mask3
+prefablist/collectiblelistprefab
+prefablist/damagearmorlist
+prefablist/layerlistprefab
+prefablist/obstaclelistprefab
+prefablist/perktblistprefab
+prefablist/unitabilitylistprefab
+prefablist/unitlistprefab
+prefablist/walllistprefab
+sceneprefab/cameracontrol
+sceneprefab/hexindicators/hexindicator
+sceneprefab/hexindicators/hexindicatorcursor
+sceneprefab/hexindicators/hexindicatorcursor_projector
+sceneprefab/hexindicators/hexindicatorhostile
+sceneprefab/hexindicators/hexindicatorhostile_projector
+sceneprefab/hexindicators/hexindicatorselect
+sceneprefab/hexindicators/hexindicatorselect_projector
+sceneprefab/hextile
+sceneprefab/hextileprojector
+sceneprefab/overlayshieldfull
+sceneprefab/overlayshieldhalf
+sceneprefab/squareindicators/sqindicator
+sceneprefab/squareindicators/sqindicatorcursor
+sceneprefab/squareindicators/sqindicatorhostile
+sceneprefab/squareindicators/sqindicatorselect
+sceneprefab/squaretile
+sceneprefab/ui_ngui_old
+scrubbarbackground
+self-illumin-diffuse
+shaders/advanceshader/xft_displacement-dissolve_additive
+shaders/advanceshader/xft_displacement_additive
+shaders/advanceshader/xft_displacement_screen
+shaders/advanceshader/xft_mask_additive
+shaders/imageeffect/glowperobj/xft_glow_blend
+shaders/imageeffect/glowperobj/xft_glow_perobj_additive
+shaders/imageeffect/glowperobj/xft_glow_replacement
+shaders/imageeffect/xft_color_inverse
+shaders/imageeffect/xft_glitch
+shaders/imageeffect/xft_glow_compose
+shaders/imageeffect/xft_glow_conetap
+shaders/imageeffect/xft_glow_downsample
+shaders/imageeffect/xft_radial_blur
+shaders/imageeffect/xft_radial_blur_mask
+shaders/object/xft_sphericalbillboard_add
+shaders/object/xft_volume_fog
+shaders/unlit - premultiplied colored
+shaders/unlit - premultiplied colored (textureclip)
+shaders/unlit - premultiplied colored 1
+shaders/unlit - premultiplied colored 2
+shaders/unlit - premultiplied colored 3
+shaders/unlit - text
+shaders/unlit - text (textureclip)
+shaders/unlit - text 1
+shaders/unlit - text 2
+shaders/unlit - text 3
+shaders/unlit - transparent colored
+shaders/unlit - transparent colored (packed) (textureclip)
+shaders/unlit - transparent colored (textureclip)
+shaders/unlit - transparent colored 1
+shaders/unlit - transparent colored 2
+shaders/unlit - transparent colored 3
+shaders/unlit - transparent packed
+shaders/unlit - transparent packed 1
+shaders/unlit - transparent packed 2
+shaders/unlit - transparent packed 3
+shaders/vertex colored
+shadersbuiltin/camera-depthnormaltexture
+shadersbuiltin/camera-depthtexture
+stone_01
+stone_02
+stone_03
+stone_group1
+stone_group2
+stone_group3
+stone_group4
+stone_group7
+stone_group8
+stone_group9
+stone_tiled1
+stone_tiled1_nmp
+stone_tiled2
+stone_tiled2_nmp
+stonegr1_diff
+stonegr1_nmp
+stonegr2_diff
+stonegr2_nmp
+stonegr3_diff
+stonegr3_nmp
+style/myui
+textures/bar
+textures/blank
+textures/hpbar_base
+timelinebackground
+timelineeventbackground
+timelineeventmarker
+timelineeventtext
+timelineglobalpaneusequencer
+timelineleftpanebackground
+timelineleftpanebackgroundlight
+timelinemarker
+timelinepanebackground
+timelinepanebackgroundlight
+timelinescrubhead
+timelinescrubtail
+title&icons/icon
+title&icons/title(full)
+title&icons/title(short)
+transparentbackground
+uiimage/fishing_bg1
+uiimage/fishing_bg2
+uiimage/fishing_bg3
+uiimage/river
+usequencerfreeskin
+usequencerproskin
+vlights/logo
+vlights/menuskin
+)ZOK
+S !)
+(vb)E
+o)v:
+n3|D
+IDGVx
+[Q@LS
+eRii(
+h\-Q
+k\:Ss
+WBU~I
+7.ZWG
+1"n_
+iw*<B
+":nt
+{&aF
+~q4eK
+tEuY
+*~pO
+yA&<
+.2B[
+e|*I
+Not Walkable
+MainObject

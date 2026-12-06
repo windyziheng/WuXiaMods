@@ -1,0 +1,25 @@
+// Bootstrap.cs - ModManager entry point (thin).
+//
+// ALL generic scaffolding lives in Mods\Common\src and is compiled into this
+// payload by Common\build-payload.ps1. Only the manager-specific wiring remains.
+using System;
+using WuxiaMod;
+
+namespace ModManager
+{
+    public static class Bootstrap
+    {
+        public static void Run()
+        {
+            ReplCore.Extension = Commands.ModCommand;
+            ReplCore.ExtraHelp = Commands.ModHelp();
+
+            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\ModManager", new ModHooks
+            {
+                Configure = ManagerConfig.Load,
+                Tick = ManagerUI.Tick,
+                Command = Commands.Execute,
+            });
+        }
+    }
+}

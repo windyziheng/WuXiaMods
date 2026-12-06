@@ -1,0 +1,6 @@
+﻿type Heluo.Wulin.QuestionRewardNode : System.Object
+-- fields --
+  Int32 m_iAnswerAmount
+  Int32 m_iRewardID
+-- properties --
+-- methods --

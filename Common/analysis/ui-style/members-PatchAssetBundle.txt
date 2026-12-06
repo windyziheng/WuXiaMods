@@ -1,0 +1,15 @@
+﻿type PatchAssetBundle : System.Object
+-- fields --
+  List`1 patchAssetBundleList
+  AssetBundle origAssetBundle
+  static String strOutSidePath
+-- properties --
+-- methods --
+  PatchAssetBundle CreateFromFile(String path, List`1 list)
+  Void SetPatchAssetBundleList(List`1 list)
+  Void CreateOrigAssetBundle(String path)
+  Boolean Contains(String name)
+  Object Load(String name)
+  Void Unload(Boolean unloadAllLoadedObjects)
+
+

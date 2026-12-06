@@ -1,0 +1,305 @@
+﻿type Heluo.Wulin.UI.UIDevelop : Heluo.Wulin.UILayer
+-- fields --
+  Control m_BtnBackground
+  Control m_BelowProperty
+  Control m_LabelRound
+  Control m_LabelTalentName1
+  Control m_LabelTalentName2
+  Control m_LabelTalentName3
+  Control m_NaimBackground
+  Control m_DazaBackground
+  Control m_BasicBackground
+  Control m_InnerGround
+  Control m_BtnInnerBack
+  Control m_BtnInner
+  Control m_NeigongDown
+  Control m_NeigongUp
+  Control m_ManeuverGround
+  Control m_BtnManeuverBack
+  Control m_OutputBackground
+  Control m_LotusValleyBackground
+  Control m_WanderGround
+  Control m_BtnDown
+  Control m_BtnUp
+  Control m_SpriteFaction
+  Control m_LabelFaction
+  List`1 m_BtnBackList
+  List`1 m_BtnNaimList
+  List`1 m_BtnDazaList
+  List`1 m_BtnBasicList
+  List`1 m_BtnNeigongList
+  List`1 m_LabelInnerNameList
+  List`1 m_NeigongLvIconList
+  List`1 m_BtnRoutineList
+  List`1 m_LabelRoutineNameList
+  List`1 m_RoutineLVIconList
+  List`1 m_BtnOutputList
+  List`1 m_BtnLotus
+  List`1 m_LabelLotusName
+  List`1 m_BtnWanderist
+  List`1 m_LabelWanderBaseList
+  List`1 m_LabelWanderNameList
+  List`1 m_PropertyBarList
+  List`1 m_BackgroundGroupList
+  List`1 m_SelectBoxList
+  DevelopBtnDataNode m_DevelopBtnDataNode
+  Int32 m_iPlotRound
+  Int32 m_iRoutinePage
+  Int32 m_AddValue
+  Int32 m_iRoutineID
+  Int32 m_iMaxRoutinePage
+  Int32 m_iPageRoutineCount
+  Int32 m_iNeigongPage
+  Int32 m_iMaxNeigongPage
+  Int32 m_iPageNeigongCount
+  Boolean m_bNaim
+  Boolean m_bDaza
+  Boolean m_bBasic
+  Boolean m_bInner
+  Boolean m_bManeuver
+  Boolean m_bOutput
+  Boolean m_bLotusValley
+  Boolean m_bWandering
+  Boolean m_bInnerBreak
+  Boolean m_bRoutineBreak
+  Boolean m_bWanderEven
+  Boolean m_bLotusEven
+  Boolean m_bBtnBackgrounPlay
+  Boolean m_ShowBelowProperty
+  Boolean m_bHaveEmergencyQuest
+  String[] m_astrNumList
+  String[] m_astrTextureID
+  String[] m_astrLvIconName
+  Control m_BtnPropertyOpen
+  Control m_PropertyOpen
+  Control m_PropertyBackground
+  Control m_MoodBackground
+  Control m_LabelPlayerName
+  Control m_LabelTitleUse
+  Control m_Physical
+  Control m_LabelPhysical
+  Control m_LabelPropertyAtk
+  Control m_LabelPropertyDef
+  Control m_ToolTip1
+  Control m_ToolTip2
+  Control m_PhysicalBackground
+  List`1 m_PropertyLblList
+  Int32 m_iPhysical
+  Int32 m_iMood
+  Boolean m_bNoEnoughPhysical
+  Boolean m_bPropertyOpen
+  Control m_LabelMonth
+  Control m_LabelMonthInterval
+  Control m_LabelYear
+  Int32 m_iYear
+  Int32 m_iMonth
+  Int32 m_iMonthInterval
+  Int32 m_iSeason
+  Control m_RoundEndBackground
+  Control m_RoundOver
+  Control m_OverScene
+  List`1 m_RoundInterludeList
+  TweenPosition OverScene_Tween_Position
+  TweenAlpha RoundOver_Tween_Alpha
+  Single m_fOverSceneTime
+  Boolean m_bRoundEnd
+  Boolean m_bOverScene
+  Boolean m_bMsgRoundEnd
+  Boolean m_bEventEnd
+  Control m_TalkGroups
+  Control m_EventBox
+  Control m_EventBackground
+  Control m_EventBackgroundTexture
+  Control m_TalkBackgroundLeft
+  Control m_TalkLabelLeft
+  Control m_NextPagLeft
+  Control m_TalkBackgroundLeftDown
+  Control m_TalkLabelLeftDown
+  Control m_NextPagLeftDown
+  Control m_TalkBackgroundRightUp
+  Control m_TalkLabelRightUp
+  Control m_NextPagRightUp
+  Control m_TalkBackgroundRight
+  Control m_TalkLabelRight
+  Control m_NextPagRight
+  List`1 m_ButtonSelectLeftList
+  List`1 m_LblBtnSelectLeftList
+  List`1 m_ButtonSelectRightList
+  List`1 m_LblBtnSelectRightList
+  List`1 m_BtnSelectLeftDownList
+  List`1 m_LblBtSelectLeftDownList
+  List`1 m_BtnSelectRightUpList
+  List`1 m_LblBtnSelectRightUpList
+  List`1 m_NpcIconList
+  TalkTypeNode m_TalkTypeNode
+  Int32 m_iTalkIndex
+  Single m_fPlayTime
+  Boolean m_bTalk
+  Boolean m_bSelect
+  Boolean m_bOnEven
+  Boolean m_bBattleBreak
+  String m_strOverName
+  Control m_MessageGroup
+  List`1 m_MessageLblNodeList
+  List`1 m_StrMsgList
+  Boolean m_bMsg
+  Single m_fNextTime
+  Int32 m_iMessageIndex
+  StoreDataNode m_StoreDataNode
+  List`1 m_StoreItemNodeList
+  Control m_ScenesBackgroundTexture
+  Control m_BtnSystem
+  Control m_EndBackgroud
+  Boolean m_bGameOver
+  Control m_BigPaintingBackground
+  Control m_BigPaintingLeft
+  Control m_BigPaintingRight
+  Control m_GamePainting
+  List`1 m_ButtonPictureList
+  Boolean m_bInGame
+  Control m_GameAcupuncture
+  List`1 m_ButtonAcupunctureList
+  List`1 m_AtlasList
+  UIAtlas m_EventAtlas1
+  UIAtlas m_EventAtlas2
+  UIAtlas m_EventAtlas3
+  UIAtlas m_EventAtlas4
+  UIAtlas m_EventAtlas5
+  UIAtlas m_EventAtlas6
+  UIAtlas m_EventAtlas7
+  UIAtlas m_Eye01
+  UIAtlas m_Ear01
+  UIAtlas m_Soft01
+  UIAtlas m_Solid01
+  UIAtlas m_Dexterous01
+  UIAtlas m_Internal01
+  UIAtlas m_Eye02
+  UIAtlas m_Ear02
+  UIAtlas m_Soft02
+  UIAtlas m_Solid02
+  UIAtlas m_Dexterous02
+  UIAtlas m_Internal02
+  UIAtlas m_Eye03
+  UIAtlas m_Ear03
+  UIAtlas m_Soft03
+  UIAtlas m_Solid03
+  UIAtlas m_Dexterous03
+  UIAtlas m_Internal03
+  UIAtlas m_Routine1
+  UIAtlas m_Routine2
+  UIAtlas m_Routine3
+  UIAtlas m_Routine4
+  UIAtlas m_Routine5
+  UIAtlas m_Routine6
+  UIAtlas m_Routine7
+  UIAtlas m_Routine8
+  UIAtlas m_Routine9
+  UIAtlas m_Routine10
+  UIAtlas m_Chess
+  UIAtlas m_Painting
+  UIAtlas m_Calligraphy
+  UIAtlas m_Flowers
+  UIAtlas m_Poor
+  UIAtlas m_Sad
+  UIAtlas m_General
+  UIAtlas m_Good
+  UIAtlas m_Happy
+  UIAtlas m_Injured
+  UIAtlas m_Poison
+  UIAtlas m_TalkEvent
+  static Dictionary`2 <>f__switch$map7
+-- properties --
+-- methods --
+  Void Awake()
+  Void SmallGameCallBack()
+  Void OnDestroy()
+  Void Start()
+  Void SetInitialState()
+  Void AddAtlas()
+  Void AssignControl(Transform sender)
+  DevelopPropertyGroupsNodw GetDevelopPropertyGroupsNodw(Int32 iType)
+  Void SetPlayProperty()
+  Void SetYearMonthTime()
+  Void MoodBackgroundOnHover(GameObject go, Boolean Hover)
+  Void MoodBackgroundOnClick(GameObject go)
+  Void PhysicalBackgroundOnHover(GameObject go, Boolean Hover)
+  Void BtnOnHover(GameObject go, Boolean state)
+  Void ReSetBtnSelectBox()
+  Void BtnNaimOnClick(GameObject go)
+  Void BtnBackgroundPlayFinish()
+  Void BtnBackOnClick(GameObject go)
+  Void BtnInnerOnClick(GameObject go)
+  Void BtnInnerBackOnClick(GameObject go)
+  Void BtnManeuverBackOnClick(GameObject go)
+  Void ReSetBtnBackground()
+  Void OpenRelay()
+  Void CloseRelay()
+  Void OpenStor()
+  Void SetDevelopStore()
+  Void LessBackpackItem(ItemDataNode _ItemDataNode, Int32 iAmount)
+  Void LessStorePhysical()
+  Void CloseBelowProperty()
+  Void SetManeuverBtnData()
+  Void BtnChangeNeigong(GameObject go)
+  Void BtnChangeManeuver(GameObject go)
+  Void ReSetRoutineBtnVisible()
+  Void SetInnerBtnData()
+  Void ReSetBtnNeigongVisible()
+  Void SetLotusBtnData()
+  Void ReSetLotusBtnVisible()
+  Void WanderBtnMaskCheck()
+  Void EventPhysicalClick()
+  Void ReposeOnClick()
+  Void BtnSystemOnClick(GameObject go)
+  Boolean PhysicalCheck(Int32 iPhy)
+  Void SetPhysical()
+  Void BtnPropertyOpenOnClick(GameObject go)
+  Void PropertyOpenOnClick(GameObject go)
+  Void BtnDazaOnClick(GameObject go)
+  Void BtnBasicOnClick(GameObject go)
+  Void BtnNeigongOnClick(GameObject go)
+  Void BtnRoutineOnClick(GameObject go)
+  Void BtnLotusOnClick(GameObject go)
+  Void BtnWanderOnClick(GameObject go)
+  Void BtnOutputOnClick(GameObject go)
+  Void PlayEventAni(String strID)
+  Void SetBtnEventReward()
+  Void SetBtnEventValue()
+  Void CheckTalentMood(Int32 iType)
+  Void SetMood()
+  Void SetPlot()
+  Void NoEmergencyQuest()
+  Void MainlineQuestOpen(DevelopQuestNode _DevelopQuestNode)
+  Void EmergencyQuestOpen(DevelopQuestNode _DevelopQuestNode)
+  Void SetStartEnvironment()
+  Void CheckConnectionQuest(DevelopQuestNode _DevelopQuestNode)
+  Void SetTalkScene(DevelopQuestNode _DevelopQuestNode)
+  Void SetBelowProperty()
+  Boolean DevelopQuestDataOpenClick(DevelopQuestNode _DevelopQuestNode)
+  Void SetBackgroundAudio(String strAudioName)
+  Void SetText()
+  Void TalkGroupsOnClick(GameObject go)
+  Void TalkRewardClick()
+  Void NextTalkMsg()
+  Void SaveDevelopValue()
+  Void SetTitleName(String strTitle)
+  Void SetTalkReward()
+  Void ReSetBtnStatus()
+  Void OverScene()
+  Void ButtonSelectOnClick(GameObject go)
+  Void ReSetVisible()
+  Void ReSetQNpcHead()
+  Void ReSetNpcTalkSetting()
+  Void ClickNextPagVisible()
+  Void RelayEnd(String strMsg)
+  Void SetMessage(String strMsg)
+  Void Update()
+  Void OnEven()
+  Void OnEvenEnd()
+  Void OnRoundEnd()
+  Void BigPaintingOnClick(GameObject go)
+  Void ButtonPicturetOnClick(GameObject go)
+  Void ButtonAcupunctureOnClick(GameObject go)
+  Void SetSmallGameBackBGMusic()
+
+

@@ -1,0 +1,51 @@
+﻿type UIFont : UnityEngine.MonoBehaviour
+-- fields --
+  Material mMat
+  Rect mUVRect
+  BMFont mFont
+  UIAtlas mAtlas
+  UIFont mReplacement
+  List`1 mSymbols
+  Font mDynamicFont
+  Int32 mDynamicFontSize
+  FontStyle mDynamicFontStyle
+  UISpriteData mSprite
+  Int32 mPMA
+  Int32 mPacked
+-- properties --
+  BMFont bmFont
+  Int32 texWidth
+  Int32 texHeight
+  Boolean hasSymbols
+  List`1 symbols
+  UIAtlas atlas
+  Material material
+  Boolean premultipliedAlpha
+  Boolean premultipliedAlphaShader
+  Boolean packedFontShader
+  Texture2D texture
+  Rect uvRect
+  String spriteName
+  Boolean isValid
+  Int32 size
+  Int32 defaultSize
+  UISpriteData sprite
+  UIFont replacement
+  Boolean isDynamic
+  Font dynamicFont
+  FontStyle dynamicFontStyle
+  Texture dynamicTexture
+-- methods --
+  Void Trim()
+  Boolean References(UIFont font)
+  Boolean CheckIfRelated(UIFont a, UIFont b)
+  Void MarkAsChanged()
+  Void UpdateUVRect()
+  BMSymbol GetSymbol(String sequence, Boolean createIfMissing)
+  BMSymbol MatchSymbol(String text, Int32 offset, Int32 textLength)
+  Void AddSymbol(String sequence, String spriteName)
+  Void RemoveSymbol(String sequence)
+  Void RenameSymbol(String before, String after)
+  Boolean UsesSprite(String s)
+
+

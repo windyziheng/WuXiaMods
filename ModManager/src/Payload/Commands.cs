@@ -1,0 +1,388 @@
+// Commands.cs - ModManager REPL commands (mgr ...) + in-game selftest.
+// Mirrors every UI operation so the manager is fully drivable headlessly.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using UnityEngine;
+using WuxiaMod;
+
+namespace ModManager
+{
+    public static class Commands
+    {
+        public static string Execute(string line)
+        {
+            return ReplCore.Execute(line);
+        }
+
+        public static string ModCommand(string[] p)
+        {
+            string cmd = p[0].ToLowerInvariant();
+            if (cmd != "mgr" && cmd != "manager") return null;
+            string sub = p.Length > 1 ? p[1].ToLowerInvariant() : "list";
+            switch (sub)
+            {
+                case "list": return ModOps.Summary();
+                case "open": ManagerUI.Open(); return "panel open";
+                case "close": ManagerUI.Close(); return "panel closed";
+                case "toggle": ManagerUI.Toggle(); return "panel toggled";
+                case "enable": return p.Length > 2 ? ModOps.SetEnabled(p[2], true) : "usage: mgr enable <folder>";
+                case "disable": return p.Length > 2 ? ModOps.SetEnabled(p[2], false) : "usage: mgr disable <folder>";
+                case "load": return p.Length > 2 ? ModOps.LiveLoad(p[2]) : "usage: mgr load <folder>";
+                case "reload": return p.Length > 2 ? ModOps.ReloadConfig(p[2]) : "usage: mgr reload <folder>";
+                case "priority":
+                    if (p.Length > 3)
+                    {
+                        int n;
+                        if (!int.TryParse(p[3], out n)) return "priority must be an integer";
+                        return ModOps.SetPriority(p[2], n);
+                    }
+                    return "usage: mgr priority <folder> <n>";
+                case "move": return p.Length > 3 ? ModOps.Move(p[2], p[3]) : "usage: mgr move <folder> up|down|top|bottom";
+                case "sort": return ModOps.SortByPriority();
+                case "add": return p.Length > 2 ? ModOps.AddToManifest(p[2]) : "usage: mgr add <folder>";
+                case "remove": return p.Length > 2 ? ModOps.RemoveFromManifest(p[2]) : "usage: mgr remove <folder>";
+                case "set":
+                    if (p.Length > 4)
+                    {
+                        StringBuilder v = new StringBuilder();
+                        for (int i = 4; i < p.Length; i++) { if (v.Length > 0) v.Append(' '); v.Append(p[i]); }
+                        return ModOps.SetConfig(p[2], p[3], v.ToString());
+                    }
+                    return "usage: mgr set <folder> <key> <value>";
+                case "get":
+                    {
+                        if (p.Length < 4) return "usage: mgr get <folder> <key>";
+                        ModRecord r = ModRegistry.Find(p[2]);
+                        if (r == null) return "no such mod: " + p[2];
+                        Dictionary<string, string> kv = new Dictionary<string, string>();
+                        string cp = Path.Combine(r.Root, "config.txt");
+                        if (File.Exists(cp)) kv = ConfigFile.Read(cp);
+                        string val;
+                        return kv.TryGetValue(p[3].ToLowerInvariant(), out val) ? p[3] + "=" + val : "(unset)";
+                    }
+                case "info":
+                    {
+                        if (p.Length < 3) return "usage: mgr info <folder>";
+                        ModRecord r = ModRegistry.Find(p[2]);
+                        if (r == null) return "no such mod: " + p[2];
+                        StringBuilder sb = new StringBuilder();
+                        sb.AppendLine("folder=" + r.Folder + "  name=" + r.Name + "  version=" + r.Version);
+                        sb.AppendLine("author=" + r.Author);
+                        sb.AppendLine("description=" + r.Description);
+                        sb.AppendLine("status=" + r.Status + "  enabled=" + r.Enabled + "  priority=" + r.Priority);
+                        sb.AppendLine("manifest=" + (r.InManifest ? ("order " + (r.Order + 1)) : "absent") +
+                                      "  payload=" + (r.HasPayload ? r.Dll : "MISSING") + "  loaded=" + r.Loaded);
+                        List<ConfigField> schema = ConfigSchema.Read(r.Root);
+                        sb.AppendLine("schema fields=" + schema.Count);
+                        foreach (ConfigField f in schema)
+                            sb.AppendLine("  " + f.Key + " (" + f.Type + ") " + f.Label + " default=" + f.Default + " extra=" + f.Extra);
+                        return sb.ToString();
+                    }
+                case "log":
+                    {
+                        if (p.Length < 3) return "usage: mgr log <folder> [lines]";
+                        int n = p.Length > 3 ? int.Parse(p[3]) : ManagerConfig.LogLines;
+                        return ModOps.LogTail(p[2], n);
+                    }
+                case "selftest": return SelfTest();
+                case "res":
+                    {
+                        if (p.Length < 4) return "usage: mgr res <w> <h>";
+                        int w, h;
+                        if (!int.TryParse(p[2], out w) || !int.TryParse(p[3], out h)) return "bad numbers";
+                        Screen.SetResolution(w, h, false);
+                        return "resolution set to " + w + "x" + h;
+                    }
+                case "uiinfo": return ManagerUI.UiInfo();
+                case "dcdump":
+                    {
+                        Type dct = Ngui.T("UIDrawCall");
+                        if (dct == null) return "no UIDrawCall type";
+                        UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(dct);
+                        StringBuilder sb = new StringBuilder();
+                        int n = 0;
+                        foreach (UnityEngine.Object o in all)
+                        {
+                            Component dc = o as Component;
+                            if (dc == null) continue;
+                            string chain = "";
+                            Transform t = dc.transform;
+                            for (int i = 0; i < 4 && t != null; i++) { chain = t.name + "/" + chain; t = t.parent; }
+                            object rq = Ngui.Get(dc, "renderQueue");
+                            MeshFilter mf = dc.GetComponent<MeshFilter>();
+                            int verts = mf != null && mf.sharedMesh != null ? mf.sharedMesh.vertexCount : 0;
+                            sb.AppendLine("dc#" + (n++) + " active=" + dc.gameObject.activeInHierarchy +
+                                          " rq=" + rq + " verts=" + verts + " chain=" + chain);
+                        }
+                        return sb.ToString();
+                    }
+                case "scroll":
+                    {
+                        if (p.Length < 4) return "usage: mgr scroll left|right <dy>";
+                        float dy;
+                        if (!float.TryParse(p[3], out dy)) return "dy must be numeric";
+                        ManagerUI.ScrollTest(p[2] == "left", dy);
+                        return "scrolled " + p[2] + " by " + dy;
+                    }
+                case "hover":
+                    {
+                        if (p.Length < 4) return "usage: mgr hover entry|game<N> 0|1";
+                        bool over = p[3] == "1";
+                        if (p[2] == "entry")
+                        {
+                            Ngui.HoverTest(GameObject.Find("ModManagerEntry"), over);
+                            return "hover entry " + over;
+                        }
+                        if (p[2].StartsWith("game"))
+                        {
+                            int idx;
+                            if (!int.TryParse(p[2].Substring(4), out idx)) return "bad index";
+                            GameObject sys = GameObject.Find("cFormSystem");
+                            if (sys == null) return "no cFormSystem";
+                            Transform grp = sys.transform.Find("Group");
+                            Type sbt = Ngui.T("SelectBtn");
+                            GameObject target = null;
+                            foreach (Transform c in grp)
+                            {
+                                if (c.name != "BtnSystemBase") continue;
+                                Component sb = sbt != null ? c.GetComponent(sbt) : null;
+                                object iv = sb != null ? Ngui.Get(sb, "m_iIndex") : null;
+                                if (iv is int && (int)iv == idx) { target = c.gameObject; break; }
+                            }
+                            if (target == null) return "no button with index " + idx;
+                            object layer = Util.GetLayer(Util.Find("Heluo.Wulin.UI.UISystem"));
+                            MethodInfo m = layer != null ? layer.GetType().GetMethod("BtnSystemBaseOnHover",
+                                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance) : null;
+                            if (m == null) return "no BtnSystemBaseOnHover";
+                            m.Invoke(layer, new object[] { target, over });
+                            return "hover game" + idx + " " + over;
+                        }
+                        return "unknown hover target";
+                    }
+                case "uidbg":
+                    {
+                        if (p.Length < 3) return "usage: mgr uidbg <GameObjectName>[#index] [depth]";
+                        int depth = p.Length > 3 ? int.Parse(p[3]) : 2;
+                        string want = p[2];
+                        int occ = 0;
+                        int hash = want.IndexOf('#');
+                        if (hash >= 0) { occ = int.Parse(want.Substring(hash + 1)); want = want.Substring(0, hash); }
+                        UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(GameObject));
+                        GameObject target = null;
+                        int seen = 0;
+                        foreach (UnityEngine.Object o in all)
+                        {
+                            GameObject g = o as GameObject;
+                            if (g != null && g.name == want) { if (seen == occ) { target = g; break; } seen++; }
+                        }
+                        if (target == null) return "no GameObject named " + p[2];
+                        StringBuilder sb = new StringBuilder();
+                        sb.AppendLine("GO " + target.name + " active=" + target.activeInHierarchy +
+                                      " local=" + target.transform.localPosition + " world=" + target.transform.position);
+                        foreach (Component c in target.GetComponents(typeof(Component)))
+                        {
+                            if (c == null) continue;
+                            sb.AppendLine("-- " + c.GetType().FullName);
+                            sb.Append(Util.DescribeFields(c, depth));
+                        }
+                        foreach (Transform ch in target.transform)
+                            sb.AppendLine("child: " + ch.name + " local=" + ch.localPosition);
+                        return sb.ToString();
+                    }
+                case "entrydbg":
+                    {
+                        StringBuilder sb = new StringBuilder();
+                        GameObject sys = GameObject.Find("cFormSystem");
+                        if (sys == null) return "no active cFormSystem";
+                        Transform grp = sys.transform.Find("Group");
+                        if (grp == null) return "no Group";
+                        sb.AppendLine("cFormSystem world=" + sys.transform.position + " scale=" + sys.transform.localScale);
+                        sb.AppendLine("group world=" + grp.position + " localPos=" + grp.localPosition + " scale=" + grp.localScale);
+                        // ALL BtnSystemBase in memory (active or not), with parent chain
+                        Type gt = typeof(GameObject);
+                        UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(gt);
+                        int n = 0;
+                        foreach (UnityEngine.Object o in all)
+                        {
+                            GameObject g = o as GameObject;
+                            if (g == null || g.name != "BtnSystemBase") continue;
+                            StringBuilder chain = new StringBuilder();
+                            Transform t = g.transform;
+                            while (t != null) { chain.Insert(0, t.name + "/"); t = t.parent; }
+                            sb.AppendLine("btn world=" + g.transform.position + " local=" + g.transform.localPosition +
+                                          " active=" + g.activeInHierarchy + " chain=" + chain);
+                            n++;
+                        }
+                        sb.AppendLine("total BtnSystemBase=" + n);
+                        GameObject en = GameObject.Find("ModManagerEntry");
+                        if (en != null)
+                        {
+                            StringBuilder chain = new StringBuilder();
+                            Transform t = en.transform;
+                            while (t != null) { chain.Insert(0, t.name + "/"); t = t.parent; }
+                            sb.AppendLine("entry world=" + en.transform.position + " local=" + en.transform.localPosition + " chain=" + chain);
+                        }
+                        else sb.AppendLine("entry=null");
+                        Type pt = Ngui.T("UIPanel");
+                        if (pt != null)
+                        {
+                            System.Reflection.FieldInfo lf = pt.GetField("list", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                            System.Collections.IEnumerable list = lf != null ? lf.GetValue(null) as System.Collections.IEnumerable : null;
+                            if (list != null)
+                                foreach (object pan in list)
+                                {
+                                    Component pc = pan as Component;
+                                    sb.AppendLine("panel " + (pc != null ? pc.name : "?") + " depth=" + Ngui.Get(pan, "mDepth") +
+                                                  " rq=" + Ngui.Get(pan, "renderQueue") + " srq=" + Ngui.Get(pan, "startingRenderQueue"));
+                                }
+                            if (ManagerUI.PanelRoot != null)
+                            {
+                                Component mp = ManagerUI.PanelRoot.GetComponent(pt);
+                                sb.AppendLine("MY panel depth=" + Ngui.Get(mp, "mDepth") + " rq=" + Ngui.Get(mp, "renderQueue") + " srq=" + Ngui.Get(mp, "startingRenderQueue"));
+                            }
+                        }
+                        return sb.ToString();
+                    }
+                case "uiclick":
+                    {
+                        if (p.Length < 3) return "usage: mgr uiclick <Node/Path> (under the panel) | entry";
+                        GameObject go = p[2] == "entry"
+                            ? GameObject.Find("ModManagerEntry")
+                            : Ngui.FindUnder(ManagerUI.PanelRoot != null ? ManagerUI.PanelRoot.transform : null, p[2]);
+                        if (go == null) return "no node: " + p[2];
+                        Ngui.Press(go);
+                        return "clicked " + p[2];
+                    }
+                default: return "unknown mgr subcommand: " + sub + " (try: mgr list)";
+            }
+        }
+
+        public static string ModHelp()
+        {
+            return string.Join("\n", new string[] {
+                "-- ModManager --",
+                "mgr list                  - all mods: status/enabled/priority/order",
+                "mgr open|close|toggle     - the in-game panel (hotkey F9)",
+                "mgr enable|disable <mod>  - live gate (manager.txt; tick suspended)",
+                "mgr load <mod>            - live-load an unloaded payload",
+                "mgr reload <mod>          - hot-reload its config.txt",
+                "mgr set <mod> <key> <val> - edit config (schema-validated) + reload",
+                "mgr get <mod> <key>       - read one config value",
+                "mgr priority <mod> <n>    - set priority",
+                "mgr move <mod> up|down|top|bottom - load order (next restart)",
+                "mgr sort                  - reorder manifest by priority desc",
+                "mgr add|remove <mod>      - manifest membership (next restart)",
+                "mgr info <mod>            - metadata + schema",
+                "mgr log <mod> [lines]     - tail its mod.log",
+                "mgr selftest              - manager verification suite",
+                "mgr uiclick <Node/Path>   - fire a panel button handler (entry = settings plank)",
+            });
+        }
+
+        // ---------------------------------------------------------------- selftest
+
+        static string SelfTest()
+        {
+            StringBuilder sb = new StringBuilder();
+            int pass = 0, warn = 0, fail = 0;
+            sb.AppendLine("mgr selftest " + DateTime.Now.ToString("HH:mm:ss"));
+
+            // 1. manifest parses and lists the known mods
+            List<ManifestEntry> manifest = ModManifest.Read(ModRegistry.ModsDir);
+            Check(sb, ref pass, ref warn, ref fail, "manifest parses", manifest.Count >= 2, "entries=" + manifest.Count, false);
+
+            // 2. registry discovers mods with payload + loaded state
+            List<ModRecord> all = ModRegistry.Scan();
+            int loaded = 0;
+            foreach (ModRecord r in all) if (r.Loaded) loaded++;
+            Check(sb, ref pass, ref warn, ref fail, "registry scan", all.Count >= 2, "mods=" + all.Count + " loaded=" + loaded, false);
+
+            // 3. manager.txt roundtrip on a scratch entry (cleaned up afterwards)
+            bool roundtrip = false;
+            try
+            {
+                string scratch = "__mgr_selftest__";
+                ManagerState.Set(ModRegistry.ModsDir, scratch, false, 42);
+                ModState s = ManagerState.Get(ModRegistry.ModsDir, scratch);
+                roundtrip = !s.Enabled && s.Priority == 42;
+                ManagerState.Remove(ModRegistry.ModsDir, scratch);
+                ModState gone = ManagerState.Get(ModRegistry.ModsDir, scratch);
+                roundtrip = roundtrip && gone.Enabled && gone.Priority == 0;
+            }
+            catch { }
+            Check(sb, ref pass, ref warn, ref fail, "manager.txt roundtrip", roundtrip, "set/get/remove", false);
+
+            // 4. schemas present for the gameplay mods
+            int schemas = 0;
+            foreach (ModRecord r in all)
+                if (ConfigSchema.Read(r.Root).Count > 0) schemas++;
+            Check(sb, ref pass, ref warn, ref fail, "config schemas", schemas >= 2, "mods with schema=" + schemas, true);
+
+            // 5. schema validation behaves
+            ConfigField fi = new ConfigField();
+            fi.Type = "int";
+            fi.HasRange = true;
+            fi.Min = 0;
+            fi.Max = 10;
+            bool normOk = ConfigSchema.Normalize(fi, "99") == "10" &&
+                          ConfigSchema.Normalize(fi, "abc") == null &&
+                          ConfigSchema.Normalize(fi, "3") == "3";
+            ConfigField fb = new ConfigField();
+            fb.Type = "bool";
+            normOk = normOk && ConfigSchema.Normalize(fb, "on") == "1" && ConfigSchema.Normalize(fb, "x") == null;
+            ConfigField fc = new ConfigField();
+            fc.Type = "color";
+            normOk = normOk && ConfigSchema.Normalize(fc, "[00ff00]") == "00FF00" && ConfigSchema.Normalize(fc, "zzzzzz") == null;
+            Check(sb, ref pass, ref warn, ref fail, "schema normalize", normOk, "clamp/bool/color", false);
+
+            // 6. every loaded payload exposes the hot-reload hook (cross-assembly)
+            int hooks = 0, hookMissing = 0;
+            foreach (ModRecord r in all)
+            {
+                if (!r.Loaded) continue;
+                Type entry = r.Asm.GetType("WuxiaMod.ModEntry", false);
+                System.Reflection.FieldInfo hf = entry != null
+                    ? entry.GetField("Hooks", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+                    : null;
+                if (hf != null && hf.GetValue(null) != null) hooks++;
+                else hookMissing++;
+            }
+            Check(sb, ref pass, ref warn, ref fail, "hot-reload hooks reachable", hookMissing == 0 && hooks > 0,
+                  "hooks=" + hooks + " missing=" + hookMissing, hookMissing > 0);
+
+            // 7. gate visible to other payloads (their Runner type exists)
+            int gates = 0;
+            foreach (ModRecord r in all)
+            {
+                if (!r.Loaded) continue;
+                if (r.Asm.GetType("WuxiaMod.Runner", false) != null) gates++;
+            }
+            Check(sb, ref pass, ref warn, ref fail, "gate runners present", gates == loaded, "runners=" + gates + "/" + loaded, false);
+
+            // 8. UI: entry button + panel state
+            GameObject entryGo = GameObject.Find("ModManagerEntry");
+            Check(sb, ref pass, ref warn, ref fail, "settings entry button", entryGo != null,
+                  entryGo != null ? "injected" : "not yet (open settings once)", true);
+            Check(sb, ref pass, ref warn, ref fail, "panel built when open", !ManagerUI.IsOpen || GameObject.Find("cFormModManager") != null,
+                  "open=" + ManagerUI.IsOpen, false);
+
+            // 9. self- protection
+            string refuse = ModOps.SetEnabled(Mod.Name, false);
+            Check(sb, ref pass, ref warn, ref fail, "self-disable refused", refuse.StartsWith("refused"), refuse, false);
+
+            sb.AppendLine("summary: " + pass + " pass, " + warn + " warn, " + fail + " fail");
+            return sb.ToString();
+        }
+
+        static void Check(StringBuilder sb, ref int pass, ref int warn, ref int fail,
+                          string name, bool ok, string detail, bool warnOnly)
+        {
+            if (ok) { pass++; sb.AppendLine("[PASS] " + name + "  (" + detail + ")"); }
+            else if (warnOnly) { warn++; sb.AppendLine("[WARN] " + name + "  (" + detail + ")"); }
+            else { fail++; sb.AppendLine("[FAIL] " + name + "  (" + detail + ")"); }
+        }
+    }
+}

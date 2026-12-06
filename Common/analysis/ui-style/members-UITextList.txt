@@ -1,0 +1,30 @@
+﻿type UITextList : UnityEngine.MonoBehaviour
+-- fields --
+  UILabel textLabel
+  UIProgressBar scrollBar
+  Style style
+  Int32 paragraphHistory
+  Char[] mSeparator
+  BetterList`1 mParagraphs
+  Single mScroll
+  Int32 mTotalLines
+  Int32 mLastWidth
+  Int32 mLastHeight
+-- properties --
+  Boolean isValid
+  Single scrollValue
+  Single lineHeight
+  Int32 scrollHeight
+-- methods --
+  Void Clear()
+  Void Start()
+  Void Update()
+  Void OnScroll(Single val)
+  Void OnDrag(Vector2 delta)
+  Void OnScrollBar()
+  Void Add(String text)
+  Void Add(String text, Boolean updateVisible)
+  Void Rebuild()
+  Void UpdateVisibleText()
+
+

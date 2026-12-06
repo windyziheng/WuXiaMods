@@ -1,0 +1,317 @@
+﻿==== Heluo.Wulin.UI.UISystem.BtnSystemBaseOnClick (GameObject go) : Void
+  locals: 11
+  IL_0000: ldarg.0
+  IL_0001: ldfld UISystem::m_bOpenPlaying
+  IL_0006: brfalse IL_000C
+  IL_000B: ret
+  IL_000C: ldarg.0
+  IL_000D: ldc.i4.1
+  IL_000E: stfld UISystem::m_bOnClick
+  IL_0013: ldarg.1
+  IL_0014: callvirt GameObject::GetComponent
+  IL_0019: ldfld SelectBtn::m_iIndex
+  IL_001E: stloc.0
+  IL_001F: ldc.i4.0
+  IL_0020: stloc.1
+  IL_0021: br IL_00B9
+  IL_0026: ldarg.0
+  IL_0027: ldfld UISystem::m_SelectLogoList
+  IL_002C: ldloc.1
+  IL_002D: callvirt List`1::get_Item
+  IL_0032: callvirt Control::get_GameObject
+  IL_0037: callvirt GameObject::get_transform
+  IL_003C: callvirt Transform::get_localPosition
+  IL_0041: stloc.2
+  IL_0042: ldarg.0
+  IL_0043: ldfld UISystem::m_SelectLogoList
+  IL_0048: ldloc.1
+  IL_0049: callvirt List`1::get_Item
+  IL_004E: callvirt Control::GetComponent
+  IL_0053: ldfld SelectBtn::m_iIndex
+  IL_0058: ldloc.0
+  IL_0059: bne.un IL_00B5
+  IL_005E: ldloca.s 2
+  IL_0060: ldloca.s 2
+  IL_0062: ldfld Vector3::x
+  IL_0067: ldc.r4 5
+  IL_006C: sub
+  IL_006D: ldloca.s 2
+  IL_006F: ldfld Vector3::y
+  IL_0074: ldloca.s 2
+  IL_0076: ldfld Vector3::z
+  IL_007B: call Vector3::.ctor
+  IL_0080: ldarg.0
+  IL_0081: ldfld UISystem::m_SelectLogoList
+  IL_0086: ldloc.1
+  IL_0087: callvirt List`1::get_Item
+  IL_008C: callvirt Control::get_GameObject
+  IL_0091: callvirt GameObject::get_transform
+  IL_0096: ldloca.s 2
+  IL_0098: ldfld Vector3::x
+  IL_009D: ldloca.s 2
+  IL_009F: ldfld Vector3::y
+  IL_00A4: ldloca.s 2
+  IL_00A6: ldfld Vector3::z
+  IL_00AB: newobj Vector3::.ctor
+  IL_00B0: callvirt Transform::set_localPosition
+  IL_00B5: ldloc.1
+  IL_00B6: ldc.i4.1
+  IL_00B7: add
+  IL_00B8: stloc.1
+  IL_00B9: ldloc.1
+  IL_00BA: ldarg.0
+  IL_00BB: ldfld UISystem::m_SelectLogoList
+  IL_00C0: callvirt List`1::get_Count
+  IL_00C5: blt IL_0026
+  IL_00CA: ldsfld GameGlobal::m_bPrequel
+  IL_00CF: brfalse IL_00F8
+  IL_00D4: ldloc.0
+  IL_00D5: ldc.i4.1
+  IL_00D6: beq IL_00F0
+  IL_00DB: ldloc.0
+  IL_00DC: ldc.i4.2
+  IL_00DD: beq IL_00F0
+  IL_00E2: ldloc.0
+  IL_00E3: ldc.i4.3
+  IL_00E4: beq IL_00F0
+  IL_00E9: ldloc.0
+  IL_00EA: ldc.i4.4
+  IL_00EB: bne.un IL_00F8
+  IL_00F0: ldarg.0
+  IL_00F1: ldc.i4.0
+  IL_00F2: stfld UISystem::m_bOnClick
+  IL_00F7: ret
+  IL_00F8: ldc.i4.0
+  IL_00F9: stsfld GameGlobal::m_bCFormOpen
+  IL_00FE: ldsfld PlayerStatus::m_Instance
+  IL_0103: ldfld PlayerStatus::m_strcFormName
+  IL_0108: ldarg.0
+  IL_0109: call Component::get_gameObject
+  IL_010E: callvirt Object::get_name
+  IL_0113: callvirt List`1::Remove
+  IL_0118: pop
+  IL_0119: ldloc.0
+  IL_011A: brtrue IL_012A
+  IL_011F: ldarg.0
+  IL_0120: call UISystem::FormClose
+  IL_0125: br IL_03CA
+  IL_012A: ldloc.0
+  IL_012B: ldc.i4.1
+  IL_012C: bne.un IL_01B7
+  IL_0131: ldarg.0
+  IL_0132: ldc.i4.0
+  IL_0133: stfld UISystem::m_bOnClick
+  IL_0138: ldarg.0
+  IL_0139: ldfld UISystem::m_Group
+  IL_013E: callvirt Control::get_GameObject
+  IL_0143: ldc.i4.0
+  IL_0144: callvirt GameObject::SetActive
+  IL_0149: ldsfld PlayerStatus::m_Instance
+  IL_014E: ldfld PlayerStatus::m_strcFormName
+  IL_0153: ldarg.0
+  IL_0154: call Component::get_gameObject
+  IL_0159: callvirt Object::get_name
+  IL_015E: callvirt List`1::Remove
+  IL_0163: pop
+  IL_0164: ldstr "cForm"
+  IL_0169: call GameObject::FindGameObjectsWithTag
+  IL_016E: stloc.3
+  IL_016F: ldc.i4.0
+  IL_0170: stloc.s 4
+  IL_0172: br IL_01A8
+  IL_0177: ldloc.3
+  IL_0178: ldloc.s 4
+  IL_017A: ldelem.ref
+  IL_017B: callvirt Object::get_name
+  IL_0180: ldstr "cFormStatus"
+  IL_0185: callvirt String::Equals
+  IL_018A: brfalse IL_01A2
+  IL_018F: ldloc.3
+  IL_0190: ldloc.s 4
+  IL_0192: ldelem.ref
+  IL_0193: callvirt GameObject::GetComponent
+  IL_0198: callvirt UIStatus::ShowPlayerStatus
+  IL_019D: br IL_01B2
+  IL_01A2: ldloc.s 4
+  IL_01A4: ldc.i4.1
+  IL_01A5: add
+  IL_01A6: stloc.s 4
+  IL_01A8: ldloc.s 4
+  IL_01AA: ldloc.3
+  IL_01AB: ldlen
+  IL_01AC: conv.i4
+  IL_01AD: blt IL_0177
+  IL_01B2: br IL_03CA
+  IL_01B7: ldloc.0
+  IL_01B8: ldc.i4.2
+  IL_01B9: bne.un IL_01F4
+  IL_01BE: ldc.i4.1
+  IL_01BF: stsfld GameGlobal::m_bCFormOpen
+  IL_01C4: ldarg.0
+  IL_01C5: call UISystem::UpdateGameSetting
+  IL_01CA: ldarg.0
+  IL_01CB: ldfld UISystem::m_GameSetting
+  IL_01D0: callvirt Control::get_GameObject
+  IL_01D5: ldc.i4.1
+  IL_01D6: callvirt GameObject::SetActive
+  IL_01DB: ldsfld PlayerStatus::m_Instance
+  IL_01E0: ldfld PlayerStatus::m_strcFormName
+  IL_01E5: ldstr "GameSetting"
+  IL_01EA: callvirt List`1::Add
+  IL_01EF: br IL_03CA
+  IL_01F4: ldloc.0
+  IL_01F5: ldc.i4.3
+  IL_01F6: bne.un IL_0286
+  IL_01FB: ldarg.0
+  IL_01FC: ldc.i4.0
+  IL_01FD: stfld UISystem::m_bOnClick
+  IL_0202: ldstr "cForm"
+  IL_0207: call GameObject::FindGameObjectsWithTag
+  IL_020C: stloc.s 5
+  IL_020E: ldc.i4.0
+  IL_020F: stloc.s 6
+  IL_0211: br IL_0276
+  IL_0216: ldloc.s 5
+  IL_0218: ldloc.s 6
+  IL_021A: ldelem.ref
+  IL_021B: callvirt Object::get_name
+  IL_0220: ldstr "cFormSaveLoad"
+  IL_0225: callvirt String::Equals
+  IL_022A: brfalse IL_0270
+  IL_022F: ldarg.0
+  IL_0230: ldfld UISystem::m_Group
+  IL_0235: callvirt Control::get_GameObject
+  IL_023A: ldc.i4.0
+  IL_023B: callvirt GameObject::SetActive
+  IL_0240: ldsfld PlayerStatus::m_Instance
+  IL_0245: ldfld PlayerStatus::m_strcFormName
+  IL_024A: ldarg.0
+  IL_024B: call Component::get_gameObject
+  IL_0250: callvirt Object::get_name
+  IL_0255: callvirt List`1::Remove
+  IL_025A: pop
+  IL_025B: ldloc.s 5
+  IL_025D: ldloc.s 6
+  IL_025F: ldelem.ref
+  IL_0260: callvirt GameObject::GetComponent
+  IL_0265: ldc.i4.1
+  IL_0266: callvirt UISaveLoad::SetOpen
+  IL_026B: br IL_0281
+  IL_0270: ldloc.s 6
+  IL_0272: ldc.i4.1
+  IL_0273: add
+  IL_0274: stloc.s 6
+  IL_0276: ldloc.s 6
+  IL_0278: ldloc.s 5
+  IL_027A: ldlen
+  IL_027B: conv.i4
+  IL_027C: blt IL_0216
+  IL_0281: br IL_03CA
+  IL_0286: ldloc.0
+  IL_0287: ldc.i4.4
+  IL_0288: bne.un IL_0318
+  IL_028D: ldarg.0
+  IL_028E: ldc.i4.0
+  IL_028F: stfld UISystem::m_bOnClick
+  IL_0294: ldstr "cForm"
+  IL_0299: call GameObject::FindGameObjectsWithTag
+  IL_029E: stloc.s 7
+  IL_02A0: ldc.i4.0
+  IL_02A1: stloc.s 8
+  IL_02A3: br IL_0308
+  IL_02A8: ldloc.s 7
+  IL_02AA: ldloc.s 8
+  IL_02AC: ldelem.ref
+  IL_02AD: callvirt Object::get_name
+  IL_02B2: ldstr "cFormSaveLoad"
+  IL_02B7: callvirt String::Equals
+  IL_02BC: brfalse IL_0302
+  IL_02C1: ldarg.0
+  IL_02C2: ldfld UISystem::m_Group
+  IL_02C7: callvirt Control::get_GameObject
+  IL_02CC: ldc.i4.0
+  IL_02CD: callvirt GameObject::SetActive
+  IL_02D2: ldsfld PlayerStatus::m_Instance
+  IL_02D7: ldfld PlayerStatus::m_strcFormName
+  IL_02DC: ldarg.0
+  IL_02DD: call Component::get_gameObject
+  IL_02E2: callvirt Object::get_name
+  IL_02E7: callvirt List`1::Remove
+  IL_02EC: pop
+  IL_02ED: ldloc.s 7
+  IL_02EF: ldloc.s 8
+  IL_02F1: ldelem.ref
+  IL_02F2: callvirt GameObject::GetComponent
+  IL_02F7: ldc.i4.0
+  IL_02F8: callvirt UISaveLoad::SetOpen
+  IL_02FD: br IL_0313
+  IL_0302: ldloc.s 8
+  IL_0304: ldc.i4.1
+  IL_0305: add
+  IL_0306: stloc.s 8
+  IL_0308: ldloc.s 8
+  IL_030A: ldloc.s 7
+  IL_030C: ldlen
+  IL_030D: conv.i4
+  IL_030E: blt IL_02A8
+  IL_0313: br IL_03CA
+  IL_0318: ldloc.0
+  IL_0319: ldc.i4.5
+  IL_031A: bne.un IL_03CA
+  IL_031F: call Game::IsLoading
+  IL_0324: brfalse IL_0331
+  IL_0329: ldarg.0
+  IL_032A: ldc.i4.0
+  IL_032B: stfld UISystem::m_bOnClick
+  IL_0330: ret
+  IL_0331: ldc.i4.0
+  IL_0332: stsfld GameGlobal::m_bPrequel
+  IL_0337: ldc.i4.0
+  IL_0338: stsfld GameGlobal::m_bHouseInside
+  IL_033D: ldsfld PlayerStatus::m_Instance
+  IL_0342: callvirt PlayerStatus::ReSetPlayerData
+  IL_0347: ldstr "cForm"
+  IL_034C: call GameObject::FindGameObjectsWithTag
+  IL_0351: stloc.s 9
+  IL_0353: ldc.i4.0
+  IL_0354: stloc.s 10
+  IL_0356: br IL_03BF
+  IL_035B: ldloc.s 9
+  IL_035D: ldloc.s 10
+  IL_035F: ldelem.ref
+  IL_0360: callvirt Object::get_name
+  IL_0365: ldstr "cFormLoad"
+  IL_036A: callvirt String::Equals
+  IL_036F: brfalse IL_03B9
+  IL_0374: ldarg.0
+  IL_0375: ldfld UISystem::m_Group
+  IL_037A: callvirt Control::get_GameObject
+  IL_037F: ldc.i4.0
+  IL_0380: callvirt GameObject::SetActive
+  IL_0385: ldsfld PlayerStatus::m_Instance
+  IL_038A: ldfld PlayerStatus::m_strcFormName
+  IL_038F: ldarg.0
+  IL_0390: call Component::get_gameObject
+  IL_0395: callvirt Object::get_name
+  IL_039A: callvirt List`1::Remove
+  IL_039F: pop
+  IL_03A0: ldloc.s 9
+  IL_03A2: ldloc.s 10
+  IL_03A4: ldelem.ref
+  IL_03A5: callvirt GameObject::GetComponent
+  IL_03AA: ldstr "GameStart"
+  IL_03AF: callvirt UILoad::LoadStage
+  IL_03B4: br IL_03CA
+  IL_03B9: ldloc.s 10
+  IL_03BB: ldc.i4.1
+  IL_03BC: add
+  IL_03BD: stloc.s 10
+  IL_03BF: ldloc.s 10
+  IL_03C1: ldloc.s 9
+  IL_03C3: ldlen
+  IL_03C4: conv.i4
+  IL_03C5: blt IL_035B
+  IL_03CA: ret
+
+
+

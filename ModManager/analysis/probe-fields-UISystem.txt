@@ -1,0 +1,25 @@
+﻿instance: Heluo.Wulin.UI.UISystem
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UILayer.panel (UIPanel) = null
+  UISystem.m_BtnSystemBaseList (List`1) = List`1[6] {Heluo.Wulin.UI.UISystem+SystemBtnNode, Heluo.Wulin.UI.UISystem+SystemBtnNode, Heluo.Wulin.UI.UISystem+SystemBtnNode, Heluo.Wulin.UI.UISystem+SystemBtnNode, Heluo.Wulin.UI.UISystem+SystemBtnNode, Heluo.Wulin.UI.UISystem+SystemBtnNode}
+  UISystem.m_SelectLogoList (List`1) = List`1[6] {Heluo.Wulin.Control, Heluo.Wulin.Control, Heluo.Wulin.Control, Heluo.Wulin.Control, Heluo.Wulin.Control, Heluo.Wulin.Control}
+  UISystem.Ink_Tween_Alpha (TweenAlpha) = TweenAlpha(InkBase)
+  UISystem.m_TestBtn (Control) = null
+  UISystem.m_Group (Control) = Heluo.Wulin.Control
+  UISystem.m_InkBase (Control) = Heluo.Wulin.Control
+  UISystem.m_GameSetting (Control) = Heluo.Wulin.Control
+  UISystem.m_ResComboList (Control) = Heluo.Wulin.Control
+  UISystem.m_bOpenPlaying (Boolean) = False
+  UISystem.m_bOnClick (Boolean) = True
+  UISystem.m_Close (Control) = Heluo.Wulin.Control
+  UISystem.m_OnOffList (List`1) = List`1[6] {GameObject(SSAOOption), GameObject(FullscreenOption), GameObject(ToneMappingOption), GameObject(ShadowOption), GameObject(vSyncOption), GameObject(AntiAliasOption)}
+  UISystem.m_GroupList (List`1) = List`1[12] {GameObject(ShadowQualityOption), GameObject(ShadowQualityOption), GameObject(ShadowQualityOption), GameObject(ShadowQualityOption), GameObject(ShadowQualityOption), GameObject(ShadowQualityOption), GameObject(TextureOption), GameObject(TextureOption), GameObject(TextureOption), GameObject(ObjectOption), GameObject(ObjectOption), GameObject(ObjectOption)}
+  UISystem.m_sMusic (UISlider) = UISlider(MusicSlider)
+  UISystem.m_sSound (UISlider) = UISlider(SoundSlider)
+  UISystem.SaveOption (Int32[]) = Int32[][20] {0, 0, 2, 2, 0, 2, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0}
+  UISystem.NewOption (Int32[]) = Int32[][20] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  UISystem.bNeedToLoading (Boolean) = False
+  UISystem.strOrigSelectRes (String) = "1920x1080"
+  UISystem.<>f__switch$map20 (Dictionary`2) = Dictionary`2[24] {"ResComboList"=0, "Group"=1, "BtnSystemBase"=2, "SelectLogo"=3, "InkBase"=4, "GameSetting"=5, "Close"=6, "BackGround"=7, "ResLabel"=8, "ResOption"=8, "FastSelectLabel"=8, "FastSelectOption"=8, "FastSelectTitle"=8, "FullscreenOption"=9, "ShadowOption"=9, "ToneMappingOption"=9, "vSyncOption"=9, "AntiAliasOption"=9, "SSAOOption"=9, "TextureOption"=10, "ObjectOption"=10, "ShadowQualityOption"=10, "MusicSlider"=11, "SoundSlider"=12}
+
+

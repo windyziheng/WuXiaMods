@@ -1,0 +1,126 @@
+﻿GO Close active=False local=(816.0, -470.0, 0.0) world=(1.5, 4999.1, 0.0)
+-- UnityEngine.Transform
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+-- UISprite
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIRect.leftAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.rightAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.bottomAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.topAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.updateAnchors (AnchorUpdate) = OnUpdate
+  UIRect.mGo (GameObject) = null
+  UIRect.mTrans (Transform) = null
+  UIRect.mChildren (BetterList`1) = BetterList`1[UIRect]
+  UIRect.mChanged (Boolean) = True
+  UIRect.mStarted (Boolean) = False
+  UIRect.mParentFound (Boolean) = False
+  UIRect.mUpdateAnchors (Boolean) = True
+  UIRect.mUpdateFrame (Int32) = -1
+  UIRect.mAnchorsCached (Boolean) = False
+  UIRect.finalAlpha (Single) = 1
+  UIRect.mRoot (UIRoot) = null
+  UIRect.mParent (UIRect) = null
+  UIRect.mRootSet (Boolean) = False
+  UIRect.mCam (Camera) = null
+  UIRect.mSides (Vector3[]) = Vector3[][4] {(0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)}
+  UIWidget.mColor (Color) = RGBA(1.000, 1.000, 1.000, 1.000)
+  UIWidget.mPivot (Pivot) = Center
+  UIWidget.mWidth (Int32) = 180
+  UIWidget.mHeight (Int32) = 62
+  UIWidget.mDepth (Int32) = 4
+  UIWidget.onChange (OnDimensionsChanged) = null
+  UIWidget.onPostFill (OnPostFillCallback) = null
+  UIWidget.mOnRender (OnRenderCallback) = null
+  UIWidget.autoResizeBoxCollider (Boolean) = True
+  UIWidget.hideIfOffScreen (Boolean) = False
+  UIWidget.keepAspectRatio (AspectRatioSource) = Free
+  UIWidget.aspectRatio (Single) = 2.903226
+  UIWidget.hitCheck (HitCheck) = null
+  UIWidget.panel (UIPanel) = null
+  UIWidget.geometry (UIGeometry) = UIGeometry
+  UIWidget.fillGeometry (Boolean) = True
+  UIWidget.mPlayMode (Boolean) = True
+  UIWidget.mDrawRegion (Vector4) = (0.0, 0.0, 1.0, 1.0)
+  UIWidget.mLocalToPanel (Matrix4x4) = 0.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	0.00000
+
+  UIWidget.mIsVisibleByAlpha (Boolean) = True
+  UIWidget.mIsVisibleByPanel (Boolean) = True
+  UIWidget.mIsInFront (Boolean) = True
+  UIWidget.mLastAlpha (Single) = 0
+  UIWidget.mMoved (Boolean) = False
+  UIWidget.drawCall (UIDrawCall) = null
+  UIWidget.mCorners (Vector3[]) = Vector3[][4] {(0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)}
+  UIWidget.mAlphaFrameID (Int32) = -1
+  UIWidget.mMatrixFrame (Int32) = -1
+  UIWidget.mOldV0 (Vector3) = (0.0, 0.0, 0.0)
+  UIWidget.mOldV1 (Vector3) = (0.0, 0.0, 0.0)
+  UIBasicSprite.mType (Type) = Simple
+  UIBasicSprite.mFillDirection (FillDirection) = Radial360
+  UIBasicSprite.mFillAmount (Single) = 1
+  UIBasicSprite.mInvert (Boolean) = False
+  UIBasicSprite.mFlip (Flip) = Nothing
+  UIBasicSprite.mInnerUV (Rect) = (x:0.00, y:0.00, width:0.00, height:0.00)
+  UIBasicSprite.mOuterUV (Rect) = (x:0.00, y:0.00, width:0.00, height:0.00)
+  UIBasicSprite.centerType (AdvancedType) = Sliced
+  UIBasicSprite.leftType (AdvancedType) = Sliced
+  UIBasicSprite.rightType (AdvancedType) = Sliced
+  UIBasicSprite.bottomType (AdvancedType) = Sliced
+  UIBasicSprite.topType (AdvancedType) = Sliced
+  UIBasicSprite.mTempPos (Vector2[]) = Vector2[][4] {(0.0, 0.0), (200.0, 0.0), (280.0, 206.0), (480.0, 206.0)}
+  UIBasicSprite.mTempUVs (Vector2[]) = Vector2[][4] {(0.4, 0.2), (0.5, 0.2), (0.6, 0.4), (0.7, 0.4)}
+  UISprite.mAtlas (UIAtlas) = UIAtlas(UISettingAtlas)
+  UISprite.mSpriteName (String) = "UI_install_04"
+  UISprite.mFillCenter (Boolean) = True
+  UISprite.mSprite (UISpriteData) = null
+  UISprite.mSpriteSet (Boolean) = False
+-- UIButton
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIButtonColor.tweenTarget (GameObject) = GameObject(Close)
+  UIButtonColor.hover (Color) = RGBA(1.000, 1.000, 1.000, 1.000)
+  UIButtonColor.pressed (Color) = RGBA(1.000, 1.000, 1.000, 1.000)
+  UIButtonColor.disabledColor (Color) = RGBA(0.500, 0.500, 0.500, 1.000)
+  UIButtonColor.duration (Single) = 0.01
+  UIButtonColor.mStartingColor (Color) = RGBA(0.000, 0.000, 0.000, 0.000)
+  UIButtonColor.mDefaultColor (Color) = RGBA(0.000, 0.000, 0.000, 0.000)
+  UIButtonColor.mInitDone (Boolean) = False
+  UIButtonColor.mWidget (UIWidget) = null
+  UIButtonColor.mState (State) = Normal
+  UIButton.current (UIButton) = null
+  UIButton.dragHighlight (Boolean) = False
+  UIButton.hoverSprite (String) = "UI_install_05"
+  UIButton.pressedSprite (String) = "UI_install_05"
+  UIButton.disabledSprite (String) = "UI_install_04"
+  UIButton.hoverSprite2D (Sprite) = null
+  UIButton.pressedSprite2D (Sprite) = null
+  UIButton.disabledSprite2D (Sprite) = null
+  UIButton.pixelSnap (Boolean) = False
+  UIButton.onClick (List`1) = List`1[0] {}
+  UIButton.mSprite (UISprite) = null
+  UIButton.mSprite2D (UI2DSprite) = null
+  UIButton.mNormalSprite (String) = null
+  UIButton.mNormalSprite2D (Sprite) = null
+-- UnityEngine.BoxCollider
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+-- UIEventListener
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIEventListener.parameter (Object) = null
+  UIEventListener.onSubmit (VoidDelegate) = null
+  UIEventListener.onClick (VoidDelegate) = UIEventListener+VoidDelegate
+  UIEventListener.onDoubleClick (VoidDelegate) = null
+  UIEventListener.onHover (BoolDelegate) = null
+  UIEventListener.onPress (BoolDelegate) = null
+  UIEventListener.onSelect (BoolDelegate) = null
+  UIEventListener.onScroll (FloatDelegate) = null
+  UIEventListener.onDragStart (VoidDelegate) = null
+  UIEventListener.onDrag (VectorDelegate) = null
+  UIEventListener.onDragOver (VoidDelegate) = null
+  UIEventListener.onDragOut (VoidDelegate) = null
+  UIEventListener.onDragEnd (VoidDelegate) = null
+  UIEventListener.onDrop (ObjectDelegate) = null
+  UIEventListener.onKey (KeyCodeDelegate) = null
+  UIEventListener.onTooltip (BoolDelegate) = null
+
+

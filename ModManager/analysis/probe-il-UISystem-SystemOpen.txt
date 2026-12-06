@@ -1,0 +1,91 @@
+﻿==== Heluo.Wulin.UI.UISystem.SystemOpen () : Void
+  locals: 1
+  IL_0000: ldc.i4.1
+  IL_0001: stsfld GameGlobal::m_bCFormOpen
+  IL_0006: ldarg.0
+  IL_0007: ldfld UISystem::m_Group
+  IL_000C: callvirt Control::get_GameObject
+  IL_0011: callvirt GameObject::get_activeSelf
+  IL_0016: brfalse IL_001C
+  IL_001B: ret
+  IL_001C: ldarg.0
+  IL_001D: ldfld UISystem::m_Group
+  IL_0022: callvirt Control::get_GameObject
+  IL_0027: ldc.i4.1
+  IL_0028: callvirt GameObject::SetActive
+  IL_002D: ldsfld PlayerStatus::m_Instance
+  IL_0032: ldfld PlayerStatus::m_strcFormName
+  IL_0037: ldarg.0
+  IL_0038: call Component::get_gameObject
+  IL_003D: callvirt Object::get_name
+  IL_0042: callvirt List`1::Add
+  IL_0047: ldarg.0
+  IL_0048: ldfld UISystem::m_Group
+  IL_004D: callvirt Control::GetComponent
+  IL_0052: ldsfld GameGlobal::m_fSoundValue
+  IL_0057: callvirt AudioSource::set_volume
+  IL_005C: ldarg.0
+  IL_005D: ldfld UISystem::m_Group
+  IL_0062: callvirt Control::GetComponent
+  IL_0067: callvirt AudioSource::Play
+  IL_006C: ldarg.0
+  IL_006D: ldc.i4.1
+  IL_006E: stfld UISystem::m_bOpenPlaying
+  IL_0073: ldc.i4.0
+  IL_0074: stloc.0
+  IL_0075: br IL_00F5
+  IL_007A: ldarg.0
+  IL_007B: ldfld UISystem::m_BtnSystemBaseList
+  IL_0080: ldloc.0
+  IL_0081: callvirt List`1::get_Item
+  IL_0086: ldfld SystemBtnNode::m_BtnSystemBase
+  IL_008B: callvirt Control::get_GameObject
+  IL_0090: ldc.i4.1
+  IL_0091: callvirt GameObject::SetActive
+  IL_0096: ldarg.0
+  IL_0097: ldfld UISystem::m_BtnSystemBaseList
+  IL_009C: ldloc.0
+  IL_009D: callvirt List`1::get_Item
+  IL_00A2: ldfld SystemBtnNode::BtnSystemBase_Tween_Position
+  IL_00A7: callvirt UITweener::ResetToBeginning
+  IL_00AC: ldarg.0
+  IL_00AD: ldfld UISystem::m_BtnSystemBaseList
+  IL_00B2: ldloc.0
+  IL_00B3: callvirt List`1::get_Item
+  IL_00B8: ldfld SystemBtnNode::BtnSystemBase_Tween_Position
+  IL_00BD: ldc.i4.1
+  IL_00BE: callvirt UITweener::Play
+  IL_00C3: ldarg.0
+  IL_00C4: ldfld UISystem::m_SelectLogoList
+  IL_00C9: ldloc.0
+  IL_00CA: callvirt List`1::get_Item
+  IL_00CF: callvirt Control::get_GameObject
+  IL_00D4: ldc.i4.0
+  IL_00D5: callvirt GameObject::SetActive
+  IL_00DA: ldarg.0
+  IL_00DB: ldfld UISystem::Ink_Tween_Alpha
+  IL_00E0: callvirt UITweener::ResetToBeginning
+  IL_00E5: ldarg.0
+  IL_00E6: ldfld UISystem::Ink_Tween_Alpha
+  IL_00EB: ldc.i4.1
+  IL_00EC: callvirt UITweener::Play
+  IL_00F1: ldloc.0
+  IL_00F2: ldc.i4.1
+  IL_00F3: add
+  IL_00F4: stloc.0
+  IL_00F5: ldloc.0
+  IL_00F6: ldarg.0
+  IL_00F7: ldfld UISystem::m_BtnSystemBaseList
+  IL_00FC: callvirt List`1::get_Count
+  IL_0101: blt IL_007A
+  IL_0106: ldsfld Game::layerHideList
+  IL_010B: ldarg.0
+  IL_010C: callvirt List`1::Contains
+  IL_0111: brtrue IL_0121
+  IL_0116: ldsfld Game::layerHideList
+  IL_011B: ldarg.0
+  IL_011C: callvirt List`1::Add
+  IL_0121: ret
+
+
+

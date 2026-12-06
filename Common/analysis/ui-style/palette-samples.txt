@@ -1,0 +1,12 @@
+﻿save-card jade green      #072E1A  point(600,300)   bigmap-couplet.png
+save-screen paper gold    #BBAD68  point(100,600)   bigmap-couplet.png
+save name vermilion       #BF683F  region(420,225)-(560,255) bigmap-couplet.png
+inactive tab lacquer      #735028/#000705 region(1330,35)-(1580,85) bigmap-couplet.png
+develop scroll paper      #CCC9B5  point(960,1000)  shot-01-current.png
+time lantern red          #7F1615/#AE1311 point+region(1845,130)-(1875,200) shot-01-current.png
+talk bubble white         #FFFFFF  point(1300,150)  shot-01-current.png
+faction emblem green      #588F33  point(300,980)   shot-01-current.png
+minigame parchment        #C2A690  point(300,300)   mining-01.png
+brush-stroke button       #B09D94  point(1300,580)  mining-01.png
+talk option bar grey      #BAAEA1  point(1000,960)  final-question.png
+mod highlight green       #00FF00  region(990,750)-(1080,775) final-question.png

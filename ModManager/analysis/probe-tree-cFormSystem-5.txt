@@ -1,0 +1,92 @@
+﻿root: cFormSystem active=True children=1
+- Group
+  - BtnSystemBase
+    - SelectLbl
+  - BtnSystemBase
+    - SelectLbl
+  - BtnSystemBase
+    - SelectLbl
+  - BtnSystemBase
+    - SelectLbl
+  - BtnSystemBase
+    - SelectLbl
+  - BtnSystemBase
+    - SelectLbl
+  - GameSetting
+    - BackGround
+      - MusicSlider
+        - Front
+      - SoundSlider
+        - Front
+      - SSAOLabel
+      - SSAOLabel
+      - SSAOOption
+      - FullscreenOption
+      - SSAOTitle
+      - Close
+      - ToneMappingLabel
+      - vSyncLabel
+      - ToneMappingOption
+      - ShadowQualityLabel
+      - ShadowQualityLabel
+      - ShadowQualityLabel
+      - ShadowQualityOption
+      - ShadowQualityOption
+      - ShadowQualityOption
+      - ShadowRangeLabel
+      - ShadowRangeLabel
+      - ShadowRangeLabel
+      - ShadowQualityOption
+      - ShadowQualityOption
+      - ShadowQualityOption
+      - ShadowLabel
+      - ShadowOption
+      - ShadowRangeTitle
+      - ShadowTitle
+      - ObjectLabel
+      - ObjectLabel
+      - ObjectLabel
+      - ShadowQualityTitle
+      - TextureOption
+      - TextureOption
+      - TextureOption
+      - TextureLabel
+      - TextureLabel
+      - TextureLabel
+      - ObjectOption
+      - ObjectOption
+      - ObjectOption
+      - TextureTitle
+      - FastSelectLabel  [inactive]
+      - FastSelectLabel  [inactive]
+      - FastSelectLabel  [inactive]
+      - FastSelectLabel  [inactive]
+      - FastSelectOption  [inactive]
+      - FastSelectOption  [inactive]
+      - FastSelectOption  [inactive]
+      - FastSelectOption  [inactive]
+      - ResTitle
+      - FastSelectTitle  [inactive]
+      - ObjectTitle
+      - AntiAliasLabel
+      - vSyncOption
+      - ToneMappingTitle
+      - AntiAliasOption
+      - vSyncTitle
+      - AntiAliasTitle
+      - MusicTitle
+      - SoundTitle
+      - ResComboList
+        - Label
+  - InkBase
+  - SelectLogo  [inactive]
+  - SelectLogo
+  - SelectLogo  [inactive]
+  - SelectLogo  [inactive]
+  - SelectLogo  [inactive]
+  - SelectLogo  [inactive]
+  - Texture
+  - ReelBase
+  - ReelTitle
+
+

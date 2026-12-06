@@ -1,0 +1,10 @@
+﻿type Heluo.Wulin.UI.ImageData : Heluo.Wulin.Widget
+-- fields --
+  Int32 m_iIndex
+  Int32 m_iStringID
+-- properties --
+-- methods --
+  Void Start()
+  Void Update()
+
+

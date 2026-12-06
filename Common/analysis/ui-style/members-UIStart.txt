@@ -1,0 +1,135 @@
+﻿type Heluo.Wulin.UI.UIStart : Heluo.Wulin.UILayer
+-- fields --
+  Control m_pBtnStart
+  Control m_pBtnLoad
+  Control m_pBtnClose
+  Control m_GameAchievement
+  Control m_GameRecall
+  Control m_LabelRecallGroup
+  Control m_RecallGroup
+  Control m_BigFog
+  Control m_SmallFog
+  Control m_BtnTeam
+  Control m_NameBackground
+  Control m_BtnNameOK
+  Control m_LblName
+  Control m_LblLastName
+  Control m_InputName
+  Control m_LabelExplain
+  Control m_BtnReturn
+  Control m_CreatePlayerBackground
+  Control m_BtnBreak
+  Control m_PlayerBigImage
+  Control m_BtnPlayerOk
+  Control m_SelectBtnGroup
+  Control m_FogImage
+  Control m_PromptImage
+  Control m_TalkGroup
+  Control m_TalkIcon
+  Control m_ToopTip
+  Control m_LabelTip
+  Control m_TalentTip
+  Control m_LabelTalentTip
+  Control m_LabelTalentName1
+  Control m_LabelTalentName2
+  Control m_LabelTalentName3
+  Control m_MainTexture
+  Control m_DifficultyTitle
+  Control m_CharInput1
+  Control m_CharInput2
+  List`1 m_PlayerImageList
+  List`1 m_SelectBoxList
+  List`1 m_LabelTitleList
+  List`1 m_LabelValueList
+  List`1 m_PropertyImageList
+  List`1 ImportBase_TweenAlpha_List
+  List`1 ImportBase_TweenScale_List
+  List`1 m_TaiChiIconList
+  List`1 m_TalentIconBaseList
+  List`1 m_RecallSelectBoxList
+  List`1 m_LabelRecallList
+  List`1 m_DifficultyList
+  List`1 m_RandomLockList
+  List`1 m_TemplePowerList
+  TweenScale InputName_Tween_Scale
+  Int32[] m_ValueArray
+  Boolean m_bPlayFinish
+  Boolean m_bTalkGroupPlay
+  Boolean[] m_bRecallList
+  Boolean[] m_bTempleLockList
+  AudioSource m_BtnHover
+  AudioSource m_BtnOnClick
+  Boolean m_bClick
+  Int32 m_iRound
+  Int32 m_iBattleArea
+  String[] m_strImageID
+  String[] m_strImageID2
+  Int32 m_iCount
+  Int32 m_iMin
+  Int32 m_iMax
+  Int32 m_iMinHp
+  Int32 m_iMinMp
+  Int32 m_iMaxHp
+  Int32 m_iMaxMp
+  Int32 m_iTalent1ID
+  Int32 m_iTalent2ID
+  Int32 m_iTalent3ID
+  Int32 m_iDifficulty
+  Int32 m_iDifficultyHover
+  Int32 m_iIndex
+  List`1 m_TalentDataNodeList
+  Single m_fFogSpeed
+  Single m_fX
+  Int32 m_iMaxTemplePower
+  Int32 m_iTemplePowerCount
+  Int32 m_iNowTemplePowerCount
+  static Dictionary`2 <>f__switch$map1B
+-- properties --
+-- methods --
+  Void Awake()
+  Void OnDestroy()
+  Void Start()
+  Void Show()
+  Void Hide()
+  Void AssignControl(Transform sender)
+  Void OnGameStartClick(GameObject go)
+  Void GameStart()
+  Void PlayInputName()
+  Void ShowAll()
+  Void BtnReturnOnClick(GameObject go)
+  Void OnBtnNameOKClick(GameObject go)
+  Void ShowCreatePlayerBackground()
+  Void PlayAniFinish()
+  Void PlayerImageOnHover(GameObject go, Boolean bHover)
+  Void BtnBreakOnClick(GameObject go)
+  Void LabelTalentNameOnHover(GameObject go, Boolean bHover)
+  Void PlayerImageOnClick(GameObject go)
+  Void LabelTitleOnHover(GameObject go, Boolean bHover)
+  Void UpdateTemple()
+  Void RandomValue()
+  Boolean CheckBeggerTalnet()
+  Void RandomTalent()
+  Void GetTalentDataNode(TalentGroupNode _TalentGroupNode)
+  Void BtnPlayerOkOnClick(GameObject go)
+  Void PlayFinish()
+  Void OnGameAchievementClick(GameObject go)
+  Void CheckRecallOpen()
+  Void SetRecallOpen(Int32 iIndex)
+  Void GameRecallOnClick(GameObject go)
+  Void LabelRecallOnClick(GameObject go)
+  Void LabelRecallOnHover(GameObject go, Boolean bHover)
+  Void UpdateDifficulty()
+  Void DifficultyOnClick(GameObject go)
+  Void TemplePowerLockOnClick(GameObject go)
+  Void DifficultyOnHover(GameObject go, Boolean bHover)
+  Void TemplePowerOnHover(GameObject go, Boolean bHover)
+  Void FogAniEnd()
+  Void RecallBackgroundPlayEnd()
+  Void BtnTeamOnClick(GameObject go)
+  Void OnGameLoadClick(GameObject go)
+  Void OnGameUotClick(GameObject go)
+  Void Update()
+  Void StartEndTest()
+  Void StartBattleTest()
+
+

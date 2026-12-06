@@ -1,0 +1,15 @@
+﻿type Heluo.Wulin.MapTalkNode : System.Object
+-- fields --
+  Int32 m_iOrder
+  Int32 m_iNpcID
+  Int32 m_iImageDirection
+  String m_strNpcVoice
+  String m_strActionID
+  String m_strManager
+  Int32 m_iInFields
+  List`1 m_MapTalkButtonNodeList
+  String m_strNextQuestID
+  Single m_fDestroyTime
+  Int32 m_iGiftID
+-- properties --
+-- methods --

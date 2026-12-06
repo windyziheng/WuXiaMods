@@ -1,0 +1,7 @@
+﻿==== Heluo.Wulin.UI.UITalk.SetSelectTalk (String strIndex) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldarg.1
+  IL_0002: call UITalk::SetTalkMsg
+  IL_0007: ret
+

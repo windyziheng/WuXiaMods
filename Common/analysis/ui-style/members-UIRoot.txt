@@ -1,0 +1,30 @@
+﻿type UIRoot : UnityEngine.MonoBehaviour
+-- fields --
+  static List`1 list
+  Scaling scalingStyle
+  Int32 manualWidth
+  Int32 manualHeight
+  Int32 minimumHeight
+  Int32 maximumHeight
+  Boolean fitWidth
+  Boolean fitHeight
+  Boolean adjustByDPI
+  Boolean shrinkPortraitUI
+  Transform mTrans
+-- properties --
+  Constraint constraint
+  Scaling activeScaling
+  Int32 activeHeight
+  Single pixelSizeAdjustment
+-- methods --
+  Single GetPixelSizeAdjustment(GameObject go)
+  Single GetPixelSizeAdjustment(Int32 height)
+  Void Awake()
+  Void OnEnable()
+  Void OnDisable()
+  Void Start()
+  Void Update()
+  Void Broadcast(String funcName)
+  Void Broadcast(String funcName, Object param)
+
+

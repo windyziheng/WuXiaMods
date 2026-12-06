@@ -1,0 +1,32 @@
+// TestPayloads.cs - verification harness: reflection-only check that each mod
+// payload exposes <ns>.Bootstrap.Run (what Shim looks up) and carries the common
+// WuxiaMod scaffolding compiled in. No game/Mono needed.
+using System;
+using System.Reflection;
+
+static class TestPayloads
+{
+    static int Main(string[] args)
+    {
+        int bad = 0;
+        for (int i = 0; i + 1 < args.Length; i += 2)
+        {
+            string dll = args[i], ns = args[i + 1];
+            Assembly a = Assembly.ReflectionOnlyLoadFrom(dll);
+            Type boot = a.GetType(ns + ".Bootstrap", false);
+            MethodInfo run = boot != null ? boot.GetMethod("Run", Type.EmptyTypes) : null;
+            Type entry = a.GetType("WuxiaMod.ModEntry", false);
+            Type repl = a.GetType("WuxiaMod.ReplCore", false);
+            Type util = a.GetType("WuxiaMod.Util", false);
+            Type errors = a.GetType("WuxiaMod.Errors", false);
+            Type health = a.GetType("WuxiaMod.Health", false);
+            bool ok = run != null && entry != null && repl != null && util != null && errors != null && health != null;
+            Console.WriteLine((ok ? "OK  " : "FAIL") + "  " + dll);
+            Console.WriteLine("      " + ns + ".Bootstrap.Run=" + (run != null) +
+                              "  ModEntry=" + (entry != null) + "  ReplCore=" + (repl != null) + "  Util=" + (util != null) +
+                              "  Errors=" + (errors != null) + "  Health=" + (health != null));
+            if (!ok) bad++;
+        }
+        return bad;
+    }
+}

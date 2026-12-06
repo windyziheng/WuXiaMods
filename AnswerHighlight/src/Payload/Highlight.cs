@@ -1,0 +1,118 @@
+// Highlight.cs - paints the correct answer option(s) green in the Q&A UI.
+//
+// Reverse-engineered facts (see analysis/il-UIQuestion.txt):
+//   * UIQuestion.m_BtnAnswerList : List<AnswerBtnNode>
+//   * AnswerBtnNode.m_iAnswerType == 1  => CORRECT (BtnAnswerOnClick / ShowAnswer)
+//   * AnswerBtnNode.m_BtnAnswer : Control (NGUI), .Text carries a "[RRGGBB]" code
+//   * The game itself recolors via static TextParser.ChangeColor(text,"[RRGGBB]")
+//     (hover = "[A50000]", normal = "[000000]"). We reuse that exact primitive.
+//   * SetQuestionData SHUFFLES options randomly and copies m_iAnswerType from the
+//     chosen QuestionBtnNode, so reading the runtime flag is always correct -
+//     including the dynamic music quiz (忘忧谷 仙音) and movie-event questions.
+//
+// Because BtnAnswerOnHover resets colors on mouse events, we re-assert green every
+// frame (only writing when the leading code is not already green, to avoid churn).
+using System;
+using System.Collections;
+using System.Reflection;
+using UnityEngine;
+using WuxiaMod;
+
+namespace AnswerHighlight
+{
+    public static class Highlight
+    {
+        static Type tUIQuestion, tAnswerBtnNode, tControl, tTextParser;
+        static FieldInfo fBtnAnswerList, fAnswerType, fBtnAnswer, fGroup;
+        static MethodInfo mChangeColor;
+        static PropertyInfo pText;
+        static bool inited, initFailed;
+
+        public static int Applied;          // count of green re-assertions (status)
+        public static string LastState = "idle";
+
+        static string GreenCode { get { return "[" + Config.ColorHex + "]"; } }
+
+        public static void Tick()
+        {
+            if (!Config.Enabled || !Config.Question) { LastState = "disabled"; return; }
+            try { Apply(); }
+            catch (Exception e)
+            {
+                if (Config.Verbose) Log.Line("highlight " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        static void EnsureInit()
+        {
+            if (inited || initFailed) return;
+            tUIQuestion = Util.Find("Heluo.Wulin.UI.UIQuestion");
+            tAnswerBtnNode = Util.Find("Heluo.Wulin.UI.AnswerBtnNode");
+            tControl = Util.Find("Heluo.Wulin.Control");
+            tTextParser = Util.Find("TextParser");
+            if (tUIQuestion == null || tAnswerBtnNode == null || tControl == null || tTextParser == null)
+            { initFailed = true; Log.Line("highlight init: type missing"); return; }
+
+            fBtnAnswerList = Util.FindField(tUIQuestion, "m_BtnAnswerList");
+            fGroup = Util.FindField(tUIQuestion, "m_Group");
+            fAnswerType = Util.FindField(tAnswerBtnNode, "m_iAnswerType");
+            fBtnAnswer = Util.FindField(tAnswerBtnNode, "m_BtnAnswer");
+            mChangeColor = Util.MethodByArity(tTextParser, "ChangeColor", 2);
+            pText = tControl.GetProperty("Text", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+
+            if (fBtnAnswerList == null || fAnswerType == null || fBtnAnswer == null || mChangeColor == null || pText == null)
+            { initFailed = true; Log.Line("highlight init: member missing"); return; }
+            inited = true;
+            Log.Line("highlight init ok (green=" + GreenCode + ")");
+        }
+
+        static void Apply()
+        {
+            EnsureInit();
+            if (!inited) return;
+
+            object layer = Util.GetLayer(tUIQuestion);
+            if (layer == null) { LastState = "no UIQuestion"; return; }
+
+            // only when the question panel root is showing
+            if (fGroup != null)
+            {
+                GameObject ggo = Util.ControlGo(fGroup.GetValue(layer));
+                if (ggo == null || !ggo.activeInHierarchy) { LastState = "panel hidden"; return; }
+            }
+
+            IList btns = fBtnAnswerList.GetValue(layer) as IList;
+            if (btns == null || btns.Count == 0) { LastState = "no buttons"; return; }
+
+            string green = GreenCode;
+            int correct = 0, painted = 0;
+            foreach (object abn in btns)
+            {
+                if (abn == null) continue;
+                object btn = fBtnAnswer.GetValue(abn);
+                if (btn == null) continue;
+                GameObject bgo = Util.ControlGo(btn);
+                if (bgo == null || !bgo.activeInHierarchy) continue;   // option not shown
+
+                int type = 0;
+                try { type = (int)fAnswerType.GetValue(abn); } catch { }
+                if (type != 1) continue;
+                correct++;
+
+                string text = pText.GetValue(btn, null) as string;
+                if (string.IsNullOrEmpty(text)) continue;
+                if (text.StartsWith(green, StringComparison.Ordinal)) continue; // already green
+
+                string nt = mChangeColor.Invoke(null, new object[] { text, green }) as string;
+                if (nt != null) { pText.SetValue(btn, nt, null); painted++; Applied++; }
+            }
+            LastState = "correct=" + correct + " painted=" + painted;
+        }
+
+        public static string Status()
+        {
+            return "question enabled=" + (Config.Enabled && Config.Question) + " color=" + GreenCode +
+                   " state=" + LastState + " appliedTotal=" + Applied;
+        }
+    }
+}

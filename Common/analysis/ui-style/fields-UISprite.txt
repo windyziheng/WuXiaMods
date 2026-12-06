@@ -1,0 +1,77 @@
+﻿instance: UISprite
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIRect.leftAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.rightAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.bottomAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.topAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.updateAnchors (AnchorUpdate) = OnUpdate
+  UIRect.mGo (GameObject) = GameObject(Sprite)
+  UIRect.mTrans (Transform) = Transform(Sprite)
+  UIRect.mChildren (BetterList`1) = BetterList`1[UIRect]
+  UIRect.mChanged (Boolean) = False
+  UIRect.mStarted (Boolean) = True
+  UIRect.mParentFound (Boolean) = True
+  UIRect.mUpdateAnchors (Boolean) = False
+  UIRect.mUpdateFrame (Int32) = 24650
+  UIRect.mAnchorsCached (Boolean) = True
+  UIRect.finalAlpha (Single) = 1
+  UIRect.mRoot (UIRoot) = null
+  UIRect.mParent (UIRect) = UITexture(ScenesBackgroundTexture)
+  UIRect.mRootSet (Boolean) = False
+  UIRect.mCam (Camera) = Camera(Camera)
+  UIRect.mSides (Vector3[]) = Vector3[][4] {(0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)}
+  UIWidget.mColor (Color) = RGBA(1.000, 1.000, 1.000, 1.000)
+  UIWidget.mPivot (Pivot) = Center
+  UIWidget.mWidth (Int32) = 117
+  UIWidget.mHeight (Int32) = 206
+  UIWidget.mDepth (Int32) = 11
+  UIWidget.onChange (OnDimensionsChanged) = null
+  UIWidget.onPostFill (OnPostFillCallback) = null
+  UIWidget.mOnRender (OnRenderCallback) = null
+  UIWidget.autoResizeBoxCollider (Boolean) = False
+  UIWidget.hideIfOffScreen (Boolean) = False
+  UIWidget.keepAspectRatio (AspectRatioSource) = Free
+  UIWidget.aspectRatio (Single) = 0.5679612
+  UIWidget.hitCheck (HitCheck) = null
+  UIWidget.panel (UIPanel) = UIPanel(UI Root)
+  UIWidget.geometry (UIGeometry) = UIGeometry
+  UIWidget.fillGeometry (Boolean) = True
+  UIWidget.mPlayMode (Boolean) = True
+  UIWidget.mDrawRegion (Vector4) = (0.0, 0.0, 1.0, 1.0)
+  UIWidget.mLocalToPanel (Matrix4x4) = 1.00000	0.00000	0.00000	-943.99990
+0.00000	1.00000	0.00000	-449.03320
+0.00000	0.00000	1.00000	0.00000
+0.00000	0.00000	0.00000	1.00000
+
+  UIWidget.mIsVisibleByAlpha (Boolean) = True
+  UIWidget.mIsVisibleByPanel (Boolean) = True
+  UIWidget.mIsInFront (Boolean) = True
+  UIWidget.mLastAlpha (Single) = 1
+  UIWidget.mMoved (Boolean) = False
+  UIWidget.drawCall (UIDrawCall) = UIDrawCall(New Game Object)
+  UIWidget.mCorners (Vector3[]) = Vector3[][4] {(0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)}
+  UIWidget.mAlphaFrameID (Int32) = 24650
+  UIWidget.mMatrixFrame (Int32) = 1530
+  UIWidget.mOldV0 (Vector3) = (-1002.5, -552.1, 0.0)
+  UIWidget.mOldV1 (Vector3) = (-885.5, -345.9, 0.0)
+  UIBasicSprite.mType (Type) = Simple
+  UIBasicSprite.mFillDirection (FillDirection) = Radial360
+  UIBasicSprite.mFillAmount (Single) = 1
+  UIBasicSprite.mInvert (Boolean) = False
+  UIBasicSprite.mFlip (Flip) = Nothing
+  UIBasicSprite.mInnerUV (Rect) = (x:0.27, y:0.43, width:0.06, height:0.20)
+  UIBasicSprite.mOuterUV (Rect) = (x:0.27, y:0.43, width:0.06, height:0.20)
+  UIBasicSprite.centerType (AdvancedType) = Sliced
+  UIBasicSprite.leftType (AdvancedType) = Sliced
+  UIBasicSprite.rightType (AdvancedType) = Sliced
+  UIBasicSprite.bottomType (AdvancedType) = Sliced
+  UIBasicSprite.topType (AdvancedType) = Sliced
+  UIBasicSprite.mTempPos (Vector2[]) = Vector2[][4] {(-445.0, -137.0), (-194.0, -137.0), (272.0, 137.0), (445.0, 137.0)}
+  UIBasicSprite.mTempUVs (Vector2[]) = Vector2[][4] {(0.0, 0.6), (0.1, 0.6), (0.1, 0.9), (0.2, 0.9)}
+  UISprite.mAtlas (UIAtlas) = UIAtlas(DevelopBase)
+  UISprite.mSpriteName (String) = "home_page002_02"
+  UISprite.mFillCenter (Boolean) = True
+  UISprite.mSprite (UISpriteData) = UISpriteData
+  UISprite.mSpriteSet (Boolean) = True
+
+

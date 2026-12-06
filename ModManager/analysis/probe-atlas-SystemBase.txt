@@ -1,0 +1,10 @@
+﻿atlas SystemBase  sprites=7
+  set-bg  rect=0,357,586,667
+  set-paper  rect=377,123,376,74
+  set-paperend  rect=460,198,376,158
+  set-paperfirst  rect=0,137,376,81
+  set-paperOn  rect=0,62,374,74
+  set-shadow  rect=377,210,8,8
+  set-wall  rect=0,219,459,137
+
+

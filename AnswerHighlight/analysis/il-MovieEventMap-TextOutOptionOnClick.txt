@@ -1,0 +1,106 @@
+﻿==== MovieEventMap.TextOutOptionOnClick (GameObject go) : Void
+  locals: 3
+  IL_0000: call Game::get_UI
+  IL_0005: callvirt UIManager::Get
+  IL_000A: ldfld UITalk::m_bMovie
+  IL_000F: brtrue IL_0029
+  IL_0014: ldstr "Not Movie Talk"
+  IL_0019: call Debug::LogWarning
+  IL_001E: ldc.r4 1
+  IL_0023: call Time::set_timeScale
+  IL_0028: ret
+  IL_0029: ldc.r4 1
+  IL_002E: call Time::set_timeScale
+  IL_0033: call Game::get_UI
+  IL_0038: callvirt UIManager::Get
+  IL_003D: callvirt UITalk::ResetMovieTalk
+  IL_0042: ldarg.1
+  IL_0043: callvirt GameObject::GetComponent
+  IL_0048: ldfld SelectBtn::m_iIndex
+  IL_004D: stloc.0
+  IL_004E: ldloc.0
+  IL_004F: stloc.2
+  IL_0050: ldloc.2
+  IL_0051: switch (IL_006B, IL_00A5, IL_00DF, IL_0119)
+  IL_0066: br IL_0153
+  IL_006B: ldarg.0
+  IL_006C: ldfld MovieEventMap::talkOptionMen
+  IL_0071: ldfld MovieEventNode::iOption1
+  IL_0076: ldc.i4.0
+  IL_0077: blt IL_00A0
+  IL_007C: ldarg.0
+  IL_007D: ldarg.0
+  IL_007E: ldfld MovieEventMap::talkOptionMen
+  IL_0083: ldfld MovieEventNode::iOption1
+  IL_0088: ldarg.0
+  IL_0089: ldfld MovieEventMap::talkOptionMen
+  IL_008E: ldfld MovieEventNode::GroupID
+  IL_0093: call MovieEventMap::FindMovieEventNodeByID
+  IL_0098: stloc.1
+  IL_0099: ldarg.0
+  IL_009A: ldloc.1
+  IL_009B: call MovieEventMap::PlayMovieNode
+  IL_00A0: br IL_0153
+  IL_00A5: ldarg.0
+  IL_00A6: ldfld MovieEventMap::talkOptionMen
+  IL_00AB: ldfld MovieEventNode::iOption2
+  IL_00B0: ldc.i4.0
+  IL_00B1: blt IL_00DA
+  IL_00B6: ldarg.0
+  IL_00B7: ldarg.0
+  IL_00B8: ldfld MovieEventMap::talkOptionMen
+  IL_00BD: ldfld MovieEventNode::iOption2
+  IL_00C2: ldarg.0
+  IL_00C3: ldfld MovieEventMap::talkOptionMen
+  IL_00C8: ldfld MovieEventNode::GroupID
+  IL_00CD: call MovieEventMap::FindMovieEventNodeByID
+  IL_00D2: stloc.1
+  IL_00D3: ldarg.0
+  IL_00D4: ldloc.1
+  IL_00D5: call MovieEventMap::PlayMovieNode
+  IL_00DA: br IL_0153
+  IL_00DF: ldarg.0
+  IL_00E0: ldfld MovieEventMap::talkOptionMen
+  IL_00E5: ldfld MovieEventNode::iOption3
+  IL_00EA: ldc.i4.0
+  IL_00EB: blt IL_0114
+  IL_00F0: ldarg.0
+  IL_00F1: ldarg.0
+  IL_00F2: ldfld MovieEventMap::talkOptionMen
+  IL_00F7: ldfld MovieEventNode::iOption3
+  IL_00FC: ldarg.0
+  IL_00FD: ldfld MovieEventMap::talkOptionMen
+  IL_0102: ldfld MovieEventNode::GroupID
+  IL_0107: call MovieEventMap::FindMovieEventNodeByID
+  IL_010C: stloc.1
+  IL_010D: ldarg.0
+  IL_010E: ldloc.1
+  IL_010F: call MovieEventMap::PlayMovieNode
+  IL_0114: br IL_0153
+  IL_0119: ldarg.0
+  IL_011A: ldfld MovieEventMap::talkOptionMen
+  IL_011F: ldfld MovieEventNode::iOption4
+  IL_0124: ldc.i4.0
+  IL_0125: blt IL_014E
+  IL_012A: ldarg.0
+  IL_012B: ldarg.0
+  IL_012C: ldfld MovieEventMap::talkOptionMen
+  IL_0131: ldfld MovieEventNode::iOption4
+  IL_0136: ldarg.0
+  IL_0137: ldfld MovieEventMap::talkOptionMen
+  IL_013C: ldfld MovieEventNode::GroupID
+  IL_0141: call MovieEventMap::FindMovieEventNodeByID
+  IL_0146: stloc.1
+  IL_0147: ldarg.0
+  IL_0148: ldloc.1
+  IL_0149: call MovieEventMap::PlayMovieNode
+  IL_014E: br IL_0153
+  IL_0153: call Game::get_UI
+  IL_0158: callvirt UIManager::Get
+  IL_015D: ldc.i4.0
+  IL_015E: stfld UITalk::m_bSelect
+  IL_0163: ldarg.0
+  IL_0164: ldnull
+  IL_0165: stfld MovieEventMap::talkOptionMen
+  IL_016A: ret
+

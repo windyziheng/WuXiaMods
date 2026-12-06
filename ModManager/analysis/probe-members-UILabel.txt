@@ -1,0 +1,118 @@
+﻿type UILabel : UIWidget
+-- fields --
+  Crispness keepCrispWhenShrunk
+  Font mTrueTypeFont
+  UIFont mFont
+  String mText
+  Int32 mFontSize
+  FontStyle mFontStyle
+  Alignment mAlignment
+  Boolean mEncoding
+  Int32 mMaxLineCount
+  Effect mEffectStyle
+  Color mEffectColor
+  SymbolStyle mSymbols
+  Vector2 mEffectDistance
+  Overflow mOverflow
+  Material mMaterial
+  Boolean mApplyGradient
+  Color mGradientTop
+  Color mGradientBottom
+  Int32 mSpacingX
+  Int32 mSpacingY
+  Boolean mShrinkToFit
+  Int32 mMaxLineWidth
+  Int32 mMaxLineHeight
+  Single mLineWidth
+  Boolean mMultiline
+  Font mActiveTTF
+  Single mDensity
+  Boolean mShouldBeProcessed
+  String mProcessedText
+  Boolean mPremultiply
+  Vector2 mCalculatedSize
+  Single mScale
+  Int32 mPrintedSize
+  Int32 mLastWidth
+  Int32 mLastHeight
+  static BetterList`1 mList
+  static Dictionary`2 mFontUsage
+  static BetterList`1 mTempVerts
+  static BetterList`1 mTempIndices
+-- properties --
+  Boolean shouldBeProcessed
+  Boolean isAnchoredHorizontally
+  Boolean isAnchoredVertically
+  Material material
+  UIFont font
+  UIFont bitmapFont
+  Font trueTypeFont
+  Object ambigiousFont
+  String text
+  Int32 defaultFontSize
+  Int32 fontSize
+  FontStyle fontStyle
+  Alignment alignment
+  Boolean applyGradient
+  Color gradientTop
+  Color gradientBottom
+  Int32 spacingX
+  Int32 spacingY
+  Boolean keepCrisp
+  Boolean supportEncoding
+  SymbolStyle symbolStyle
+  Overflow overflowMethod
+  Int32 lineWidth
+  Int32 lineHeight
+  Boolean multiLine
+  Vector3[] localCorners
+  Vector3[] worldCorners
+  Vector4 drawingDimensions
+  Int32 maxLineCount
+  Effect effectStyle
+  Color effectColor
+  Vector2 effectDistance
+  Boolean shrinkToFit
+  String processedText
+  Vector2 printedSize
+  Vector2 localSize
+  Boolean isValid
+-- methods --
+  Void OnInit()
+  Void OnDisable()
+  Void SetActiveFont(Font fnt)
+  Void OnFontTextureChanged()
+  Vector3[] GetSides(Transform relativeTo)
+  Void UpgradeFrom265()
+  Void OnAnchor()
+  Void ProcessAndRequest()
+  Void OnStart()
+  Void MarkAsChanged()
+  Void ProcessText()
+  Void ProcessText(Boolean legacyMode, Boolean full)
+  Void MakePixelPerfect()
+  Void AssumeNaturalSize()
+  Int32 GetCharacterIndex(Vector3 worldPos)
+  Int32 GetCharacterIndex(Vector2 localPos)
+  Int32 GetCharacterIndexAtPosition(Vector3 worldPos, Boolean precise)
+  Int32 GetCharacterIndexAtPosition(Vector2 localPos, Boolean precise)
+  String GetWordAtPosition(Vector3 worldPos)
+  String GetWordAtPosition(Vector2 localPos)
+  String GetWordAtCharacterIndex(Int32 characterIndex)
+  String GetUrlAtPosition(Vector3 worldPos)
+  String GetUrlAtPosition(Vector2 localPos)
+  String GetUrlAtCharacterIndex(Int32 characterIndex)
+  Int32 GetCharacterIndex(Int32 currentIndex, KeyCode key)
+  Void PrintOverlay(Int32 start, Int32 end, UIGeometry caret, UIGeometry highlight, Color caretColor, Color highlightColor)
+  Void OnFill(BetterList`1 verts, BetterList`1 uvs, BetterList`1 cols)
+  Vector2 ApplyOffset(BetterList`1 verts, Int32 start)
+  Void ApplyShadow(BetterList`1 verts, BetterList`1 uvs, BetterList`1 cols, Int32 start, Int32 end, Single x, Single y)
+  Int32 CalculateOffsetToFit(String text)
+  Void SetCurrentProgress()
+  Void SetCurrentPercent()
+  Void SetCurrentSelection()
+  Boolean Wrap(String text, String& final)
+  Boolean Wrap(String text, String& final, Int32 height)
+  Void UpdateNGUIText()
+
+

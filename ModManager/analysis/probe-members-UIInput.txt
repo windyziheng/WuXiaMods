@@ -1,0 +1,82 @@
+﻿type UIInput : UnityEngine.MonoBehaviour
+-- fields --
+  static UIInput current
+  static UIInput selection
+  UILabel label
+  InputType inputType
+  OnReturnKey onReturnKey
+  KeyboardType keyboardType
+  Boolean hideInput
+  Boolean selectAllTextOnFocus
+  Validation validation
+  Int32 characterLimit
+  String savedAs
+  GameObject selectOnTab
+  Color activeTextColor
+  Color caretColor
+  Color selectionColor
+  List`1 onSubmit
+  List`1 onChange
+  OnValidate onValidate
+  String mValue
+  String mDefaultText
+  Color mDefaultColor
+  Single mPosition
+  Boolean mDoInit
+  Pivot mPivot
+  Boolean mLoadSavedValue
+  static Int32 mDrawStart
+  static String mLastIME
+  Int32 mSelectionStart
+  Int32 mSelectionEnd
+  UITexture mHighlight
+  UITexture mCaret
+  Texture2D mBlankTex
+  Single mNextBlink
+  Single mLastAlpha
+  String mCached
+  Int32 mSelectMe
+  UIInputOnGUI mOnGUI
+-- properties --
+  String defaultText
+  Boolean inputShouldBeHidden
+  String text
+  String value
+  Boolean selected
+  Boolean isSelected
+  Int32 cursorPosition
+  Int32 selectionStart
+  Int32 selectionEnd
+  UITexture caret
+-- methods --
+  String Validate(String val)
+  Void Start()
+  Void Init()
+  Void SaveToPlayerPrefs(String val)
+  Void OnSelect(Boolean isSelected)
+  Void OnSelectEvent()
+  Void OnDeselectEvent()
+  Void Update()
+  Void DoBackspace()
+  Boolean ProcessEvent(Event ev)
+  Void Insert(String text)
+  String GetLeftText()
+  String GetRightText()
+  String GetSelection()
+  Int32 GetCharUnderMouse()
+  Void OnPress(Boolean isPressed)
+  Void OnDrag(Vector2 delta)
+  Void OnDisable()
+  Void Cleanup()
+  Void Submit()
+  Void UpdateLabel()
+  Void SetPivotToLeft()
+  Void SetPivotToRight()
+  Void RestoreLabelPivot()
+  Char Validate(String text, Int32 pos, Char ch)
+  Void ExecuteOnChange()
+  Void RemoveFocus()
+  Void SaveValue()
+  Void LoadValue()
+
+

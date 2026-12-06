@@ -1,0 +1,24 @@
+﻿type UITexture : UIBasicSprite
+-- fields --
+  Rect mRect
+  Texture mTexture
+  Material mMat
+  Shader mShader
+  Vector4 mBorder
+  Boolean mFixedAspect
+  Int32 mPMA
+-- properties --
+  Texture mainTexture
+  Material material
+  Shader shader
+  Boolean premultipliedAlpha
+  Vector4 border
+  Rect uvRect
+  Vector4 drawingDimensions
+  Boolean fixedAspect
+-- methods --
+  Void MakePixelPerfect()
+  Void OnUpdate()
+  Void OnFill(BetterList`1 verts, BetterList`1 uvs, BetterList`1 cols)
+
+

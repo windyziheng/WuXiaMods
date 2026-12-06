@@ -1,0 +1,6 @@
+﻿type Heluo.Wulin.UI.AnswerBtnNode : System.Object
+-- fields --
+  Control m_BtnAnswer
+  Int32 m_iAnswerType
+-- properties --
+-- methods --

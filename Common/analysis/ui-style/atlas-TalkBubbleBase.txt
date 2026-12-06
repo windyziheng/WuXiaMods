@@ -1,0 +1,6 @@
+﻿atlas TalkBubbleBase  sprites=3
+  TalkBubble_01  rect=0,139,70,56
+  TalkBubble_02  rect=0,200,70,56
+  TalkBubble_03  rect=0,78,70,56
+
+

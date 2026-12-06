@@ -1,0 +1,124 @@
+# WuXiaMods
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+《侠客风云传》（*Tale of Wuxia*）模块化 Mod 套件：**共用注入链 + 游戏内管理器 + 独立功能 Mod + 逆向实证支撑的公共工具与文档**。
+
+A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection chain, an in-game mod manager, independent gameplay mods, and a common reflection/IL/diagnostics toolchain backed by cited reverse-engineering evidence.
+
+> 粉丝自制学习/研究项目，与游戏官方无关。**仓库不分发任何游戏资产**（见[版权与声明](#版权与声明)）。
+
+---
+
+## 特性
+
+- **一条共用注入链**：`Mod.dll → Shim.dll → ModHook.dll(游戏原始 hook) → Mono 嵌入 API`，按清单把各 Mod 负载加载进游戏 Mono 域；入口分支、日志、REPL、反射/IL、诊断全部公共化。
+- **Mod 相互独立**：独立程序集 / 配置 / 日志 / 开关；关掉或删除任意一个不影响其余。
+- **游戏内管理器**（`ModManager`）：设置菜单第 4 块木牌（系统设定之下）或 **F9** 进入；启停 / 加载顺序 / 优先级 / 配置热重载 / 日志查看 / 自检。
+- **小游戏自动化**（`AutoMiniGame`）：挖矿 / 采药 / 打猎 / 钓鱼 / 宝箱 / 打铁炼丹 / 厨艺 / 花卉八类自动游玩。
+- **答案高亮**（`AnswerHighlight`）：文考与对话（含仙音乐曲问答）正确答案绿色高亮，悬停重着色对抗。
+- **公共取证工具链**：REPL（反射 / IL 反汇编 / 场景 / UI 树 / 纹理导出）、日志分析、异常环缓冲、健康自检、安装校验。
+- **UI 风格分析文档**：三档立绘 / 材质隐喻 / 调色板 / 资源覆盖机制，全部结论带引用证据，服务后续 UI 调整类 Mod。
+
+## Mod 一览
+
+| 目录 | 说明 | 文档 |
+|---|---|---|
+| [`Common/`](Common/README.md) | 公共层：入口链源码与构建、Runner/REPL/反射/IL 脚手架、诊断与安装工具、通用文档 | [架构](Common/docs/architecture.md) · [排障](Common/docs/troubleshooting.md) · [REPL](Common/docs/repl.md) · [UI 风格](Common/docs/ui-style.md) |
+| [`ModManager/`](ModManager/README.md) | 内嵌 Mod 管理器（F9），门控其余 Mod 的启停与优先级 | [设计](ModManager/docs/design.md) |
+| [`AutoMiniGame/`](AutoMiniGame/README.md) | 八类小游戏自动化 | [小游戏机制](AutoMiniGame/docs/minigames.md) |
+| [`AnswerHighlight/`](AnswerHighlight/README.md) | 问答正确答案高亮 | [README](AnswerHighlight/README.md) |
+
+## 目录结构
+
+```
+Mods/
+├─ Common/               # 公共层
+│  ├─ src/               #   公共托管源码（Mod/Log/Config/Runner/ReplCore/Util/IlDump/…）
+│  ├─ builder/           #   入口链源码（Mod.il / Shim.cs / 测试宿主）
+│  ├─ tools/             #   PowerShell 工具 + GameTools 源码
+│  ├─ docs/              #   架构 / 排障 / REPL / UI 风格分析
+│  └─ analysis/          #   取证证据（文本与 IL 入库；像素证据仅本地）
+├─ ModManager/           # 管理器 Mod（src / docs / assets）
+├─ AutoMiniGame/         # 自动化 Mod（src / docs / legacy 历史探针源码）
+├─ AnswerHighlight/      # 高亮 Mod（src / docs）
+├─ mods.txt              # Mod 清单：目录|负载|命名空间，行序 = 加载顺序
+├─ LICENSE / .gitignore
+└─ README.md
+```
+
+## 环境要求
+
+- Windows 10/11 + Steam 版《侠客风云传》**v1.0.3.1**（Unity 4.6.9f1）。
+- PowerShell 5.1+（运行构建/工具脚本）。
+- 构建需 .NET Framework 3.5 的 `csc.exe` 与 `ilasm.exe`（Windows 自带 / SDK）。
+- 游戏目录需存在**原始 hook DLL**：安装脚本会将其原样保留为 `ModHook.dll` 并链式加载（哈希校验见[架构文档](Common/docs/architecture.md)）。该二进制属游戏侧文件，**本仓库不携带**。
+
+## 快速开始
+
+```powershell
+# 1) 构建各 Mod 负载
+pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod ModManager
+pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AutoMiniGame
+pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AnswerHighlight
+
+# 2) 构建并安装共用入口（已安装且未改动时可跳过）
+pwsh -NoProfile -File Mods\Common\build-entry.ps1
+
+# 3) 经 Steam 重启游戏（不要直接杀进程/拉起 exe，Steamworks 上下文会失效）
+
+# 4) 验证
+pwsh -NoProfile -File Mods\Common\build-entry.ps1 -Verify
+pwsh -NoProfile -File Mods\ModManager\tools\Send-Cmd.ps1 "mgr selftest"
+pwsh -NoProfile -File Mods\Common\tools\Test-ModHealth.ps1
+```
+
+游戏内按 **F9** 打开管理器即可启停各 Mod、调顺序、热重载配置。
+
+## 运行时文件与仓库边界
+
+**入库**：源码、构建脚本、工具、文档、文本/IL 证据、`mods.txt` 清单、`config.schema.txt` 配置模板、管理器自制小资产（`ModManager/assets/`）。
+
+**不入库**（见 [.gitignore](.gitignore)，本地保留或可再生）：
+
+| 类别 | 例子 | 原因 |
+|---|---|---|
+| 运行时状态/日志 | `logs/`、`shots/`、`cmd.txt`、`mode.txt`、`manager.txt`、`config.txt` | 运行期再生；`config.txt` 为用户本地配置 |
+| 构建产物 | `payload/*.dll`、`Common/build/`、`*.exe` | 构建脚本可再生 |
+| 游戏原二进制 | `Common/backup/`、`ModHook.dll` | 游戏侧文件，不重新分发 |
+| 游戏衍生内容 | 截图、解包纹理/立绘 PNG、对话/题库数据 dump | 版权归原作；仅本地留证 |
+| 机器本地产物 | `Common/acl-recovery/` | 与本机 ACL 绑定 |
+
+文档中引用的截图/像素证据为**本地-only**；文本证据与 IL 笔记在库内，复现命令见各文档（如 [UI 风格 §9](Common/docs/ui-style.md)）。题库扫描可用 `AnswerHighlight` 的 `scanqa` 命令再生。
+
+## 公共工具
+
+| 工具 | 用途 |
+|---|---|
+| `Common/tools/Send-Cmd.ps1` | 向运行中 Mod 的 REPL 发命令（`cmd.txt` 通道） |
+| `Common/tools/Get-ModLog.ps1` | 聚合/过滤各 Mod 日志、原生状态、游戏 output_log |
+| `Common/tools/Test-ModHealth.ps1` | 静态检查 + 活体 health/selftest 回归（exit 0/1/2） |
+| `Common/tools/Install-ModDll.ps1` | 入口安装/卸载，原始 hook 哈希校验 |
+| `Common/tools/Get-PEInfo.ps1` / `Dump-Assembly.ps1` / `Get-GameModules.ps1` | PE/托管装配/模块勘察 |
+| `Common/tools/gametools/` | 窗口焦点/截图辅助（合成点击受前台抢占限制，优先 REPL） |
+
+REPL 公共命令：`help / scene / types / members / ui / fields / dump / get / set / call / search / objects / openui / shot / tree / il / ilfile / ilall / health / errors / selftest / reload / gate / textures / savetex / fonts / atlas / log`，详见 [REPL 文档](Common/docs/repl.md)。
+
+## 开发与验证
+
+- 改公共源码后：`build-payload.ps1` 重编**每个**负载（公共源码按程序集编入，保持 Mod 独立），经 Steam 重启生效。
+- 回归三件套：`Test-ModHealth.ps1` → REPL `selftest` → `Get-ModLog.ps1 -ErrorsOnly`。
+- 安装/卸载保持可逆：入口安装前校验原始 hook 哈希；卸载恢复原文件。
+- 提交/推送仅由维护者明确发起；运行时产物与游戏衍生内容不得入库。
+- 语言约定：commit message 与代码/文档内部注释尽量使用**简体中文**（专有名词、命令、标识符保留原文）；存量英文注释随改动逐步迁移。
+
+## 版权与声明
+
+- 本项目为粉丝自制学习/研究项目，**与河洛工作室及游戏发行方无关联**，未获官方背书。
+- 《侠客风云传》游戏本体、美术、纹理、立绘、截图、对话与题库文本的版权归原权利人所有；**本仓库不包含上述任何内容**，亦不携带游戏侧二进制（`ModHook.dll` 等）。
+- 仓库内逆向笔记（IL/字段 dump）仅用于互操作与学习研究，请勿用于侵权用途。
+- 自研代码与文档以 [MIT](LICENSE) 许可发布；该许可**不覆盖**任何游戏内容。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 WuXiaMods contributors

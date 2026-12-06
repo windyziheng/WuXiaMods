@@ -1,0 +1,113 @@
+﻿type UIPanel : UIRect
+-- fields --
+  static List`1 list
+  OnGeometryUpdated onGeometryUpdated
+  Boolean showInPanelTool
+  Boolean generateNormals
+  Boolean widgetsAreStatic
+  Boolean cullWhileDragging
+  Boolean alwaysOnScreen
+  Boolean anchorOffset
+  Boolean softBorderPadding
+  RenderQueue renderQueue
+  Int32 startingRenderQueue
+  List`1 widgets
+  List`1 drawCalls
+  Matrix4x4 worldToLocal
+  Vector4 drawCallClipRange
+  OnClippingMoved onClipMove
+  Texture2D mClipTexture
+  Single mAlpha
+  Clipping mClipping
+  Vector4 mClipRange
+  Vector2 mClipSoftness
+  Int32 mDepth
+  Int32 mSortingOrder
+  Boolean mRebuild
+  Boolean mResized
+  Vector2 mClipOffset
+  Single mCullTime
+  Single mUpdateTime
+  Int32 mMatrixFrame
+  Int32 mAlphaFrameID
+  Int32 mLayer
+  static Single[] mTemp
+  Vector2 mMin
+  Vector2 mMax
+  Boolean mHalfPixelOffset
+  Boolean mSortWidgets
+  Boolean mUpdateScroll
+  UIPanel mParentPanel
+  static Vector3[] mCorners
+  static Int32 mUpdateFrame
+  OnRenderCallback mOnRender
+  Boolean mForced
+-- properties --
+  Int32 nextUnusedDepth
+  Boolean canBeAnchored
+  Single alpha
+  Int32 depth
+  Int32 sortingOrder
+  Single width
+  Single height
+  Boolean halfPixelOffset
+  Boolean usedForUI
+  Vector3 drawCallOffset
+  Clipping clipping
+  UIPanel parentPanel
+  Int32 clipCount
+  Boolean hasClipping
+  Boolean hasCumulativeClipping
+  Boolean clipsChildren
+  Vector2 clipOffset
+  Texture2D clipTexture
+  Vector4 clipRange
+  Vector4 baseClipRegion
+  Vector4 finalClipRegion
+  Vector2 clipSoftness
+  Vector3[] localCorners
+  Vector3[] worldCorners
+-- methods --
+  Int32 CompareFunc(UIPanel a, UIPanel b)
+  Void InvalidateClipping()
+  Vector3[] GetSides(Transform relativeTo)
+  Void Invalidate(Boolean includeChildren)
+  Single CalculateFinalAlpha(Int32 frameID)
+  Void SetRect(Single x, Single y, Single width, Single height)
+  Boolean IsVisible(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+  Boolean IsVisible(Vector3 worldPos)
+  Boolean IsVisible(UIWidget w)
+  Boolean Affects(UIWidget w)
+  Void RebuildAllDrawCalls()
+  Void SetDirty()
+  Void Awake()
+  Void FindParent()
+  Void ParentHasChanged()
+  Void OnStart()
+  Void OnEnable()
+  Void OnInit()
+  Void OnDisable()
+  Void UpdateTransformMatrix()
+  Void OnAnchor()
+  Void LateUpdate()
+  Void UpdateSelf()
+  Void SortWidgets()
+  Void FillAllDrawCalls()
+  Boolean FillDrawCall(UIDrawCall dc)
+  Void UpdateDrawCalls()
+  Void UpdateLayers()
+  Void UpdateWidgets()
+  UIDrawCall FindDrawCall(UIWidget w)
+  Void AddWidget(UIWidget w)
+  Void RemoveWidget(UIWidget w)
+  Void Refresh()
+  Vector3 CalculateConstrainOffset(Vector2 min, Vector2 max)
+  Boolean ConstrainTargetToBounds(Transform target, Bounds& targetBounds, Boolean immediate)
+  Boolean ConstrainTargetToBounds(Transform target, Boolean immediate)
+  UIPanel Find(Transform trans)
+  UIPanel Find(Transform trans, Boolean createIfMissing)
+  UIPanel Find(Transform trans, Boolean createIfMissing, Int32 layer)
+  Vector2 GetWindowSize()
+  Vector2 GetViewSize()
+
+

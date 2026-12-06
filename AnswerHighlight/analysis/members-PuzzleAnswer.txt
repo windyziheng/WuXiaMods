@@ -1,0 +1,8 @@
+﻿type Heluo.Wulin.UI.PuzzleAnswer : Heluo.Wulin.Widget
+-- fields --
+  Int32 m_iAnswerID
+  Boolean m_bRight
+-- properties --
+-- methods --
+  Void Start()
+  Void Update()

@@ -1,0 +1,898 @@
+﻿==== Heluo.Wulin.Game+<ToLoadScene>c__Iterator18.MoveNext () : Boolean
+  locals: 2
+  IL_0000: ldarg.0
+  IL_0001: ldfld <ToLoadScene>c__Iterator18::$PC
+  IL_0006: stloc.0
+  IL_0007: ldarg.0
+  IL_0008: ldc.i4.m1
+  IL_0009: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_000E: ldloc.0
+  IL_000F: switch (IL_00B9, IL_00CC, IL_0112, IL_0158, IL_019E, IL_01E4, IL_022A, IL_0270, IL_02B6, IL_02FD, IL_0344, IL_038B, IL_03D2, IL_0419, IL_0460, IL_04A7, IL_04D7, IL_0514, IL_052D, IL_056C, IL_0594, IL_05F6, IL_061E, IL_06AB, IL_07CF, IL_07F4, IL_081D, IL_0842, IL_0889, IL_08A2, IL_0906, IL_0991, IL_0A2E, IL_0ADA, IL_0B0C, IL_0B48, IL_0C46, IL_0C8D, IL_0CAB, IL_0CFD)
+  IL_00B4: br IL_0D18
+  IL_00B9: ldarg.0
+  IL_00BA: ldnull
+  IL_00BB: stfld <ToLoadScene>c__Iterator18::$current
+  IL_00C0: ldarg.0
+  IL_00C1: ldc.i4.1
+  IL_00C2: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_00C7: br IL_0D1A
+  IL_00CC: ldsfld Game::g_DevelopTalkEvent
+  IL_00D1: brfalse IL_0112
+  IL_00D6: ldsfld Game::g_DevelopTalkEvent
+  IL_00DB: ldc.i4.1
+  IL_00DC: callvirt PatchAssetBundle::Unload
+  IL_00E1: ldsfld Game::g_strDataPathToApplicationPath
+  IL_00E6: ldstr "Image/DevelopTalkEvent.pk"
+  IL_00EB: call String::Concat
+  IL_00F0: ldsfld Game::g_ImagePatchList
+  IL_00F5: call PatchAssetBundle::CreateFromFile
+  IL_00FA: stsfld Game::g_DevelopTalkEvent
+  IL_00FF: ldarg.0
+  IL_0100: ldnull
+  IL_0101: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0106: ldarg.0
+  IL_0107: ldc.i4.2
+  IL_0108: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_010D: br IL_0D1A
+  IL_0112: ldsfld Game::g_Routin
+  IL_0117: brfalse IL_0158
+  IL_011C: ldsfld Game::g_Routin
+  IL_0121: ldc.i4.1
+  IL_0122: callvirt PatchAssetBundle::Unload
+  IL_0127: ldsfld Game::g_strDataPathToApplicationPath
+  IL_012C: ldstr "Image/Routin.pk"
+  IL_0131: call String::Concat
+  IL_0136: ldsfld Game::g_ImagePatchList
+  IL_013B: call PatchAssetBundle::CreateFromFile
+  IL_0140: stsfld Game::g_Routin
+  IL_0145: ldarg.0
+  IL_0146: ldnull
+  IL_0147: stfld <ToLoadScene>c__Iterator18::$current
+  IL_014C: ldarg.0
+  IL_014D: ldc.i4.3
+  IL_014E: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0153: br IL_0D1A
+  IL_0158: ldsfld Game::g_NeigongBundle
+  IL_015D: brfalse IL_019E
+  IL_0162: ldsfld Game::g_NeigongBundle
+  IL_0167: ldc.i4.1
+  IL_0168: callvirt PatchAssetBundle::Unload
+  IL_016D: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0172: ldstr "Image/Neigong.pk"
+  IL_0177: call String::Concat
+  IL_017C: ldsfld Game::g_ImagePatchList
+  IL_0181: call PatchAssetBundle::CreateFromFile
+  IL_0186: stsfld Game::g_NeigongBundle
+  IL_018B: ldarg.0
+  IL_018C: ldnull
+  IL_018D: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0192: ldarg.0
+  IL_0193: ldc.i4.4
+  IL_0194: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0199: br IL_0D1A
+  IL_019E: ldsfld Game::g_FlowerImage
+  IL_01A3: brfalse IL_01E4
+  IL_01A8: ldsfld Game::g_FlowerImage
+  IL_01AD: ldc.i4.1
+  IL_01AE: callvirt PatchAssetBundle::Unload
+  IL_01B3: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01B8: ldstr "Image/FlowerImage.pk"
+  IL_01BD: call String::Concat
+  IL_01C2: ldsfld Game::g_ImagePatchList
+  IL_01C7: call PatchAssetBundle::CreateFromFile
+  IL_01CC: stsfld Game::g_FlowerImage
+  IL_01D1: ldarg.0
+  IL_01D2: ldnull
+  IL_01D3: stfld <ToLoadScene>c__Iterator18::$current
+  IL_01D8: ldarg.0
+  IL_01D9: ldc.i4.5
+  IL_01DA: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_01DF: br IL_0D1A
+  IL_01E4: ldsfld Game::g_UIEnd
+  IL_01E9: brfalse IL_022A
+  IL_01EE: ldsfld Game::g_UIEnd
+  IL_01F3: ldc.i4.1
+  IL_01F4: callvirt PatchAssetBundle::Unload
+  IL_01F9: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01FE: ldstr "Image/UIEnd.pk"
+  IL_0203: call String::Concat
+  IL_0208: ldsfld Game::g_ImagePatchList
+  IL_020D: call PatchAssetBundle::CreateFromFile
+  IL_0212: stsfld Game::g_UIEnd
+  IL_0217: ldarg.0
+  IL_0218: ldnull
+  IL_0219: stfld <ToLoadScene>c__Iterator18::$current
+  IL_021E: ldarg.0
+  IL_021F: ldc.i4.6
+  IL_0220: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0225: br IL_0D1A
+  IL_022A: ldsfld Game::g_LoadBackground
+  IL_022F: brfalse IL_0270
+  IL_0234: ldsfld Game::g_LoadBackground
+  IL_0239: ldc.i4.0
+  IL_023A: callvirt PatchAssetBundle::Unload
+  IL_023F: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0244: ldstr "Image/LoadBackground.pk"
+  IL_0249: call String::Concat
+  IL_024E: ldsfld Game::g_ImagePatchList
+  IL_0253: call PatchAssetBundle::CreateFromFile
+  IL_0258: stsfld Game::g_LoadBackground
+  IL_025D: ldarg.0
+  IL_025E: ldnull
+  IL_025F: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0264: ldarg.0
+  IL_0265: ldc.i4.7
+  IL_0266: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_026B: br IL_0D1A
+  IL_0270: ldsfld Game::g_AbilityBook
+  IL_0275: brfalse IL_02B6
+  IL_027A: ldsfld Game::g_AbilityBook
+  IL_027F: ldc.i4.1
+  IL_0280: callvirt PatchAssetBundle::Unload
+  IL_0285: ldsfld Game::g_strDataPathToApplicationPath
+  IL_028A: ldstr "Image/AbilityBook.pk"
+  IL_028F: call String::Concat
+  IL_0294: ldsfld Game::g_ImagePatchList
+  IL_0299: call PatchAssetBundle::CreateFromFile
+  IL_029E: stsfld Game::g_AbilityBook
+  IL_02A3: ldarg.0
+  IL_02A4: ldnull
+  IL_02A5: stfld <ToLoadScene>c__Iterator18::$current
+  IL_02AA: ldarg.0
+  IL_02AB: ldc.i4.8
+  IL_02AC: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_02B1: br IL_0D1A
+  IL_02B6: ldsfld Game::g_AudioBundle
+  IL_02BB: brfalse IL_02FD
+  IL_02C0: ldsfld Game::g_AudioBundle
+  IL_02C5: ldc.i4.1
+  IL_02C6: callvirt PatchAssetBundle::Unload
+  IL_02CB: ldsfld Game::g_strDataPathToApplicationPath
+  IL_02D0: ldstr "Audio/Audios.pk"
+  IL_02D5: call String::Concat
+  IL_02DA: ldsfld Game::g_AudioPatchList
+  IL_02DF: call PatchAssetBundle::CreateFromFile
+  IL_02E4: stsfld Game::g_AudioBundle
+  IL_02E9: ldarg.0
+  IL_02EA: ldnull
+  IL_02EB: stfld <ToLoadScene>c__Iterator18::$current
+  IL_02F0: ldarg.0
+  IL_02F1: ldc.i4.s 9
+  IL_02F3: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_02F8: br IL_0D1A
+  IL_02FD: ldsfld Game::g_BigHeadBundle
+  IL_0302: brfalse IL_0344
+  IL_0307: ldsfld Game::g_BigHeadBundle
+  IL_030C: ldc.i4.1
+  IL_030D: callvirt PatchAssetBundle::Unload
+  IL_0312: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0317: ldstr "Image/BigHead.pk"
+  IL_031C: call String::Concat
+  IL_0321: ldsfld Game::g_ImagePatchList
+  IL_0326: call PatchAssetBundle::CreateFromFile
+  IL_032B: stsfld Game::g_BigHeadBundle
+  IL_0330: ldarg.0
+  IL_0331: ldnull
+  IL_0332: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0337: ldarg.0
+  IL_0338: ldc.i4.s 10
+  IL_033A: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_033F: br IL_0D1A
+  IL_0344: ldsfld Game::g_DevelopBackground
+  IL_0349: brfalse IL_038B
+  IL_034E: ldsfld Game::g_DevelopBackground
+  IL_0353: ldc.i4.1
+  IL_0354: callvirt PatchAssetBundle::Unload
+  IL_0359: ldsfld Game::g_strDataPathToApplicationPath
+  IL_035E: ldstr "Image/DevelopBackground.pk"
+  IL_0363: call String::Concat
+  IL_0368: ldsfld Game::g_ImagePatchList
+  IL_036D: call PatchAssetBundle::CreateFromFile
+  IL_0372: stsfld Game::g_DevelopBackground
+  IL_0377: ldarg.0
+  IL_0378: ldnull
+  IL_0379: stfld <ToLoadScene>c__Iterator18::$current
+  IL_037E: ldarg.0
+  IL_037F: ldc.i4.s 11
+  IL_0381: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0386: br IL_0D1A
+  IL_038B: ldsfld Game::g_EffectsBundle
+  IL_0390: brfalse IL_03D2
+  IL_0395: ldsfld Game::g_EffectsBundle
+  IL_039A: ldc.i4.1
+  IL_039B: callvirt PatchAssetBundle::Unload
+  IL_03A0: ldsfld Game::g_strDataPathToApplicationPath
+  IL_03A5: ldstr "Effects/Effects.pk"
+  IL_03AA: call String::Concat
+  IL_03AF: ldsfld Game::g_EffectsPatchList
+  IL_03B4: call PatchAssetBundle::CreateFromFile
+  IL_03B9: stsfld Game::g_EffectsBundle
+  IL_03BE: ldarg.0
+  IL_03BF: ldnull
+  IL_03C0: stfld <ToLoadScene>c__Iterator18::$current
+  IL_03C5: ldarg.0
+  IL_03C6: ldc.i4.s 12
+  IL_03C8: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_03CD: br IL_0D1A
+  IL_03D2: ldsfld Game::g_DevelopQHead
+  IL_03D7: brfalse IL_0419
+  IL_03DC: ldsfld Game::g_DevelopQHead
+  IL_03E1: ldc.i4.1
+  IL_03E2: callvirt PatchAssetBundle::Unload
+  IL_03E7: ldsfld Game::g_strDataPathToApplicationPath
+  IL_03EC: ldstr "Image/DevelopQHead.pk"
+  IL_03F1: call String::Concat
+  IL_03F6: ldsfld Game::g_ImagePatchList
+  IL_03FB: call PatchAssetBundle::CreateFromFile
+  IL_0400: stsfld Game::g_DevelopQHead
+  IL_0405: ldarg.0
+  IL_0406: ldnull
+  IL_0407: stfld <ToLoadScene>c__Iterator18::$current
+  IL_040C: ldarg.0
+  IL_040D: ldc.i4.s 13
+  IL_040F: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0414: br IL_0D1A
+  IL_0419: ldsfld Game::g_Item
+  IL_041E: brfalse IL_0460
+  IL_0423: ldsfld Game::g_Item
+  IL_0428: ldc.i4.1
+  IL_0429: callvirt PatchAssetBundle::Unload
+  IL_042E: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0433: ldstr "Image/Item.pk"
+  IL_0438: call String::Concat
+  IL_043D: ldsfld Game::g_ImagePatchList
+  IL_0442: call PatchAssetBundle::CreateFromFile
+  IL_0447: stsfld Game::g_Item
+  IL_044C: ldarg.0
+  IL_044D: ldnull
+  IL_044E: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0453: ldarg.0
+  IL_0454: ldc.i4.s 14
+  IL_0456: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_045B: br IL_0D1A
+  IL_0460: ldsfld Game::g_MapHeadBundle
+  IL_0465: brfalse IL_04A7
+  IL_046A: ldsfld Game::g_MapHeadBundle
+  IL_046F: ldc.i4.1
+  IL_0470: callvirt PatchAssetBundle::Unload
+  IL_0475: ldsfld Game::g_strDataPathToApplicationPath
+  IL_047A: ldstr "Image/MapHead.pk"
+  IL_047F: call String::Concat
+  IL_0484: ldsfld Game::g_ImagePatchList
+  IL_0489: call PatchAssetBundle::CreateFromFile
+  IL_048E: stsfld Game::g_MapHeadBundle
+  IL_0493: ldarg.0
+  IL_0494: ldnull
+  IL_0495: stfld <ToLoadScene>c__Iterator18::$current
+  IL_049A: ldarg.0
+  IL_049B: ldc.i4.s 15
+  IL_049D: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_04A2: br IL_0D1A
+  IL_04A7: ldarg.0
+  IL_04A8: ldc.i4.0
+  IL_04A9: stfld <ToLoadScene>c__Iterator18::<i>__0
+  IL_04AE: br IL_04E5
+  IL_04B3: ldsfld Game::g_ModelBundle
+  IL_04B8: ldarg.0
+  IL_04B9: ldfld <ToLoadScene>c__Iterator18::<i>__0
+  IL_04BE: callvirt ModelAssetBundle::FreeAllAssetBundleAndReCreate
+  IL_04C3: ldarg.0
+  IL_04C4: ldnull
+  IL_04C5: stfld <ToLoadScene>c__Iterator18::$current
+  IL_04CA: ldarg.0
+  IL_04CB: ldc.i4.s 16
+  IL_04CD: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_04D2: br IL_0D1A
+  IL_04D7: ldarg.0
+  IL_04D8: ldarg.0
+  IL_04D9: ldfld <ToLoadScene>c__Iterator18::<i>__0
+  IL_04DE: ldc.i4.1
+  IL_04DF: add
+  IL_04E0: stfld <ToLoadScene>c__Iterator18::<i>__0
+  IL_04E5: ldarg.0
+  IL_04E6: ldfld <ToLoadScene>c__Iterator18::<i>__0
+  IL_04EB: ldsfld Game::g_ModelBundle
+  IL_04F0: callvirt ModelAssetBundle::GetAssetBundleCount
+  IL_04F5: blt IL_04B3
+  IL_04FA: call Resources::UnloadUnusedAssets
+  IL_04FF: pop
+  IL_0500: ldarg.0
+  IL_0501: ldnull
+  IL_0502: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0507: ldarg.0
+  IL_0508: ldc.i4.s 17
+  IL_050A: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_050F: br IL_0D1A
+  IL_0514: call GC::Collect
+  IL_0519: ldarg.0
+  IL_051A: ldnull
+  IL_051B: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0520: ldarg.0
+  IL_0521: ldc.i4.s 18
+  IL_0523: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0528: br IL_0D1A
+  IL_052D: ldarg.0
+  IL_052E: ldfld <ToLoadScene>c__Iterator18::sName
+  IL_0533: ldstr "Develop"
+  IL_0538: call String::op_Equality
+  IL_053D: brfalse IL_05B7
+  IL_0542: ldsfld Main::instance
+  IL_0547: ldstr "cFormDevelop"
+  IL_054C: callvirt Main::CreateUI
+  IL_0551: pop
+  IL_0552: ldc.i4.0
+  IL_0553: stsfld GameGlobal::m_bCFormOpen
+  IL_0558: ldarg.0
+  IL_0559: ldnull
+  IL_055A: stfld <ToLoadScene>c__Iterator18::$current
+  IL_055F: ldarg.0
+  IL_0560: ldc.i4.s 19
+  IL_0562: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0567: br IL_0D1A
+  IL_056C: ldsfld Game::LoadLevelOnFinish
+  IL_0571: brfalse IL_059E
+  IL_0576: ldc.i4 160005
+  IL_057B: stsfld GameGlobal::m_iLoadStringID
+  IL_0580: ldarg.0
+  IL_0581: ldnull
+  IL_0582: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0587: ldarg.0
+  IL_0588: ldc.i4.s 20
+  IL_058A: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_058F: br IL_0D1A
+  IL_0594: ldsfld Game::LoadLevelOnFinish
+  IL_0599: callvirt LoadSenceOnFinish::Invoke
+  IL_059E: ldsfld String::Empty
+  IL_05A3: call Game::set_SceneName
+  IL_05A8: ldsfld Game::instance
+  IL_05AD: callvirt Game::HideLoadingPercentage
+  IL_05B2: br IL_0D18
+  IL_05B7: ldarg.0
+  IL_05B8: ldfld <ToLoadScene>c__Iterator18::sName
+  IL_05BD: ldstr "GameStart"
+  IL_05C2: call String::op_Equality
+  IL_05C7: brfalse IL_0641
+  IL_05CC: ldsfld Main::instance
+  IL_05D1: ldstr "cFormStart"
+  IL_05D6: callvirt Main::CreateUI
+  IL_05DB: pop
+  IL_05DC: ldc.i4.0
+  IL_05DD: stsfld GameGlobal::m_bCFormOpen
+  IL_05E2: ldarg.0
+  IL_05E3: ldnull
+  IL_05E4: stfld <ToLoadScene>c__Iterator18::$current
+  IL_05E9: ldarg.0
+  IL_05EA: ldc.i4.s 21
+  IL_05EC: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_05F1: br IL_0D1A
+  IL_05F6: ldsfld Game::LoadLevelOnFinish
+  IL_05FB: brfalse IL_0628
+  IL_0600: ldc.i4 160005
+  IL_0605: stsfld GameGlobal::m_iLoadStringID
+  IL_060A: ldarg.0
+  IL_060B: ldnull
+  IL_060C: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0611: ldarg.0
+  IL_0612: ldc.i4.s 22
+  IL_0614: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0619: br IL_0D1A
+  IL_061E: ldsfld Game::LoadLevelOnFinish
+  IL_0623: callvirt LoadSenceOnFinish::Invoke
+  IL_0628: ldsfld String::Empty
+  IL_062D: call Game::set_SceneName
+  IL_0632: ldsfld Game::instance
+  IL_0637: callvirt Game::HideLoadingPercentage
+  IL_063C: br IL_0D18
+  IL_0641: ldsfld Game::sceneList
+  IL_0646: ldarg.0
+  IL_0647: ldfld <ToLoadScene>c__Iterator18::sName
+  IL_064C: callvirt List`1::Contains
+  IL_0651: brtrue IL_06BB
+  IL_0656: ldarg.0
+  IL_0657: ldsfld Game::g_strDataPathToApplicationPath
+  IL_065C: ldstr "Scenes/"
+  IL_0661: ldarg.0
+  IL_0662: ldfld <ToLoadScene>c__Iterator18::sName
+  IL_0667: ldstr ".s"
+  IL_066C: call String::Concat
+  IL_0671: stfld <ToLoadScene>c__Iterator18::<sceneName>__1
+  IL_0676: ldarg.0
+  IL_0677: ldfld <ToLoadScene>c__Iterator18::<sceneName>__1
+  IL_067C: call Debug::Log
+  IL_0681: ldarg.0
+  IL_0682: ldarg.0
+  IL_0683: ldfld <ToLoadScene>c__Iterator18::<sceneName>__1
+  IL_0688: call AssetBundle::CreateFromFile
+  IL_068D: stfld <ToLoadScene>c__Iterator18::<ab>__2
+  IL_0692: ldarg.0
+  IL_0693: ldarg.0
+  IL_0694: ldfld <ToLoadScene>c__Iterator18::<ab>__2
+  IL_0699: stfld <ToLoadScene>c__Iterator18::$current
+  IL_069E: ldarg.0
+  IL_069F: ldc.i4.s 23
+  IL_06A1: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_06A6: br IL_0D1A
+  IL_06AB: ldsfld Game::sceneList
+  IL_06B0: ldarg.0
+  IL_06B1: ldfld <ToLoadScene>c__Iterator18::sName
+  IL_06B6: callvirt List`1::Add
+  IL_06BB: ldarg.0
+  IL_06BC: ldarg.0
+  IL_06BD: ldfld <ToLoadScene>c__Iterator18::sName
+  IL_06C2: call Application::LoadLevelAsync
+  IL_06C7: stfld <ToLoadScene>c__Iterator18::<op>__3
+  IL_06CC: ldarg.0
+  IL_06CD: ldfld <ToLoadScene>c__Iterator18::<op>__3
+  IL_06D2: ldc.i4.0
+  IL_06D3: callvirt AsyncOperation::set_allowSceneActivation
+  IL_06D8: ldarg.0
+  IL_06D9: ldc.i4.0
+  IL_06DA: stfld <ToLoadScene>c__Iterator18::<iNpcCount>__4
+  IL_06DF: ldsfld Game::instance
+  IL_06E4: callvirt Component::get_gameObject
+  IL_06E9: callvirt GameObject::GetComponent
+  IL_06EE: ldnull
+  IL_06EF: call Object::op_Equality
+  IL_06F4: brfalse IL_0708
+  IL_06F9: ldstr "No MapData"
+  IL_06FE: call Debug::LogError
+  IL_0703: br IL_0727
+  IL_0708: ldarg.0
+  IL_0709: ldsfld Game::instance
+  IL_070E: callvirt Component::get_gameObject
+  IL_0713: callvirt GameObject::GetComponent
+  IL_0718: call Game::get_SceneName
+  IL_071D: callvirt MapData::LoadMapIconNpcConduct
+  IL_0722: stfld <ToLoadScene>c__Iterator18::<iNpcCount>__4
+  IL_0727: ldarg.0
+  IL_0728: ldarg.0
+  IL_0729: ldfld <ToLoadScene>c__Iterator18::<iNpcCount>__4
+  IL_072E: ldc.i4.s 100
+  IL_0730: add
+  IL_0731: stfld <ToLoadScene>c__Iterator18::<totalCount>__5
+  IL_0736: ldarg.0
+  IL_0737: ldc.i4.0
+  IL_0738: stfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_073D: ldarg.0
+  IL_073E: ldc.r4 0
+  IL_0743: stfld <ToLoadScene>c__Iterator18::<ftemp>__7
+  IL_0748: ldarg.0
+  IL_0749: ldc.i4 9000
+  IL_074E: stfld <ToLoadScene>c__Iterator18::<nineTh>__8
+  IL_0753: ldarg.0
+  IL_0754: ldc.i4.0
+  IL_0755: stfld <ToLoadScene>c__Iterator18::<iPos>__9
+  IL_075A: br IL_07F4
+  IL_075F: ldarg.0
+  IL_0760: ldarg.0
+  IL_0761: ldfld <ToLoadScene>c__Iterator18::<op>__3
+  IL_0766: callvirt AsyncOperation::get_progress
+  IL_076B: ldc.r4 10000
+  IL_0770: mul
+  IL_0771: ldarg.0
+  IL_0772: ldfld <ToLoadScene>c__Iterator18::<totalCount>__5
+  IL_0777: conv.r4
+  IL_0778: div
+  IL_0779: stfld <ToLoadScene>c__Iterator18::<ftemp>__7
+  IL_077E: ldarg.0
+  IL_077F: ldarg.0
+  IL_0780: ldfld <ToLoadScene>c__Iterator18::<ftemp>__7
+  IL_0785: conv.i4
+  IL_0786: stfld <ToLoadScene>c__Iterator18::<iPos>__9
+  IL_078B: br IL_07CF
+  IL_0790: ldarg.0
+  IL_0791: ldarg.0
+  IL_0792: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_0797: ldc.i4.1
+  IL_0798: add
+  IL_0799: stfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_079E: ldarg.0
+  IL_079F: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_07A4: ldc.i4.s 100
+  IL_07A6: blt IL_07B0
+  IL_07AB: br IL_07E0
+  IL_07B0: ldarg.0
+  IL_07B1: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_07B6: stsfld GameGlobal::m_iLoadPos
+  IL_07BB: ldarg.0
+  IL_07BC: ldnull
+  IL_07BD: stfld <ToLoadScene>c__Iterator18::$current
+  IL_07C2: ldarg.0
+  IL_07C3: ldc.i4.s 24
+  IL_07C5: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_07CA: br IL_0D1A
+  IL_07CF: ldarg.0
+  IL_07D0: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_07D5: ldarg.0
+  IL_07D6: ldfld <ToLoadScene>c__Iterator18::<iPos>__9
+  IL_07DB: blt IL_0790
+  IL_07E0: ldarg.0
+  IL_07E1: ldnull
+  IL_07E2: stfld <ToLoadScene>c__Iterator18::$current
+  IL_07E7: ldarg.0
+  IL_07E8: ldc.i4.s 25
+  IL_07EA: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_07EF: br IL_0D1A
+  IL_07F4: ldarg.0
+  IL_07F5: ldfld <ToLoadScene>c__Iterator18::<op>__3
+  IL_07FA: callvirt AsyncOperation::get_progress
+  IL_07FF: ldc.r4 0.9
+  IL_0804: blt IL_075F
+  IL_0809: ldarg.0
+  IL_080A: ldnull
+  IL_080B: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0810: ldarg.0
+  IL_0811: ldc.i4.s 26
+  IL_0813: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0818: br IL_0D1A
+  IL_081D: ldarg.0
+  IL_081E: ldfld <ToLoadScene>c__Iterator18::<op>__3
+  IL_0823: ldc.i4.1
+  IL_0824: callvirt AsyncOperation::set_allowSceneActivation
+  IL_0829: br IL_0842
+  IL_082E: ldarg.0
+  IL_082F: ldnull
+  IL_0830: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0835: ldarg.0
+  IL_0836: ldc.i4.s 27
+  IL_0838: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_083D: br IL_0D1A
+  IL_0842: call Application::get_loadedLevelName
+  IL_0847: call Game::get_SceneName
+  IL_084C: call String::op_Inequality
+  IL_0851: brtrue IL_082E
+  IL_0856: ldstr "轉換場景 "
+  IL_085B: call Application::get_loadedLevelName
+  IL_0860: call String::Concat
+  IL_0865: call Debug::LogWarning
+  IL_086A: call Game::SetBGMusicValue
+  IL_086F: call Resources::UnloadUnusedAssets
+  IL_0874: pop
+  IL_0875: ldarg.0
+  IL_0876: ldnull
+  IL_0877: stfld <ToLoadScene>c__Iterator18::$current
+  IL_087C: ldarg.0
+  IL_087D: ldc.i4.s 28
+  IL_087F: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0884: br IL_0D1A
+  IL_0889: call GC::Collect
+  IL_088E: ldarg.0
+  IL_088F: ldnull
+  IL_0890: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0895: ldarg.0
+  IL_0896: ldc.i4.s 29
+  IL_0898: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_089D: br IL_0D1A
+  IL_08A2: ldarg.0
+  IL_08A3: ldc.i4 10000
+  IL_08A8: ldarg.0
+  IL_08A9: ldfld <ToLoadScene>c__Iterator18::<totalCount>__5
+  IL_08AE: div
+  IL_08AF: conv.r4
+  IL_08B0: stfld <ToLoadScene>c__Iterator18::<ftemp>__7
+  IL_08B5: ldarg.0
+  IL_08B6: ldarg.0
+  IL_08B7: ldfld <ToLoadScene>c__Iterator18::<ftemp>__7
+  IL_08BC: conv.i4
+  IL_08BD: stfld <ToLoadScene>c__Iterator18::<iPos>__9
+  IL_08C2: br IL_0906
+  IL_08C7: ldarg.0
+  IL_08C8: ldarg.0
+  IL_08C9: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_08CE: ldc.i4.1
+  IL_08CF: add
+  IL_08D0: stfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_08D5: ldarg.0
+  IL_08D6: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_08DB: ldc.i4.s 100
+  IL_08DD: blt IL_08E7
+  IL_08E2: br IL_0917
+  IL_08E7: ldarg.0
+  IL_08E8: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_08ED: stsfld GameGlobal::m_iLoadPos
+  IL_08F2: ldarg.0
+  IL_08F3: ldnull
+  IL_08F4: stfld <ToLoadScene>c__Iterator18::$current
+  IL_08F9: ldarg.0
+  IL_08FA: ldc.i4.s 30
+  IL_08FC: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0901: br IL_0D1A
+  IL_0906: ldarg.0
+  IL_0907: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_090C: ldarg.0
+  IL_090D: ldfld <ToLoadScene>c__Iterator18::<iPos>__9
+  IL_0912: blt IL_08C7
+  IL_0917: ldc.i4 160002
+  IL_091C: stsfld GameGlobal::m_iLoadStringID
+  IL_0921: ldsfld Game::instance
+  IL_0926: callvirt Component::get_gameObject
+  IL_092B: callvirt GameObject::GetComponent
+  IL_0930: ldnull
+  IL_0931: call Object::op_Inequality
+  IL_0936: brfalse IL_094F
+  IL_093B: ldsfld Game::instance
+  IL_0940: callvirt Component::get_gameObject
+  IL_0945: callvirt GameObject::GetComponent
+  IL_094A: callvirt MapData::FindMapNpcSkyDome
+  IL_094F: ldsfld Game::instance
+  IL_0954: callvirt Component::GetComponent
+  IL_0959: ldnull
+  IL_095A: call Object::op_Inequality
+  IL_095F: brfalse IL_097D
+  IL_0964: ldsfld Game::instance
+  IL_0969: callvirt Component::GetComponent
+  IL_096E: callvirt MovieEventTrigger::PreLoadMovie
+  IL_0973: ldstr "PreLoadMovie"
+  IL_0978: call Debug::Log
+  IL_097D: ldarg.0
+  IL_097E: ldnull
+  IL_097F: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0984: ldarg.0
+  IL_0985: ldc.i4.s 31
+  IL_0987: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_098C: br IL_0D1A
+  IL_0991: ldarg.0
+  IL_0992: ldc.i4.0
+  IL_0993: stfld <ToLoadScene>c__Iterator18::<i>__10
+  IL_0998: br IL_0A4D
+  IL_099D: ldsfld Game::instance
+  IL_09A2: callvirt Component::get_gameObject
+  IL_09A7: callvirt GameObject::GetComponent
+  IL_09AC: ldnull
+  IL_09AD: call Object::op_Inequality
+  IL_09B2: brfalse IL_09D1
+  IL_09B7: ldsfld Game::instance
+  IL_09BC: callvirt Component::get_gameObject
+  IL_09C1: callvirt GameObject::GetComponent
+  IL_09C6: ldarg.0
+  IL_09C7: ldfld <ToLoadScene>c__Iterator18::<i>__10
+  IL_09CC: callvirt MapData::LoadNpcConductPos
+  IL_09D1: ldarg.0
+  IL_09D2: ldarg.0
+  IL_09D3: ldfld <ToLoadScene>c__Iterator18::<i>__10
+  IL_09D8: ldc.i4.s 100
+  IL_09DA: add
+  IL_09DB: ldc.i4.s 100
+  IL_09DD: mul
+  IL_09DE: ldarg.0
+  IL_09DF: ldfld <ToLoadScene>c__Iterator18::<totalCount>__5
+  IL_09E4: div
+  IL_09E5: stfld <ToLoadScene>c__Iterator18::<iPos>__9
+  IL_09EA: br IL_0A2E
+  IL_09EF: ldarg.0
+  IL_09F0: ldarg.0
+  IL_09F1: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_09F6: ldc.i4.1
+  IL_09F7: add
+  IL_09F8: stfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_09FD: ldarg.0
+  IL_09FE: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_0A03: ldc.i4.s 100
+  IL_0A05: ble IL_0A0F
+  IL_0A0A: br IL_0A3F
+  IL_0A0F: ldarg.0
+  IL_0A10: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_0A15: stsfld GameGlobal::m_iLoadPos
+  IL_0A1A: ldarg.0
+  IL_0A1B: ldnull
+  IL_0A1C: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0A21: ldarg.0
+  IL_0A22: ldc.i4.s 32
+  IL_0A24: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0A29: br IL_0D1A
+  IL_0A2E: ldarg.0
+  IL_0A2F: ldfld <ToLoadScene>c__Iterator18::<nowPos>__6
+  IL_0A34: ldarg.0
+  IL_0A35: ldfld <ToLoadScene>c__Iterator18::<iPos>__9
+  IL_0A3A: blt IL_09EF
+  IL_0A3F: ldarg.0
+  IL_0A40: ldarg.0
+  IL_0A41: ldfld <ToLoadScene>c__Iterator18::<i>__10
+  IL_0A46: ldc.i4.1
+  IL_0A47: add
+  IL_0A48: stfld <ToLoadScene>c__Iterator18::<i>__10
+  IL_0A4D: ldarg.0
+  IL_0A4E: ldfld <ToLoadScene>c__Iterator18::<i>__10
+  IL_0A53: ldarg.0
+  IL_0A54: ldfld <ToLoadScene>c__Iterator18::<iNpcCount>__4
+  IL_0A59: blt IL_099D
+  IL_0A5E: call Game::get_UI
+  IL_0A63: callvirt UIManager::Get
+  IL_0A68: ldnull
+  IL_0A69: call Object::op_Inequality
+  IL_0A6E: brfalse IL_0A82
+  IL_0A73: call Game::get_UI
+  IL_0A78: callvirt UIManager::Get
+  IL_0A7D: callvirt UITime::ShowTime
+  IL_0A82: ldsfld Game::instance
+  IL_0A87: callvirt Component::get_gameObject
+  IL_0A8C: callvirt GameObject::GetComponent
+  IL_0A91: ldnull
+  IL_0A92: call Object::op_Inequality
+  IL_0A97: brfalse IL_0C32
+  IL_0A9C: ldarg.0
+  IL_0A9D: ldfld <ToLoadScene>c__Iterator18::<iNpcCount>__4
+  IL_0AA2: ldc.i4.0
+  IL_0AA3: ble IL_0ADA
+  IL_0AA8: ldsfld GameGlobal::m_bNewLoading
+  IL_0AAD: brtrue IL_0ADA
+  IL_0AB2: ldsfld Game::instance
+  IL_0AB7: callvirt Component::get_gameObject
+  IL_0ABC: callvirt GameObject::GetComponent
+  IL_0AC1: callvirt MapData::SortNpcConductList
+  IL_0AC6: ldarg.0
+  IL_0AC7: ldnull
+  IL_0AC8: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0ACD: ldarg.0
+  IL_0ACE: ldc.i4.s 33
+  IL_0AD0: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0AD5: br IL_0D1A
+  IL_0ADA: ldc.i4 160003
+  IL_0ADF: stsfld GameGlobal::m_iLoadStringID
+  IL_0AE4: ldsfld Game::instance
+  IL_0AE9: callvirt Component::get_gameObject
+  IL_0AEE: callvirt GameObject::GetComponent
+  IL_0AF3: callvirt MapData::SetInOutSide
+  IL_0AF8: ldarg.0
+  IL_0AF9: ldnull
+  IL_0AFA: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0AFF: ldarg.0
+  IL_0B00: ldc.i4.s 34
+  IL_0B02: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0B07: br IL_0D1A
+  IL_0B0C: ldstr "SetInOutSide"
+  IL_0B11: call Debug::Log
+  IL_0B16: ldc.i4 160004
+  IL_0B1B: stsfld GameGlobal::m_iLoadStringID
+  IL_0B20: ldsfld Game::instance
+  IL_0B25: callvirt Component::get_gameObject
+  IL_0B2A: callvirt GameObject::GetComponent
+  IL_0B2F: callvirt MapData::SetPos
+  IL_0B34: ldarg.0
+  IL_0B35: ldnull
+  IL_0B36: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0B3B: ldarg.0
+  IL_0B3C: ldc.i4.s 35
+  IL_0B3E: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0B43: br IL_0D1A
+  IL_0B48: ldstr "SetPos"
+  IL_0B4D: call Debug::Log
+  IL_0B52: ldarg.0
+  IL_0B53: ldc.i4.0
+  IL_0B54: stfld <ToLoadScene>c__Iterator18::<j>__11
+  IL_0B59: br IL_0C0E
+  IL_0B5E: ldarg.0
+  IL_0B5F: ldstr "TreasureBox"
+  IL_0B64: call GameObject::FindGameObjectsWithTag
+  IL_0B69: stfld <ToLoadScene>c__Iterator18::<gos_box>__12
+  IL_0B6E: ldarg.0
+  IL_0B6F: ldc.i4.0
+  IL_0B70: stfld <ToLoadScene>c__Iterator18::<i>__13
+  IL_0B75: br IL_0BED
+  IL_0B7A: ldarg.0
+  IL_0B7B: ldfld <ToLoadScene>c__Iterator18::<gos_box>__12
+  IL_0B80: ldarg.0
+  IL_0B81: ldfld <ToLoadScene>c__Iterator18::<i>__13
+  IL_0B86: ldelem.ref
+  IL_0B87: callvirt GameObject::GetComponent
+  IL_0B8C: ldfld TreasureBox::m_strBoxID
+  IL_0B91: ldsfld PlayerStatus::m_Instance
+  IL_0B96: ldfld PlayerStatus::m_TreasureBoxIDList
+  IL_0B9B: ldarg.0
+  IL_0B9C: ldfld <ToLoadScene>c__Iterator18::<j>__11
+  IL_0BA1: callvirt List`1::get_Item
+  IL_0BA6: callvirt String::Equals
+  IL_0BAB: brfalse IL_0BDF
+  IL_0BB0: ldarg.0
+  IL_0BB1: ldfld <ToLoadScene>c__Iterator18::<gos_box>__12
+  IL_0BB6: ldarg.0
+  IL_0BB7: ldfld <ToLoadScene>c__Iterator18::<i>__13
+  IL_0BBC: ldelem.ref
+  IL_0BBD: callvirt GameObject::GetComponent
+  IL_0BC2: ldc.i4.1
+  IL_0BC3: stfld TreasureBox::m_bOpen
+  IL_0BC8: ldarg.0
+  IL_0BC9: ldfld <ToLoadScene>c__Iterator18::<gos_box>__12
+  IL_0BCE: ldarg.0
+  IL_0BCF: ldfld <ToLoadScene>c__Iterator18::<i>__13
+  IL_0BD4: ldelem.ref
+  IL_0BD5: callvirt GameObject::GetComponent
+  IL_0BDA: callvirt TreasureBox::SetAniOpen
+  IL_0BDF: ldarg.0
+  IL_0BE0: ldarg.0
+  IL_0BE1: ldfld <ToLoadScene>c__Iterator18::<i>__13
+  IL_0BE6: ldc.i4.1
+  IL_0BE7: add
+  IL_0BE8: stfld <ToLoadScene>c__Iterator18::<i>__13
+  IL_0BED: ldarg.0
+  IL_0BEE: ldfld <ToLoadScene>c__Iterator18::<i>__13
+  IL_0BF3: ldarg.0
+  IL_0BF4: ldfld <ToLoadScene>c__Iterator18::<gos_box>__12
+  IL_0BF9: ldlen
+  IL_0BFA: conv.i4
+  IL_0BFB: blt IL_0B7A
+  IL_0C00: ldarg.0
+  IL_0C01: ldarg.0
+  IL_0C02: ldfld <ToLoadScene>c__Iterator18::<j>__11
+  IL_0C07: ldc.i4.1
+  IL_0C08: add
+  IL_0C09: stfld <ToLoadScene>c__Iterator18::<j>__11
+  IL_0C0E: ldarg.0
+  IL_0C0F: ldfld <ToLoadScene>c__Iterator18::<j>__11
+  IL_0C14: ldsfld PlayerStatus::m_Instance
+  IL_0C19: ldfld PlayerStatus::m_TreasureBoxIDList
+  IL_0C1E: callvirt List`1::get_Count
+  IL_0C23: blt IL_0B5E
+  IL_0C28: ldstr "Set Treasure"
+  IL_0C2D: call Debug::Log
+  IL_0C32: ldarg.0
+  IL_0C33: ldnull
+  IL_0C34: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0C39: ldarg.0
+  IL_0C3A: ldc.i4.s 36
+  IL_0C3C: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0C41: br IL_0D1A
+  IL_0C46: call Game::get_SceneName
+  IL_0C4B: ldsfld PlayerStatus::m_Instance
+  IL_0C50: ldfld PlayerStatus::m_iMusicIndex
+  IL_0C55: call Game::PlayBGMusicArea
+  IL_0C5A: pop
+  IL_0C5B: ldstr "PlayBGMusicLoop"
+  IL_0C60: call Debug::Log
+  IL_0C65: ldsfld Game::LoadLevelOnFinish
+  IL_0C6A: brfalse IL_0C97
+  IL_0C6F: ldc.i4 160005
+  IL_0C74: stsfld GameGlobal::m_iLoadStringID
+  IL_0C79: ldarg.0
+  IL_0C7A: ldnull
+  IL_0C7B: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0C80: ldarg.0
+  IL_0C81: ldc.i4.s 37
+  IL_0C83: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0C88: br IL_0D1A
+  IL_0C8D: ldsfld Game::LoadLevelOnFinish
+  IL_0C92: callvirt LoadSenceOnFinish::Invoke
+  IL_0C97: ldarg.0
+  IL_0C98: ldnull
+  IL_0C99: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0C9E: ldarg.0
+  IL_0C9F: ldc.i4.s 38
+  IL_0CA1: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0CA6: br IL_0D1A
+  IL_0CAB: ldsfld Game::instance
+  IL_0CB0: callvirt Component::get_gameObject
+  IL_0CB5: callvirt GameObject::GetComponent
+  IL_0CBA: ldnull
+  IL_0CBB: call Object::op_Inequality
+  IL_0CC0: brfalse IL_0CE3
+  IL_0CC5: ldsfld GameGlobal::m_bNewLoading
+  IL_0CCA: brfalse IL_0CE3
+  IL_0CCF: ldsfld Game::instance
+  IL_0CD4: callvirt Component::get_gameObject
+  IL_0CD9: callvirt GameObject::GetComponent
+  IL_0CDE: callvirt MapData::StartDelayLoading
+  IL_0CE3: ldc.i4.0
+  IL_0CE4: stsfld GameGlobal::m_bCFormOpen
+  IL_0CE9: ldarg.0
+  IL_0CEA: ldnull
+  IL_0CEB: stfld <ToLoadScene>c__Iterator18::$current
+  IL_0CF0: ldarg.0
+  IL_0CF1: ldc.i4.s 39
+  IL_0CF3: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0CF8: br IL_0D1A
+  IL_0CFD: ldsfld String::Empty
+  IL_0D02: call Game::set_SceneName
+  IL_0D07: ldsfld Game::instance
+  IL_0D0C: callvirt Game::HideLoadingPercentage
+  IL_0D11: ldarg.0
+  IL_0D12: ldc.i4.m1
+  IL_0D13: stfld <ToLoadScene>c__Iterator18::$PC
+  IL_0D18: ldc.i4.0
+  IL_0D19: ret
+  IL_0D1A: ldc.i4.1
+  IL_0D1B: ret
+  IL_0D1C: ldloc.1
+  IL_0D1D: ret
+
+
+

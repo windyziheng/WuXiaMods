@@ -1,0 +1,222 @@
+// Shim.cs - managed bootstrap for the game's single native mod slot.
+// SHARED by ALL mods (part of Mods\Common, no mod names hardcoded here).
+//
+// Compiled with csc (compiler-checked), then linked into Mod.dll's native export
+// via an ilasm stub. No hand-written machine code anywhere.
+//
+// What it does, mirroring the game's own mod entry contract:
+//   1. LoadLibrary the ORIGINAL game hook (ModHook.dll) so asset bundles decrypt.
+//   2. Call the original hook's _HelloWorld@0 if present.
+//   3. Resolve the Mono embedding API from the already-loaded mono.dll (cdecl).
+//   4. Read the mod manifest (Mods\mods.txt) and, for EVERY listed mod, open its
+//      payload in the game's Mono domain and invoke <namespace>.Bootstrap.Run().
+//      Each mod is fully guarded: a missing/failing mod never affects the others.
+//      Without a manifest, falls back to scanning Mods\*\payload\*.dll
+//      (namespace = DLL base name).
+//
+// Status bytes:
+//   chain  -> Mods\Common\logs\native.txt   (8 = whole chain done)
+//   mods   -> Mods\<name>\logs\native.txt   (8 = that mod's Bootstrap ran)
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+
+namespace Shim
+{
+    public static class Entry
+    {
+        // ---- kernel32 ----
+        [DllImport("kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true)]
+        static extern IntPtr LoadLibraryA(string name);
+        [DllImport("kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true)]
+        static extern IntPtr GetProcAddress(IntPtr module, string name);
+
+        // ---- mono embedding API (cdecl, verified by disassembling mono.dll) ----
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern IntPtr mono_domain_get();
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        static extern IntPtr mono_domain_assembly_open(IntPtr domain, string filename);
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern IntPtr mono_assembly_get_image(IntPtr assembly);
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        static extern IntPtr mono_class_from_name(IntPtr image, string ns, string name);
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        static extern IntPtr mono_class_get_method_from_name(IntPtr klass, string name, int paramCount);
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern IntPtr mono_runtime_invoke(IntPtr method, IntPtr obj, IntPtr args, out IntPtr exc);
+
+        static string Root;
+        static string StatusPath;
+
+        // Called by the native export _HelloWorld@0 (ilasm stub forwards here).
+        public static void Run()
+        {
+            Root = AppDomain.CurrentDomain.BaseDirectory;
+            StatusPath = Path.Combine(Root, "Mods\\Common\\logs\\native.txt");
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(StatusPath));
+
+                // 1. original hook (asset decryption). Keep its bytes untouched on disk.
+                string hook = Path.Combine(Root, "ModHook.dll");
+                IntPtr hHook = LoadLibraryA(hook);
+                if (hHook == IntPtr.Zero) { Status(21); return; }
+
+                // 2. original entry point, if any
+                IntPtr pHello = GetProcAddress(hHook, "_HelloWorld@0");
+                if (pHello != IntPtr.Zero)
+                {
+                    HelloFn fn = (HelloFn)Marshal.GetDelegateForFunctionPointer(pHello, typeof(HelloFn));
+                    fn();
+                }
+                Status(2);
+
+                // 3. mono is already loaded by the game; just bind the API
+                IntPtr hMono = LoadLibraryA("mono.dll");
+                if (hMono == IntPtr.Zero) { Status(23); return; }
+                Status(3);
+
+                IntPtr domain = mono_domain_get();
+                if (domain == IntPtr.Zero) { Status(25); return; }
+                Status(5);
+
+                // 4. load every manifest mod into the game's domain (guarded per mod)
+                string[][] mods = ReadManifest(Root);
+                if (mods.Length == 0) { Status(28); return; }
+                Status(7);
+                foreach (string[] m in mods) LoadMod(m[0], m[1], m[2]);
+                Status(8);
+            }
+            catch (Exception e)
+            {
+                try { File.AppendAllText(StatusPath, "\nERR " + e.GetType().Name + ": " + e.Message); } catch { }
+                Status(27);
+            }
+        }
+
+        // The mod list: { folder, payload path relative to Mods\, Bootstrap namespace }.
+        // Manifest first (Mods\mods.txt, one "folder|dll|namespace" line per mod);
+        // without it, scan Mods\*\payload\*.dll and use the DLL base name as namespace.
+        // Public so the parsing can be unit-tested outside the game.
+        public static string[][] ReadManifest(string root)
+        {
+            List<string[]> entries = new List<string[]>();
+            string modsDir = Path.Combine(root, "Mods");
+            string manifest = Path.Combine(modsDir, "mods.txt");
+
+            if (File.Exists(manifest))
+            {
+                foreach (string raw in File.ReadAllLines(manifest))
+                {
+                    string line = raw.Trim();
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    string[] parts = line.Split('|');
+                    if (parts.Length != 3) continue;
+                    string folder = parts[0].Trim();
+                    string dll = parts[1].Trim();
+                    string ns = parts[2].Trim();
+                    if (folder.Length == 0 || dll.Length == 0 || ns.Length == 0) continue;
+                    entries.Add(new string[] { folder, dll, ns });
+                }
+                return entries.ToArray();
+            }
+
+            if (!Directory.Exists(modsDir)) return new string[0][];
+            foreach (string dir in Directory.GetDirectories(modsDir))
+            {
+                string payloadDir = Path.Combine(dir, "payload");
+                if (!Directory.Exists(payloadDir)) continue;
+                foreach (string dll in Directory.GetFiles(payloadDir, "*.dll"))
+                {
+                    string rel = Path.GetFileName(dir) + "\\payload\\" + Path.GetFileName(dll);
+                    entries.Add(new string[] { Path.GetFileName(dir), rel, Path.GetFileNameWithoutExtension(dll) });
+                }
+            }
+            return entries.ToArray();
+        }
+
+        // Load one payload into the same Mono domain and run its <ns>.Bootstrap.Run().
+        // Never throws back to the caller; writes the mod's own native status
+        // (8 = ok) into Mods\<folder>\logs so it is diagnosable.
+        static void LoadMod(string folder, string relDll, string ns)
+        {
+            string statusPath = Path.Combine(Root, "Mods\\" + folder + "\\logs\\native.txt");
+            try
+            {
+                string dll = Path.Combine(Root, "Mods\\" + relDll);
+                if (!File.Exists(dll))
+                {
+                    // mod not installed / disabled by DLL removal: skip, note in chain log
+                    ChainNote("SKIP " + folder + " (missing " + relDll + ")");
+                    return;
+                }
+                Directory.CreateDirectory(Path.GetDirectoryName(statusPath));
+
+                IntPtr domain = mono_domain_get();
+                if (domain == IntPtr.Zero) { ModStatus(statusPath, 25); return; }
+                IntPtr asm = mono_domain_assembly_open(domain, dll);
+                if (asm == IntPtr.Zero) { ModStatus(statusPath, 26); return; }
+                IntPtr image = mono_assembly_get_image(asm);
+                if (image == IntPtr.Zero) { ModStatus(statusPath, 26); return; }
+                IntPtr klass = mono_class_from_name(image, ns, "Bootstrap");
+                if (klass == IntPtr.Zero) { ModStatus(statusPath, 26); return; }
+                IntPtr method = mono_class_get_method_from_name(klass, "Run", 0);
+                if (method == IntPtr.Zero) { ModStatus(statusPath, 26); return; }
+                ModStatus(statusPath, 7);
+
+                IntPtr exc;
+                mono_runtime_invoke(method, IntPtr.Zero, IntPtr.Zero, out exc);
+                ModStatus(statusPath, 8);
+            }
+            catch (Exception e)
+            {
+                try { File.AppendAllText(statusPath, "\nERR " + e.GetType().Name + ": " + e.Message); } catch { }
+                ModStatus(statusPath, 27);
+            }
+        }
+
+        static void ChainNote(string text)
+        {
+            try { File.AppendAllText(StatusPath, "\n" + text); } catch { }
+        }
+
+        static void ModStatus(string path, byte code)
+        {
+            try { WriteStatus(path, code); }
+            catch { }
+        }
+
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        delegate void HelloFn();
+
+        static void Status(byte code)
+        {
+            try { WriteStatus(StatusPath, code); }
+            catch { }
+        }
+
+        // Write the 8-byte status header, PRESERVING any appended note text
+        // (SKIP/ERR lines) so diagnostics survive later status updates.
+        static void WriteStatus(string path, byte code)
+        {
+            byte[] tail = new byte[0];
+            if (File.Exists(path))
+            {
+                byte[] old = File.ReadAllBytes(path);
+                if (old.Length > 8)
+                {
+                    tail = new byte[old.Length - 8];
+                    Array.Copy(old, 8, tail, 0, tail.Length);
+                }
+            }
+            byte[] b = new byte[8 + tail.Length];
+            b[0] = code;
+            b[4] = 1; // call count
+            Array.Copy(tail, 0, b, 8, tail.Length);
+            File.WriteAllBytes(path, b);
+        }
+    }
+}

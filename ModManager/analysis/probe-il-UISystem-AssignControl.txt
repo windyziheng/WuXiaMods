@@ -1,0 +1,269 @@
+﻿==== Heluo.Wulin.UI.UISystem.AssignControl (Transform sender) : Void
+  locals: 7
+  IL_0000: ldarg.1
+  IL_0001: callvirt Object::get_name
+  IL_0006: stloc.s 4
+  IL_0008: ldloc.s 4
+  IL_000A: brfalse IL_03B5
+  IL_000F: ldsfld UISystem::<>f__switch$map20
+  IL_0014: brtrue IL_016C
+  IL_0019: ldc.i4.s 24
+  IL_001B: newobj Dictionary`2::.ctor
+  IL_0020: stloc.s 5
+  IL_0022: ldloc.s 5
+  IL_0024: ldstr "ResComboList"
+  IL_0029: ldc.i4.0
+  IL_002A: callvirt Dictionary`2::Add
+  IL_002F: ldloc.s 5
+  IL_0031: ldstr "Group"
+  IL_0036: ldc.i4.1
+  IL_0037: callvirt Dictionary`2::Add
+  IL_003C: ldloc.s 5
+  IL_003E: ldstr "BtnSystemBase"
+  IL_0043: ldc.i4.2
+  IL_0044: callvirt Dictionary`2::Add
+  IL_0049: ldloc.s 5
+  IL_004B: ldstr "SelectLogo"
+  IL_0050: ldc.i4.3
+  IL_0051: callvirt Dictionary`2::Add
+  IL_0056: ldloc.s 5
+  IL_0058: ldstr "InkBase"
+  IL_005D: ldc.i4.4
+  IL_005E: callvirt Dictionary`2::Add
+  IL_0063: ldloc.s 5
+  IL_0065: ldstr "GameSetting"
+  IL_006A: ldc.i4.5
+  IL_006B: callvirt Dictionary`2::Add
+  IL_0070: ldloc.s 5
+  IL_0072: ldstr "Close"
+  IL_0077: ldc.i4.6
+  IL_0078: callvirt Dictionary`2::Add
+  IL_007D: ldloc.s 5
+  IL_007F: ldstr "BackGround"
+  IL_0084: ldc.i4.7
+  IL_0085: callvirt Dictionary`2::Add
+  IL_008A: ldloc.s 5
+  IL_008C: ldstr "ResLabel"
+  IL_0091: ldc.i4.8
+  IL_0092: callvirt Dictionary`2::Add
+  IL_0097: ldloc.s 5
+  IL_0099: ldstr "ResOption"
+  IL_009E: ldc.i4.8
+  IL_009F: callvirt Dictionary`2::Add
+  IL_00A4: ldloc.s 5
+  IL_00A6: ldstr "FastSelectLabel"
+  IL_00AB: ldc.i4.8
+  IL_00AC: callvirt Dictionary`2::Add
+  IL_00B1: ldloc.s 5
+  IL_00B3: ldstr "FastSelectOption"
+  IL_00B8: ldc.i4.8
+  IL_00B9: callvirt Dictionary`2::Add
+  IL_00BE: ldloc.s 5
+  IL_00C0: ldstr "FastSelectTitle"
+  IL_00C5: ldc.i4.8
+  IL_00C6: callvirt Dictionary`2::Add
+  IL_00CB: ldloc.s 5
+  IL_00CD: ldstr "FullscreenOption"
+  IL_00D2: ldc.i4.s 9
+  IL_00D4: callvirt Dictionary`2::Add
+  IL_00D9: ldloc.s 5
+  IL_00DB: ldstr "ShadowOption"
+  IL_00E0: ldc.i4.s 9
+  IL_00E2: callvirt Dictionary`2::Add
+  IL_00E7: ldloc.s 5
+  IL_00E9: ldstr "ToneMappingOption"
+  IL_00EE: ldc.i4.s 9
+  IL_00F0: callvirt Dictionary`2::Add
+  IL_00F5: ldloc.s 5
+  IL_00F7: ldstr "vSyncOption"
+  IL_00FC: ldc.i4.s 9
+  IL_00FE: callvirt Dictionary`2::Add
+  IL_0103: ldloc.s 5
+  IL_0105: ldstr "AntiAliasOption"
+  IL_010A: ldc.i4.s 9
+  IL_010C: callvirt Dictionary`2::Add
+  IL_0111: ldloc.s 5
+  IL_0113: ldstr "SSAOOption"
+  IL_0118: ldc.i4.s 9
+  IL_011A: callvirt Dictionary`2::Add
+  IL_011F: ldloc.s 5
+  IL_0121: ldstr "TextureOption"
+  IL_0126: ldc.i4.s 10
+  IL_0128: callvirt Dictionary`2::Add
+  IL_012D: ldloc.s 5
+  IL_012F: ldstr "ObjectOption"
+  IL_0134: ldc.i4.s 10
+  IL_0136: callvirt Dictionary`2::Add
+  IL_013B: ldloc.s 5
+  IL_013D: ldstr "ShadowQualityOption"
+  IL_0142: ldc.i4.s 10
+  IL_0144: callvirt Dictionary`2::Add
+  IL_0149: ldloc.s 5
+  IL_014B: ldstr "MusicSlider"
+  IL_0150: ldc.i4.s 11
+  IL_0152: callvirt Dictionary`2::Add
+  IL_0157: ldloc.s 5
+  IL_0159: ldstr "SoundSlider"
+  IL_015E: ldc.i4.s 12
+  IL_0160: callvirt Dictionary`2::Add
+  IL_0165: ldloc.s 5
+  IL_0167: stsfld UISystem::<>f__switch$map20
+  IL_016C: ldsfld UISystem::<>f__switch$map20
+  IL_0171: ldloc.s 4
+  IL_0173: ldloca.s 6
+  IL_0175: callvirt Dictionary`2::TryGetValue
+  IL_017A: brfalse IL_03B5
+  IL_017F: ldloc.s 6
+  IL_0181: switch (IL_01BF, IL_01D0, IL_01E1, IL_023E, IL_0256, IL_0273, IL_0284, IL_02AC, IL_02E3, IL_02FB, IL_032A, IL_0359, IL_0387)
+  IL_01BA: br IL_03B5
+  IL_01BF: ldarg.0
+  IL_01C0: ldarg.1
+  IL_01C1: call Control::op_Implicit
+  IL_01C6: stfld UISystem::m_ResComboList
+  IL_01CB: br IL_03B5
+  IL_01D0: ldarg.0
+  IL_01D1: ldarg.1
+  IL_01D2: call Control::op_Implicit
+  IL_01D7: stfld UISystem::m_Group
+  IL_01DC: br IL_03B5
+  IL_01E1: newobj SystemBtnNode::.ctor
+  IL_01E6: stloc.2
+  IL_01E7: ldloc.2
+  IL_01E8: ldarg.1
+  IL_01E9: call Control::op_Implicit
+  IL_01EE: stfld SystemBtnNode::m_BtnSystemBase
+  IL_01F3: ldloc.2
+  IL_01F4: ldfld SystemBtnNode::m_BtnSystemBase
+  IL_01F9: ldarg.0
+  IL_01FA: ldftn UISystem::BtnSystemBaseOnHover
+  IL_0200: newobj BoolDelegate::.ctor
+  IL_0205: callvirt Control::add_OnHover
+  IL_020A: ldloc.2
+  IL_020B: ldfld SystemBtnNode::m_BtnSystemBase
+  IL_0210: ldarg.0
+  IL_0211: ldftn UISystem::BtnSystemBaseOnClick
+  IL_0217: newobj VoidDelegate::.ctor
+  IL_021C: callvirt Control::add_OnClick
+  IL_0221: ldloc.2
+  IL_0222: ldarg.1
+  IL_0223: callvirt Component::GetComponent
+  IL_0228: stfld SystemBtnNode::BtnSystemBase_Tween_Position
+  IL_022D: ldarg.0
+  IL_022E: ldfld UISystem::m_BtnSystemBaseList
+  IL_0233: ldloc.2
+  IL_0234: callvirt List`1::Add
+  IL_0239: br IL_03B5
+  IL_023E: ldarg.1
+  IL_023F: call Control::op_Implicit
+  IL_0244: stloc.0
+  IL_0245: ldarg.0
+  IL_0246: ldfld UISystem::m_SelectLogoList
+  IL_024B: ldloc.0
+  IL_024C: callvirt List`1::Add
+  IL_0251: br IL_03B5
+  IL_0256: ldarg.0
+  IL_0257: ldarg.1
+  IL_0258: call Control::op_Implicit
+  IL_025D: stfld UISystem::m_InkBase
+  IL_0262: ldarg.0
+  IL_0263: ldarg.1
+  IL_0264: callvirt Component::GetComponent
+  IL_0269: stfld UISystem::Ink_Tween_Alpha
+  IL_026E: br IL_03B5
+  IL_0273: ldarg.0
+  IL_0274: ldarg.1
+  IL_0275: call Control::op_Implicit
+  IL_027A: stfld UISystem::m_GameSetting
+  IL_027F: br IL_03B5
+  IL_0284: ldarg.0
+  IL_0285: ldarg.1
+  IL_0286: call Control::op_Implicit
+  IL_028B: stfld UISystem::m_Close
+  IL_0290: ldarg.0
+  IL_0291: ldfld UISystem::m_Close
+  IL_0296: ldarg.0
+  IL_0297: ldftn UISystem::GameSettingOnClose
+  IL_029D: newobj VoidDelegate::.ctor
+  IL_02A2: callvirt Control::add_OnClick
+  IL_02A7: br IL_03B5
+  IL_02AC: ldarg.1
+  IL_02AD: callvirt Component::GetComponent
+  IL_02B2: ldnull
+  IL_02B3: call Object::op_Equality
+  IL_02B8: brfalse IL_02DE
+  IL_02BD: ldarg.1
+  IL_02BE: callvirt Component::get_gameObject
+  IL_02C3: callvirt GameObject::AddComponent
+  IL_02C8: stloc.3
+  IL_02C9: ldloc.3
+  IL_02CA: ldc.r4 1920
+  IL_02CF: ldc.r4 1200
+  IL_02D4: newobj Vector3::.ctor
+  IL_02D9: callvirt BoxCollider::set_size
+  IL_02DE: br IL_03B5
+  IL_02E3: ldarg.1
+  IL_02E4: call Control::op_Implicit
+  IL_02E9: stloc.0
+  IL_02EA: ldloc.0
+  IL_02EB: callvirt Control::get_GameObject
+  IL_02F0: ldc.i4.0
+  IL_02F1: callvirt GameObject::SetActive
+  IL_02F6: br IL_03B5
+  IL_02FB: ldarg.1
+  IL_02FC: call Control::op_Implicit
+  IL_0301: stloc.0
+  IL_0302: ldarg.0
+  IL_0303: ldfld UISystem::m_OnOffList
+  IL_0308: ldarg.1
+  IL_0309: callvirt Component::get_gameObject
+  IL_030E: callvirt List`1::Add
+  IL_0313: ldloc.0
+  IL_0314: ldarg.0
+  IL_0315: ldftn UISystem::OnOffOnClick
+  IL_031B: newobj VoidDelegate::.ctor
+  IL_0320: callvirt Control::add_OnClick
+  IL_0325: br IL_03B5
+  IL_032A: ldarg.1
+  IL_032B: call Control::op_Implicit
+  IL_0330: stloc.0
+  IL_0331: ldarg.0
+  IL_0332: ldfld UISystem::m_GroupList
+  IL_0337: ldarg.1
+  IL_0338: callvirt Component::get_gameObject
+  IL_033D: callvirt List`1::Add
+  IL_0342: ldloc.0
+  IL_0343: ldarg.0
+  IL_0344: ldftn UISystem::GroupOnClick
+  IL_034A: newobj VoidDelegate::.ctor
+  IL_034F: callvirt Control::add_OnClick
+  IL_0354: br IL_03B5
+  IL_0359: ldarg.0
+  IL_035A: ldarg.1
+  IL_035B: callvirt Component::GetComponent
+  IL_0360: stfld UISystem::m_sMusic
+  IL_0365: ldarg.0
+  IL_0366: ldfld UISystem::m_sMusic
+  IL_036B: ldfld UIProgressBar::onChange
+  IL_0370: ldarg.0
+  IL_0371: ldftn UISystem::MusicOnChange
+  IL_0377: newobj Callback::.ctor
+  IL_037C: call EventDelegate::Add
+  IL_0381: pop
+  IL_0382: br IL_03B5
+  IL_0387: ldarg.0
+  IL_0388: ldarg.1
+  IL_0389: callvirt Component::GetComponent
+  IL_038E: stfld UISystem::m_sSound
+  IL_0393: ldarg.0
+  IL_0394: ldfld UISystem::m_sSound
+  IL_0399: ldfld UIProgressBar::onChange
+  IL_039E: ldarg.0
+  IL_039F: ldftn UISystem::SoundOnChange
+  IL_03A5: newobj Callback::.ctor
+  IL_03AA: call EventDelegate::Add
+  IL_03AF: pop
+  IL_03B0: br IL_03B5
+  IL_03B5: ret
+
+
+

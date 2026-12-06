@@ -1,0 +1,5 @@
+# ModManager config schema (read by the in-game ModManager itself)
+# key|type|label|default|extra
+hotkey|string|面板开关热键（KeyCode 名）|F9|
+log_lines|int|日志视图载入行数|200|20,1000
+log|bool|详细日志|1|

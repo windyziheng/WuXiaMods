@@ -1,0 +1,28 @@
+﻿type UISprite : UIBasicSprite
+-- fields --
+  UIAtlas mAtlas
+  String mSpriteName
+  Boolean mFillCenter
+  UISpriteData mSprite
+  Boolean mSpriteSet
+-- properties --
+  Material material
+  UIAtlas atlas
+  String spriteName
+  Boolean isValid
+  Boolean fillCenter
+  Vector4 border
+  Single pixelSize
+  Int32 minWidth
+  Int32 minHeight
+  Vector4 drawingDimensions
+  Boolean premultipliedAlpha
+-- methods --
+  UISpriteData GetAtlasSprite()
+  Void SetAtlasSprite(UISpriteData sp)
+  Void MakePixelPerfect()
+  Void OnInit()
+  Void OnUpdate()
+  Void OnFill(BetterList`1 verts, BetterList`1 uvs, BetterList`1 cols)
+
+

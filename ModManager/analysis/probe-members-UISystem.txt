@@ -1,0 +1,48 @@
+﻿type Heluo.Wulin.UI.UISystem : Heluo.Wulin.UILayer
+-- fields --
+  List`1 m_BtnSystemBaseList
+  List`1 m_SelectLogoList
+  TweenAlpha Ink_Tween_Alpha
+  Control m_TestBtn
+  Control m_Group
+  Control m_InkBase
+  Control m_GameSetting
+  Control m_ResComboList
+  Boolean m_bOpenPlaying
+  Boolean m_bOnClick
+  Control m_Close
+  List`1 m_OnOffList
+  List`1 m_GroupList
+  UISlider m_sMusic
+  UISlider m_sSound
+  Int32[] SaveOption
+  Int32[] NewOption
+  Boolean bNeedToLoading
+  String strOrigSelectRes
+  static Dictionary`2 <>f__switch$map20
+-- properties --
+-- methods --
+  Void Awake()
+  Void Start()
+  Void AssignControl(Transform sender)
+  Void BtnSystemBaseOnClick(GameObject go)
+  Void FormClose()
+  Void SystemOpen()
+  Void Show()
+  Void Hide()
+  Void BtnSystemBaseOnHover(GameObject go, Boolean isOver)
+  Void SystemClose()
+  Void OpenFinished()
+  Void GameSettingOnClose(GameObject go)
+  Void SetGameSetting()
+  Void ChangeSettingValue()
+  Void OnOffOnClick(GameObject go)
+  Void GroupOnClick(GameObject go)
+  Void SetGameOption(Int32 GroupID, Int32 iIndex)
+  Void UpdateGameSetting()
+  Void MusicOnChange()
+  Void SoundOnChange()
+  Void ReadSettingIni()
+  Void Update()
+
+

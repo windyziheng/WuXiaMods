@@ -1,0 +1,7 @@
+﻿type Heluo.Wulin.MapTalkButtonNode : System.Object
+-- fields --
+  String m_strButtonName
+  Int32 m_iButtonType
+  String m_strBArg
+-- properties --
+-- methods --

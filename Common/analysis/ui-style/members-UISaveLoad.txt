@@ -1,0 +1,82 @@
+﻿type Heluo.Wulin.UI.UISaveLoad : Heluo.Wulin.UILayer
+-- fields --
+  Control m_Group
+  Control m_LoadGroup
+  Control m_AutomaticLabel
+  Control m_ManuallyLabel
+  Control m_BtnAutomaticSaveOff
+  Control m_BtnAutomaticSaveOn
+  Control m_BtnSaveOff
+  Control m_BtnSaveOn
+  Control m_ManuallyGroup
+  Control m_AutomaticGroup
+  Control m_ScrollBar
+  Control m_ManuallyGrid
+  Control m_BtnClose
+  Control m_ConfirmGroup
+  Control m_BtnConfirmCancel
+  Control m_BtnConfirmOk
+  List`1 m_LabelPlayerNameList
+  List`1 m_LabelPlaceList
+  List`1 m_LabelTimeList
+  List`1 m_LabelYearList
+  List`1 m_LabelMonthList
+  List`1 m_PlayerIconList
+  List`1 m_LabelAutomaticPlayerNameList
+  List`1 m_LabelAutomaticPlaceList
+  List`1 m_LabelAutomaticTimeList
+  List`1 m_LabelAutomaticYearList
+  List`1 m_LabelAutomaticMonthList
+  List`1 m_AutomaticPlayerIconList
+  List`1 m_LabelAutomaticDPlayerNameList
+  List`1 m_LabelAutomaticDPlaceList
+  List`1 m_LabelAutomaticDTimeList
+  List`1 m_LabelAutomaticDYearList
+  List`1 m_LabelAutomaticDMonthList
+  List`1 m_AutomaticDPlayerIconList
+  List`1 m_ManuallyBackgroundList
+  List`1 m_AutomaticDBackgroundList
+  List`1 m_AutomaticBackgroundList
+  List`1 m_LabelTrueTimeList
+  List`1 m_LabelTrueYearList
+  List`1 m_LabelAutomaticTrueTimeList
+  List`1 m_LabelAutomaticTrueYearList
+  List`1 m_LabelAutomaticTrueDTimeList
+  List`1 m_LabelAutomaticTrueDYearList
+  Int32 m_iIndex
+  Int32 m_iOpenType
+  Boolean m_bMouseWheel
+  static Boolean bQuit
+  static Dictionary`2 <>f__switch$map1A
+-- properties --
+-- methods --
+  Void Awake()
+  Void Start()
+  Void Show()
+  Void Hide()
+  Void AssignControl(Transform sender)
+  Void SetOpen(Int32 iType)
+  Void ClearAll()
+  Void BtnAutomaticSaveOffOnClick(GameObject go)
+  Void BtnSaveOffOnClick(GameObject go)
+  Void ManuallyBackgroundOnClick(GameObject go)
+  Void AutomaticBackgroundOnClick(GameObject go)
+  Void AutomaticDBackgroundOnClick(GameObject go)
+  Void BtnConfirmCancelOnClick(GameObject go)
+  Void BtnConfirmOkOnClick(GameObject go)
+  Void SaveData()
+  Void SetSaveData()
+  Void LoadData()
+  Void AutomaticSave(Int32 iBattleArea)
+  Void SetAutomaticData()
+  Void LoadAutomaticData()
+  Void AutomaticDSave()
+  Void SetAutomaticDData()
+  Void LoadAutomaticDData()
+  Void BtnCloseOnClick(GameObject go)
+  Void FormClose()
+  Void BattleAutomaticData()
+  Void OnApplicationQuit()
+  Void Update()
+
+

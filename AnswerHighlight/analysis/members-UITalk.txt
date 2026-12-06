@@ -1,0 +1,66 @@
+﻿type Heluo.Wulin.UI.UITalk : Heluo.Wulin.UILayer
+-- fields --
+  Control m_AvatarIconLeft
+  Control m_ManagerLabelLeft
+  Control m_AvatarIconRight
+  Control m_ManagerLabelRightt
+  Control m_ManagerLabelNoPainted
+  Control m_ClickBack
+  Control m_NextPageLeft
+  Control m_NextPageRight
+  Control m_NextPageNoPainted
+  Control m_LabelNameLeft
+  Control m_LabelNameRight
+  Control m_LabelNameNoPainted
+  Control m_LeftGroup
+  Control m_RightGroup
+  Control m_NoPaintedGroup
+  Control m_AsideGroup
+  Control m_ManagerLabelAside
+  Control m_NextPageAside
+  Control m_TalkBackLeft
+  List`1 m_SelectBtnList
+  List`1 m_LabelSelectRightList
+  List`1 m_LabelSelectLeftList
+  List`1 m_SelectNoPaintedList
+  Int32 m_iIndex
+  Int32 m_iMovieID
+  String m_strNpcID
+  MapTalkTypeNode m_MapTalkTypeNode
+  Boolean m_bSpecial
+  Boolean m_bSelect
+  String m_strQuestID
+  Vector3 m_position
+  GameObject m_go
+  Boolean m_bClose
+  Int32 m_iButtonType
+  Boolean m_bMovie
+  VoidDelegate OnMovieClick
+  VoidDelegate OnMovieOptionClick
+  static Dictionary`2 <>f__switch$map21
+-- properties --
+-- methods --
+  Void Awake()
+  Void Start()
+  Void AssignControl(Transform sender)
+  Void ClickBackOnClick(GameObject go)
+  Void SelectOnClick(GameObject go)
+  Boolean SleepTimeCheck(Int32 iTime)
+  Void ReSetData()
+  Void ReSetVisible()
+  Void ClickNextPagVisible(Int32 iImageDirectio)
+  Void SetTalkData(MapNpcDataNode _MapNpcDataNode, Boolean bToPoint, Int32 iStep, Vector3 position)
+  Boolean CheckTalkMsg(String strQuestID)
+  Void StartMovieEvent(VoidDelegate callback, VoidDelegate selectcallback)
+  Void EndMovieEvnet()
+  Boolean GetMovieTalkNpcTile(Int32 movieID, Int32 Step)
+  MapTalkNode GetMovieTalkNode(Int32 movieID, Int32 Step)
+  Void CheckJumpMovieTalkQuest(Int32 movieID, Int32 step)
+  Boolean SetMovieTalk(GameObject go, Int32 movieID, Int32 step)
+  Void ResetMovieTalk()
+  Void SetSelectTalk(String strIndex)
+  Void SetTalkMsg(String strIndex)
+  Void SetIconAndManager()
+  Boolean QuestOpenCheck(QuestNode _QuestNode, String strQuestID)
+  Boolean QuestCloseCheck(QuestNode _QuestNode)
+  Void SetTalkUI(Control Icon, String IconID, Control TalkMsg, String Msg, Control TalkName, String Name, MapTalkNode _MapTalkNode)

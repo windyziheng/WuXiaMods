@@ -1,0 +1,4 @@
+name=小游戏自动化
+version=1.0.0
+author=WuxiaMod
+description=挖矿/采药/打猎/钓鱼/宝箱/打铁炼丹/厨艺/花卉全自动完成，各玩法独立开关。

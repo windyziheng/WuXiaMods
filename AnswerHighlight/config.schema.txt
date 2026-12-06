@@ -1,0 +1,8 @@
+# AnswerHighlight config schema (read by the in-game ModManager)
+# key|type|label|default|extra
+enabled|bool|总开关（答案高亮）|1|
+question|bool|文考问答高亮|1|
+talk|bool|对话问答高亮（含仙音乐曲）|1|
+color|color|高亮颜色（RRGGBB）|00FF00|
+log|bool|详细日志|1|
+autodump|bool|启动时转储题库（调查用）|0|

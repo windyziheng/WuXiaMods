@@ -1,0 +1,155 @@
+# ModManager 设计文档（内嵌游戏设置界面的 Mod 管理器）
+
+> 目标：在游戏内（系统设置菜单）提供 Mod 管理界面，管理 **启停、加载顺序、优先级、
+> 各 Mod 动态配置**，并提供日志/状态/自检等附加能力。工作区全部在 `Mods\` 下。
+> 本文档是设计与契约说明；运行期事实取证见 `..\analysis\`。
+
+## 1. 能力清单
+
+| 能力 | 机制 | 生效时机 |
+|---|---|---|
+| 启用/停用 Mod | `Mods\manager.txt` 状态 + 公共 Runner 门控（0.5s 轮询） | **即时**（停用=休眠：程序集仍在，Tick 挂起；REPL 诊断仍可用） |
+| 启动加载（未加载的 Mod） | 管理器在 Mono 域内 `Assembly.LoadFrom` + 反射调 `<ns>.Bootstrap.Run()` | 即时 |
+| 加载顺序 | 重写 `Mods\mods.txt` 行序（保留注释），Shim 按行序加载 | 下次重启 |
+| 优先级 | `manager.txt` 每 Mod 一个整数；"按优先级排序"= 稳定降序重排清单 | 排序即时写入，加载下次重启 |
+| 动态配置 | `config.schema.txt` 声明键类型/范围/选项 → 界面编辑 → 写 `config.txt`（保留注释）→ 反射调目标 `ModEntry.Hooks.Configure()` 热重载 | 即时 |
+| 附加 | 状态总览、日志尾查看、错误计数、REPL 全量命令、自检、热键开关面板 | — |
+
+**自我保护**：管理器不能停用/移除自身（界面与 REPL 均守卫）；直接改文件不受限。
+
+## 2. 文件契约（全部纯文本，沿用现有管道风格）
+
+### 2.1 `Mods\manager.txt`（新增，管理器唯一状态源）
+```
+# folder|enabled(0/1)|priority(int)
+AutoMiniGame|1|0
+AnswerHighlight|1|0
+ModManager|1|100
+```
+缺省（无条目）= 启用、优先级 0。公共层 `ManagerState` 读写，写入保留注释行。
+
+### 2.2 `Mods\<Mod>\config.schema.txt`（新增，可选；无则按键=值原始编辑）
+```
+# key|type|label|default|extra
+enabled|bool|总开关|1|
+hunt_point_cap|int|打猎分数上限|4000|0,100000,100
+mode|enum|模式|a|a,b,c
+color|color|高亮颜色|00FF00|
+```
+type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，enum 逗号选项。
+公共层 `ConfigSchema` 解析 + `Normalize` 校验（越界钳制、enum 必须命中、color 6 位 hex）。
+
+### 2.3 `Mods\<Mod>\modinfo.txt`（新增，可选，key=value）
+`name / version / author / description` —— 界面展示元数据。
+
+### 2.4 `Mods\mods.txt`（现有，行序=加载顺序）
+管理器重写时保留头部注释块与尾部注释；条目按新顺序输出；条目间穿插的注释行归并到尾部注释块（`ModManifest.WriteOrder`）。
+
+## 3. 公共层改动（编译进每个负载，`Mods\Common\src`）
+
+| 文件 | 改动 |
+|---|---|
+| `ManagerState.cs`（新） | manager.txt 读写（`Load/Get/Set/IsEnabled`） |
+| `ModManifest.cs`（新） | mods.txt 解析/保注释重写/增删条目（不依赖 UnityEngine） |
+| `ConfigSchema.cs`（新） | schema 解析 + 值校验 |
+| `ConfigFile.cs` | `Update(path, updates)`：原位改值、保留注释、补缺键 |
+| `ModEntry.cs` | `public static ModHooks Hooks`（供跨程序集热重载）；启动时读门控：停用则 Runner 休眠、跳过 AfterAttach |
+| `Runner.cs` | 每 0.5s 读门控；停用跳过 TickHook（命令通道保持活着）；状态翻转写 mod.log |
+| `ReplCore.cs` | 新命令 `reload`（重跑 Configure）、`gate`（门控状态） |
+
+**跨程序集协作原理**：每个负载自带一份公共类副本（静态不共享），管理器用反射按
+程序集定位目标的 `WuxiaMod.ModEntry.Hooks.Configure` 委托并 `DynamicInvoke` —— 无需
+目标配合改代码；门控则通过共享文件 `manager.txt` 天然跨程序集。
+
+## 4. 管理器负载（`Mods\ModManager\src\Payload`）
+
+| 文件 | 职责 |
+|---|---|
+| `Bootstrap.cs` | 薄壳 → ModEntry.Run |
+| `ManagerConfig.cs` | 自身配置（hotkey=F9、日志行数、详细日志） |
+| `ModRegistry.cs` | 扫描清单+目录 → ModRecord（加载/启用/优先级/元数据/状态） |
+| `ModOps.cs` | 全部操作：启停/即时加载/热重载/改配置/排序/优先级/日志尾 |
+| `ManagerUI.cs` | 面板布局与交互、系统菜单第 4 块木牌注入（系统设定之下）、热键、输入框提交 |
+| `Commands.cs` | REPL `mgr …` 命令表 + `mgr selftest` |
+
+### 4.1 界面（NGUI，1920×1080 设计空间，反射构建；v2 全屏重设计）
+> 通用反射工厂与构件已沉淀到 Common（`Common\src\Ngui.cs`、`Common\src\UiKit.cs`），
+> 用户验收清单与踩坑手册见 `Common\docs\ui-build-playbook.md`；本节只记管理器特有布局。
+- **入口木牌**：插入到**系统设定之下**（第 4 位）——游戏第 4-6 块木牌的补间 `to`
+  下移一个槽位；本牌取空出的槽位，复制锚点木牌的 sprite **pivot/尺寸/锚点**与
+  SelectLbl 偏移（游戏靠 pivot 错落排布），并加同款 `TweenPosition`
+  （Linear/Once/delay 0.2/duration 0.6/ignoreTimeScale，from y=257），
+  在 Group 激活边沿 ResetToBeginning+PlayForward —— 与原菜单**同步滑入**。
+  标签完整复制原样式：ChnieseFont 43 号 + Shadow(2,3) + 白→(0.82,0.796,0.678) 渐变
+  + ShrinkContent。点击经 `UISystem.FormClose()`（游戏自己的关闭路径）**关掉原菜单**
+  再开面板。
+  **悬停选中圈**：游戏 `BtnSystemBaseOnHover` 按每个 SelectLogo 自身的
+  `SelectBtn.m_iIndex` 匹配固定槽位（并给悬停木牌 +5x 微移）；木牌下移后须把
+  index≥3 的标记同步下移 72（`Control.GameObject` 是属性不是字段），并为插入档板
+  克隆 index3 的标记（继承其 pivot/锚点）接 onHover，含同款 ±5x 微移。
+  REPL `mgr hover entry|game<N> 0|1` 可无鼠标验证。
+- **主面板全屏**（1920×1080，参考原设置页 GameSetting 的逻辑与布局；v3 分区+滚动）：
+  背景=原设置纹理的 uvRect 裁剪重组（顶木框/标题带四段连续裁剪避开烘焙字/
+  青色横线/底木框；不透明深色底兜底）。
+  **标题分区（行距留白，互不重叠）**：y425 金色分区标题（顶横线下半行）；
+  y370 选中 Mod 名+版本（左首行与其平齐）/ 右端优先级−值+；y340 作者行；y305 介绍文本
+  （独立行、宽 840、自动换行）；标题与首行之间仅留 ~15-26 间隔（无宽空带）。
+  初入默认选中列表首个 Mod 并加载其配置页。
+  **内容区可滑动**（为扩容）：左 Mod 列表（920×786，中心 y13，首行 y370）/
+  右配置+日志（920×645，中心 y-57.5）各为 SoftClip 裁剪子面板
+  （`UIDrawCall+Clipping` 枚举经字段类型解析）；滚动偏移 s∈[0, max(0,内容高-区高)]，
+  **s 正=向下滚**；拖拽 onDrag 同向、滚轮 onScroll 反向×300；行内碰撞体也转发
+  拖拽/滚轮到所属区（否则事件落在行控件上无法滚动）；边界变化后重新钳制。
+  新增 Mod/配置键只增加内容高度，无需分页。行内列对齐：左=名称/复选框/状态/▲▼/优先级，
+  右=键名/控件列（bool 复选框+开/关、数值±+蓝色比例条、青框输入条、enum 循环）。
+  日志视图：TopLeft 枢轴 + Left 对齐、宽 ClipW-80、载入 log_lines 行整段滚动。
+  **左缘统一**：右列所有左对齐文本（Mod 名/作者/介绍/配置键名/日志）共用一条左缘
+  = 区域左+40；左列名称 likewise 区域左+40；裁剪软边 mClipSoftness=12，
+  避免贴边首字被软裁剪淡出（此前 pad20+soft24 会吃掉首字、且键名与元数据左缘差 80 形成空条）。
+  **底栏不重叠**：反馈(左,宽500换行) | 按优先级排序 | 重载配置 | 查看日志 | 启动加载 |
+  清单按钮 | 游戏原位绿色**確定**关闭钮（复用原按钮贴图 assets\btn-green.png）；
+  y-512 提示行。红勾贴图 assets\check.png 取自原设置页截图抠色。
+- 排序机制：游戏所有界面共用 UI Root 单一 UIPanel（widget depth 排序）；
+  管理器根级 widget 挂在**自己的 UIPanel**（depth=DepthBase）下，滚动子面板
+  DepthBase+2/+3，行 widget DepthBase+4/5（保证射线拾取行优先于全屏背景碰撞体）。
+  关闭=直接 Destroy 根（NGUI 原生 OnDisable/OnDestroy 清理 widget 与 draw call；
+  手动 kill/strip 反而干扰游戏电影/淡入状态，已移除）。
+
+### 4.2 分辨率适应（v4）
+- UIRoot 为 **Constrained**（manual 1920×1080、minH 1080、maxH 1536、fitWidth+fitHeight）：
+  16:9 任意分辨率可见设计空间恒为 1920×1080；非 16:9 会露出更多设计单位
+  （1280×1024→1920×1536；1920×1200→1920×1200；1024×768→1920×1440；2560×1080→2560×1080）。
+- 构建时用 UI 相机 pixels-per-world 实测可见设计空间 Wd×Hd，布局全参数化：
+  横向 F=Wd/1920、列宽 K=ClipW/920、纵向 Hv=Hd/1080（Y(v)=v*Hv）；
+  背景/标题带/横线铺满 Wd×Hd，底栏按 Wd 比例展开，滚动区高度随 Hv 伸缩。
+- 分辨率变化（Screen.width/height 与构建时不同）→ Destroy 根并**原地重建**（保持打开状态）。
+  实测：1280×720、1600×900、1920×1080、1280×1024、1920×1200、2560×1080、1024×768 面板均满屏、
+  列对齐、无重叠（analysis/f7-panel-*.png、f8-panel-*.png；本地-only 截图，不入库）。
+- **游戏侧已知现象**（非本 Mod 布局问题）：① 切换分辨率时游戏可能重播片头电影
+  （UIMovie 覆盖层，含黑边），覆盖一切界面直到播放结束/按键跳过；② 超宽屏关闭面板后
+  游戏淡入覆盖层可能残留一帧快照碎片。二者只影响游戏自身覆盖层，管理器打开时渲染正常。
+- REPL：`mgr res <w> <h>` 切换分辨率、`mgr uiinfo` 查看实测设计空间、`mgr dcdump` 查看 draw call。
+- 左列：Mod 列表（加载顺序），每行=名称 + 状态 + 开/关 + ▲▼ + 优先级（无木牌底贴图）；
+  点击行选中；底部"按优先级排序"。
+- 右列：选中 Mod 元数据 + 配置编辑（bool 开关 / int·float ±步进+蓝色比例条 /
+  enum 循环 / string·color 输入框，UIInput 失焦即提交）；SoftClip 滚动区自动扩容、无分页；
+  "重载配置/查看日志/启动加载"按钮；日志视图显示目标 mod.log 尾部。
+- 底部：操作反馈行 + "顺序变更下次重启生效"提示。
+
+### 4.3 关键运行期事实（本轮 REPL 取证，`analysis\probe-*`）
+- 设置链：齿轮 → `UISystem.SystemOpen` → 竹卷 6 木牌（继续游戏/人物状态/系统设定/
+  加载进度/储存进度/回主选单）；"系统设定"=`GameSetting` 画面子面板。
+- 按钮接线：`Control.add_OnClick(VoidDelegate)`（Control 是包装类，内含
+  UIEventListener）；点击分发读 `SelectBtn.m_iIndex` → 自建按钮绕开它。
+- `UIEventListener.Get(go).onClick`（VoidDelegate=void(GameObject)）可用；
+  `UIInput`（label/validation/onSubmit/selected）可用 → 文本/颜色直接输入（数值行仅 ±步进+比例条）。
+- 字体：UIFont `ChnieseFont`（动态 TTF wuxiaText/wuxiaName）；图集 23 个。
+- UISystem 字段/IL、SystemBase/UISettingAtlas sprite、UIPanel/UILabel/UISprite/
+  UIFont/UIInput 成员均已转储。
+
+## 5. 验证
+
+- 游戏外：`Common\build\TestPayloads.exe`（入口契约）+ `TestManifest.exe`（清单解析）。
+- 游戏内（重启后）：`mgr selftest`、`mgr list`、启停实测（高亮消失/恢复）、
+  改色热重载、排序写盘核对、设置木牌与面板截图。
+- 纪律：构建/安装后经 Steam 重启游戏；脚本不启动/强杀游戏。

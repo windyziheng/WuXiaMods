@@ -1,0 +1,1992 @@
+﻿==== Heluo.Wulin.Game.Awake () : Void
+  locals: 7
+  IL_0000: ldsfld Game::instance
+  IL_0005: ldnull
+  IL_0006: call Object::op_Equality
+  IL_000B: brfalse IL_001B
+  IL_0010: ldarg.0
+  IL_0011: stsfld Game::instance
+  IL_0016: br IL_001C
+  IL_001B: ret
+  IL_001C: ldc.i4.1
+  IL_001D: call Application::set_runInBackground
+  IL_0022: ldarg.0
+  IL_0023: call Component::get_gameObject
+  IL_0028: call Object::DontDestroyOnLoad
+  IL_002D: ldsfld Game::sceneList
+  IL_0032: ldstr "GameStart"
+  IL_0037: callvirt List`1::Add
+  IL_003C: call SystemInfo::get_deviceModel
+  IL_0041: call Debug::Log
+  IL_0046: call SystemInfo::get_deviceName
+  IL_004B: call Debug::Log
+  IL_0050: call SystemInfo::get_deviceType
+  IL_0055: box DeviceType
+  IL_005A: call Debug::Log
+  IL_005F: call SystemInfo::get_deviceUniqueIdentifier
+  IL_0064: call Debug::Log
+  IL_0069: call SystemInfo::get_graphicsDeviceID
+  IL_006E: box Int32
+  IL_0073: call Debug::Log
+  IL_0078: call SystemInfo::get_graphicsDeviceName
+  IL_007D: call Debug::Log
+  IL_0082: call SystemInfo::get_graphicsDeviceVendor
+  IL_0087: call Debug::Log
+  IL_008C: call SystemInfo::get_graphicsDeviceVendorID
+  IL_0091: box Int32
+  IL_0096: call Debug::Log
+  IL_009B: call SystemInfo::get_graphicsDeviceVersion
+  IL_00A0: call Debug::Log
+  IL_00A5: ldstr "graphicsMemorySize = "
+  IL_00AA: call SystemInfo::get_graphicsMemorySize
+  IL_00AF: box Int32
+  IL_00B4: call String::Concat
+  IL_00B9: call Debug::Log
+  IL_00BE: ldstr "graphicsPixelFillrate = "
+  IL_00C3: call SystemInfo::get_graphicsPixelFillrate
+  IL_00C8: box Int32
+  IL_00CD: call String::Concat
+  IL_00D2: call Debug::Log
+  IL_00D7: ldstr "graphicsShaderLevel = "
+  IL_00DC: call SystemInfo::get_graphicsShaderLevel
+  IL_00E1: box Int32
+  IL_00E6: call String::Concat
+  IL_00EB: call Debug::Log
+  IL_00F0: ldstr "maxTextureSize = "
+  IL_00F5: call SystemInfo::get_maxTextureSize
+  IL_00FA: box Int32
+  IL_00FF: call String::Concat
+  IL_0104: call Debug::Log
+  IL_0109: ldstr "npotSupport = "
+  IL_010E: call SystemInfo::get_npotSupport
+  IL_0113: box NPOTSupport
+  IL_0118: call String::Concat
+  IL_011D: call Debug::Log
+  IL_0122: ldstr "operatingSystem = "
+  IL_0127: call SystemInfo::get_operatingSystem
+  IL_012C: call String::Concat
+  IL_0131: call Debug::Log
+  IL_0136: ldstr "processorCount = "
+  IL_013B: call SystemInfo::get_processorCount
+  IL_0140: box Int32
+  IL_0145: call String::Concat
+  IL_014A: call Debug::Log
+  IL_014F: ldstr "processorType = "
+  IL_0154: call SystemInfo::get_processorType
+  IL_0159: call String::Concat
+  IL_015E: call Debug::Log
+  IL_0163: ldstr "systemMemorySize = "
+  IL_0168: call SystemInfo::get_systemMemorySize
+  IL_016D: box Int32
+  IL_0172: call String::Concat
+  IL_0177: call Debug::Log
+  IL_017C: call Application::get_platform
+  IL_0181: ldc.i4.1
+  IL_0182: bne.un IL_01F6
+  IL_0187: call Application::get_dataPath
+  IL_018C: stsfld Game::g_strDataPathToApplicationPath
+  IL_0191: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0196: ldstr "/"
+  IL_019B: callvirt String::LastIndexOf
+  IL_01A0: stloc.0
+  IL_01A1: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01A6: ldc.i4.0
+  IL_01A7: ldloc.0
+  IL_01A8: callvirt String::Substring
+  IL_01AD: stsfld Game::g_strDataPathToApplicationPath
+  IL_01B2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01B7: ldstr "/"
+  IL_01BC: callvirt String::LastIndexOf
+  IL_01C1: stloc.0
+  IL_01C2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01C7: ldc.i4.0
+  IL_01C8: ldloc.0
+  IL_01C9: callvirt String::Substring
+  IL_01CE: stsfld Game::g_strDataPathToApplicationPath
+  IL_01D3: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01D8: ldstr "/"
+  IL_01DD: call String::Concat
+  IL_01E2: stsfld Game::g_strDataPathToApplicationPath
+  IL_01E7: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01EC: stsfld Game::g_strAssetDataPath
+  IL_01F1: br IL_030F
+  IL_01F6: call Application::get_platform
+  IL_01FB: brtrue IL_0258
+  IL_0200: call Application::get_dataPath
+  IL_0205: stsfld Game::g_strDataPathToApplicationPath
+  IL_020A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_020F: ldstr "/"
+  IL_0214: call String::Concat
+  IL_0219: stsfld Game::g_strAssetDataPath
+  IL_021E: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0223: ldstr "/"
+  IL_0228: callvirt String::LastIndexOf
+  IL_022D: stloc.0
+  IL_022E: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0233: ldc.i4.0
+  IL_0234: ldloc.0
+  IL_0235: callvirt String::Substring
+  IL_023A: stsfld Game::g_strDataPathToApplicationPath
+  IL_023F: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0244: ldstr "/"
+  IL_0249: call String::Concat
+  IL_024E: stsfld Game::g_strDataPathToApplicationPath
+  IL_0253: br IL_030F
+  IL_0258: call Application::get_platform
+  IL_025D: ldc.i4.7
+  IL_025E: bne.un IL_02BB
+  IL_0263: call Application::get_dataPath
+  IL_0268: stsfld Game::g_strDataPathToApplicationPath
+  IL_026D: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0272: ldstr "/"
+  IL_0277: call String::Concat
+  IL_027C: stsfld Game::g_strAssetDataPath
+  IL_0281: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0286: ldstr "/"
+  IL_028B: callvirt String::LastIndexOf
+  IL_0290: stloc.0
+  IL_0291: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0296: ldc.i4.0
+  IL_0297: ldloc.0
+  IL_0298: callvirt String::Substring
+  IL_029D: stsfld Game::g_strDataPathToApplicationPath
+  IL_02A2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_02A7: ldstr "/"
+  IL_02AC: call String::Concat
+  IL_02B1: stsfld Game::g_strDataPathToApplicationPath
+  IL_02B6: br IL_030F
+  IL_02BB: call Application::get_platform
+  IL_02C0: ldc.i4.2
+  IL_02C1: bne.un IL_030F
+  IL_02C6: call Application::get_dataPath
+  IL_02CB: stsfld Game::g_strDataPathToApplicationPath
+  IL_02D0: ldsfld Game::g_strDataPathToApplicationPath
+  IL_02D5: ldstr "/"
+  IL_02DA: callvirt String::LastIndexOf
+  IL_02DF: stloc.0
+  IL_02E0: ldsfld Game::g_strDataPathToApplicationPath
+  IL_02E5: ldc.i4.0
+  IL_02E6: ldloc.0
+  IL_02E7: callvirt String::Substring
+  IL_02EC: stsfld Game::g_strDataPathToApplicationPath
+  IL_02F1: ldsfld Game::g_strDataPathToApplicationPath
+  IL_02F6: ldstr "/"
+  IL_02FB: call String::Concat
+  IL_0300: stsfld Game::g_strDataPathToApplicationPath
+  IL_0305: ldsfld Game::g_strDataPathToApplicationPath
+  IL_030A: stsfld Game::g_strAssetDataPath
+  IL_030F: ldstr "g_strDataPathToApplicationPath = "
+  IL_0314: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0319: call String::Concat
+  IL_031E: call Debug::Log
+  IL_0323: ldstr "g_strAssetDataPath = "
+  IL_0328: ldsfld Game::g_strAssetDataPath
+  IL_032D: call String::Concat
+  IL_0332: call Debug::Log
+  IL_0337: ldsfld Game::g_AudioPatch
+  IL_033C: ldnull
+  IL_033D: call Object::op_Equality
+  IL_0342: brfalse IL_0360
+  IL_0347: ldsfld Game::g_strDataPathToApplicationPath
+  IL_034C: ldstr "Audio/Patch.pk"
+  IL_0351: call String::Concat
+  IL_0356: call AssetBundle::CreateFromFile
+  IL_035B: stsfld Game::g_AudioPatch
+  IL_0360: ldsfld Game::g_EffectsPatch
+  IL_0365: ldnull
+  IL_0366: call Object::op_Equality
+  IL_036B: brfalse IL_0389
+  IL_0370: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0375: ldstr "Effects/Patch.pk"
+  IL_037A: call String::Concat
+  IL_037F: call AssetBundle::CreateFromFile
+  IL_0384: stsfld Game::g_EffectsPatch
+  IL_0389: ldsfld Game::g_ImageFirstPatch
+  IL_038E: ldnull
+  IL_038F: call Object::op_Equality
+  IL_0394: brfalse IL_03B2
+  IL_0399: ldsfld Game::g_strDataPathToApplicationPath
+  IL_039E: ldstr "Image/Patch01.pk"
+  IL_03A3: call String::Concat
+  IL_03A8: call AssetBundle::CreateFromFile
+  IL_03AD: stsfld Game::g_ImageFirstPatch
+  IL_03B2: ldsfld Game::g_ImagePatch
+  IL_03B7: ldnull
+  IL_03B8: call Object::op_Equality
+  IL_03BD: brfalse IL_03DB
+  IL_03C2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_03C7: ldstr "Image/Patch.pk"
+  IL_03CC: call String::Concat
+  IL_03D1: call AssetBundle::CreateFromFile
+  IL_03D6: stsfld Game::g_ImagePatch
+  IL_03DB: ldsfld Game::g_cFormPatch
+  IL_03E0: ldnull
+  IL_03E1: call Object::op_Equality
+  IL_03E6: brfalse IL_042D
+  IL_03EB: ldsfld GameGlobal::m_iLangType
+  IL_03F0: ldc.i4.2
+  IL_03F1: bne.un IL_0414
+  IL_03F6: ldsfld Game::g_strDataPathToApplicationPath
+  IL_03FB: ldstr "Config/cFormPatch_en.pk"
+  IL_0400: call String::Concat
+  IL_0405: call AssetBundle::CreateFromFile
+  IL_040A: stsfld Game::g_cFormPatch
+  IL_040F: br IL_042D
+  IL_0414: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0419: ldstr "Config/cFormPatch_ch.pk"
+  IL_041E: call String::Concat
+  IL_0423: call AssetBundle::CreateFromFile
+  IL_0428: stsfld Game::g_cFormPatch
+  IL_042D: ldsfld Game::g_AudioPatch
+  IL_0432: ldnull
+  IL_0433: call Object::op_Inequality
+  IL_0438: brfalse IL_044C
+  IL_043D: ldsfld Game::g_AudioPatchList
+  IL_0442: ldsfld Game::g_AudioPatch
+  IL_0447: callvirt List`1::Add
+  IL_044C: ldsfld Game::g_EffectsPatch
+  IL_0451: ldnull
+  IL_0452: call Object::op_Inequality
+  IL_0457: brfalse IL_046B
+  IL_045C: ldsfld Game::g_EffectsPatchList
+  IL_0461: ldsfld Game::g_EffectsPatch
+  IL_0466: callvirt List`1::Add
+  IL_046B: ldsfld Game::g_ImageFirstPatch
+  IL_0470: ldnull
+  IL_0471: call Object::op_Inequality
+  IL_0476: brfalse IL_048A
+  IL_047B: ldsfld Game::g_ImagePatchList
+  IL_0480: ldsfld Game::g_ImageFirstPatch
+  IL_0485: callvirt List`1::Add
+  IL_048A: ldsfld Game::g_ImagePatch
+  IL_048F: ldnull
+  IL_0490: call Object::op_Inequality
+  IL_0495: brfalse IL_04A9
+  IL_049A: ldsfld Game::g_ImagePatchList
+  IL_049F: ldsfld Game::g_ImagePatch
+  IL_04A4: callvirt List`1::Add
+  IL_04A9: ldsfld Game::g_cFormPatch
+  IL_04AE: ldnull
+  IL_04AF: call Object::op_Inequality
+  IL_04B4: brfalse IL_04C8
+  IL_04B9: ldsfld Game::g_cFormPatchList
+  IL_04BE: ldsfld Game::g_cFormPatch
+  IL_04C3: callvirt List`1::Add
+  IL_04C8: ldsfld Game::g_cForm
+  IL_04CD: brtrue IL_04F0
+  IL_04D2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_04D7: ldstr "Config/cForm.pk"
+  IL_04DC: call String::Concat
+  IL_04E1: ldsfld Game::g_cFormPatchList
+  IL_04E6: call PatchAssetBundle::CreateFromFile
+  IL_04EB: stsfld Game::g_cForm
+  IL_04F0: ldsfld Game::g_AudioBundle
+  IL_04F5: brtrue IL_0518
+  IL_04FA: ldsfld Game::g_strDataPathToApplicationPath
+  IL_04FF: ldstr "Audio/Audios.pk"
+  IL_0504: call String::Concat
+  IL_0509: ldsfld Game::g_AudioPatchList
+  IL_050E: call PatchAssetBundle::CreateFromFile
+  IL_0513: stsfld Game::g_AudioBundle
+  IL_0518: ldsfld Game::g_EffectsBundle
+  IL_051D: brtrue IL_0540
+  IL_0522: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0527: ldstr "Effects/Effects.pk"
+  IL_052C: call String::Concat
+  IL_0531: ldsfld Game::g_EffectsPatchList
+  IL_0536: call PatchAssetBundle::CreateFromFile
+  IL_053B: stsfld Game::g_EffectsBundle
+  IL_0540: ldsfld Game::g_MapHeadBundle
+  IL_0545: brtrue IL_0568
+  IL_054A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_054F: ldstr "Image/MapHead.pk"
+  IL_0554: call String::Concat
+  IL_0559: ldsfld Game::g_ImagePatchList
+  IL_055E: call PatchAssetBundle::CreateFromFile
+  IL_0563: stsfld Game::g_MapHeadBundle
+  IL_0568: ldsfld Game::g_BigHeadBundle
+  IL_056D: brtrue IL_0590
+  IL_0572: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0577: ldstr "Image/BigHead.pk"
+  IL_057C: call String::Concat
+  IL_0581: ldsfld Game::g_ImagePatchList
+  IL_0586: call PatchAssetBundle::CreateFromFile
+  IL_058B: stsfld Game::g_BigHeadBundle
+  IL_0590: ldsfld Game::g_DevelopBackground
+  IL_0595: brtrue IL_05B8
+  IL_059A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_059F: ldstr "Image/DevelopBackground.pk"
+  IL_05A4: call String::Concat
+  IL_05A9: ldsfld Game::g_ImagePatchList
+  IL_05AE: call PatchAssetBundle::CreateFromFile
+  IL_05B3: stsfld Game::g_DevelopBackground
+  IL_05B8: ldsfld Game::g_DevelopTalkEvent
+  IL_05BD: brtrue IL_05E0
+  IL_05C2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_05C7: ldstr "Image/DevelopTalkEvent.pk"
+  IL_05CC: call String::Concat
+  IL_05D1: ldsfld Game::g_ImagePatchList
+  IL_05D6: call PatchAssetBundle::CreateFromFile
+  IL_05DB: stsfld Game::g_DevelopTalkEvent
+  IL_05E0: ldsfld Game::g_DevelopQHead
+  IL_05E5: brtrue IL_0608
+  IL_05EA: ldsfld Game::g_strDataPathToApplicationPath
+  IL_05EF: ldstr "Image/DevelopQHead.pk"
+  IL_05F4: call String::Concat
+  IL_05F9: ldsfld Game::g_ImagePatchList
+  IL_05FE: call PatchAssetBundle::CreateFromFile
+  IL_0603: stsfld Game::g_DevelopQHead
+  IL_0608: ldsfld Game::g_AbilityBook
+  IL_060D: brtrue IL_0630
+  IL_0612: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0617: ldstr "Image/AbilityBook.pk"
+  IL_061C: call String::Concat
+  IL_0621: ldsfld Game::g_ImagePatchList
+  IL_0626: call PatchAssetBundle::CreateFromFile
+  IL_062B: stsfld Game::g_AbilityBook
+  IL_0630: ldsfld Game::g_Routin
+  IL_0635: brtrue IL_0658
+  IL_063A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_063F: ldstr "Image/Routin.pk"
+  IL_0644: call String::Concat
+  IL_0649: ldsfld Game::g_ImagePatchList
+  IL_064E: call PatchAssetBundle::CreateFromFile
+  IL_0653: stsfld Game::g_Routin
+  IL_0658: ldsfld Game::g_Item
+  IL_065D: brtrue IL_0680
+  IL_0662: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0667: ldstr "Image/Item.pk"
+  IL_066C: call String::Concat
+  IL_0671: ldsfld Game::g_ImagePatchList
+  IL_0676: call PatchAssetBundle::CreateFromFile
+  IL_067B: stsfld Game::g_Item
+  IL_0680: ldsfld Game::g_NeigongBundle
+  IL_0685: brtrue IL_06A8
+  IL_068A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_068F: ldstr "Image/Neigong.pk"
+  IL_0694: call String::Concat
+  IL_0699: ldsfld Game::g_ImagePatchList
+  IL_069E: call PatchAssetBundle::CreateFromFile
+  IL_06A3: stsfld Game::g_NeigongBundle
+  IL_06A8: ldsfld Game::g_FlowerImage
+  IL_06AD: brtrue IL_06D0
+  IL_06B2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_06B7: ldstr "Image/FlowerImage.pk"
+  IL_06BC: call String::Concat
+  IL_06C1: ldsfld Game::g_ImagePatchList
+  IL_06C6: call PatchAssetBundle::CreateFromFile
+  IL_06CB: stsfld Game::g_FlowerImage
+  IL_06D0: ldsfld Game::g_UIEnd
+  IL_06D5: brtrue IL_06F8
+  IL_06DA: ldsfld Game::g_strDataPathToApplicationPath
+  IL_06DF: ldstr "Image/UIEnd.pk"
+  IL_06E4: call String::Concat
+  IL_06E9: ldsfld Game::g_ImagePatchList
+  IL_06EE: call PatchAssetBundle::CreateFromFile
+  IL_06F3: stsfld Game::g_UIEnd
+  IL_06F8: ldsfld Game::g_LoadBackground
+  IL_06FD: brtrue IL_0720
+  IL_0702: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0707: ldstr "Image/LoadBackground.pk"
+  IL_070C: call String::Concat
+  IL_0711: ldsfld Game::g_ImagePatchList
+  IL_0716: call PatchAssetBundle::CreateFromFile
+  IL_071B: stsfld Game::g_LoadBackground
+  IL_0720: ldsfld Game::g_Achievement
+  IL_0725: brtrue IL_0748
+  IL_072A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_072F: ldstr "Image/Achievement.pk"
+  IL_0734: call String::Concat
+  IL_0739: ldsfld Game::g_ImagePatchList
+  IL_073E: call PatchAssetBundle::CreateFromFile
+  IL_0743: stsfld Game::g_Achievement
+  IL_0748: ldsfld Game::g_EffectText
+  IL_074D: ldnull
+  IL_074E: call Object::op_Equality
+  IL_0753: brfalse IL_0771
+  IL_0758: ldsfld Game::g_strDataPathToApplicationPath
+  IL_075D: ldstr "Config/EffectText.pk"
+  IL_0762: call String::Concat
+  IL_0767: call AssetBundle::CreateFromFile
+  IL_076C: stsfld Game::g_EffectText
+  IL_0771: ldsfld Game::g_Movie
+  IL_0776: ldnull
+  IL_0777: call Object::op_Equality
+  IL_077C: brfalse IL_079A
+  IL_0781: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0786: ldstr "Config/Movie.pk"
+  IL_078B: call String::Concat
+  IL_0790: call AssetBundle::CreateFromFile
+  IL_0795: stsfld Game::g_Movie
+  IL_079A: ldsfld Game::g_TextFiles
+  IL_079F: ldnull
+  IL_07A0: call Object::op_Equality
+  IL_07A5: brfalse IL_0815
+  IL_07AA: ldsfld GameGlobal::m_iLangType
+  IL_07AF: ldc.i4.1
+  IL_07B0: bne.un IL_07D3
+  IL_07B5: ldsfld Game::g_strDataPathToApplicationPath
+  IL_07BA: ldstr "Config/TextFiles_cht.pk"
+  IL_07BF: call String::Concat
+  IL_07C4: call AssetBundle::CreateFromFile
+  IL_07C9: stsfld Game::g_TextFiles
+  IL_07CE: br IL_0815
+  IL_07D3: ldsfld GameGlobal::m_iLangType
+  IL_07D8: ldc.i4.2
+  IL_07D9: bne.un IL_07FC
+  IL_07DE: ldsfld Game::g_strDataPathToApplicationPath
+  IL_07E3: ldstr "Config/TextFiles_eng.pk"
+  IL_07E8: call String::Concat
+  IL_07ED: call AssetBundle::CreateFromFile
+  IL_07F2: stsfld Game::g_TextFiles
+  IL_07F7: br IL_0815
+  IL_07FC: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0801: ldstr "Config/TextFiles_chs.pk"
+  IL_0806: call String::Concat
+  IL_080B: call AssetBundle::CreateFromFile
+  IL_0810: stsfld Game::g_TextFiles
+  IL_0815: ldsfld Game::g_SmallGame
+  IL_081A: ldnull
+  IL_081B: call Object::op_Equality
+  IL_0820: brfalse IL_0867
+  IL_0825: ldsfld GameGlobal::m_iLangType
+  IL_082A: ldc.i4.2
+  IL_082B: bne.un IL_084E
+  IL_0830: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0835: ldstr "Config/SmallGame_en.pk"
+  IL_083A: call String::Concat
+  IL_083F: call AssetBundle::CreateFromFile
+  IL_0844: stsfld Game::g_SmallGame
+  IL_0849: br IL_0867
+  IL_084E: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0853: ldstr "Config/SmallGame_ch.pk"
+  IL_0858: call String::Concat
+  IL_085D: call AssetBundle::CreateFromFile
+  IL_0862: stsfld Game::g_SmallGame
+  IL_0867: ldsfld Game::g_ModelBundle
+  IL_086C: brtrue IL_0894
+  IL_0871: newobj ModelAssetBundle::.ctor
+  IL_0876: stsfld Game::g_ModelBundle
+  IL_087B: ldsfld Game::g_ModelBundle
+  IL_0880: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0885: ldstr "Model/"
+  IL_088A: call String::Concat
+  IL_088F: callvirt ModelAssetBundle::CreateForPath
+  IL_0894: ldsfld Game::g_BattleControl
+  IL_0899: ldnull
+  IL_089A: call Object::op_Equality
+  IL_089F: brfalse IL_08B8
+  IL_08A4: ldsfld Game::instance
+  IL_08A9: callvirt Component::get_gameObject
+  IL_08AE: callvirt GameObject::AddComponent
+  IL_08B3: stsfld Game::g_BattleControl
+  IL_08B8: ldtoken 0x020000D7
+  IL_08BD: call Type::GetTypeFromHandle
+  IL_08C2: ldc.i4.s 24
+  IL_08C4: callvirt Type::GetProperties
+  IL_08C9: stloc.1
+  IL_08CA: ldloc.1
+  IL_08CB: stloc.3
+  IL_08CC: ldc.i4.0
+  IL_08CD: stloc.s 4
+  IL_08CF: br IL_092E
+  IL_08D4: ldloc.3
+  IL_08D5: ldloc.s 4
+  IL_08D7: ldelem.ref
+  IL_08D8: stloc.2
+  IL_08D9: ldloc.2
+  IL_08DA: callvirt PropertyInfo::get_PropertyType
+  IL_08DF: callvirt MemberInfo::get_Name
+  IL_08E4: ldstr "Manager"
+  IL_08E9: callvirt String::EndsWith
+  IL_08EE: brtrue IL_08F8
+  IL_08F3: br IL_0928
+  IL_08F8: ldloc.2
+  IL_08F9: ldarg.0
+  IL_08FA: ldnull
+  IL_08FB: callvirt PropertyInfo::GetValue
+  IL_0900: stloc.s 5
+  IL_0902: leave IL_0928
+  IL_0907: stloc.s 6
+  IL_0909: ldstr "Can not instantiate "
+  IL_090E: ldloc.2
+  IL_090F: callvirt PropertyInfo::get_PropertyType
+  IL_0914: ldstr " !!"
+  IL_0919: call String::Concat
+  IL_091E: call Debug::LogWarning
+  IL_0923: leave IL_0928
+  IL_0928: ldloc.s 4
+  IL_092A: ldc.i4.1
+  IL_092B: add
+  IL_092C: stloc.s 4
+  IL_092E: ldloc.s 4
+  IL_0930: ldloc.3
+  IL_0931: ldlen
+  IL_0932: conv.i4
+  IL_0933: blt IL_08D4
+  IL_0938: ret
+
+==== Heluo.Wulin.Game.Start () : Void
+  locals: 3
+  IL_0000: ldsfld GameGlobal::buttonList
+  IL_0005: callvirt List`1::GetEnumerator
+  IL_000A: stloc.1
+  IL_000B: br IL_0036
+  IL_0010: ldloca.s 1
+  IL_0012: call Enumerator::get_Current
+  IL_0017: stloc.0
+  IL_0018: ldloc.0
+  IL_0019: callvirt GameObject::GetComponent
+  IL_001E: stloc.2
+  IL_001F: ldloc.2
+  IL_0020: ldnull
+  IL_0021: call Object::op_Equality
+  IL_0026: brfalse IL_0030
+  IL_002B: br IL_0036
+  IL_0030: ldloc.2
+  IL_0031: callvirt UIButtonColor::AddButtonHoverClickSound
+  IL_0036: ldloca.s 1
+  IL_0038: call Enumerator::MoveNext
+  IL_003D: brtrue IL_0010
+  IL_0042: leave IL_0053
+  IL_0047: ldloc.1
+  IL_0048: box Enumerator
+  IL_004D: callvirt IDisposable::Dispose
+  IL_0052: endfinally
+  IL_0053: ldsfld GameGlobal::buttonList
+  IL_0058: callvirt List`1::Clear
+  IL_005D: ret
+
+==== Heluo.Wulin.Game.Update () : Void
+  locals: 2
+  IL_0000: ldc.i4 293
+  IL_0005: call Input::GetKeyDown
+  IL_000A: brfalse IL_009F
+  IL_000F: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0014: ldstr "ScreenShot/"
+  IL_0019: call String::Concat
+  IL_001E: stloc.0
+  IL_001F: ldloc.0
+  IL_0020: call Directory::Exists
+  IL_0025: brtrue IL_0031
+  IL_002A: ldloc.0
+  IL_002B: call Directory::CreateDirectory
+  IL_0030: pop
+  IL_0031: ldloc.0
+  IL_0032: ldstr "ScreenShot_"
+  IL_0037: ldsflda Game::printCount
+  IL_003C: ldstr "0000"
+  IL_0041: call Int32::ToString
+  IL_0046: ldstr ".png"
+  IL_004B: call String::Concat
+  IL_0050: stloc.1
+  IL_0051: br IL_0082
+  IL_0056: ldsfld Game::printCount
+  IL_005B: ldc.i4.1
+  IL_005C: add
+  IL_005D: stsfld Game::printCount
+  IL_0062: ldloc.0
+  IL_0063: ldstr "ScreenShot_"
+  IL_0068: ldsflda Game::printCount
+  IL_006D: ldstr "0000"
+  IL_0072: call Int32::ToString
+  IL_0077: ldstr ".png"
+  IL_007C: call String::Concat
+  IL_0081: stloc.1
+  IL_0082: ldloc.1
+  IL_0083: call File::Exists
+  IL_0088: brtrue IL_0056
+  IL_008D: ldloc.1
+  IL_008E: call Application::CaptureScreenshot
+  IL_0093: ldsfld Game::printCount
+  IL_0098: ldc.i4.1
+  IL_0099: add
+  IL_009A: stsfld Game::printCount
+  IL_009F: ret
+
+==== Heluo.Wulin.Game.ExtractTextFile (String fileName) : String[]
+  locals: 9
+  IL_0000: ldc.i4.6
+  IL_0001: newarr String
+  IL_0006: dup
+  IL_0007: ldc.i4.0
+  IL_0008: ldsfld Game::g_strDataPathToApplicationPath
+  IL_000D: stelem.ref
+  IL_000E: dup
+  IL_000F: ldc.i4.1
+  IL_0010: ldstr "Mods/"
+  IL_0015: stelem.ref
+  IL_0016: dup
+  IL_0017: ldc.i4.2
+  IL_0018: ldsfld GameGlobal::m_strVersion
+  IL_001D: stelem.ref
+  IL_001E: dup
+  IL_001F: ldc.i4.3
+  IL_0020: ldstr "/Config/TextFiles/"
+  IL_0025: stelem.ref
+  IL_0026: dup
+  IL_0027: ldc.i4.4
+  IL_0028: ldarg.0
+  IL_0029: stelem.ref
+  IL_002A: dup
+  IL_002B: ldc.i4.5
+  IL_002C: ldstr ".txt"
+  IL_0031: stelem.ref
+  IL_0032: call String::Concat
+  IL_0037: stloc.0
+  IL_0038: ldnull
+  IL_0039: stloc.1
+  IL_003A: ldloc.0
+  IL_003B: call File::Exists
+  IL_0040: brfalse IL_0100
+  IL_0045: ldloc.0
+  IL_0046: call File::OpenRead
+  IL_004B: stloc.2
+  IL_004C: ldloc.2
+  IL_004D: call Encoding::get_Unicode
+  IL_0052: newobj StreamReader::.ctor
+  IL_0057: stloc.3
+  IL_0058: leave IL_0083
+  IL_005D: stloc.s 4
+  IL_005F: ldarg.0
+  IL_0060: ldstr "Exception : "
+  IL_0065: ldloc.s 4
+  IL_0067: callvirt Exception::get_Message
+  IL_006C: call String::Concat
+  IL_0071: call Debug::LogError
+  IL_0076: ldnull
+  IL_0077: stloc.s 8
+  IL_0079: leave IL_01BA
+  IL_007E: leave IL_0083
+  IL_0083: ldsfld String::Empty
+  IL_0088: stloc.s 5
+  IL_008A: ldloc.3
+  IL_008B: callvirt StreamReader::ReadToEnd
+  IL_0090: stloc.s 5
+  IL_0092: ldloc.s 5
+  IL_0094: ldc.i4.1
+  IL_0095: newarr Char
+  IL_009A: dup
+  IL_009B: ldc.i4.0
+  IL_009C: ldstr "
+"
+  IL_00A1: ldc.i4.0
+  IL_00A2: callvirt String::get_Chars
+  IL_00A7: stelem.i2
+  IL_00A8: callvirt String::Split
+  IL_00AD: stloc.1
+  IL_00AE: ldsfld GameGlobal::m_iModFixFileCount
+  IL_00B3: ldc.i4.0
+  IL_00B4: bgt IL_00C3
+  IL_00B9: ldstr "Mod active"
+  IL_00BE: call Debug::Log
+  IL_00C3: ldsfld GameGlobal::m_iModFixFileCount
+  IL_00C8: ldc.i4.1
+  IL_00C9: add
+  IL_00CA: stsfld GameGlobal::m_iModFixFileCount
+  IL_00CF: ldloc.1
+  IL_00D0: stloc.s 8
+  IL_00D2: leave IL_01BA
+  IL_00D7: leave IL_0100
+  IL_00DC: stloc.s 6
+  IL_00DE: ldstr "散檔讀取失敗 !! ( "
+  IL_00E3: ldloc.0
+  IL_00E4: ldstr " )"
+  IL_00E9: call String::Concat
+  IL_00EE: call Debug::LogError
+  IL_00F3: ldnull
+  IL_00F4: stloc.s 8
+  IL_00F6: leave IL_01BA
+  IL_00FB: leave IL_0100
+  IL_0100: ldsfld Game::g_TextFiles
+  IL_0105: ldnull
+  IL_0106: call Object::op_Equality
+  IL_010B: brfalse IL_0127
+  IL_0110: ldstr "包檔讀取失敗 !! ( "
+  IL_0115: ldarg.0
+  IL_0116: ldstr " ) 未包檔"
+  IL_011B: call String::Concat
+  IL_0120: call Debug::LogWarning
+  IL_0125: ldnull
+  IL_0126: ret
+  IL_0127: ldsfld Game::g_TextFiles
+  IL_012C: ldstr "textfiles/"
+  IL_0131: ldarg.0
+  IL_0132: call String::Concat
+  IL_0137: callvirt AssetBundle::Contains
+  IL_013C: brtrue IL_0158
+  IL_0141: ldstr "包檔讀取失敗 !! ( "
+  IL_0146: ldarg.0
+  IL_0147: ldstr " ) 不存在"
+  IL_014C: call String::Concat
+  IL_0151: call Debug::LogWarning
+  IL_0156: ldnull
+  IL_0157: ret
+  IL_0158: ldsfld Game::g_TextFiles
+  IL_015D: ldstr "textfiles/"
+  IL_0162: ldarg.0
+  IL_0163: call String::Concat
+  IL_0168: callvirt AssetBundle::Load
+  IL_016D: isinst TextAsset
+  IL_0172: stloc.s 7
+  IL_0174: ldloc.s 7
+  IL_0176: call Object::op_Implicit
+  IL_017B: brfalse IL_01A3
+  IL_0180: ldloc.s 7
+  IL_0182: callvirt TextAsset::get_text
+  IL_0187: ldc.i4.1
+  IL_0188: newarr Char
+  IL_018D: dup
+  IL_018E: ldc.i4.0
+  IL_018F: ldstr "
+"
+  IL_0194: ldc.i4.0
+  IL_0195: callvirt String::get_Chars
+  IL_019A: stelem.i2
+  IL_019B: callvirt String::Split
+  IL_01A0: stloc.1
+  IL_01A1: ldloc.1
+  IL_01A2: ret
+  IL_01A3: ldstr "包檔讀取失敗 !! ( "
+  IL_01A8: ldarg.0
+  IL_01A9: ldstr " )"
+  IL_01AE: call String::Concat
+  IL_01B3: call Debug::LogError
+  IL_01B8: ldnull
+  IL_01B9: ret
+  IL_01BA: ldloc.s 8
+  IL_01BC: ret
+
+==== Heluo.Wulin.Game.ExtractTextFile2 (String fileName) : String[]
+  locals: 9
+  IL_0000: ldc.i4.6
+  IL_0001: newarr String
+  IL_0006: dup
+  IL_0007: ldc.i4.0
+  IL_0008: ldsfld Game::g_strDataPathToApplicationPath
+  IL_000D: stelem.ref
+  IL_000E: dup
+  IL_000F: ldc.i4.1
+  IL_0010: ldstr "Mods/"
+  IL_0015: stelem.ref
+  IL_0016: dup
+  IL_0017: ldc.i4.2
+  IL_0018: ldsfld GameGlobal::m_strVersion
+  IL_001D: stelem.ref
+  IL_001E: dup
+  IL_001F: ldc.i4.3
+  IL_0020: ldstr "/Config/TextFiles/"
+  IL_0025: stelem.ref
+  IL_0026: dup
+  IL_0027: ldc.i4.4
+  IL_0028: ldarg.0
+  IL_0029: stelem.ref
+  IL_002A: dup
+  IL_002B: ldc.i4.5
+  IL_002C: ldstr ".txt"
+  IL_0031: stelem.ref
+  IL_0032: call String::Concat
+  IL_0037: stloc.0
+  IL_0038: ldnull
+  IL_0039: stloc.1
+  IL_003A: ldloc.0
+  IL_003B: call File::Exists
+  IL_0040: brfalse IL_0100
+  IL_0045: ldloc.0
+  IL_0046: call File::OpenRead
+  IL_004B: stloc.2
+  IL_004C: ldloc.2
+  IL_004D: call Encoding::get_Unicode
+  IL_0052: newobj StreamReader::.ctor
+  IL_0057: stloc.3
+  IL_0058: leave IL_0083
+  IL_005D: stloc.s 4
+  IL_005F: ldarg.0
+  IL_0060: ldstr "Exception : "
+  IL_0065: ldloc.s 4
+  IL_0067: callvirt Exception::get_Message
+  IL_006C: call String::Concat
+  IL_0071: call Debug::LogError
+  IL_0076: ldnull
+  IL_0077: stloc.s 8
+  IL_0079: leave IL_01BA
+  IL_007E: leave IL_0083
+  IL_0083: ldsfld String::Empty
+  IL_0088: stloc.s 5
+  IL_008A: ldloc.3
+  IL_008B: callvirt StreamReader::ReadToEnd
+  IL_0090: stloc.s 5
+  IL_0092: ldloc.s 5
+  IL_0094: ldc.i4.1
+  IL_0095: newarr Char
+  IL_009A: dup
+  IL_009B: ldc.i4.0
+  IL_009C: ldstr ""
+  IL_00A1: ldc.i4.0
+  IL_00A2: callvirt String::get_Chars
+  IL_00A7: stelem.i2
+  IL_00A8: callvirt String::Split
+  IL_00AD: stloc.1
+  IL_00AE: ldsfld GameGlobal::m_iModFixFileCount
+  IL_00B3: ldc.i4.0
+  IL_00B4: bgt IL_00C3
+  IL_00B9: ldstr "Mod active"
+  IL_00BE: call Debug::Log
+  IL_00C3: ldsfld GameGlobal::m_iModFixFileCount
+  IL_00C8: ldc.i4.1
+  IL_00C9: add
+  IL_00CA: stsfld GameGlobal::m_iModFixFileCount
+  IL_00CF: ldloc.1
+  IL_00D0: stloc.s 8
+  IL_00D2: leave IL_01BA
+  IL_00D7: leave IL_0100
+  IL_00DC: stloc.s 6
+  IL_00DE: ldstr "散檔讀取失敗 !! ( "
+  IL_00E3: ldloc.0
+  IL_00E4: ldstr " )"
+  IL_00E9: call String::Concat
+  IL_00EE: call Debug::LogError
+  IL_00F3: ldnull
+  IL_00F4: stloc.s 8
+  IL_00F6: leave IL_01BA
+  IL_00FB: leave IL_0100
+  IL_0100: ldsfld Game::g_TextFiles
+  IL_0105: ldnull
+  IL_0106: call Object::op_Equality
+  IL_010B: brfalse IL_0127
+  IL_0110: ldstr "包檔讀取失敗 !! ( "
+  IL_0115: ldarg.0
+  IL_0116: ldstr " ) 未包檔"
+  IL_011B: call String::Concat
+  IL_0120: call Debug::LogWarning
+  IL_0125: ldnull
+  IL_0126: ret
+  IL_0127: ldsfld Game::g_TextFiles
+  IL_012C: ldstr "textfiles/"
+  IL_0131: ldarg.0
+  IL_0132: call String::Concat
+  IL_0137: callvirt AssetBundle::Contains
+  IL_013C: brtrue IL_0158
+  IL_0141: ldstr "包檔讀取失敗 !! ( "
+  IL_0146: ldarg.0
+  IL_0147: ldstr " ) 不存在"
+  IL_014C: call String::Concat
+  IL_0151: call Debug::LogWarning
+  IL_0156: ldnull
+  IL_0157: ret
+  IL_0158: ldsfld Game::g_TextFiles
+  IL_015D: ldstr "textfiles/"
+  IL_0162: ldarg.0
+  IL_0163: call String::Concat
+  IL_0168: callvirt AssetBundle::Load
+  IL_016D: isinst TextAsset
+  IL_0172: stloc.s 7
+  IL_0174: ldloc.s 7
+  IL_0176: call Object::op_Implicit
+  IL_017B: brfalse IL_01A3
+  IL_0180: ldloc.s 7
+  IL_0182: callvirt TextAsset::get_text
+  IL_0187: ldc.i4.1
+  IL_0188: newarr Char
+  IL_018D: dup
+  IL_018E: ldc.i4.0
+  IL_018F: ldstr ""
+  IL_0194: ldc.i4.0
+  IL_0195: callvirt String::get_Chars
+  IL_019A: stelem.i2
+  IL_019B: callvirt String::Split
+  IL_01A0: stloc.1
+  IL_01A1: ldloc.1
+  IL_01A2: ret
+  IL_01A3: ldstr "包檔讀取失敗 !! ( "
+  IL_01A8: ldarg.0
+  IL_01A9: ldstr " )"
+  IL_01AE: call String::Concat
+  IL_01B3: call Debug::LogError
+  IL_01B8: ldnull
+  IL_01B9: ret
+  IL_01BA: ldloc.s 8
+  IL_01BC: ret
+
+==== Heluo.Wulin.Game.GetBGClip () : AudioClip
+  locals: 0
+  IL_0000: call Game::GetMainCameraClip
+  IL_0005: ldnull
+  IL_0006: call Object::op_Inequality
+  IL_000B: brfalse IL_0016
+  IL_0010: call Game::GetMainCameraClip
+  IL_0015: ret
+  IL_0016: call Game::GetUIRootClip
+  IL_001B: ret
+
+==== Heluo.Wulin.Game.GetMainCameraClip () : AudioClip
+  locals: 0
+  IL_0000: call Camera::get_main
+  IL_0005: ldnull
+  IL_0006: call Object::op_Equality
+  IL_000B: brfalse IL_0012
+  IL_0010: ldnull
+  IL_0011: ret
+  IL_0012: call Camera::get_main
+  IL_0017: callvirt Component::get_audio
+  IL_001C: ldnull
+  IL_001D: call Object::op_Equality
+  IL_0022: brfalse IL_0029
+  IL_0027: ldnull
+  IL_0028: ret
+  IL_0029: call Camera::get_main
+  IL_002E: callvirt Component::get_audio
+  IL_0033: callvirt AudioSource::get_clip
+  IL_0038: ret
+
+==== Heluo.Wulin.Game.GetUIRootClip () : AudioClip
+  locals: 1
+  IL_0000: call Game::get_UI
+  IL_0005: callvirt UIManager::get_Root
+  IL_000A: ldnull
+  IL_000B: call Object::op_Equality
+  IL_0010: brfalse IL_0017
+  IL_0015: ldnull
+  IL_0016: ret
+  IL_0017: call Game::get_UI
+  IL_001C: callvirt UIManager::get_Root
+  IL_0021: callvirt Component::GetComponentInChildren
+  IL_0026: stloc.0
+  IL_0027: ldloc.0
+  IL_0028: ldnull
+  IL_0029: call Object::op_Equality
+  IL_002E: brfalse IL_0035
+  IL_0033: ldnull
+  IL_0034: ret
+  IL_0035: ldloc.0
+  IL_0036: callvirt Component::get_audio
+  IL_003B: ldnull
+  IL_003C: call Object::op_Equality
+  IL_0041: brfalse IL_0048
+  IL_0046: ldnull
+  IL_0047: ret
+  IL_0048: ldloc.0
+  IL_0049: callvirt Component::get_audio
+  IL_004E: callvirt AudioSource::get_clip
+  IL_0053: ret
+
+==== Heluo.Wulin.Game.PlayBGMusicArea (String strAreaName, Int32 iSubArea) : Boolean
+  locals: 1
+  IL_0000: call Game::get_SceneAudio
+  IL_0005: ldarg.0
+  IL_0006: ldarg.1
+  IL_0007: callvirt SceneAudioManager::GetSencesAudioName
+  IL_000C: stloc.0
+  IL_000D: ldloc.0
+  IL_000E: call Game::PlayBGMusicMapPath
+  IL_0013: ret
+
+==== Heluo.Wulin.Game.PlayBGMusicMapPath (String strClipName) : Boolean
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldc.i4.1
+  IL_0002: call Game::PlayBGMusicMapPath
+  IL_0007: ret
+
+==== Heluo.Wulin.Game.PlayBGMusicMapPath (String strClipName, Boolean bloop) : Boolean
+  locals: 1
+  IL_0000: ldsfld Game::g_AudioBundle
+  IL_0005: ldstr "audio/Map/"
+  IL_000A: ldarg.0
+  IL_000B: call String::Concat
+  IL_0010: callvirt PatchAssetBundle::Load
+  IL_0015: isinst AudioClip
+  IL_001A: stloc.0
+  IL_001B: ldloc.0
+  IL_001C: ldarg.1
+  IL_001D: call Game::PlayBGMusicClip
+  IL_0022: ret
+
+==== Heluo.Wulin.Game.PlayBGMusicUIPath (String strClipName, Boolean bloop) : Boolean
+  locals: 1
+  IL_0000: ldsfld Game::g_AudioBundle
+  IL_0005: ldstr "audio/UI/"
+  IL_000A: ldarg.0
+  IL_000B: call String::Concat
+  IL_0010: callvirt PatchAssetBundle::Load
+  IL_0015: isinst AudioClip
+  IL_001A: stloc.0
+  IL_001B: ldloc.0
+  IL_001C: ldarg.1
+  IL_001D: call Game::PlayBGMusicClip
+  IL_0022: ret
+
+==== Heluo.Wulin.Game.PlayBGMusicClip (AudioClip clip) : Boolean
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldc.i4.1
+  IL_0002: call Game::PlayBGMusicClip
+  IL_0007: ret
+
+==== Heluo.Wulin.Game.StopMainCameraBGMusic () : Void
+  locals: 0
+  IL_0000: call Camera::get_main
+  IL_0005: ldnull
+  IL_0006: call Object::op_Equality
+  IL_000B: brfalse IL_0011
+  IL_0010: ret
+  IL_0011: call Camera::get_main
+  IL_0016: callvirt Component::get_audio
+  IL_001B: ldnull
+  IL_001C: call Object::op_Equality
+  IL_0021: brfalse IL_0027
+  IL_0026: ret
+  IL_0027: call Camera::get_main
+  IL_002C: callvirt Component::get_audio
+  IL_0031: callvirt AudioSource::get_clip
+  IL_0036: ldnull
+  IL_0037: call Object::op_Equality
+  IL_003C: brfalse IL_0042
+  IL_0041: ret
+  IL_0042: call Camera::get_main
+  IL_0047: callvirt Component::get_audio
+  IL_004C: callvirt AudioSource::Stop
+  IL_0051: call Camera::get_main
+  IL_0056: callvirt Component::get_audio
+  IL_005B: ldnull
+  IL_005C: callvirt AudioSource::set_clip
+  IL_0061: ret
+
+==== Heluo.Wulin.Game.StopUIRootBGMusic () : Void
+  locals: 1
+  IL_0000: call Game::get_UI
+  IL_0005: callvirt UIManager::get_Root
+  IL_000A: ldnull
+  IL_000B: call Object::op_Equality
+  IL_0010: brfalse IL_0016
+  IL_0015: ret
+  IL_0016: call Game::get_UI
+  IL_001B: callvirt UIManager::get_Root
+  IL_0020: callvirt Component::GetComponentInChildren
+  IL_0025: stloc.0
+  IL_0026: ldloc.0
+  IL_0027: ldnull
+  IL_0028: call Object::op_Equality
+  IL_002D: brfalse IL_0033
+  IL_0032: ret
+  IL_0033: ldloc.0
+  IL_0034: callvirt Component::get_audio
+  IL_0039: ldnull
+  IL_003A: call Object::op_Equality
+  IL_003F: brfalse IL_0045
+  IL_0044: ret
+  IL_0045: ldloc.0
+  IL_0046: callvirt Component::get_audio
+  IL_004B: callvirt AudioSource::Stop
+  IL_0050: ldloc.0
+  IL_0051: callvirt Component::get_audio
+  IL_0056: ldnull
+  IL_0057: callvirt AudioSource::set_clip
+  IL_005C: ret
+
+==== Heluo.Wulin.Game.PlayBGMusicClip (AudioClip clip, Boolean bloop) : Boolean
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldarg.1
+  IL_0002: call Game::PlayMainCameraBGMusicClip
+  IL_0007: brtrue IL_0014
+  IL_000C: ldarg.0
+  IL_000D: ldarg.1
+  IL_000E: call Game::PlayUIRootBGMusicClip
+  IL_0013: ret
+  IL_0014: ldc.i4.1
+  IL_0015: ret
+
+==== Heluo.Wulin.Game.PlayMainCameraBGMusicClip (AudioClip clip, Boolean bloop) : Boolean
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldnull
+  IL_0002: call Object::op_Equality
+  IL_0007: brfalse IL_000E
+  IL_000C: ldc.i4.0
+  IL_000D: ret
+  IL_000E: call Camera::get_main
+  IL_0013: ldnull
+  IL_0014: call Object::op_Equality
+  IL_0019: brfalse IL_0020
+  IL_001E: ldc.i4.0
+  IL_001F: ret
+  IL_0020: call Camera::get_main
+  IL_0025: callvirt Component::get_audio
+  IL_002A: ldnull
+  IL_002B: call Object::op_Equality
+  IL_0030: brfalse IL_0037
+  IL_0035: ldc.i4.0
+  IL_0036: ret
+  IL_0037: call Camera::get_main
+  IL_003C: callvirt Component::get_audio
+  IL_0041: ldsfld GameGlobal::m_fMusicValue
+  IL_0046: callvirt AudioSource::set_volume
+  IL_004B: call Camera::get_main
+  IL_0050: callvirt Component::get_audio
+  IL_0055: callvirt AudioSource::get_clip
+  IL_005A: ldnull
+  IL_005B: call Object::op_Inequality
+  IL_0060: brfalse IL_008B
+  IL_0065: call Camera::get_main
+  IL_006A: callvirt Component::get_audio
+  IL_006F: callvirt AudioSource::get_clip
+  IL_0074: callvirt Object::get_name
+  IL_0079: ldarg.0
+  IL_007A: callvirt Object::get_name
+  IL_007F: call String::op_Equality
+  IL_0084: brfalse IL_008B
+  IL_0089: ldc.i4.1
+  IL_008A: ret
+  IL_008B: call Camera::get_main
+  IL_0090: callvirt Component::get_audio
+  IL_0095: ldarg.0
+  IL_0096: callvirt AudioSource::set_clip
+  IL_009B: call Camera::get_main
+  IL_00A0: callvirt Component::get_audio
+  IL_00A5: ldarg.1
+  IL_00A6: callvirt AudioSource::set_loop
+  IL_00AB: call Camera::get_main
+  IL_00B0: callvirt Component::get_audio
+  IL_00B5: callvirt AudioSource::Play
+  IL_00BA: ldc.i4.1
+  IL_00BB: ret
+
+==== Heluo.Wulin.Game.PlayUIRootBGMusicClip (AudioClip clip, Boolean bloop) : Boolean
+  locals: 1
+  IL_0000: ldarg.0
+  IL_0001: ldnull
+  IL_0002: call Object::op_Equality
+  IL_0007: brfalse IL_000E
+  IL_000C: ldc.i4.0
+  IL_000D: ret
+  IL_000E: call Game::get_UI
+  IL_0013: callvirt UIManager::get_Root
+  IL_0018: ldnull
+  IL_0019: call Object::op_Equality
+  IL_001E: brfalse IL_0025
+  IL_0023: ldc.i4.0
+  IL_0024: ret
+  IL_0025: call Game::get_UI
+  IL_002A: callvirt UIManager::get_Root
+  IL_002F: callvirt Component::GetComponentInChildren
+  IL_0034: stloc.0
+  IL_0035: ldloc.0
+  IL_0036: ldnull
+  IL_0037: call Object::op_Equality
+  IL_003C: brfalse IL_0043
+  IL_0041: ldc.i4.0
+  IL_0042: ret
+  IL_0043: ldloc.0
+  IL_0044: callvirt Component::get_audio
+  IL_0049: ldnull
+  IL_004A: call Object::op_Equality
+  IL_004F: brfalse IL_0056
+  IL_0054: ldc.i4.0
+  IL_0055: ret
+  IL_0056: ldloc.0
+  IL_0057: callvirt Component::get_audio
+  IL_005C: ldsfld GameGlobal::m_fMusicValue
+  IL_0061: callvirt AudioSource::set_volume
+  IL_0066: ldloc.0
+  IL_0067: callvirt Component::get_audio
+  IL_006C: callvirt AudioSource::get_clip
+  IL_0071: ldnull
+  IL_0072: call Object::op_Inequality
+  IL_0077: brfalse IL_009E
+  IL_007C: ldloc.0
+  IL_007D: callvirt Component::get_audio
+  IL_0082: callvirt AudioSource::get_clip
+  IL_0087: callvirt Object::get_name
+  IL_008C: ldarg.0
+  IL_008D: callvirt Object::get_name
+  IL_0092: call String::op_Equality
+  IL_0097: brfalse IL_009E
+  IL_009C: ldc.i4.1
+  IL_009D: ret
+  IL_009E: ldloc.0
+  IL_009F: callvirt Component::get_audio
+  IL_00A4: ldarg.0
+  IL_00A5: callvirt AudioSource::set_clip
+  IL_00AA: ldloc.0
+  IL_00AB: callvirt Component::get_audio
+  IL_00B0: ldarg.1
+  IL_00B1: callvirt AudioSource::set_loop
+  IL_00B6: ldloc.0
+  IL_00B7: callvirt Component::get_audio
+  IL_00BC: callvirt AudioSource::Play
+  IL_00C1: ldc.i4.1
+  IL_00C2: ret
+
+==== Heluo.Wulin.Game.SetBGMusicValue () : Void
+  locals: 0
+  IL_0000: call Game::SetUIRootBGMusicValue
+  IL_0005: call Game::SetMainCameraBGMusicValue
+  IL_000A: ret
+
+==== Heluo.Wulin.Game.SetUIRootBGMusicValue () : Void
+  locals: 1
+  IL_0000: call Game::get_UI
+  IL_0005: callvirt UIManager::get_Root
+  IL_000A: ldnull
+  IL_000B: call Object::op_Equality
+  IL_0010: brfalse IL_0016
+  IL_0015: ret
+  IL_0016: call Game::get_UI
+  IL_001B: callvirt UIManager::get_Root
+  IL_0020: callvirt Component::GetComponentInChildren
+  IL_0025: stloc.0
+  IL_0026: ldloc.0
+  IL_0027: ldnull
+  IL_0028: call Object::op_Equality
+  IL_002D: brfalse IL_0033
+  IL_0032: ret
+  IL_0033: ldloc.0
+  IL_0034: callvirt Component::get_audio
+  IL_0039: ldnull
+  IL_003A: call Object::op_Equality
+  IL_003F: brfalse IL_0045
+  IL_0044: ret
+  IL_0045: ldloc.0
+  IL_0046: callvirt Component::get_audio
+  IL_004B: ldsfld GameGlobal::m_fMusicValue
+  IL_0050: callvirt AudioSource::set_volume
+  IL_0055: ret
+
+==== Heluo.Wulin.Game.SetMainCameraBGMusicValue () : Void
+  locals: 0
+  IL_0000: call Camera::get_main
+  IL_0005: ldnull
+  IL_0006: call Object::op_Equality
+  IL_000B: brfalse IL_0011
+  IL_0010: ret
+  IL_0011: call Camera::get_main
+  IL_0016: callvirt Component::get_audio
+  IL_001B: ldnull
+  IL_001C: call Object::op_Equality
+  IL_0021: brfalse IL_0027
+  IL_0026: ret
+  IL_0027: call Camera::get_main
+  IL_002C: callvirt Component::get_audio
+  IL_0031: ldsfld GameGlobal::m_fMusicValue
+  IL_0036: callvirt AudioSource::set_volume
+  IL_003B: ret
+
+==== Heluo.Wulin.Game.PrefabSmallGameEnd () : Void
+  locals: 7
+  IL_0000: ldsfld GameGlobal::m_camMain
+  IL_0005: ldnull
+  IL_0006: call Object::op_Inequality
+  IL_000B: brfalse IL_001B
+  IL_0010: ldsfld GameGlobal::m_camMain
+  IL_0015: ldc.i4.1
+  IL_0016: callvirt Behaviour::set_enabled
+  IL_001B: ldsfld GameGlobal::m_bUIDevelop
+  IL_0020: brtrue IL_003F
+  IL_0025: call Application::get_loadedLevelName
+  IL_002A: ldsfld PlayerStatus::m_Instance
+  IL_002F: ldfld PlayerStatus::m_iMusicIndex
+  IL_0034: call Game::PlayBGMusicArea
+  IL_0039: pop
+  IL_003A: br IL_005A
+  IL_003F: ldsfld GameGlobal::m_goDevelop
+  IL_0044: ldnull
+  IL_0045: call Object::op_Inequality
+  IL_004A: brfalse IL_005A
+  IL_004F: ldsfld GameGlobal::m_goDevelop
+  IL_0054: ldc.i4.1
+  IL_0055: callvirt GameObject::SetActive
+  IL_005A: ldsfld PlayerStatus::m_Instance
+  IL_005F: ldfld PlayerStatus::m_strTreasureBoxID
+  IL_0064: ldsfld String::Empty
+  IL_0069: call String::op_Inequality
+  IL_006E: brfalse IL_00CF
+  IL_0073: ldsfld PlayerStatus::m_Instance
+  IL_0078: ldfld PlayerStatus::m_strTreasureBoxID
+  IL_007D: brfalse IL_00CF
+  IL_0082: ldstr "TreasureBox"
+  IL_0087: call GameObject::FindGameObjectsWithTag
+  IL_008C: stloc.0
+  IL_008D: ldc.i4.0
+  IL_008E: stloc.1
+  IL_008F: br IL_00C6
+  IL_0094: ldloc.0
+  IL_0095: ldloc.1
+  IL_0096: ldelem.ref
+  IL_0097: callvirt GameObject::GetComponent
+  IL_009C: ldfld TreasureBox::m_strBoxID
+  IL_00A1: ldsfld PlayerStatus::m_Instance
+  IL_00A6: ldfld PlayerStatus::m_strTreasureBoxID
+  IL_00AB: callvirt String::Equals
+  IL_00B0: brfalse IL_00C2
+  IL_00B5: ldloc.0
+  IL_00B6: ldloc.1
+  IL_00B7: ldelem.ref
+  IL_00B8: callvirt GameObject::GetComponent
+  IL_00BD: callvirt TreasureBox::GameEnd
+  IL_00C2: ldloc.1
+  IL_00C3: ldc.i4.1
+  IL_00C4: add
+  IL_00C5: stloc.1
+  IL_00C6: ldloc.1
+  IL_00C7: ldloc.0
+  IL_00C8: ldlen
+  IL_00C9: conv.i4
+  IL_00CA: blt IL_0094
+  IL_00CF: ldc.i4.0
+  IL_00D0: stsfld GameGlobal::m_bCFormOpen
+  IL_00D5: ldsfld PlayerController::m_Instance
+  IL_00DA: ldnull
+  IL_00DB: call Object::op_Inequality
+  IL_00E0: brfalse IL_00F0
+  IL_00E5: ldsfld PlayerController::m_Instance
+  IL_00EA: ldc.i4.0
+  IL_00EB: stfld PlayerController::m_bCheckChest
+  IL_00F0: ldstr "WorldTime"
+  IL_00F5: call GameObject::FindGameObjectWithTag
+  IL_00FA: stloc.2
+  IL_00FB: ldloc.2
+  IL_00FC: ldnull
+  IL_00FD: call Object::op_Inequality
+  IL_0102: brfalse IL_0121
+  IL_0107: ldloc.2
+  IL_0108: callvirt GameObject::GetComponent
+  IL_010D: ldfld TOD_Sky::Cycle
+  IL_0112: ldsfld PlayerStatus::m_Instance
+  IL_0117: ldfld PlayerStatus::m_fNowTime
+  IL_011C: stfld TOD_CycleParameters::Hour
+  IL_0121: ldstr "cForm"
+  IL_0126: call GameObject::FindGameObjectsWithTag
+  IL_012B: stloc.3
+  IL_012C: ldloc.3
+  IL_012D: stloc.s 5
+  IL_012F: ldc.i4.0
+  IL_0130: stloc.s 6
+  IL_0132: br IL_0192
+  IL_0137: ldloc.s 5
+  IL_0139: ldloc.s 6
+  IL_013B: ldelem.ref
+  IL_013C: stloc.s 4
+  IL_013E: ldloc.s 4
+  IL_0140: callvirt Object::get_name
+  IL_0145: ldstr "cFormTime"
+  IL_014A: callvirt String::Equals
+  IL_014F: brfalse IL_016A
+  IL_0154: ldsfld GameGlobal::m_bUIDevelop
+  IL_0159: brtrue IL_016A
+  IL_015E: ldloc.s 4
+  IL_0160: callvirt GameObject::GetComponent
+  IL_0165: callvirt UITime::ShowTime
+  IL_016A: ldloc.s 4
+  IL_016C: callvirt Object::get_name
+  IL_0171: ldstr "cFormDevelop"
+  IL_0176: callvirt String::Equals
+  IL_017B: brfalse IL_018C
+  IL_0180: ldloc.s 4
+  IL_0182: callvirt GameObject::GetComponent
+  IL_0187: callvirt UIDevelop::SmallGameCallBack
+  IL_018C: ldloc.s 6
+  IL_018E: ldc.i4.1
+  IL_018F: add
+  IL_0190: stloc.s 6
+  IL_0192: ldloc.s 6
+  IL_0194: ldloc.s 5
+  IL_0196: ldlen
+  IL_0197: conv.i4
+  IL_0198: blt IL_0137
+  IL_019D: ldc.i4.0
+  IL_019E: stsfld GameGlobal::m_bPlayingSmallGame
+  IL_01A3: ret
+
+==== Heluo.Wulin.Game.ChangeChildAllLayer (GameObject go, Int32 layer) : Void
+  locals: 1
+  IL_0000: ldarg.0
+  IL_0001: ldarg.1
+  IL_0002: callvirt GameObject::set_layer
+  IL_0007: ldc.i4.0
+  IL_0008: stloc.0
+  IL_0009: br IL_0029
+  IL_000E: ldarg.0
+  IL_000F: callvirt GameObject::get_transform
+  IL_0014: ldloc.0
+  IL_0015: callvirt Transform::GetChild
+  IL_001A: callvirt Component::get_gameObject
+  IL_001F: ldarg.1
+  IL_0020: call Game::ChangeChildAllLayer
+  IL_0025: ldloc.0
+  IL_0026: ldc.i4.1
+  IL_0027: add
+  IL_0028: stloc.0
+  IL_0029: ldloc.0
+  IL_002A: ldarg.0
+  IL_002B: callvirt GameObject::get_transform
+  IL_0030: callvirt Transform::get_childCount
+  IL_0035: blt IL_000E
+  IL_003A: ret
+
+==== Heluo.Wulin.Game.PrefabSmallGame (String name) : Boolean
+  locals: 9
+  IL_0000: ldsfld GameGlobal::m_camMain
+  IL_0005: ldnull
+  IL_0006: call Object::op_Equality
+  IL_000B: brfalse IL_001A
+  IL_0010: call Camera::get_main
+  IL_0015: stsfld GameGlobal::m_camMain
+  IL_001A: ldsfld GameGlobal::m_camSmallGame
+  IL_001F: ldnull
+  IL_0020: call Object::op_Equality
+  IL_0025: brfalse IL_003E
+  IL_002A: call Game::get_UI
+  IL_002F: callvirt UIManager::get_Root
+  IL_0034: callvirt Component::GetComponentInChildren
+  IL_0039: stsfld GameGlobal::m_camSmallGame
+  IL_003E: call Game::get_UI
+  IL_0043: callvirt UIManager::get_Root
+  IL_0048: callvirt Component::get_gameObject
+  IL_004D: callvirt GameObject::get_layer
+  IL_0052: stloc.0
+  IL_0053: ldc.i4.0
+  IL_0054: stloc.1
+  IL_0055: ldnull
+  IL_0056: stloc.2
+  IL_0057: ldnull
+  IL_0058: stsfld GameGlobal::m_goDevelop
+  IL_005D: ldstr "cForm"
+  IL_0062: call GameObject::FindGameObjectsWithTag
+  IL_0067: stloc.3
+  IL_0068: ldloc.3
+  IL_0069: stloc.s 5
+  IL_006B: ldc.i4.0
+  IL_006C: stloc.s 6
+  IL_006E: br IL_00D7
+  IL_0073: ldloc.s 5
+  IL_0075: ldloc.s 6
+  IL_0077: ldelem.ref
+  IL_0078: stloc.s 4
+  IL_007A: ldloc.s 4
+  IL_007C: callvirt Object::get_name
+  IL_0081: ldstr "cFormTime"
+  IL_0086: callvirt String::Equals
+  IL_008B: brfalse IL_009C
+  IL_0090: ldloc.s 4
+  IL_0092: callvirt GameObject::GetComponent
+  IL_0097: callvirt UITime::HideTime
+  IL_009C: ldloc.s 4
+  IL_009E: callvirt Object::get_name
+  IL_00A3: ldstr "cFormDevelop"
+  IL_00A8: callvirt String::Equals
+  IL_00AD: brfalse IL_00B9
+  IL_00B2: ldloc.s 4
+  IL_00B4: stsfld GameGlobal::m_goDevelop
+  IL_00B9: ldloc.s 4
+  IL_00BB: callvirt Object::get_name
+  IL_00C0: ldarg.0
+  IL_00C1: callvirt String::IndexOf
+  IL_00C6: ldc.i4.0
+  IL_00C7: blt IL_00D1
+  IL_00CC: ldc.i4.1
+  IL_00CD: stloc.1
+  IL_00CE: ldloc.s 4
+  IL_00D0: stloc.2
+  IL_00D1: ldloc.s 6
+  IL_00D3: ldc.i4.1
+  IL_00D4: add
+  IL_00D5: stloc.s 6
+  IL_00D7: ldloc.s 6
+  IL_00D9: ldloc.s 5
+  IL_00DB: ldlen
+  IL_00DC: conv.i4
+  IL_00DD: blt IL_0073
+  IL_00E2: ldloc.1
+  IL_00E3: brtrue IL_0191
+  IL_00E8: ldstr "cForm"
+  IL_00ED: ldarg.0
+  IL_00EE: call String::Concat
+  IL_00F3: stloc.s 7
+  IL_00F5: ldsfld Game::g_SmallGame
+  IL_00FA: ldloc.s 7
+  IL_00FC: callvirt AssetBundle::Load
+  IL_0101: isinst GameObject
+  IL_0106: stloc.s 8
+  IL_0108: ldloc.s 8
+  IL_010A: ldnull
+  IL_010B: call Object::op_Equality
+  IL_0110: brfalse IL_0117
+  IL_0115: ldc.i4.0
+  IL_0116: ret
+  IL_0117: ldloc.s 8
+  IL_0119: call Object::Instantiate
+  IL_011E: isinst GameObject
+  IL_0123: stloc.2
+  IL_0124: ldloc.2
+  IL_0125: ldloc.s 8
+  IL_0127: callvirt Object::get_name
+  IL_012C: callvirt Object::set_name
+  IL_0131: ldloc.2
+  IL_0132: callvirt GameObject::get_transform
+  IL_0137: call Game::get_UI
+  IL_013C: callvirt UIManager::get_Root
+  IL_0141: callvirt Component::get_transform
+  IL_0146: callvirt Transform::set_parent
+  IL_014B: ldloc.2
+  IL_014C: callvirt GameObject::get_transform
+  IL_0151: call Vector3::get_zero
+  IL_0156: callvirt Transform::set_localPosition
+  IL_015B: ldloc.2
+  IL_015C: callvirt GameObject::get_transform
+  IL_0161: call Vector3::get_zero
+  IL_0166: callvirt Transform::set_localEulerAngles
+  IL_016B: ldloc.2
+  IL_016C: callvirt GameObject::get_transform
+  IL_0171: ldc.r4 1
+  IL_0176: ldc.r4 1
+  IL_017B: ldc.r4 1
+  IL_0180: newobj Vector3::.ctor
+  IL_0185: callvirt Transform::set_localScale
+  IL_018A: ldloc.2
+  IL_018B: ldc.i4.1
+  IL_018C: callvirt GameObject::SetActive
+  IL_0191: ldloc.2
+  IL_0192: ldnull
+  IL_0193: call Object::op_Equality
+  IL_0198: brfalse IL_019F
+  IL_019D: ldc.i4.0
+  IL_019E: ret
+  IL_019F: ldsfld GameGlobal::m_bUIDevelop
+  IL_01A4: brfalse IL_01C4
+  IL_01A9: ldsfld GameGlobal::m_goDevelop
+  IL_01AE: ldnull
+  IL_01AF: call Object::op_Inequality
+  IL_01B4: brfalse IL_01C4
+  IL_01B9: ldsfld GameGlobal::m_goDevelop
+  IL_01BE: ldc.i4.0
+  IL_01BF: callvirt GameObject::SetActive
+  IL_01C4: ldloc.2
+  IL_01C5: callvirt GameObject::GetComponentInChildren
+  IL_01CA: ldnull
+  IL_01CB: call Object::op_Inequality
+  IL_01D0: brfalse IL_021B
+  IL_01D5: ldloc.2
+  IL_01D6: callvirt GameObject::GetComponentInChildren
+  IL_01DB: callvirt UIPuzzleGame::GameOpen
+  IL_01E0: ldstr "PuzzleGame"
+  IL_01E5: ldc.i4.1
+  IL_01E6: call Game::PlayBGMusicUIPath
+  IL_01EB: pop
+  IL_01EC: ldsfld GameGlobal::m_camMain
+  IL_01F1: ldsfld GameGlobal::m_camSmallGame
+  IL_01F6: call Object::op_Inequality
+  IL_01FB: brfalse IL_021B
+  IL_0200: ldsfld GameGlobal::m_camMain
+  IL_0205: ldnull
+  IL_0206: call Object::op_Inequality
+  IL_020B: brfalse IL_021B
+  IL_0210: ldsfld GameGlobal::m_camMain
+  IL_0215: ldc.i4.0
+  IL_0216: callvirt Behaviour::set_enabled
+  IL_021B: ldloc.2
+  IL_021C: callvirt GameObject::GetComponentInChildren
+  IL_0221: ldnull
+  IL_0222: call Object::op_Inequality
+  IL_0227: brfalse IL_0272
+  IL_022C: ldloc.2
+  IL_022D: callvirt GameObject::GetComponentInChildren
+  IL_0232: callvirt UILiquor::GameOpen
+  IL_0237: ldstr "Liquor"
+  IL_023C: ldc.i4.1
+  IL_023D: call Game::PlayBGMusicUIPath
+  IL_0242: pop
+  IL_0243: ldsfld GameGlobal::m_camMain
+  IL_0248: ldsfld GameGlobal::m_camSmallGame
+  IL_024D: call Object::op_Inequality
+  IL_0252: brfalse IL_0272
+  IL_0257: ldsfld GameGlobal::m_camMain
+  IL_025C: ldnull
+  IL_025D: call Object::op_Inequality
+  IL_0262: brfalse IL_0272
+  IL_0267: ldsfld GameGlobal::m_camMain
+  IL_026C: ldc.i4.0
+  IL_026D: callvirt Behaviour::set_enabled
+  IL_0272: ldloc.2
+  IL_0273: callvirt GameObject::GetComponentInChildren
+  IL_0278: ldnull
+  IL_0279: call Object::op_Inequality
+  IL_027E: brfalse IL_02C9
+  IL_0283: ldloc.2
+  IL_0284: callvirt GameObject::GetComponentInChildren
+  IL_0289: callvirt UIFlower::GameOpen
+  IL_028E: ldstr "Flower"
+  IL_0293: ldc.i4.1
+  IL_0294: call Game::PlayBGMusicUIPath
+  IL_0299: pop
+  IL_029A: ldsfld GameGlobal::m_camMain
+  IL_029F: ldsfld GameGlobal::m_camSmallGame
+  IL_02A4: call Object::op_Inequality
+  IL_02A9: brfalse IL_02C9
+  IL_02AE: ldsfld GameGlobal::m_camMain
+  IL_02B3: ldnull
+  IL_02B4: call Object::op_Inequality
+  IL_02B9: brfalse IL_02C9
+  IL_02BE: ldsfld GameGlobal::m_camMain
+  IL_02C3: ldc.i4.0
+  IL_02C4: callvirt Behaviour::set_enabled
+  IL_02C9: ldloc.2
+  IL_02CA: callvirt GameObject::GetComponentInChildren
+  IL_02CF: ldnull
+  IL_02D0: call Object::op_Inequality
+  IL_02D5: brfalse IL_0320
+  IL_02DA: ldloc.2
+  IL_02DB: callvirt GameObject::GetComponentInChildren
+  IL_02E0: callvirt UICooking::GameOpen
+  IL_02E5: ldstr "Cooking"
+  IL_02EA: ldc.i4.1
+  IL_02EB: call Game::PlayBGMusicUIPath
+  IL_02F0: pop
+  IL_02F1: ldsfld GameGlobal::m_camMain
+  IL_02F6: ldsfld GameGlobal::m_camSmallGame
+  IL_02FB: call Object::op_Inequality
+  IL_0300: brfalse IL_0320
+  IL_0305: ldsfld GameGlobal::m_camMain
+  IL_030A: ldnull
+  IL_030B: call Object::op_Inequality
+  IL_0310: brfalse IL_0320
+  IL_0315: ldsfld GameGlobal::m_camMain
+  IL_031A: ldc.i4.0
+  IL_031B: callvirt Behaviour::set_enabled
+  IL_0320: ldloc.2
+  IL_0321: callvirt GameObject::GetComponentInChildren
+  IL_0326: ldnull
+  IL_0327: call Object::op_Inequality
+  IL_032C: brfalse IL_039E
+  IL_0331: ldloc.2
+  IL_0332: callvirt GameObject::GetComponentInChildren
+  IL_0337: callvirt UIAlchemy::GameOpen
+  IL_033C: ldloc.2
+  IL_033D: callvirt Object::get_name
+  IL_0342: ldstr "Alchemy"
+  IL_0347: callvirt String::IndexOf
+  IL_034C: ldc.i4.0
+  IL_034D: blt IL_0363
+  IL_0352: ldstr "Alchemy"
+  IL_0357: ldc.i4.1
+  IL_0358: call Game::PlayBGMusicUIPath
+  IL_035D: pop
+  IL_035E: br IL_036F
+  IL_0363: ldstr "Blacksmith"
+  IL_0368: ldc.i4.1
+  IL_0369: call Game::PlayBGMusicUIPath
+  IL_036E: pop
+  IL_036F: ldsfld GameGlobal::m_camMain
+  IL_0374: ldsfld GameGlobal::m_camSmallGame
+  IL_0379: call Object::op_Inequality
+  IL_037E: brfalse IL_039E
+  IL_0383: ldsfld GameGlobal::m_camMain
+  IL_0388: ldnull
+  IL_0389: call Object::op_Inequality
+  IL_038E: brfalse IL_039E
+  IL_0393: ldsfld GameGlobal::m_camMain
+  IL_0398: ldc.i4.0
+  IL_0399: callvirt Behaviour::set_enabled
+  IL_039E: ldloc.2
+  IL_039F: callvirt GameObject::GetComponent
+  IL_03A4: ldnull
+  IL_03A5: call Object::op_Inequality
+  IL_03AA: brfalse IL_03F5
+  IL_03AF: ldloc.2
+  IL_03B0: callvirt GameObject::GetComponent
+  IL_03B5: callvirt UIHunt::GameOpen
+  IL_03BA: ldstr "Hunt"
+  IL_03BF: ldc.i4.1
+  IL_03C0: call Game::PlayBGMusicUIPath
+  IL_03C5: pop
+  IL_03C6: ldsfld GameGlobal::m_camMain
+  IL_03CB: ldsfld GameGlobal::m_camSmallGame
+  IL_03D0: call Object::op_Inequality
+  IL_03D5: brfalse IL_03F5
+  IL_03DA: ldsfld GameGlobal::m_camMain
+  IL_03DF: ldnull
+  IL_03E0: call Object::op_Inequality
+  IL_03E5: brfalse IL_03F5
+  IL_03EA: ldsfld GameGlobal::m_camMain
+  IL_03EF: ldc.i4.0
+  IL_03F0: callvirt Behaviour::set_enabled
+  IL_03F5: ldloc.2
+  IL_03F6: callvirt GameObject::GetComponent
+  IL_03FB: ldnull
+  IL_03FC: call Object::op_Inequality
+  IL_0401: brfalse IL_044C
+  IL_0406: ldloc.2
+  IL_0407: callvirt GameObject::GetComponent
+  IL_040C: callvirt UIMining::GameOpen
+  IL_0411: ldstr "Mining"
+  IL_0416: ldc.i4.1
+  IL_0417: call Game::PlayBGMusicUIPath
+  IL_041C: pop
+  IL_041D: ldsfld GameGlobal::m_camMain
+  IL_0422: ldsfld GameGlobal::m_camSmallGame
+  IL_0427: call Object::op_Inequality
+  IL_042C: brfalse IL_044C
+  IL_0431: ldsfld GameGlobal::m_camMain
+  IL_0436: ldnull
+  IL_0437: call Object::op_Inequality
+  IL_043C: brfalse IL_044C
+  IL_0441: ldsfld GameGlobal::m_camMain
+  IL_0446: ldc.i4.0
+  IL_0447: callvirt Behaviour::set_enabled
+  IL_044C: ldloc.2
+  IL_044D: callvirt GameObject::GetComponent
+  IL_0452: ldnull
+  IL_0453: call Object::op_Inequality
+  IL_0458: brfalse IL_04A3
+  IL_045D: ldloc.2
+  IL_045E: callvirt GameObject::GetComponent
+  IL_0463: callvirt UIHerbs::GameOpen
+  IL_0468: ldstr "Herbs"
+  IL_046D: ldc.i4.1
+  IL_046E: call Game::PlayBGMusicUIPath
+  IL_0473: pop
+  IL_0474: ldsfld GameGlobal::m_camMain
+  IL_0479: ldsfld GameGlobal::m_camSmallGame
+  IL_047E: call Object::op_Inequality
+  IL_0483: brfalse IL_04A3
+  IL_0488: ldsfld GameGlobal::m_camMain
+  IL_048D: ldnull
+  IL_048E: call Object::op_Inequality
+  IL_0493: brfalse IL_04A3
+  IL_0498: ldsfld GameGlobal::m_camMain
+  IL_049D: ldc.i4.0
+  IL_049E: callvirt Behaviour::set_enabled
+  IL_04A3: ldloc.2
+  IL_04A4: callvirt GameObject::GetComponent
+  IL_04A9: ldnull
+  IL_04AA: call Object::op_Inequality
+  IL_04AF: brfalse IL_04F8
+  IL_04B4: ldloc.2
+  IL_04B5: callvirt GameObject::GetComponent
+  IL_04BA: callvirt UIFish::GameOpen
+  IL_04BF: call Game::StopMainCameraBGMusic
+  IL_04C4: call Game::StopUIRootBGMusic
+  IL_04C9: ldsfld GameGlobal::m_camMain
+  IL_04CE: ldsfld GameGlobal::m_camSmallGame
+  IL_04D3: call Object::op_Inequality
+  IL_04D8: brfalse IL_04F8
+  IL_04DD: ldsfld GameGlobal::m_camMain
+  IL_04E2: ldnull
+  IL_04E3: call Object::op_Inequality
+  IL_04E8: brfalse IL_04F8
+  IL_04ED: ldsfld GameGlobal::m_camMain
+  IL_04F2: ldc.i4.0
+  IL_04F3: callvirt Behaviour::set_enabled
+  IL_04F8: ldloc.2
+  IL_04F9: callvirt GameObject::GetComponent
+  IL_04FE: ldnull
+  IL_04FF: call Object::op_Inequality
+  IL_0504: brfalse IL_054F
+  IL_0509: ldloc.2
+  IL_050A: callvirt GameObject::GetComponent
+  IL_050F: callvirt UITreasureBox::GameOpen
+  IL_0514: ldstr "TreasureBox"
+  IL_0519: ldc.i4.1
+  IL_051A: call Game::PlayBGMusicUIPath
+  IL_051F: pop
+  IL_0520: ldsfld GameGlobal::m_camMain
+  IL_0525: ldsfld GameGlobal::m_camSmallGame
+  IL_052A: call Object::op_Inequality
+  IL_052F: brfalse IL_054F
+  IL_0534: ldsfld GameGlobal::m_camMain
+  IL_0539: ldnull
+  IL_053A: call Object::op_Inequality
+  IL_053F: brfalse IL_054F
+  IL_0544: ldsfld GameGlobal::m_camMain
+  IL_0549: ldc.i4.0
+  IL_054A: callvirt Behaviour::set_enabled
+  IL_054F: ldc.i4.1
+  IL_0550: stsfld GameGlobal::m_bPlayingSmallGame
+  IL_0555: ldc.i4.1
+  IL_0556: ret
+
+==== Heluo.Wulin.Game.IsLoading () : Boolean
+  locals: 0
+  IL_0000: call Game::get_SceneName
+  IL_0005: brfalse IL_0020
+  IL_000A: call Game::get_SceneName
+  IL_000F: ldsfld String::Empty
+  IL_0014: call String::op_Inequality
+  IL_0019: brfalse IL_0020
+  IL_001E: ldc.i4.1
+  IL_001F: ret
+  IL_0020: ldc.i4.0
+  IL_0021: ret
+
+==== Heluo.Wulin.Game.LoadScene (String name) : Void
+  locals: 1
+  IL_0000: call Game::get_SceneName
+  IL_0005: brfalse IL_0029
+  IL_000A: call Game::get_SceneName
+  IL_000F: ldsfld String::Empty
+  IL_0014: call String::op_Inequality
+  IL_0019: brfalse IL_0029
+  IL_001E: ldstr "Already Load Scene"
+  IL_0023: call Debug::LogError
+  IL_0028: ret
+  IL_0029: ldc.i4.1
+  IL_002A: stsfld GameGlobal::m_bCFormOpen
+  IL_002F: ldarg.0
+  IL_0030: ldstr "Hunt"
+  IL_0035: call String::op_Equality
+  IL_003A: brtrue IL_00DF
+  IL_003F: ldarg.0
+  IL_0040: ldstr "Herbs"
+  IL_0045: call String::op_Equality
+  IL_004A: brtrue IL_00DF
+  IL_004F: ldarg.0
+  IL_0050: ldstr "Fish"
+  IL_0055: call String::op_Equality
+  IL_005A: brtrue IL_00DF
+  IL_005F: ldarg.0
+  IL_0060: ldstr "Mining"
+  IL_0065: call String::op_Equality
+  IL_006A: brtrue IL_00DF
+  IL_006F: ldarg.0
+  IL_0070: ldstr "TreasureBox"
+  IL_0075: call String::op_Equality
+  IL_007A: brtrue IL_00DF
+  IL_007F: ldarg.0
+  IL_0080: ldstr "Alchemy"
+  IL_0085: call String::op_Equality
+  IL_008A: brtrue IL_00DF
+  IL_008F: ldarg.0
+  IL_0090: ldstr "Blacksmith"
+  IL_0095: call String::op_Equality
+  IL_009A: brtrue IL_00DF
+  IL_009F: ldarg.0
+  IL_00A0: ldstr "Cooking"
+  IL_00A5: call String::op_Equality
+  IL_00AA: brtrue IL_00DF
+  IL_00AF: ldarg.0
+  IL_00B0: ldstr "Flower"
+  IL_00B5: call String::op_Equality
+  IL_00BA: brtrue IL_00DF
+  IL_00BF: ldarg.0
+  IL_00C0: ldstr "Liquor"
+  IL_00C5: call String::op_Equality
+  IL_00CA: brtrue IL_00DF
+  IL_00CF: ldarg.0
+  IL_00D0: ldstr "PuzzleGame"
+  IL_00D5: call String::op_Equality
+  IL_00DA: brfalse IL_00ED
+  IL_00DF: ldarg.0
+  IL_00E0: call Game::PrefabSmallGame
+  IL_00E5: stloc.0
+  IL_00E6: ldloc.0
+  IL_00E7: brfalse IL_00ED
+  IL_00EC: ret
+  IL_00ED: ldc.i4.0
+  IL_00EE: stsfld GameGlobal::m_iLoadPos
+  IL_00F3: ldc.i4 160001
+  IL_00F8: stsfld GameGlobal::m_iLoadStringID
+  IL_00FD: ldsfld Game::instance
+  IL_0102: callvirt Game::ShowLoadingPercentage
+  IL_0107: ldarg.0
+  IL_0108: call Game::set_NextSceneName
+  IL_010D: ldarg.0
+  IL_010E: call Game::set_SceneName
+  IL_0113: ldsfld Game::instance
+  IL_0118: callvirt Component::GetComponent
+  IL_011D: ldnull
+  IL_011E: call Object::op_Inequality
+  IL_0123: brfalse IL_0137
+  IL_0128: ldsfld Game::instance
+  IL_012D: callvirt Component::GetComponent
+  IL_0132: callvirt MovieEventTrigger::BeforeChangeSceneResetMovieStyle
+  IL_0137: ldsfld PlayerStatus::m_Instance
+  IL_013C: callvirt PlayerStatus::RenewMapNpc
+  IL_0141: ldsfld Game::instance
+  IL_0146: call Game::get_NextSceneName
+  IL_014B: call Game::ChangeToLoadingScene
+  IL_0150: callvirt MonoBehaviour::StartCoroutine
+  IL_0155: pop
+  IL_0156: ret
+
+==== Heluo.Wulin.Game.ChangeToLoadingScene (String sName) : IEnumerator
+  locals: 1
+  IL_0000: newobj <ChangeToLoadingScene>c__Iterator17::.ctor
+  IL_0005: stloc.0
+  IL_0006: ldloc.0
+  IL_0007: ldarg.0
+  IL_0008: stfld <ChangeToLoadingScene>c__Iterator17::sName
+  IL_000D: ldloc.0
+  IL_000E: ldarg.0
+  IL_000F: stfld <ChangeToLoadingScene>c__Iterator17::<$>sName
+  IL_0014: ldloc.0
+  IL_0015: ret
+
+==== Heluo.Wulin.Game.ToLoadScene (String sName) : IEnumerator
+  locals: 1
+  IL_0000: newobj <ToLoadScene>c__Iterator18::.ctor
+  IL_0005: stloc.0
+  IL_0006: ldloc.0
+  IL_0007: ldarg.0
+  IL_0008: stfld <ToLoadScene>c__Iterator18::sName
+  IL_000D: ldloc.0
+  IL_000E: ldarg.0
+  IL_000F: stfld <ToLoadScene>c__Iterator18::<$>sName
+  IL_0014: ldloc.0
+  IL_0015: ret
+
+==== Heluo.Wulin.Game.SetLoadingText (String strText) : Void
+  locals: 0
+  IL_0000: call Game::get_UI
+  IL_0005: callvirt UIManager::Get
+  IL_000A: ldnull
+  IL_000B: call Object::op_Inequality
+  IL_0010: brfalse IL_0025
+  IL_0015: call Game::get_UI
+  IL_001A: callvirt UIManager::Get
+  IL_001F: ldarg.1
+  IL_0020: callvirt UILoad::SetLoadingBarTitle
+  IL_0025: ret
+
+==== Heluo.Wulin.Game.SetLoadingPercentage (Int32 iValue) : Void
+  locals: 0
+  IL_0000: ldarg.1
+  IL_0001: stsfld GameGlobal::m_iLoadPos
+  IL_0006: call Game::get_UI
+  IL_000B: callvirt UIManager::Get
+  IL_0010: ldnull
+  IL_0011: call Object::op_Inequality
+  IL_0016: brfalse IL_002B
+  IL_001B: call Game::get_UI
+  IL_0020: callvirt UIManager::Get
+  IL_0025: ldarg.1
+  IL_0026: callvirt UILoad::SetLoadingPercentage
+  IL_002B: ret
+
+==== Heluo.Wulin.Game.ShowLoadingPercentage () : Void
+  locals: 0
+  IL_0000: ldc.i4.1
+  IL_0001: stsfld GameGlobal::m_bLoading
+  IL_0006: call Game::get_UI
+  IL_000B: callvirt UIManager::Get
+  IL_0010: ldnull
+  IL_0011: call Object::op_Inequality
+  IL_0016: brfalse IL_002A
+  IL_001B: call Game::get_UI
+  IL_0020: callvirt UIManager::Get
+  IL_0025: callvirt UILoad::ShowLoading
+  IL_002A: ret
+
+==== Heluo.Wulin.Game.HideLoadingPercentage () : Void
+  locals: 0
+  IL_0000: ldc.i4.0
+  IL_0001: stsfld GameGlobal::m_bLoading
+  IL_0006: call Game::get_UI
+  IL_000B: callvirt UIManager::Get
+  IL_0010: ldnull
+  IL_0011: call Object::op_Inequality
+  IL_0016: brfalse IL_002A
+  IL_001B: call Game::get_UI
+  IL_0020: callvirt UIManager::Get
+  IL_0025: callvirt UILoad::HideLoading
+  IL_002A: ret
+

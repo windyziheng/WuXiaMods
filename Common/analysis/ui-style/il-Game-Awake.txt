@@ -1,0 +1,528 @@
+﻿==== Heluo.Wulin.Game.Awake () : Void
+  locals: 7
+  IL_0000: ldsfld Game::instance
+  IL_0005: ldnull
+  IL_0006: call Object::op_Equality
+  IL_000B: brfalse IL_001B
+  IL_0010: ldarg.0
+  IL_0011: stsfld Game::instance
+  IL_0016: br IL_001C
+  IL_001B: ret
+  IL_001C: ldc.i4.1
+  IL_001D: call Application::set_runInBackground
+  IL_0022: ldarg.0
+  IL_0023: call Component::get_gameObject
+  IL_0028: call Object::DontDestroyOnLoad
+  IL_002D: ldsfld Game::sceneList
+  IL_0032: ldstr "GameStart"
+  IL_0037: callvirt List`1::Add
+  IL_003C: call SystemInfo::get_deviceModel
+  IL_0041: call Debug::Log
+  IL_0046: call SystemInfo::get_deviceName
+  IL_004B: call Debug::Log
+  IL_0050: call SystemInfo::get_deviceType
+  IL_0055: box DeviceType
+  IL_005A: call Debug::Log
+  IL_005F: call SystemInfo::get_deviceUniqueIdentifier
+  IL_0064: call Debug::Log
+  IL_0069: call SystemInfo::get_graphicsDeviceID
+  IL_006E: box Int32
+  IL_0073: call Debug::Log
+  IL_0078: call SystemInfo::get_graphicsDeviceName
+  IL_007D: call Debug::Log
+  IL_0082: call SystemInfo::get_graphicsDeviceVendor
+  IL_0087: call Debug::Log
+  IL_008C: call SystemInfo::get_graphicsDeviceVendorID
+  IL_0091: box Int32
+  IL_0096: call Debug::Log
+  IL_009B: call SystemInfo::get_graphicsDeviceVersion
+  IL_00A0: call Debug::Log
+  IL_00A5: ldstr "graphicsMemorySize = "
+  IL_00AA: call SystemInfo::get_graphicsMemorySize
+  IL_00AF: box Int32
+  IL_00B4: call String::Concat
+  IL_00B9: call Debug::Log
+  IL_00BE: ldstr "graphicsPixelFillrate = "
+  IL_00C3: call SystemInfo::get_graphicsPixelFillrate
+  IL_00C8: box Int32
+  IL_00CD: call String::Concat
+  IL_00D2: call Debug::Log
+  IL_00D7: ldstr "graphicsShaderLevel = "
+  IL_00DC: call SystemInfo::get_graphicsShaderLevel
+  IL_00E1: box Int32
+  IL_00E6: call String::Concat
+  IL_00EB: call Debug::Log
+  IL_00F0: ldstr "maxTextureSize = "
+  IL_00F5: call SystemInfo::get_maxTextureSize
+  IL_00FA: box Int32
+  IL_00FF: call String::Concat
+  IL_0104: call Debug::Log
+  IL_0109: ldstr "npotSupport = "
+  IL_010E: call SystemInfo::get_npotSupport
+  IL_0113: box NPOTSupport
+  IL_0118: call String::Concat
+  IL_011D: call Debug::Log
+  IL_0122: ldstr "operatingSystem = "
+  IL_0127: call SystemInfo::get_operatingSystem
+  IL_012C: call String::Concat
+  IL_0131: call Debug::Log
+  IL_0136: ldstr "processorCount = "
+  IL_013B: call SystemInfo::get_processorCount
+  IL_0140: box Int32
+  IL_0145: call String::Concat
+  IL_014A: call Debug::Log
+  IL_014F: ldstr "processorType = "
+  IL_0154: call SystemInfo::get_processorType
+  IL_0159: call String::Concat
+  IL_015E: call Debug::Log
+  IL_0163: ldstr "systemMemorySize = "
+  IL_0168: call SystemInfo::get_systemMemorySize
+  IL_016D: box Int32
+  IL_0172: call String::Concat
+  IL_0177: call Debug::Log
+  IL_017C: call Application::get_platform
+  IL_0181: ldc.i4.1
+  IL_0182: bne.un IL_01F6
+  IL_0187: call Application::get_dataPath
+  IL_018C: stsfld Game::g_strDataPathToApplicationPath
+  IL_0191: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0196: ldstr "/"
+  IL_019B: callvirt String::LastIndexOf
+  IL_01A0: stloc.0
+  IL_01A1: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01A6: ldc.i4.0
+  IL_01A7: ldloc.0
+  IL_01A8: callvirt String::Substring
+  IL_01AD: stsfld Game::g_strDataPathToApplicationPath
+  IL_01B2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01B7: ldstr "/"
+  IL_01BC: callvirt String::LastIndexOf
+  IL_01C1: stloc.0
+  IL_01C2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01C7: ldc.i4.0
+  IL_01C8: ldloc.0
+  IL_01C9: callvirt String::Substring
+  IL_01CE: stsfld Game::g_strDataPathToApplicationPath
+  IL_01D3: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01D8: ldstr "/"
+  IL_01DD: call String::Concat
+  IL_01E2: stsfld Game::g_strDataPathToApplicationPath
+  IL_01E7: ldsfld Game::g_strDataPathToApplicationPath
+  IL_01EC: stsfld Game::g_strAssetDataPath
+  IL_01F1: br IL_030F
+  IL_01F6: call Application::get_platform
+  IL_01FB: brtrue IL_0258
+  IL_0200: call Application::get_dataPath
+  IL_0205: stsfld Game::g_strDataPathToApplicationPath
+  IL_020A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_020F: ldstr "/"
+  IL_0214: call String::Concat
+  IL_0219: stsfld Game::g_strAssetDataPath
+  IL_021E: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0223: ldstr "/"
+  IL_0228: callvirt String::LastIndexOf
+  IL_022D: stloc.0
+  IL_022E: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0233: ldc.i4.0
+  IL_0234: ldloc.0
+  IL_0235: callvirt String::Substring
+  IL_023A: stsfld Game::g_strDataPathToApplicationPath
+  IL_023F: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0244: ldstr "/"
+  IL_0249: call String::Concat
+  IL_024E: stsfld Game::g_strDataPathToApplicationPath
+  IL_0253: br IL_030F
+  IL_0258: call Application::get_platform
+  IL_025D: ldc.i4.7
+  IL_025E: bne.un IL_02BB
+  IL_0263: call Application::get_dataPath
+  IL_0268: stsfld Game::g_strDataPathToApplicationPath
+  IL_026D: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0272: ldstr "/"
+  IL_0277: call String::Concat
+  IL_027C: stsfld Game::g_strAssetDataPath
+  IL_0281: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0286: ldstr "/"
+  IL_028B: callvirt String::LastIndexOf
+  IL_0290: stloc.0
+  IL_0291: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0296: ldc.i4.0
+  IL_0297: ldloc.0
+  IL_0298: callvirt String::Substring
+  IL_029D: stsfld Game::g_strDataPathToApplicationPath
+  IL_02A2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_02A7: ldstr "/"
+  IL_02AC: call String::Concat
+  IL_02B1: stsfld Game::g_strDataPathToApplicationPath
+  IL_02B6: br IL_030F
+  IL_02BB: call Application::get_platform
+  IL_02C0: ldc.i4.2
+  IL_02C1: bne.un IL_030F
+  IL_02C6: call Application::get_dataPath
+  IL_02CB: stsfld Game::g_strDataPathToApplicationPath
+  IL_02D0: ldsfld Game::g_strDataPathToApplicationPath
+  IL_02D5: ldstr "/"
+  IL_02DA: callvirt String::LastIndexOf
+  IL_02DF: stloc.0
+  IL_02E0: ldsfld Game::g_strDataPathToApplicationPath
+  IL_02E5: ldc.i4.0
+  IL_02E6: ldloc.0
+  IL_02E7: callvirt String::Substring
+  IL_02EC: stsfld Game::g_strDataPathToApplicationPath
+  IL_02F1: ldsfld Game::g_strDataPathToApplicationPath
+  IL_02F6: ldstr "/"
+  IL_02FB: call String::Concat
+  IL_0300: stsfld Game::g_strDataPathToApplicationPath
+  IL_0305: ldsfld Game::g_strDataPathToApplicationPath
+  IL_030A: stsfld Game::g_strAssetDataPath
+  IL_030F: ldstr "g_strDataPathToApplicationPath = "
+  IL_0314: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0319: call String::Concat
+  IL_031E: call Debug::Log
+  IL_0323: ldstr "g_strAssetDataPath = "
+  IL_0328: ldsfld Game::g_strAssetDataPath
+  IL_032D: call String::Concat
+  IL_0332: call Debug::Log
+  IL_0337: ldsfld Game::g_AudioPatch
+  IL_033C: ldnull
+  IL_033D: call Object::op_Equality
+  IL_0342: brfalse IL_0360
+  IL_0347: ldsfld Game::g_strDataPathToApplicationPath
+  IL_034C: ldstr "Audio/Patch.pk"
+  IL_0351: call String::Concat
+  IL_0356: call AssetBundle::CreateFromFile
+  IL_035B: stsfld Game::g_AudioPatch
+  IL_0360: ldsfld Game::g_EffectsPatch
+  IL_0365: ldnull
+  IL_0366: call Object::op_Equality
+  IL_036B: brfalse IL_0389
+  IL_0370: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0375: ldstr "Effects/Patch.pk"
+  IL_037A: call String::Concat
+  IL_037F: call AssetBundle::CreateFromFile
+  IL_0384: stsfld Game::g_EffectsPatch
+  IL_0389: ldsfld Game::g_ImageFirstPatch
+  IL_038E: ldnull
+  IL_038F: call Object::op_Equality
+  IL_0394: brfalse IL_03B2
+  IL_0399: ldsfld Game::g_strDataPathToApplicationPath
+  IL_039E: ldstr "Image/Patch01.pk"
+  IL_03A3: call String::Concat
+  IL_03A8: call AssetBundle::CreateFromFile
+  IL_03AD: stsfld Game::g_ImageFirstPatch
+  IL_03B2: ldsfld Game::g_ImagePatch
+  IL_03B7: ldnull
+  IL_03B8: call Object::op_Equality
+  IL_03BD: brfalse IL_03DB
+  IL_03C2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_03C7: ldstr "Image/Patch.pk"
+  IL_03CC: call String::Concat
+  IL_03D1: call AssetBundle::CreateFromFile
+  IL_03D6: stsfld Game::g_ImagePatch
+  IL_03DB: ldsfld Game::g_cFormPatch
+  IL_03E0: ldnull
+  IL_03E1: call Object::op_Equality
+  IL_03E6: brfalse IL_042D
+  IL_03EB: ldsfld GameGlobal::m_iLangType
+  IL_03F0: ldc.i4.2
+  IL_03F1: bne.un IL_0414
+  IL_03F6: ldsfld Game::g_strDataPathToApplicationPath
+  IL_03FB: ldstr "Config/cFormPatch_en.pk"
+  IL_0400: call String::Concat
+  IL_0405: call AssetBundle::CreateFromFile
+  IL_040A: stsfld Game::g_cFormPatch
+  IL_040F: br IL_042D
+  IL_0414: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0419: ldstr "Config/cFormPatch_ch.pk"
+  IL_041E: call String::Concat
+  IL_0423: call AssetBundle::CreateFromFile
+  IL_0428: stsfld Game::g_cFormPatch
+  IL_042D: ldsfld Game::g_AudioPatch
+  IL_0432: ldnull
+  IL_0433: call Object::op_Inequality
+  IL_0438: brfalse IL_044C
+  IL_043D: ldsfld Game::g_AudioPatchList
+  IL_0442: ldsfld Game::g_AudioPatch
+  IL_0447: callvirt List`1::Add
+  IL_044C: ldsfld Game::g_EffectsPatch
+  IL_0451: ldnull
+  IL_0452: call Object::op_Inequality
+  IL_0457: brfalse IL_046B
+  IL_045C: ldsfld Game::g_EffectsPatchList
+  IL_0461: ldsfld Game::g_EffectsPatch
+  IL_0466: callvirt List`1::Add
+  IL_046B: ldsfld Game::g_ImageFirstPatch
+  IL_0470: ldnull
+  IL_0471: call Object::op_Inequality
+  IL_0476: brfalse IL_048A
+  IL_047B: ldsfld Game::g_ImagePatchList
+  IL_0480: ldsfld Game::g_ImageFirstPatch
+  IL_0485: callvirt List`1::Add
+  IL_048A: ldsfld Game::g_ImagePatch
+  IL_048F: ldnull
+  IL_0490: call Object::op_Inequality
+  IL_0495: brfalse IL_04A9
+  IL_049A: ldsfld Game::g_ImagePatchList
+  IL_049F: ldsfld Game::g_ImagePatch
+  IL_04A4: callvirt List`1::Add
+  IL_04A9: ldsfld Game::g_cFormPatch
+  IL_04AE: ldnull
+  IL_04AF: call Object::op_Inequality
+  IL_04B4: brfalse IL_04C8
+  IL_04B9: ldsfld Game::g_cFormPatchList
+  IL_04BE: ldsfld Game::g_cFormPatch
+  IL_04C3: callvirt List`1::Add
+  IL_04C8: ldsfld Game::g_cForm
+  IL_04CD: brtrue IL_04F0
+  IL_04D2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_04D7: ldstr "Config/cForm.pk"
+  IL_04DC: call String::Concat
+  IL_04E1: ldsfld Game::g_cFormPatchList
+  IL_04E6: call PatchAssetBundle::CreateFromFile
+  IL_04EB: stsfld Game::g_cForm
+  IL_04F0: ldsfld Game::g_AudioBundle
+  IL_04F5: brtrue IL_0518
+  IL_04FA: ldsfld Game::g_strDataPathToApplicationPath
+  IL_04FF: ldstr "Audio/Audios.pk"
+  IL_0504: call String::Concat
+  IL_0509: ldsfld Game::g_AudioPatchList
+  IL_050E: call PatchAssetBundle::CreateFromFile
+  IL_0513: stsfld Game::g_AudioBundle
+  IL_0518: ldsfld Game::g_EffectsBundle
+  IL_051D: brtrue IL_0540
+  IL_0522: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0527: ldstr "Effects/Effects.pk"
+  IL_052C: call String::Concat
+  IL_0531: ldsfld Game::g_EffectsPatchList
+  IL_0536: call PatchAssetBundle::CreateFromFile
+  IL_053B: stsfld Game::g_EffectsBundle
+  IL_0540: ldsfld Game::g_MapHeadBundle
+  IL_0545: brtrue IL_0568
+  IL_054A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_054F: ldstr "Image/MapHead.pk"
+  IL_0554: call String::Concat
+  IL_0559: ldsfld Game::g_ImagePatchList
+  IL_055E: call PatchAssetBundle::CreateFromFile
+  IL_0563: stsfld Game::g_MapHeadBundle
+  IL_0568: ldsfld Game::g_BigHeadBundle
+  IL_056D: brtrue IL_0590
+  IL_0572: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0577: ldstr "Image/BigHead.pk"
+  IL_057C: call String::Concat
+  IL_0581: ldsfld Game::g_ImagePatchList
+  IL_0586: call PatchAssetBundle::CreateFromFile
+  IL_058B: stsfld Game::g_BigHeadBundle
+  IL_0590: ldsfld Game::g_DevelopBackground
+  IL_0595: brtrue IL_05B8
+  IL_059A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_059F: ldstr "Image/DevelopBackground.pk"
+  IL_05A4: call String::Concat
+  IL_05A9: ldsfld Game::g_ImagePatchList
+  IL_05AE: call PatchAssetBundle::CreateFromFile
+  IL_05B3: stsfld Game::g_DevelopBackground
+  IL_05B8: ldsfld Game::g_DevelopTalkEvent
+  IL_05BD: brtrue IL_05E0
+  IL_05C2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_05C7: ldstr "Image/DevelopTalkEvent.pk"
+  IL_05CC: call String::Concat
+  IL_05D1: ldsfld Game::g_ImagePatchList
+  IL_05D6: call PatchAssetBundle::CreateFromFile
+  IL_05DB: stsfld Game::g_DevelopTalkEvent
+  IL_05E0: ldsfld Game::g_DevelopQHead
+  IL_05E5: brtrue IL_0608
+  IL_05EA: ldsfld Game::g_strDataPathToApplicationPath
+  IL_05EF: ldstr "Image/DevelopQHead.pk"
+  IL_05F4: call String::Concat
+  IL_05F9: ldsfld Game::g_ImagePatchList
+  IL_05FE: call PatchAssetBundle::CreateFromFile
+  IL_0603: stsfld Game::g_DevelopQHead
+  IL_0608: ldsfld Game::g_AbilityBook
+  IL_060D: brtrue IL_0630
+  IL_0612: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0617: ldstr "Image/AbilityBook.pk"
+  IL_061C: call String::Concat
+  IL_0621: ldsfld Game::g_ImagePatchList
+  IL_0626: call PatchAssetBundle::CreateFromFile
+  IL_062B: stsfld Game::g_AbilityBook
+  IL_0630: ldsfld Game::g_Routin
+  IL_0635: brtrue IL_0658
+  IL_063A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_063F: ldstr "Image/Routin.pk"
+  IL_0644: call String::Concat
+  IL_0649: ldsfld Game::g_ImagePatchList
+  IL_064E: call PatchAssetBundle::CreateFromFile
+  IL_0653: stsfld Game::g_Routin
+  IL_0658: ldsfld Game::g_Item
+  IL_065D: brtrue IL_0680
+  IL_0662: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0667: ldstr "Image/Item.pk"
+  IL_066C: call String::Concat
+  IL_0671: ldsfld Game::g_ImagePatchList
+  IL_0676: call PatchAssetBundle::CreateFromFile
+  IL_067B: stsfld Game::g_Item
+  IL_0680: ldsfld Game::g_NeigongBundle
+  IL_0685: brtrue IL_06A8
+  IL_068A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_068F: ldstr "Image/Neigong.pk"
+  IL_0694: call String::Concat
+  IL_0699: ldsfld Game::g_ImagePatchList
+  IL_069E: call PatchAssetBundle::CreateFromFile
+  IL_06A3: stsfld Game::g_NeigongBundle
+  IL_06A8: ldsfld Game::g_FlowerImage
+  IL_06AD: brtrue IL_06D0
+  IL_06B2: ldsfld Game::g_strDataPathToApplicationPath
+  IL_06B7: ldstr "Image/FlowerImage.pk"
+  IL_06BC: call String::Concat
+  IL_06C1: ldsfld Game::g_ImagePatchList
+  IL_06C6: call PatchAssetBundle::CreateFromFile
+  IL_06CB: stsfld Game::g_FlowerImage
+  IL_06D0: ldsfld Game::g_UIEnd
+  IL_06D5: brtrue IL_06F8
+  IL_06DA: ldsfld Game::g_strDataPathToApplicationPath
+  IL_06DF: ldstr "Image/UIEnd.pk"
+  IL_06E4: call String::Concat
+  IL_06E9: ldsfld Game::g_ImagePatchList
+  IL_06EE: call PatchAssetBundle::CreateFromFile
+  IL_06F3: stsfld Game::g_UIEnd
+  IL_06F8: ldsfld Game::g_LoadBackground
+  IL_06FD: brtrue IL_0720
+  IL_0702: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0707: ldstr "Image/LoadBackground.pk"
+  IL_070C: call String::Concat
+  IL_0711: ldsfld Game::g_ImagePatchList
+  IL_0716: call PatchAssetBundle::CreateFromFile
+  IL_071B: stsfld Game::g_LoadBackground
+  IL_0720: ldsfld Game::g_Achievement
+  IL_0725: brtrue IL_0748
+  IL_072A: ldsfld Game::g_strDataPathToApplicationPath
+  IL_072F: ldstr "Image/Achievement.pk"
+  IL_0734: call String::Concat
+  IL_0739: ldsfld Game::g_ImagePatchList
+  IL_073E: call PatchAssetBundle::CreateFromFile
+  IL_0743: stsfld Game::g_Achievement
+  IL_0748: ldsfld Game::g_EffectText
+  IL_074D: ldnull
+  IL_074E: call Object::op_Equality
+  IL_0753: brfalse IL_0771
+  IL_0758: ldsfld Game::g_strDataPathToApplicationPath
+  IL_075D: ldstr "Config/EffectText.pk"
+  IL_0762: call String::Concat
+  IL_0767: call AssetBundle::CreateFromFile
+  IL_076C: stsfld Game::g_EffectText
+  IL_0771: ldsfld Game::g_Movie
+  IL_0776: ldnull
+  IL_0777: call Object::op_Equality
+  IL_077C: brfalse IL_079A
+  IL_0781: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0786: ldstr "Config/Movie.pk"
+  IL_078B: call String::Concat
+  IL_0790: call AssetBundle::CreateFromFile
+  IL_0795: stsfld Game::g_Movie
+  IL_079A: ldsfld Game::g_TextFiles
+  IL_079F: ldnull
+  IL_07A0: call Object::op_Equality
+  IL_07A5: brfalse IL_0815
+  IL_07AA: ldsfld GameGlobal::m_iLangType
+  IL_07AF: ldc.i4.1
+  IL_07B0: bne.un IL_07D3
+  IL_07B5: ldsfld Game::g_strDataPathToApplicationPath
+  IL_07BA: ldstr "Config/TextFiles_cht.pk"
+  IL_07BF: call String::Concat
+  IL_07C4: call AssetBundle::CreateFromFile
+  IL_07C9: stsfld Game::g_TextFiles
+  IL_07CE: br IL_0815
+  IL_07D3: ldsfld GameGlobal::m_iLangType
+  IL_07D8: ldc.i4.2
+  IL_07D9: bne.un IL_07FC
+  IL_07DE: ldsfld Game::g_strDataPathToApplicationPath
+  IL_07E3: ldstr "Config/TextFiles_eng.pk"
+  IL_07E8: call String::Concat
+  IL_07ED: call AssetBundle::CreateFromFile
+  IL_07F2: stsfld Game::g_TextFiles
+  IL_07F7: br IL_0815
+  IL_07FC: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0801: ldstr "Config/TextFiles_chs.pk"
+  IL_0806: call String::Concat
+  IL_080B: call AssetBundle::CreateFromFile
+  IL_0810: stsfld Game::g_TextFiles
+  IL_0815: ldsfld Game::g_SmallGame
+  IL_081A: ldnull
+  IL_081B: call Object::op_Equality
+  IL_0820: brfalse IL_0867
+  IL_0825: ldsfld GameGlobal::m_iLangType
+  IL_082A: ldc.i4.2
+  IL_082B: bne.un IL_084E
+  IL_0830: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0835: ldstr "Config/SmallGame_en.pk"
+  IL_083A: call String::Concat
+  IL_083F: call AssetBundle::CreateFromFile
+  IL_0844: stsfld Game::g_SmallGame
+  IL_0849: br IL_0867
+  IL_084E: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0853: ldstr "Config/SmallGame_ch.pk"
+  IL_0858: call String::Concat
+  IL_085D: call AssetBundle::CreateFromFile
+  IL_0862: stsfld Game::g_SmallGame
+  IL_0867: ldsfld Game::g_ModelBundle
+  IL_086C: brtrue IL_0894
+  IL_0871: newobj ModelAssetBundle::.ctor
+  IL_0876: stsfld Game::g_ModelBundle
+  IL_087B: ldsfld Game::g_ModelBundle
+  IL_0880: ldsfld Game::g_strDataPathToApplicationPath
+  IL_0885: ldstr "Model/"
+  IL_088A: call String::Concat
+  IL_088F: callvirt ModelAssetBundle::CreateForPath
+  IL_0894: ldsfld Game::g_BattleControl
+  IL_0899: ldnull
+  IL_089A: call Object::op_Equality
+  IL_089F: brfalse IL_08B8
+  IL_08A4: ldsfld Game::instance
+  IL_08A9: callvirt Component::get_gameObject
+  IL_08AE: callvirt GameObject::AddComponent
+  IL_08B3: stsfld Game::g_BattleControl
+  IL_08B8: ldtoken 0x020000D7
+  IL_08BD: call Type::GetTypeFromHandle
+  IL_08C2: ldc.i4.s 24
+  IL_08C4: callvirt Type::GetProperties
+  IL_08C9: stloc.1
+  IL_08CA: ldloc.1
+  IL_08CB: stloc.3
+  IL_08CC: ldc.i4.0
+  IL_08CD: stloc.s 4
+  IL_08CF: br IL_092E
+  IL_08D4: ldloc.3
+  IL_08D5: ldloc.s 4
+  IL_08D7: ldelem.ref
+  IL_08D8: stloc.2
+  IL_08D9: ldloc.2
+  IL_08DA: callvirt PropertyInfo::get_PropertyType
+  IL_08DF: callvirt MemberInfo::get_Name
+  IL_08E4: ldstr "Manager"
+  IL_08E9: callvirt String::EndsWith
+  IL_08EE: brtrue IL_08F8
+  IL_08F3: br IL_0928
+  IL_08F8: ldloc.2
+  IL_08F9: ldarg.0
+  IL_08FA: ldnull
+  IL_08FB: callvirt PropertyInfo::GetValue
+  IL_0900: stloc.s 5
+  IL_0902: leave IL_0928
+  IL_0907: stloc.s 6
+  IL_0909: ldstr "Can not instantiate "
+  IL_090E: ldloc.2
+  IL_090F: callvirt PropertyInfo::get_PropertyType
+  IL_0914: ldstr " !!"
+  IL_0919: call String::Concat
+  IL_091E: call Debug::LogWarning
+  IL_0923: leave IL_0928
+  IL_0928: ldloc.s 4
+  IL_092A: ldc.i4.1
+  IL_092B: add
+  IL_092C: stloc.s 4
+  IL_092E: ldloc.s 4
+  IL_0930: ldloc.3
+  IL_0931: ldlen
+  IL_0932: conv.i4
+  IL_0933: blt IL_08D4
+  IL_0938: ret
+

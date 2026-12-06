@@ -1,0 +1,126 @@
+﻿type Heluo.Wulin.Game : UnityEngine.MonoBehaviour
+-- fields --
+  static Game instance
+  static LoadSenceOnFinish LoadLevelOnFinish
+  static String nextSceneName
+  static String sceneName
+  static AssetBundle g_AudioPatch
+  static AssetBundle g_EffectsPatch
+  static AssetBundle g_ImagePatch
+  static AssetBundle g_ImageFirstPatch
+  static AssetBundle g_cFormPatch
+  static List`1 g_AudioPatchList
+  static List`1 g_EffectsPatchList
+  static List`1 g_ImagePatchList
+  static List`1 g_cFormPatchList
+  static PatchAssetBundle g_cForm
+  static PatchAssetBundle g_AudioBundle
+  static PatchAssetBundle g_EffectsBundle
+  static ModelAssetBundle g_ModelBundle
+  static PatchAssetBundle g_MapHeadBundle
+  static PatchAssetBundle g_BigHeadBundle
+  static PatchAssetBundle g_DevelopBackground
+  static PatchAssetBundle g_DevelopTalkEvent
+  static PatchAssetBundle g_DevelopQHead
+  static PatchAssetBundle g_AbilityBook
+  static PatchAssetBundle g_Routin
+  static PatchAssetBundle g_Item
+  static PatchAssetBundle g_NeigongBundle
+  static PatchAssetBundle g_FlowerImage
+  static PatchAssetBundle g_UIEnd
+  static PatchAssetBundle g_LoadBackground
+  static PatchAssetBundle g_Achievement
+  static AssetBundle g_TextFiles
+  static AssetBundle g_SmallGame
+  static AssetBundle g_EffectText
+  static AssetBundle g_Movie
+  static BattleControl g_BattleControl
+  static String g_strDataPathToApplicationPath
+  static String g_strAssetDataPath
+  static Int32 printCount
+  static List`1 sceneList
+  static List`1 layerHideList
+  static List`1 layerDeleteList
+-- properties --
+  String NextSceneName
+  String SceneName
+  UIManager UI
+  NpcDataManager NpcData
+  StringTableManager StringTable
+  QuestDataManager QuestData
+  DevelopBtnDataManager DevelopBtnData
+  TalkManager TalkData
+  DevelopQuestDataManager DevelopQuestData
+  DevelopPlotManager DevelopPlot
+  ItemDataManager ItemData
+  MapIconManager MapIcon
+  TitleDataManager TitleData
+  MapTalkManager MapTalkData
+  SceneAudioManager SceneAudio
+  RewardDataManager RewardData
+  MoodTalkManager MoodTalk
+  StoreDataManager StoreData
+  JourneyDataManager JourneyData
+  AbilityBookDataManager AbilityBookData
+  NpcConductManager NpcConduct
+  RoutineDataManager RoutineData
+  RoutineExpManager RoutineExp
+  DevelopBasicExpManager DevelopBasicExp
+  BasicExpManager BasicExp
+  NeigongUpValueManager NeigongUpValue
+  QuestionMenuManager QuestionMenu
+  QuestionDataManager QuestionData
+  GoToMapDataManager GoToMapData
+  HerbsDataManager HerbsData
+  MiningDataManager MiningData
+  FlowerDataManager FlowerData
+  AlchemyManager AlchemyData
+  AchievementManager Achievement
+  TalentDataManager TalentData
+  MapIDManager MapID
+  BowDataManager BowData
+  HuntDataManager HuntData
+  ValleyDataManager ValleyData
+  FishDataManager FishData
+  FishRodDataManager FishRodData
+  TreasureBoxManager TreasureBox
+  EndMoveDataManager EndMoveData
+  EndTextManager EndText
+  MainEndDataManager MainEndData
+  ChildEndDataManager ChildEndData
+  KofuRankDataManager KofuRankData
+-- methods --
+  Void Awake()
+  Void Start()
+  Void Update()
+  String[] ExtractTextFile(String fileName)
+  String[] ExtractTextFile2(String fileName)
+  AudioClip GetBGClip()
+  AudioClip GetMainCameraClip()
+  AudioClip GetUIRootClip()
+  Boolean PlayBGMusicArea(String strAreaName, Int32 iSubArea)
+  Boolean PlayBGMusicMapPath(String strClipName)
+  Boolean PlayBGMusicMapPath(String strClipName, Boolean bloop)
+  Boolean PlayBGMusicUIPath(String strClipName, Boolean bloop)
+  Boolean PlayBGMusicClip(AudioClip clip)
+  Void StopMainCameraBGMusic()
+  Void StopUIRootBGMusic()
+  Boolean PlayBGMusicClip(AudioClip clip, Boolean bloop)
+  Boolean PlayMainCameraBGMusicClip(AudioClip clip, Boolean bloop)
+  Boolean PlayUIRootBGMusicClip(AudioClip clip, Boolean bloop)
+  Void SetBGMusicValue()
+  Void SetUIRootBGMusicValue()
+  Void SetMainCameraBGMusicValue()
+  Void PrefabSmallGameEnd()
+  Void ChangeChildAllLayer(GameObject go, Int32 layer)
+  Boolean PrefabSmallGame(String name)
+  Boolean IsLoading()
+  Void LoadScene(String name)
+  IEnumerator ChangeToLoadingScene(String sName)
+  IEnumerator ToLoadScene(String sName)
+  Void SetLoadingText(String strText)
+  Void SetLoadingPercentage(Int32 iValue)
+  Void ShowLoadingPercentage()
+  Void HideLoadingPercentage()
+
+

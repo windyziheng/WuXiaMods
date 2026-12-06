@@ -1,0 +1,47 @@
+# ── 运行时状态与日志（游戏/Mod 运行期再生，不入库） ──
+logs/
+shots/
+*.log
+cmd.txt
+mode.txt
+manager.txt
+config.txt
+native.txt
+
+# ── 构建产物（用 Common\build-entry.ps1 / build-payload.ps1 再生） ──
+build/
+# 只匹配 Mod 根的输出目录；裸 payload/ 在 Windows（大小写不敏感）会误伤 src/Payload 源码
+/*/payload/
+*.exe
+*.dll
+*.pdb
+*.ilk
+
+# ── 游戏原二进制（绝不重新分发） ──
+# Common\backup\Mod.dll.original 与安装脚本保留的 ModHook.dll 是游戏侧原始
+# hook 二进制（哈希见 Common\docs\architecture.md），只能来自使用者自己的游戏安装。
+Common/backup/
+
+# ── 机器本地安全产物（ACL 备份/报告，与本机绑定） ──
+Common/acl-recovery/
+
+# ── 游戏衍生内容（版权；仅本地留证，不公开传播） ──
+# 截图、解包导出的纹理/立绘 PNG、含完整游戏对话/题库文本的数据 dump。
+# 文本证据与 IL 反汇编笔记入库；像素证据本地保留，复现命令见各文档。
+**/analysis/**/*.png
+AnswerHighlight/analysis/data-*.txt
+AnswerHighlight/analysis/qa-scan.txt
+AnswerHighlight/docs/qa-scan-full.txt
+# 题库/对话全量 dump（scanqa / QDump 可再生）
+AnswerHighlight/analysis/catalog.*
+AnswerHighlight/analysis/qa-unclassified.txt
+AnswerHighlight/analysis/talkgroup-*.txt
+AnswerHighlight/docs/catalog.*
+AnswerHighlight/docs/talk-qa-catalog.txt
+
+# ── 系统 / 编辑器杂项 ──
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vs/
+*.user

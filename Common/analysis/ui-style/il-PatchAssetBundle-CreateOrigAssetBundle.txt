@@ -1,0 +1,8 @@
+﻿==== PatchAssetBundle.CreateOrigAssetBundle (String path) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldarg.1
+  IL_0002: call AssetBundle::CreateFromFile
+  IL_0007: stfld PatchAssetBundle::origAssetBundle
+  IL_000C: ret
+

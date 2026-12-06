@@ -1,0 +1,16 @@
+﻿Font assets loaded = 13
+Arial  dynamic=True  fontSize=13 tex=Font Texture
+wuxiaName  dynamic=True  fontSize=16 tex=Font Texture
+wuxiaTextFont  dynamic=True  fontSize=16 tex=Font Texture
+wuxiaYoungFont  dynamic=True  fontSize=16 tex=Font Texture
+wuxiaText  dynamic=True  fontSize=16 tex=Font Texture
+wuxiaName  dynamic=True  fontSize=16 tex=Font Texture
+wuxiaTextFont  dynamic=True  fontSize=16 tex=Font Texture
+wuxiaText  dynamic=True  fontSize=16 tex=Font Texture
+arial effecttool  dynamic=True  fontSize=12 tex=Font Texture
+arial effecttool msg  dynamic=True  fontSize=16 tex=Font Texture
+wuxiaName  dynamic=True  fontSize=16 tex=Font Texture
+wuxiaTextFont  dynamic=True  fontSize=16 tex=Font Texture
+wuxiaText  dynamic=True  fontSize=16 tex=Font Texture
+
+

@@ -1,0 +1,118 @@
+// Shim.cs - managed bootstrap for the AutoMiniGame native entry slot.
+//
+// Compiled with csc (compiler-checked), then linked into Mod.dll's native export
+// via an ilasm stub. No hand-written machine code anywhere.
+//
+// What it does, mirroring the game's own mod entry contract:
+//   1. LoadLibrary the ORIGINAL game hook (ModHook.dll) so asset bundles decrypt.
+//   2. Call the original hook's _HelloWorld@0 if present.
+//   3. Resolve the Mono embedding API from the already-loaded mono.dll (cdecl).
+//   4. Open Mods\AutoMiniGame\payload\Payload.dll in the game's Mono domain and
+//      invoke Payload.Bootstrap.Run().
+//
+// Every step writes a status byte to Mods\AutoMiniGame\logs\native.txt so a failure
+// is diagnosable even if the game dies. Status 8 = full success.
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+
+namespace Shim
+{
+    public static class Entry
+    {
+        // ---- kernel32 ----
+        [DllImport("kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true)]
+        static extern IntPtr LoadLibraryA(string name);
+        [DllImport("kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true)]
+        static extern IntPtr GetProcAddress(IntPtr module, string name);
+
+        // ---- mono embedding API (cdecl, verified by disassembling mono.dll) ----
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern IntPtr mono_domain_get();
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        static extern IntPtr mono_domain_assembly_open(IntPtr domain, string filename);
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern IntPtr mono_assembly_get_image(IntPtr assembly);
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        static extern IntPtr mono_class_from_name(IntPtr image, string ns, string name);
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        static extern IntPtr mono_class_get_method_from_name(IntPtr klass, string name, int paramCount);
+        [DllImport("mono.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern IntPtr mono_runtime_invoke(IntPtr method, IntPtr obj, IntPtr args, out IntPtr exc);
+
+        static string Root;
+        static string StatusPath;
+
+        // Called by the native export _HelloWorld@0 (ilasm stub forwards here).
+        public static void Run()
+        {
+            Root = AppDomain.CurrentDomain.BaseDirectory;
+            StatusPath = Path.Combine(Root, "Mods\\AutoMiniGame\\logs\\native.txt");
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(StatusPath));
+
+                // 1. original hook (asset decryption). Keep its bytes untouched on disk.
+                string hook = Path.Combine(Root, "ModHook.dll");
+                IntPtr hHook = LoadLibraryA(hook);
+                if (hHook == IntPtr.Zero) { Status(21); return; }
+
+                // 2. original entry point, if any
+                IntPtr pHello = GetProcAddress(hHook, "_HelloWorld@0");
+                if (pHello != IntPtr.Zero)
+                {
+                    HelloFn fn = (HelloFn)Marshal.GetDelegateForFunctionPointer(pHello, typeof(HelloFn));
+                    fn();
+                }
+                Status(2);
+
+                // 3. mono is already loaded by the game; just bind the API
+                IntPtr hMono = LoadLibraryA("mono.dll");
+                if (hMono == IntPtr.Zero) { Status(23); return; }
+                Status(3);
+
+                IntPtr domain = mono_domain_get();
+                if (domain == IntPtr.Zero) { Status(25); return; }
+                Status(5);
+
+                // 4. load the payload into the game's domain and run it
+                string payload = Path.Combine(Root, "Mods\\AutoMiniGame\\payload\\Payload.dll");
+                IntPtr asm = mono_domain_assembly_open(domain, payload);
+                if (asm == IntPtr.Zero) { Status(26); return; }
+                IntPtr image = mono_assembly_get_image(asm);
+                if (image == IntPtr.Zero) { Status(26); return; }
+                IntPtr klass = mono_class_from_name(image, "Payload", "Bootstrap");
+                if (klass == IntPtr.Zero) { Status(26); return; }
+                IntPtr method = mono_class_get_method_from_name(klass, "Run", 0);
+                if (method == IntPtr.Zero) { Status(26); return; }
+                Status(7);
+
+                IntPtr exc;
+                mono_runtime_invoke(method, IntPtr.Zero, IntPtr.Zero, out exc);
+                Status(8);
+            }
+            catch (Exception e)
+            {
+                try { File.AppendAllText(StatusPath, "\nERR " + e.GetType().Name + ": " + e.Message); } catch { }
+                Status(27);
+            }
+        }
+
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        delegate void HelloFn();
+
+        static void Status(byte code)
+        {
+            try
+            {
+                byte[] b = new byte[8];
+                b[0] = code;
+                b[4] = 1; // call count
+                File.WriteAllBytes(StatusPath, b);
+            }
+            catch { }
+        }
+    }
+}

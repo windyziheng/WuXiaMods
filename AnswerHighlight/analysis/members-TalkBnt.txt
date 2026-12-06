@@ -1,0 +1,5 @@
+﻿type Heluo.Wulin.TalkBnt : Heluo.Wulin.Widget
+-- fields --
+-- properties --
+-- methods --
+  Void OnClick()

@@ -1,0 +1,1213 @@
+﻿root: UI Root active=True children=14
+- Camera
+  - Anchor
+    - BoubleOverlay
+      - Overlay
+    - OneLineOverlay
+      - Label
+    - TalkOverlay
+- cFormTime
+  - Group  [inactive]
+    - LabelTime  [inactive]
+      - Sprite
+    - BtnPro
+    - PropertyBackground  [inactive]
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty  [inactive]
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelPropertyAtk
+      - LabelProperty
+      - LabelProperty
+      - LabelPropertyDef
+      - LabelProperty
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle  [inactive]
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelProperty  [inactive]
+      - LabelTitle  [inactive]
+      - LabelTitle
+    - Sprite
+    - TimeBackground
+    - TimeHour
+    - TimeTitle
+    - WordLight
+    - ToopTip  [inactive]
+      - LabelTip
+- cFormTalk
+  - ClickBack  [inactive]
+  - AsideGroup  [inactive]
+    - ManagerLabelAside
+    - NextPageAside
+    - TalkBackLeft
+  - RightGroup  [inactive]
+    - AvatarIconRight
+    - LabelNameRight
+    - LabelSelectRight  [inactive]
+    - LabelSelectRight  [inactive]
+    - LabelSelectRight  [inactive]
+    - LabelSelectRight  [inactive]
+    - ManagerLabelRight
+    - NextPageRight
+    - TalkBackRight
+  - LeftGroup  [inactive]
+    - LabelNameLeft
+    - LabelSelectLeft  [inactive]
+    - LabelSelectLeft  [inactive]
+    - LabelSelectLeft  [inactive]
+    - LabelSelectLeft  [inactive]
+    - ManagerLabelLeft
+    - AvatarIconLeft
+    - NextPageLeft
+    - TalkBackLeft
+  - NoPaintedGroup  [inactive]
+    - LabelNameNoPainted
+    - LabelSelectNoPainted  [inactive]
+    - LabelSelectNoPainted  [inactive]
+    - LabelSelectNoPainted  [inactive]
+    - LabelSelectNoPainted  [inactive]
+    - ManagerLabelNoPainted
+    - NextPageNoPainted
+    - TalkBackLeft
+- cFormWordImage
+  - Group  [inactive]
+    - WordBase
+      - LabelShow
+- cFormSystem
+  - Group  [inactive]
+    - BtnSystemBase
+      - SelectLbl
+    - BtnSystemBase
+      - SelectLbl
+    - BtnSystemBase
+      - SelectLbl
+    - BtnSystemBase
+      - SelectLbl
+    - BtnSystemBase
+      - SelectLbl
+    - BtnSystemBase
+      - SelectLbl
+    - GameSetting  [inactive]
+      - BackGround
+    - InkBase
+    - SelectLogo  [inactive]
+    - SelectLogo  [inactive]
+    - SelectLogo  [inactive]
+    - SelectLogo  [inactive]
+    - SelectLogo  [inactive]
+    - SelectLogo  [inactive]
+    - Texture
+    - ReelBase
+    - ReelTitle
+- cFormStatus
+  - Group  [inactive]
+    - BackpackBackground  [inactive]
+      - BtnItemPageUp  [inactive]
+      - LabelUsing  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblAmount  [inactive]
+      - LblBigItemName  [inactive]
+      - LabelExplain
+      - LabelItemTitle
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblItmeName  [inactive]
+      - LblNowPage
+      - LblAllPage
+      - Label
+      - BtnItemType
+      - BtnItemType
+      - BtnItemType
+      - BtnItemType
+      - BtnItemType
+      - BtnItemType
+      - BtnItemPageDown  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - OnItem  [inactive]
+      - Texture
+      - Texture
+      - Texture
+      - ItemIcon
+      - LabelWarning  [inactive]
+      - Texture
+    - BtnClose
+    - BtnSelect
+    - BtnSelect
+    - BtnSelect
+    - BtnSelect
+    - BtnSelect
+    - BookBackground  [inactive]
+      - BookExplain
+      - BookExplain
+      - BookExplain
+      - BookExplain
+      - BookExplain
+      - BookExplain
+      - BookExplain
+      - BookExplain
+      - BookExplain
+      - BookImage
+      - BtnMartialBase  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnOn  [inactive]
+      - BtnPageLeft  [inactive]
+      - LabelTitle  [inactive]
+      - LabelName  [inactive]
+      - BtnCancel  [inactive]
+      - BookExplain
+      - BtnPageRight  [inactive]
+      - Sprite
+      - Texture
+      - BookRoutineImage  [inactive]
+      - BtnAbilityBase
+      - BtnBook
+      - Texture
+      - LabelAbilityItemName  [inactive]
+    - BtnSelect
+    - NeigongSelectBackground  [inactive]
+      - BtnSelectClose
+      - Label
+      - LabelNeigongName
+      - LabelNeigongName
+      - LabelNeigongName
+      - LabelNeigongName
+      - LabelNeigongName
+      - LabelNeigongName
+      - LabelNeigongName
+      - LabelNeigongName
+      - SelectNeigongTip  [inactive]
+      - SelectNeigongBox  [inactive]
+      - SelectNeigongIcon
+      - Texture
+      - SelectNeigongIcon
+      - SelectNeigongIcon
+      - SelectNeigongIcon
+      - SelectNeigongIcon
+      - SelectNeigongIcon
+      - SelectNeigongIcon
+      - SelectNeigongIcon
+      - SelectNeigongBox  [inactive]
+      - SelectNeigongBox  [inactive]
+      - SelectNeigongBox  [inactive]
+      - SelectNeigongBox  [inactive]
+      - SelectNeigongBox  [inactive]
+      - SelectNeigongBox  [inactive]
+      - SelectNeigongBox  [inactive]
+      - PrevNeigongPage
+      - NextNeigongPage
+    - PartyBackground  [inactive]
+      - AbilityTip  [inactive]
+      - InfoBox
+      - TeamTitle
+    - PlayerStatus  [inactive]
+      - AdornmentIcon
+      - LabelTalentName2
+      - LabelTalentName3
+      - LblMaxNeigong
+      - BtnSelectNeigong
+      - NeigongIcon
+      - LabelTalentName1
+      - NeigongTip  [inactive]
+      - EquipTip  [inactive]
+      - PropertyBackground
+      - PropertyBackground
+      - PropertyBackground
+      - PropertyBackground
+      - PropertyBackground
+      - PropertyBackground
+      - PropertyBackground
+      - PropertyBackground
+      - PropertyBackground
+      - PropertyBackground
+      - None
+      - LblWeaponName
+      - LblEquipName
+      - LblAdornmentName
+      - LblProperty
+      - LblProperty
+      - LblProperty
+      - LblProperty
+      - LblProperty
+      - LblProperty
+      - LblProperty
+      - LblProperty
+      - LblProperty
+      - LblProperty
+      - LblMaxHP
+      - BtnTitle
+      - Texture
+      - Texture
+      - ToopTip  [inactive]
+      - WeaponIcon
+      - EquipIcon
+      - Texture
+      - Texture
+      - Texture
+      - TalentTip  [inactive]
+    - Texture
+    - Texture
+    - KnightBackground  [inactive]
+      - heart
+      - KnightExplain
+      - KnightExplain
+      - KnightExplain
+      - KnightExplain
+      - KnightExplain
+      - KnightExplain
+      - KnightExplain
+      - KnightFriendlyBase  [inactive]
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIcon
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconBase
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightIconUnknown  [inactive]
+      - KnightTexture  [inactive]
+      - KnightTitleTexture
+      - KnightIconBase
+      - FriendlyTip  [inactive]
+      - Texture
+      - NowPageLabel
+      - MaxPageLabel
+      - Label
+      - BtnNextPage
+      - BtnUpPage
+    - Texture
+    - TitleBackground  [inactive]
+      - TitleBase1
+      - TitleBaseMask
+      - TitleBase2
+    - CourseBackground  [inactive]
+      - CourdeExplainBack  [inactive]
+      - LabelCourdeYear
+      - LabelCourdeYear
+      - LabelCourdeYear
+      - LabelCourdeYear
+      - LabelCourdeYear
+      - LabelCourdeYear
+      - LabelMaxPage  [inactive]
+      - LabelNowPage  [inactive]
+      - BtnNextDown  [inactive]
+      - BtnYear
+      - LabelCourdeExplain1
+      - LabelCourdeExplain1
+      - LabelCourdeExplain1
+      - LabelCourdeExplain2
+      - LabelCourdeExplain2
+      - LabelCourdeExplain2
+      - LabelCourdeExplain3
+      - LabelCourdeExplain3
+      - LabelCourdeExplain3
+      - LabelCourdeExplain4
+      - LabelCourdeExplain4
+      - LabelCourdeExplain4
+      - LabelCourdeExplain5
+      - LabelCourdeExplain5
+      - LabelCourdeExplain5
+      - NewCourde  [inactive]
+      - NewCourde  [inactive]
+      - NewCourde  [inactive]
+      - NewCourde  [inactive]
+      - NewCourde  [inactive]
+      - BtnYear
+      - BtnYear
+      - BtnYear
+      - BtnYear
+      - BtnYear
+      - BtnNextUp  [inactive]
+      - Texture
+      - CourdeExplainBack  [inactive]
+      - CourdeExplainBack  [inactive]
+      - CourdeExplainBack  [inactive]
+      - CourdeExplainBack  [inactive]
+      - Texture
+      - TitleTexture
+    - LabelMessage
+    - LabelMessage
+    - LabelMessage
+  - Texture  [inactive]
+- cFormManager
+  - MessageLabel
+  - MessageLabel
+  - MessageLabel
+  - MessageLabel
+- cFormLoad
+  - Loading  [inactive]
+    - Label
+    - LabelPrompt
+    - Sprite
+    - ProgressBar
+- cFormSaveLoad
+  - Group  [inactive]
+    - BtnClose
+    - AutomaticGroup  [inactive]
+      - AutomaticBackground
+      - AutomaticBackground
+      - AutomaticBackground
+      - AutomaticBackground
+      - AutomaticBackground
+      - AutomaticDBackground
+      - AutomaticDBackground
+      - AutomaticDBackground
+      - AutomaticDBackground
+      - AutomaticDBackground
+    - ManuallyGroup
+      - Label
+      - ManuallyGrid
+      - ScrollBar
+    - LoadGroup
+      - BtnAutomaticSaveOff
+      - BtnAutomaticSaveOn  [inactive]
+      - BtnSaveOff  [inactive]
+      - BtnSaveOn
+      - Texture
+    - Texture
+    - Texture
+    - ConfirmGroup  [inactive]
+      - Texture
+      - Label
+      - BtnConfirmCancel
+      - BtnConfirmOk
+- cFormStore
+  - Group  [inactive]
+    - BtnBuyDown  [inactive]
+      - Label
+    - BtnBuyOn
+      - Label
+    - BtnSaleDown
+      - Label
+    - BtnSaleOn  [inactive]
+      - Label
+    - BtnStoreOK
+    - ItemGroup
+      - BtnAdd
+      - BtnLess
+      - BuyLogo
+      - ItemName
+      - ItemNodeBase
+      - ItemSaleMoney
+      - ItemTypeIcon
+      - Label
+      - LblBuyAmount
+      - LblHaveAmount
+      - LblMaxAmount
+      - Sprite
+      - Sprite
+    - ItemGroup  [inactive]
+      - BtnAdd
+      - BtnLess
+      - BuyLogo
+      - ItemName
+      - ItemNodeBase
+      - ItemSaleMoney
+      - ItemTypeIcon
+      - Label
+      - LblBuyAmount
+      - LblHaveAmount
+      - LblMaxAmount
+      - Sprite
+      - Sprite
+    - ItemGroup  [inactive]
+      - BtnAdd
+      - BtnLess
+      - BuyLogo
+      - ItemName
+      - ItemNodeBase
+      - ItemSaleMoney
+      - ItemTypeIcon
+      - Label
+      - LblBuyAmount
+      - LblHaveAmount
+      - LblMaxAmount
+      - Sprite
+      - Sprite
+    - ItemGroup  [inactive]
+      - BtnAdd
+      - BtnLess
+      - BuyLogo
+      - ItemName
+      - ItemNodeBase
+      - ItemSaleMoney
+      - ItemTypeIcon
+      - Label
+      - LblBuyAmount
+      - LblHaveAmount
+      - LblMaxAmount
+      - Sprite
+      - Sprite
+    - ItemGroup  [inactive]
+      - BtnAdd
+      - BtnLess
+      - BuyLogo
+      - ItemName
+      - ItemNodeBase
+      - ItemSaleMoney
+      - ItemTypeIcon
+      - Label
+      - LblBuyAmount
+      - LblHaveAmount
+      - LblMaxAmount
+      - Sprite
+      - Sprite
+    - ItemGroup  [inactive]
+      - BtnAdd
+      - BtnLess
+      - BuyLogo
+      - ItemName
+      - ItemNodeBase
+      - ItemSaleMoney
+      - ItemTypeIcon
+      - Label
+      - LblBuyAmount
+      - LblHaveAmount
+      - LblMaxAmount
+      - Sprite
+      - Sprite
+    - Label
+    - Label
+    - Label
+    - Label
+    - Label
+    - Label
+    - Label
+    - LabelBuyTotalMoney
+    - LabelItemExplain
+    - LabelPage
+    - LabelPlayerMoney
+    - LblStoreName
+    - BtnUp
+    - Sprite
+    - BtnDown
+    - StoreItemBigIcon
+    - StoreLogo
+    - Texture
+    - BtnClose
+- cFormQuestion
+  - Group  [inactive]
+    - BtnAnswer  [inactive]
+    - BtnAnswer  [inactive]
+    - BtnAnswer  [inactive]
+    - BtnAnswer  [inactive]
+    - LabelAnswer  [inactive]
+    - LabelTopic
+    - Texture
+    - LabelEnd  [inactive]
+- cFormEmergency
+  - Group  [inactive]
+    - BtnCancel  [inactive]
+      - Label
+    - BtnEmergency  [inactive]
+      - LabelValue  [inactive]
+    - BtnEmergency  [inactive]
+      - LabelValue  [inactive]
+    - BtnEmergency  [inactive]
+      - LabelValue  [inactive]
+    - EmergencyBase
+    - Lblword
+- cFormRelay
+  - BackpackGroup  [inactive]
+    - BtnItemPageDown  [inactive]
+    - BtnItemPageUp  [inactive]
+    - BigItemName
+    - LblAllPage
+    - LblNowPage
+    - Label
+    - LabelExplain
+    - Label
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblAmount  [inactive]
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - LblItmeName
+      - Label
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - OnItem  [inactive]
+    - BtnBreak
+    - Texture
+    - ItemBigIcon  [inactive]
+    - Texture
+    - Texture
+  - Group  [inactive]
+    - BtnChange  [inactive]
+    - BtnGifts  [inactive]
+    - BtnLetter  [inactive]
+    - BtnGiftsOff  [inactive]
+      - Label
+    - BtnGiftsOn
+      - Label
+    - BtnRelayClose
+    - BtnSelectItem
+      - Label
+      - Label
+    - BtnYourselfOff
+      - Label
+    - BtnYourselfOn  [inactive]
+      - Label
+    - FriendIcon  [inactive]
+    - GiftsItemIcon  [inactive]
+      - LabelItemName
+    - Label
+    - LabelFriendly  [inactive]
+    - LabelFriendName  [inactive]
+    - LabelRelayExplain
+    - LabelFriendlyTitle  [inactive]
+    - FriendlyBase  [inactive]
+    - RelayScrollBar
+      - Foreground
+      - ForegroundImage
+    - RelayScrollView
+      - RelayList
+    - SelectFriendIcon
+      - Label
+    - Sprite  [inactive]
+      - Label
+    - Texture
+    - Texture
+- cFormDevelop
+  - BackgroundGroupList
+    - BackgroundGroup
+      - Texture
+    - BackgroundGroup  [inactive]
+      - Texture
+      - Texture
+      - Texture
+    - BackgroundGroup  [inactive]
+      - Texture
+  - EndBackgroud  [inactive]
+    - End
+  - GameAcupuncture  [inactive]
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - ButtonAcupuncture
+    - AcupunctureBackground
+  - BtnBackground
+    - InnerGround  [inactive]
+      - BtnNeigong
+      - BtnNeigong
+      - BtnNeigong
+      - BtnNeigong
+      - BtnNeigong
+      - BtnNeigong
+      - BtnNeigong
+      - BtnNeigong
+      - BtnInnerBack
+      - BtnNeigong
+      - LabelInnerName
+      - LabelInnerName
+      - LabelInnerName
+      - LabelInnerName
+      - LabelInnerName
+      - LabelInnerName
+      - LabelInnerName
+      - LabelInnerName
+      - LabelInnerName
+      - NeigongLvIcon
+      - NeigongLvIcon
+      - NeigongLvIcon
+      - NeigongLvIcon
+      - NeigongLvIcon
+      - NeigongLvIcon
+      - NeigongLvIcon
+      - NeigongLvIcon
+      - NeigongLvIcon
+      - NeigongDown
+      - NeigongUp
+    - BasicBackground  [inactive]
+      - BtnBasic
+      - BtnBasic
+      - BtnInner
+      - BtnBasic
+      - BtnBasic
+      - BtnBasic
+      - BtnBack
+    - BelowProperty
+      - LabelTalentName2
+      - LabelTalentName3
+      - LabelRound
+      - LabelTalentName1
+      - LabelFaction
+      - SpriteFaction
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - PropertyBar
+      - BarBaseGround
+      - LabelGround
+      - PropertyBar
+      - Sprite  [inactive]
+    - DazaBackground  [inactive]
+      - BtnDaza
+      - BtnDaza
+      - BtnDaza
+      - BtnDaza
+      - BtnDaza
+      - BtnDaza
+      - BtnBack
+    - ManeuverGround  [inactive]
+      - BtnRoutine
+      - BtnRoutine
+      - BtnRoutine
+      - BtnRoutine
+      - BtnRoutine
+      - BtnRoutine
+      - BtnRoutine
+      - BtnRoutine
+      - BtnManeuverBack
+      - BtnRoutine
+      - LabelRoutineName
+      - LabelRoutineName
+      - LabelRoutineName
+      - LabelRoutineName
+      - LabelRoutineName
+      - LabelRoutineName
+      - LabelRoutineName
+      - LabelRoutineName
+      - LabelRoutineName
+      - RoutineLVIcon
+      - RoutineLVIcon
+      - RoutineLVIcon
+      - RoutineLVIcon
+      - RoutineLVIcon
+      - RoutineLVIcon
+      - RoutineLVIcon
+      - RoutineLVIcon
+      - RoutineLVIcon
+      - BtnUp
+      - BtnDown
+    - LotusValleyBackground  [inactive]
+      - BtnLotus
+      - BtnLotus
+      - BtnLotus
+      - BtnLotus
+      - BtnLotus
+      - BtnLotus
+      - BtnLotus
+      - BtnLotus
+      - BtnBack
+      - BtnLotus
+      - LabelLotusName
+      - LabelLotusName
+      - LabelLotusName
+      - LabelLotusName
+      - LabelLotusName
+      - LabelLotusName
+      - LabelLotusName
+      - LabelLotusName
+      - LabelLotusName
+    - WanderGround  [inactive]
+      - BtnWander  [inactive]
+      - BtnWander
+      - BtnWander  [inactive]
+      - BtnWander  [inactive]
+      - BtnWander  [inactive]
+      - BtnWander
+      - BtnWander  [inactive]
+      - BtnWander
+      - BtnBack
+      - BtnWander  [inactive]
+      - LabelWanderBase  [inactive]
+      - LabelWanderBase
+      - LabelWanderBase  [inactive]
+      - LabelWanderBase  [inactive]
+      - LabelWanderBase  [inactive]
+      - LabelWanderBase
+      - LabelWanderBase  [inactive]
+      - LabelWanderBase
+      - LabelWanderBase  [inactive]
+      - LabelWanderName  [inactive]
+      - LabelWanderName
+      - LabelWanderName  [inactive]
+      - LabelWanderName  [inactive]
+      - LabelWanderName  [inactive]
+      - LabelWanderName
+      - LabelWanderName  [inactive]
+      - LabelWanderName  [inactive]
+      - LabelWanderName
+    - NaimBackground  [inactive]
+      - BtnNaim
+      - BtnNaim
+      - BtnNaim  [inactive]
+      - BtnNaim  [inactive]
+      - BtnNaim
+      - BtnNaim
+      - BtnNaim
+      - BtnNaim
+      - BtnNaim
+    - OutputBackground  [inactive]
+      - BtnOutput
+      - BtnOutput
+      - BtnOutput
+      - BtnOutput  [inactive]
+      - BtnOutput
+      - BtnBack
+      - BtnOutput
+      - BtnOutput  [inactive]
+      - BtnOutput
+      - BtnOutput  [inactive]
+    - Sprite
+  - GamePainting  [inactive]
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - ButtonPicture
+    - PaintingBackground  [inactive]
+    - BigPaintingBackground  [inactive]
+      - BigPaintingLeft
+      - BigPaintingRight
+  - RoundEndBackground  [inactive]
+    - RoundOver  [inactive]
+    - RoundInterlude
+    - OverScene  [inactive]
+    - RoundInterlude
+    - RoundInterlude
+    - RoundInterlude
+  - TalkGroups
+    - TalkBackgroundLeft  [inactive]
+      - ButtonSelectLeft  [inactive]
+      - ButtonSelectLeft  [inactive]
+      - ButtonSelectLeft  [inactive]
+      - ButtonSelectLeft  [inactive]
+      - LabelButtonSelectLeft  [inactive]
+      - LabelButtonSelectLeft  [inactive]
+      - LabelButtonSelectLeft  [inactive]
+      - LabelButtonSelectLeft  [inactive]
+      - NextPagLeft  [inactive]
+      - TalkLabelLeft  [inactive]
+    - TalkBackgroundLeftDown  [inactive]
+      - ButtonSelectLeftDown  [inactive]
+      - ButtonSelectLeftDown  [inactive]
+      - ButtonSelectLeftDown  [inactive]
+      - ButtonSelectLeftDown  [inactive]
+      - LabelButtonSelectLeftDown  [inactive]
+      - LabelButtonSelectLeftDown  [inactive]
+      - LabelButtonSelectLeftDown  [inactive]
+      - LabelButtonSelectLeftDown  [inactive]
+      - NextPagLeftDown  [inactive]
+      - TalkLabelLeftDown  [inactive]
+    - TalkBackgroundRight  [inactive]
+      - ButtonSelectRight  [inactive]
+      - ButtonSelectRight  [inactive]
+      - ButtonSelectRight  [inactive]
+      - ButtonSelectRight  [inactive]
+      - LabelButtonSelectRight  [inactive]
+      - LabelButtonSelectRight  [inactive]
+      - LabelButtonSelectRight  [inactive]
+      - LabelButtonSelectRight  [inactive]
+      - NextPagRight  [inactive]
+      - TalkLabelRight  [inactive]
+    - TalkBackgroundRightUp
+      - ButtonSelectRightUp  [inactive]
+      - ButtonSelectRightUp  [inactive]
+      - ButtonSelectRightUp  [inactive]
+      - ButtonSelectRightUp  [inactive]
+      - LabelButtonSelectRightUp  [inactive]
+      - LabelButtonSelectRightUp  [inactive]
+      - LabelButtonSelectRightUp  [inactive]
+      - LabelButtonSelectRightUp  [inactive]
+      - NextPagRightUp
+      - TalkLabelRightUp
+  - TalkIconGroup
+    - NpcIcon
+    - NpcIcon  [inactive]
+    - NpcIcon
+    - NpcIcon  [inactive]
+    - NpcIcon  [inactive]
+    - NpcIcon
+    - NpcIcon
+    - NpcIcon  [inactive]
+  - MessageGroup  [inactive]
+    - MessageLabel
+    - MessageLabel
+    - MessageLabel
+  - TalkEvenGroup
+    - EventBackground  [inactive]
+    - EventBackgroundTexture  [inactive]
+    - EventBox  [inactive]
+  - PlayerStatusGroup
+    - BtnPropertyOpen
+    - LabelPhysical
+    - LabelPlayerName
+    - LabelTitleUse
+    - MoodBackground
+    - PropertyOpen  [inactive]
+    - ToolTip1  [inactive]
+      - Label
+    - Physical
+    - PropertyBackground  [inactive]
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty  [inactive]
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelProperty
+      - LabelPropertyAtk
+      - LabelProperty
+      - LabelProperty
+      - LabelPropertyDef
+      - LabelProperty
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle  [inactive]
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+      - LabelTitle
+    - PhysicalBackground
+    - ToolTip2  [inactive]
+      - Label
+  - TimeGroup
+    - LabelMonth
+    - LabelMonthInterval
+    - LabelYear
+    - Sprite
+  - ScenesBackgroundTexture
+    - BtnSystem
+    - Sprite
+    - Texture
+  - BtnSelectBoxGroup
+    - SelectBox  [inactive]
+    - SelectBox  [inactive]
+    - SelectBox  [inactive]
+    - SelectBox  [inactive]
+    - SelectBox  [inactive]
+    - SelectBox  [inactive]
+    - SelectBox  [inactive]
+    - SelectBox  [inactive]
+    - SelectBox  [inactive]
+    - SelectBox  [inactive]
+
+

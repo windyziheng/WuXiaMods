@@ -1,0 +1,8 @@
+﻿==== Heluo.Wulin.UI.UISystem.Show () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: call UISystem::SystemOpen
+  IL_0006: ret
+
+
+

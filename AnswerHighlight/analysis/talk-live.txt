@@ -1,0 +1,45 @@
+﻿DumpTalk 09:54:00
+==== UIDevelop (cultivation) ====
+m_bSelect=True m_bTalk=False m_iTalkIndex=6 m_bLotusEven=False m_bWanderEven=False
+  TalkGroupID = 2013001
+  TalkNode[0] order=1 npcNameID=990001 rewards=0 nextQuest=0 manager=各位徒儿，今儿个是元宵节，有谁知道元宵节的由来？
+  TalkNode[1] order=2 npcNameID=990003 rewards=0 nextQuest=0 manager=呼哈～～～放弃。
+  TalkNode[2] order=3 npcNameID=990001 rewards=0 nextQuest=0 manager=你成天就知道练武，偶尔也该长长知识呀！
+  TalkNode[3] order=4 npcNameID=990003 rewards=0 nextQuest=0 manager=哼！
+  TalkNode[4] order=5 npcNameID=0 rewards=0 nextQuest=0 manager=师父，徒儿知道！
+  TalkNode[5] order=6 npcNameID=990001 rewards=0 nextQuest=0 manager=呵呵呵，终于有个有上进心的了。<Z#2>儿，你说。
+  TalkNode[6] order=7 npcNameID=0 rewards=0 nextQuest=0 manager=元宵节的由来是……
+     btn[0] name=一、汉文帝扫除诸吕之日 type=1 arg=2013002
+     btn[1] name=二、纪念爱国诗人屈原 type=1 arg=2013003
+     btn[2] name=三、驱除年兽 type=1 arg=2013004
+   m_LblBtnSelectLeftList[0] active=True text=[00FF00]一、汉文帝扫除诸吕之日
+   m_LblBtnSelectLeftList[1] active=True text=二、纪念爱国诗人屈原
+   m_LblBtnSelectLeftList[2] active=True text=三、驱除年兽
+   m_LblBtnSelectLeftList[3] active=False text=1.二三四五六七八九十
+   m_LblBtnSelectRightList[0] active=False text=1.二三四五六七八九十
+   m_LblBtnSelectRightList[1] active=False text=1.二三四五六七八九十
+   m_LblBtnSelectRightList[2] active=False text=1.二三四五六七八九十
+   m_LblBtnSelectRightList[3] active=False text=1.二三四五六七八九十
+   m_LblBtSelectLeftDownList[0] active=False text=1.二三四五六七八九十
+   m_LblBtSelectLeftDownList[1] active=False text=1.二三四五六七八九十
+   m_LblBtSelectLeftDownList[2] active=False text=1.二三四五六七八九十
+   m_LblBtSelectLeftDownList[3] active=False text=1.二三四五六七八九十
+   m_LblBtnSelectRightUpList[0] active=False text=1.二三四五六七八九十
+   m_LblBtnSelectRightUpList[1] active=False text=1.二三四五六七八九十
+   m_LblBtnSelectRightUpList[2] active=False text=1.二三四五六七八九十
+   m_LblBtnSelectRightUpList[3] active=False text=1.二三四五六七八九十
+==== UITalk (big-map) ====
+m_bMovie=False m_bSelect=False m_iIndex=0 m_strNpcID=
+  (talk node null)
+   m_SelectNoPaintedList[0] active=False text=New Label
+   m_SelectNoPaintedList[1] active=False text=New Label
+   m_SelectNoPaintedList[2] active=False text=New Label
+   m_SelectNoPaintedList[3] active=False text=New Label
+   m_LabelSelectLeftList[0] active=False text=New Label
+   m_LabelSelectLeftList[1] active=False text=New Label
+   m_LabelSelectLeftList[2] active=False text=New Label
+   m_LabelSelectLeftList[3] active=False text=New Label
+   m_LabelSelectRightList[0] active=False text=New Label
+   m_LabelSelectRightList[1] active=False text=New Label
+   m_LabelSelectRightList[2] active=False text=New Label
+   m_LabelSelectRightList[3] active=False text=New Label

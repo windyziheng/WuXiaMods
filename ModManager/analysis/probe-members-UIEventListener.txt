@@ -1,0 +1,38 @@
+﻿type UIEventListener : UnityEngine.MonoBehaviour
+-- fields --
+  Object parameter
+  VoidDelegate onSubmit
+  VoidDelegate onClick
+  VoidDelegate onDoubleClick
+  BoolDelegate onHover
+  BoolDelegate onPress
+  BoolDelegate onSelect
+  FloatDelegate onScroll
+  VoidDelegate onDragStart
+  VectorDelegate onDrag
+  VoidDelegate onDragOver
+  VoidDelegate onDragOut
+  VoidDelegate onDragEnd
+  ObjectDelegate onDrop
+  KeyCodeDelegate onKey
+  BoolDelegate onTooltip
+-- properties --
+-- methods --
+  Void OnSubmit()
+  Void OnClick()
+  Void OnDoubleClick()
+  Void OnHover(Boolean isOver)
+  Void OnPress(Boolean isPressed)
+  Void OnSelect(Boolean selected)
+  Void OnScroll(Single delta)
+  Void OnDragStart()
+  Void OnDrag(Vector2 delta)
+  Void OnDragOver()
+  Void OnDragOut()
+  Void OnDragEnd()
+  Void OnDrop(GameObject go)
+  Void OnKey(KeyCode key)
+  Void OnTooltip(Boolean show)
+  UIEventListener Get(GameObject go)
+
+

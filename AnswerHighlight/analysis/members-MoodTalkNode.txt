@@ -1,0 +1,7 @@
+﻿type Heluo.Wulin.MoodTalkNode : System.Object
+-- fields --
+  Int32 m_iMoodID
+  List`1 m_StringIDList
+  List`1 m_afDestroyTimeList
+-- properties --
+-- methods --

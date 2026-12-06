@@ -1,0 +1,33 @@
+﻿==== PatchAssetBundle.CreateFromFile (String path, List`1 list) : PatchAssetBundle
+  locals: 2
+  IL_0000: ldarg.0
+  IL_0001: ldstr "."
+  IL_0006: callvirt String::LastIndexOf
+  IL_000B: stloc.0
+  IL_000C: ldarg.0
+  IL_000D: ldc.i4.0
+  IL_000E: ldloc.0
+  IL_000F: callvirt String::Substring
+  IL_0014: ldstr "/"
+  IL_0019: call String::Concat
+  IL_001E: stsfld PatchAssetBundle::strOutSidePath
+  IL_0023: newobj PatchAssetBundle::.ctor
+  IL_0028: stloc.1
+  IL_0029: ldloc.1
+  IL_002A: ldarg.0
+  IL_002B: callvirt PatchAssetBundle::CreateOrigAssetBundle
+  IL_0030: ldloc.1
+  IL_0031: ldfld PatchAssetBundle::origAssetBundle
+  IL_0036: ldnull
+  IL_0037: call Object::op_Equality
+  IL_003C: brfalse IL_0045
+  IL_0041: ldnull
+  IL_0042: stloc.1
+  IL_0043: ldnull
+  IL_0044: ret
+  IL_0045: ldloc.1
+  IL_0046: ldarg.1
+  IL_0047: callvirt PatchAssetBundle::SetPatchAssetBundleList
+  IL_004C: ldloc.1
+  IL_004D: ret
+

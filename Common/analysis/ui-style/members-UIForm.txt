@@ -1,0 +1,9 @@
+﻿type Heluo.Wulin.UI.UIForm : Heluo.Wulin.UILayer
+-- fields --
+-- properties --
+-- methods --
+  Void Awake()
+  Void Start()
+  Void Update()
+
+

@@ -1,0 +1,100 @@
+﻿GO SelectLbl active=False local=(0.0, 0.0, 0.0) world=(0.1, 4999.4, 0.0)
+-- UnityEngine.Transform
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+-- UILabel
+  Object.m_UnityRuntimeReferenceData (ReferenceData) = UnityEngine.ReferenceData
+  UIRect.leftAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.rightAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.bottomAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.topAnchor (AnchorPoint) = UIRect+AnchorPoint
+  UIRect.updateAnchors (AnchorUpdate) = OnUpdate
+  UIRect.mGo (GameObject) = null
+  UIRect.mTrans (Transform) = null
+  UIRect.mChildren (BetterList`1) = BetterList`1[UIRect]
+  UIRect.mChanged (Boolean) = True
+  UIRect.mStarted (Boolean) = False
+  UIRect.mParentFound (Boolean) = False
+  UIRect.mUpdateAnchors (Boolean) = True
+  UIRect.mUpdateFrame (Int32) = -1
+  UIRect.mAnchorsCached (Boolean) = False
+  UIRect.finalAlpha (Single) = 1
+  UIRect.mRoot (UIRoot) = null
+  UIRect.mParent (UIRect) = null
+  UIRect.mRootSet (Boolean) = False
+  UIRect.mCam (Camera) = null
+  UIRect.mSides (Vector3[]) = Vector3[][4] {(0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)}
+  UIWidget.mColor (Color) = RGBA(1.000, 1.000, 1.000, 1.000)
+  UIWidget.mPivot (Pivot) = Center
+  UIWidget.mWidth (Int32) = 100
+  UIWidget.mHeight (Int32) = 100
+  UIWidget.mDepth (Int32) = 112
+  UIWidget.onChange (OnDimensionsChanged) = null
+  UIWidget.onPostFill (OnPostFillCallback) = null
+  UIWidget.mOnRender (OnRenderCallback) = null
+  UIWidget.autoResizeBoxCollider (Boolean) = False
+  UIWidget.hideIfOffScreen (Boolean) = False
+  UIWidget.keepAspectRatio (AspectRatioSource) = Free
+  UIWidget.aspectRatio (Single) = 1
+  UIWidget.hitCheck (HitCheck) = null
+  UIWidget.panel (UIPanel) = null
+  UIWidget.geometry (UIGeometry) = UIGeometry
+  UIWidget.fillGeometry (Boolean) = True
+  UIWidget.mPlayMode (Boolean) = True
+  UIWidget.mDrawRegion (Vector4) = (0.0, 0.0, 1.0, 1.0)
+  UIWidget.mLocalToPanel (Matrix4x4) = 0.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	0.00000
+
+  UIWidget.mIsVisibleByAlpha (Boolean) = True
+  UIWidget.mIsVisibleByPanel (Boolean) = True
+  UIWidget.mIsInFront (Boolean) = True
+  UIWidget.mLastAlpha (Single) = 0
+  UIWidget.mMoved (Boolean) = False
+  UIWidget.drawCall (UIDrawCall) = null
+  UIWidget.mCorners (Vector3[]) = Vector3[][4] {(0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)}
+  UIWidget.mAlphaFrameID (Int32) = -1
+  UIWidget.mMatrixFrame (Int32) = -1
+  UIWidget.mOldV0 (Vector3) = (0.0, 0.0, 0.0)
+  UIWidget.mOldV1 (Vector3) = (0.0, 0.0, 0.0)
+  UILabel.keepCrispWhenShrunk (Crispness) = OnDesktop
+  UILabel.mTrueTypeFont (Font) = null
+  UILabel.mFont (UIFont) = UIFont(ChnieseFont)
+  UILabel.mText (String) = "Mod管理"
+  UILabel.mFontSize (Int32) = 43
+  UILabel.mFontStyle (FontStyle) = Normal
+  UILabel.mAlignment (Alignment) = Automatic
+  UILabel.mEncoding (Boolean) = True
+  UILabel.mMaxLineCount (Int32) = 0
+  UILabel.mEffectStyle (Effect) = None
+  UILabel.mEffectColor (Color) = RGBA(0.000, 0.000, 0.000, 1.000)
+  UILabel.mSymbols (SymbolStyle) = Normal
+  UILabel.mEffectDistance (Vector2) = (1.0, 1.0)
+  UILabel.mOverflow (Overflow) = ResizeFreely
+  UILabel.mMaterial (Material) = null
+  UILabel.mApplyGradient (Boolean) = False
+  UILabel.mGradientTop (Color) = RGBA(1.000, 1.000, 1.000, 1.000)
+  UILabel.mGradientBottom (Color) = RGBA(0.700, 0.700, 0.700, 1.000)
+  UILabel.mSpacingX (Int32) = 0
+  UILabel.mSpacingY (Int32) = 0
+  UILabel.mShrinkToFit (Boolean) = False
+  UILabel.mMaxLineWidth (Int32) = 0
+  UILabel.mMaxLineHeight (Int32) = 0
+  UILabel.mLineWidth (Single) = 0
+  UILabel.mMultiline (Boolean) = False
+  UILabel.mActiveTTF (Font) = null
+  UILabel.mDensity (Single) = 1
+  UILabel.mShouldBeProcessed (Boolean) = True
+  UILabel.mProcessedText (String) = null
+  UILabel.mPremultiply (Boolean) = False
+  UILabel.mCalculatedSize (Vector2) = (0.0, 0.0)
+  UILabel.mScale (Single) = 1
+  UILabel.mPrintedSize (Int32) = 0
+  UILabel.mLastWidth (Int32) = 0
+  UILabel.mLastHeight (Int32) = 0
+  UILabel.mList (BetterList`1) = BetterList`1[UILabel]
+  UILabel.mFontUsage (Dictionary`2) = Dictionary`2[1] {Font(wuxiaText)=11}
+  UILabel.mTempVerts (BetterList`1) = BetterList`1[UnityEngine.Vector3]
+  UILabel.mTempIndices (BetterList`1) = BetterList`1[System.Int32]
+
+

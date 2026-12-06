@@ -1,0 +1,64 @@
+﻿==== PatchAssetBundle.Load (String name) : Object
+  locals: 2
+  IL_0000: ldsfld PatchAssetBundle::strOutSidePath
+  IL_0005: ldarg.1
+  IL_0006: ldstr ".png"
+  IL_000B: call String::Concat
+  IL_0010: call File::Exists
+  IL_0015: brfalse IL_0043
+  IL_001A: ldc.i4.2
+  IL_001B: ldc.i4.2
+  IL_001C: ldc.i4.5
+  IL_001D: ldc.i4.0
+  IL_001E: ldc.i4.0
+  IL_001F: newobj Texture2D::.ctor
+  IL_0024: stloc.0
+  IL_0025: ldloc.0
+  IL_0026: ldsfld PatchAssetBundle::strOutSidePath
+  IL_002B: ldarg.1
+  IL_002C: ldstr ".png"
+  IL_0031: call String::Concat
+  IL_0036: call File::ReadAllBytes
+  IL_003B: callvirt Texture2D::LoadImage
+  IL_0040: pop
+  IL_0041: ldloc.0
+  IL_0042: ret
+  IL_0043: ldc.i4.0
+  IL_0044: stloc.1
+  IL_0045: br IL_0078
+  IL_004A: ldarg.0
+  IL_004B: ldfld PatchAssetBundle::patchAssetBundleList
+  IL_0050: ldloc.1
+  IL_0051: callvirt List`1::get_Item
+  IL_0056: ldarg.1
+  IL_0057: callvirt AssetBundle::Contains
+  IL_005C: brfalse IL_0074
+  IL_0061: ldarg.0
+  IL_0062: ldfld PatchAssetBundle::patchAssetBundleList
+  IL_0067: ldloc.1
+  IL_0068: callvirt List`1::get_Item
+  IL_006D: ldarg.1
+  IL_006E: callvirt AssetBundle::Load
+  IL_0073: ret
+  IL_0074: ldloc.1
+  IL_0075: ldc.i4.1
+  IL_0076: add
+  IL_0077: stloc.1
+  IL_0078: ldloc.1
+  IL_0079: ldarg.0
+  IL_007A: ldfld PatchAssetBundle::patchAssetBundleList
+  IL_007F: callvirt List`1::get_Count
+  IL_0084: blt IL_004A
+  IL_0089: ldarg.0
+  IL_008A: ldfld PatchAssetBundle::origAssetBundle
+  IL_008F: ldnull
+  IL_0090: call Object::op_Inequality
+  IL_0095: brfalse IL_00A7
+  IL_009A: ldarg.0
+  IL_009B: ldfld PatchAssetBundle::origAssetBundle
+  IL_00A0: ldarg.1
+  IL_00A1: callvirt AssetBundle::Load
+  IL_00A6: ret
+  IL_00A7: ldnull
+  IL_00A8: ret
+

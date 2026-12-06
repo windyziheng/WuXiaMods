@@ -1,0 +1,17 @@
+﻿UIManager entries = 14
+  Heluo.Wulin.UI.UIForm  ->  UIForm  active name=UI Root
+  Heluo.Wulin.UI.UITime  ->  UITime  active name=cFormTime
+  Heluo.Wulin.UI.UIMovie  ->  UIMovie  active name=cFormMovie
+  Heluo.Wulin.UI.UIStart  ->  UIStart  active name=cFormStart
+  Heluo.Wulin.UI.UIAchievement  ->  UIAchievement  active name=cFormAchievement
+  Heluo.Wulin.UI.UITalk  ->  UITalk  active name=cFormTalk
+  Heluo.Wulin.UI.UIWordImage  ->  UIWordImage  active name=cFormWordImage
+  Heluo.Wulin.UI.UISystem  ->  UISystem  active name=cFormSystem
+  Heluo.Wulin.UI.UIStatus  ->  UIStatus  active name=cFormStatus
+  Heluo.Wulin.UI.UIMapMessage  ->  UIMapMessage  active name=cFormManager
+  Heluo.Wulin.UI.UILoad  ->  UILoad  active name=cFormLoad
+  Heluo.Wulin.UI.UISaveLoad  ->  UISaveLoad  active name=cFormSaveLoad
+  Heluo.Wulin.UI.UIStore  ->  UIStore  active name=cFormStore
+  Heluo.Wulin.UI.UIQuestion  ->  UIQuestion  active name=cFormQuestion
+
+

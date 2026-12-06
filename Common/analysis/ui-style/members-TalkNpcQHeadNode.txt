@@ -1,0 +1,10 @@
+﻿type Heluo.Wulin.TalkNpcQHeadNode : System.Object
+-- fields --
+  String m_strNpcQName
+  Int32 m_iDirectionSet
+  String m_strMood
+  Int32 m_iAniLoop
+-- properties --
+-- methods --
+
+

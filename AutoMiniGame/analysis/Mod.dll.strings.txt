@@ -1,0 +1,1255 @@
+﻿!This program cannot be run in DOS mode.
+Rich}
+.textbss.
+.text
+`.rdata
+@.data
+.idata
+@.gfids
+@.00cfg
+@.rsrc
+@.reloc
+r1j@h
+dtrR
+Y_^[
+8dtrRt
+Pj h
+Pj@h
+Q@+U
+HD;M
+PhP"
+PWhH
+YY^]
+u$WSQ
+^_[]
+SVWQ
+PQVW
+_^YX_^[
+Y_^_^[
+XZ_^[
+divres
+2_^[]
+QQSVW
+9;~A
+93~?W
+RSVWj
+YY_^[ZX
+9=l"
+j$h(
+Ph0V
+Vh<V
+j1X+
+j Y+
+u&hP&
+Wh\&
+8csm
+Y__^[
+u9VS
+j\Xf9
+PWWW
+7PPP
+ineI
+5ntel
+5Genu
+t#=`
+QQSVWd
+;p$u
+oF f
+oV f
+o^0f
+of@f
+onPf
+ov`f
+o~pf
+FGIu
+8_^]
+xj~W
+t+h`Z
+vZWh
+PPPh@
+BVj(j
+j8hH
+?csm
+>csm
+u PW
+?MOC
+?RCC
+|c;F
+@u(j
+u Qj
+97~%
+_^[]
+YYPV
+>MOC
+>RCC
+@_[^
+8RCC
+8MOC
+9p u"
+:csm
+ft%9q
+r39z
+@_^[]
+URPQQh@
+L$,3
+UVWS
+[_^]
+SVWj
+Vh\[
+j2X^]
+Vhp[
+Vh,\
+tK<_t<<$t8<<t4<>t0<-t,<a|
+<z~$<A|
+t+Sj
+SSQj
+t#Sj
+8?uo
+<@u2
+E<$uMR
+tIS3
+t@V3
+tB9M
+t[9}
+0t/H
+Ph\h
+nh h
+Ct?j
+PhLg
+Phph
+t!h|h
+w&t 
+<$u,V
+t$j 
+t2j 
+8$u V
+t4j 
+u#8H
+<0|L<9
+tE<A|2<P
+SVt&
+t9<_u5
+t.<_u*
+v&j,
+`<`t
+<A|,<P
+<@t A
+Xu3@
+PhXg
+YYt$
+<_uP
+VPj]
+9_uM
+?uGV
+vj@hL'
+<@tP
+@t>V
+<@un
+<_ua
+8?u'@
+<$u"8F
+<Xu?F
+Phhe
+PSje
+YPSh8_
+St#~
+V~,j
+Rt^O
+QugB
+<0| <9
+@h$i
+8@u,@
+j@hL'
+SVWUj
+]_^[
+;t$,v-
+UQPXY]Y[
+8"ul
+8"u5
+8"up
+8"u7
+dt(f
+it"f
+~8@_
+F4^[]
+QQSV
+F4^[
+~!Sf
+_[^]
+A #E
+WjpX
+ut8M
+<Pt8
+y1*t
+~1*t
+y2*t
+~2*t
+A1<Fu
+<Nu&
+u<dt
+<Xu]
+Tt1jhZ;
+OjlZ;
+^$+^8+
+jAZjX
+>t6;
+j-Xf
+jXXf;
+jA_f;
+t0jXXf
+jAXf;
+~$+~8+
+tSSW
+F1<at
+F1<gt
+v(PQ
+N @@
+F(SW
+V8_[^
+QQVW
+jgYjG
+F2f;
+F2jgYf;
+jGYf;
+jsXf
+F(jgYjGZ
+F8SP
+9F(~
+W49u
+BBF;u
+!A ]
+8$u6
+CW9^
+<0|H<9
+8$u)9
+:$u 
+9wGj
+j$Yf9
+x(j$Xf9
+u&9E
+C;^8u
+G;~8u
+wOtD
+YYh<:
+t#Vh
+PWWS
+A98u
+f9;u
+>"u1
+< t1<
+j"Xf9
+j"Xu
+@f91t
+j"^f91j\^u8
+u 8]
+j"^f9q
+j\^u
+t*8]
+W<=t
+t+Wf
+PPPPP
+t/j=[f;
+Cf93u
+Y_^]
+QSSSSj
+KSSj
+t1SVj
+PPPPj
+j Y;E
+j _;
+uLh`l
+j0Xj
+j:Xf;
+u0jAXf;
+jZXf;
+j0Xf;
+t1;E
+<xt"<Xt
+t`;U
+Pvf;
+j:Zf;
+Bvf;
+j0Zf;
+u/jAXj
+j0Yf;
+Qvf;
+35<-
+VVVVV
+3=<-
+j@X]
+~';_
+GWVj
+QVWSj
+j X+
+f9:t
+f98t
+uFVWhd
+uHhd
+FLY;
+t!VP
+uIhd
+uQhd
+0SVW
+u$SW
+8] j0
+j0Yf
+v6j0
+Wj0XPV
+jdSQ
+Fj0X
+80t/
+-jd_;
+Wj0V
+_^[t
+QWPV
+ _^[
+u,t6
+$[_^
+YY^[
+YY_^
+Af;:u
+pLh`-
+95`-
+Vh`-
+f90t
+Ph p
+f97t
+Wh$p
+j.Yf;
+tyPVj@W
+_tcPVj@
+uCPVj
+u#j,Xf;
+SSSSS
+Wj.Y
+>Cu43
+PSPt
+SVjU
+PSjU
+WWWWW
+F _^[
+j;Xf9
+8f;9
+SVW3
+^[_]
+Vhd{
+Vh8|
+VhX|
+VhL}
+Vhl}
+Vh8~
+VhX~
+t#W3
+taj*Xf
+j?Xf
+WWWPWS
+u-PWWS
+VWj\^j:
+j\Zf;
+t-f9
+j.Xu
+PQh(
+IH;A
+SSVWh 
+9wLt
+X_^]
+f9:t!V
+f9:u
+QSVW
+YWWW
+SVWW
+WSVPP
+|VWj=S
+}VWj=S
+35(1
+35 1
+35$1
+t"k5\k
+3541
+9E(j
+PPPPPWS
+QQQP
+PP9E u:PPVWP
+PRQh
+~+8]
+~@8]
+jrY;
+stW;
+7;1t
+1;7t
+wIPS3
+stJ;
+stQ;
+str;
+@( t
+@_^]
+;5@-
+~0WPQ
+ PjPW
+$PjQW
+*PjTW
++PjUW
+,PjVW
+-PjWW
+.PjRW
+/PjSW
+HPjPW
+LPjQW
+"<;u
+FjPV
+<0|o<9
+5Vhd
+Pj(W
+Pj)W
+Pj W
+_^@[
+f92t
+f;1u
+SVWf9
+9E WW
+t4SWV
+!FX@
+u^9^\t/
+VX9^`tT
+PWjUR
+9^\t|
+;N\u\W
+:f;>u
+PjYV
+u/9E
+u2Vj@hh
+j@Wh
+thj@
+tJj_S
+j@Sj
+9^`u
+;K\u
+9C`t
+9C\t
+9C`u99C\t4
+9C`u5Wj
+t9Wj
+WHPh
+tnf9
+HPhh
+t^WjU
+j@Sh
+QQSWj0j@
+Y_[^]
+xi;5
+xg;5
+jA[jZZ+
+PPPPPPPP
+mSjA[jZ^+
+8jZZf;
+(SWS
+VPRQ
+PRPQh
+t.SV
+u<WW
+<$tL
+|%=2
+Ht$;}
+SShU
+x7;5
+j-ZCf
+SVWjA_jZ+
+uBjAYjZ+
+t:f;
+SVjA[jZ^+
+jAZjZ^
+t@f;
+IQPV
+Whz1
+uGh\
+uG9E
+~"VW
+ SVW3
+XSVW
+j@%@
+C WVP
+C YY
+uLQQ
+$j%j
+uiQQ
+_^[u
+Wj5_f;
+N+D$
+WVU3
+<$Xf
+j ^+
+^_[3
+CreateFileW
+ReadFile
+CloseHandle
+Stack around the variable '
+' was corrupted.
+The variable '
+' is being used without being initialized.
+The value of ESP was not properly saved across a function call.  This is usually a result of calling a function declared with one calling convention with a function pointer declared with a different calling convention.
+A cast to a smaller data type has caused a loss of data.  If this was intentional, you should mask the source of the cast with the appropriate bitmask.  For example:  
+char c = (i & 0xFF);
+Changing the code in this way will not affect the quality of the resulting optimized code.
+Stack memory was corrupted
+A local variable was used before it was initialized
+Stack memory around _alloca was corrupted
+Unknown Runtime Check Error
+Unknown Filename
+Unknown Module Name
+Run-Time Check Failure #%d - %s
+Stack corrupted near unknown variable
+%.2X 
+Stack area around _alloca memory reserved by this function is corrupted
+Data: <
+Allocation number within this function: 
+Size: 
+Address: 0x
+%s%s%p%s%zd%s%d%s
+%s%s%s%s
+A variable is being used without being initialized.
+Stack pointer corruption
+Cast to smaller type causing loss of data
+Stack memory corruption
+Local variable used before initialization
+Stack around _alloca corrupted
+Unknown exception
+bad allocation
+bad array new length
+RegOpenKeyExW
+RegQueryValueExW
+RegCloseKey
+PDBOpenValidate5
+Main Invoked.
+Main Returned.
+bad exception
+EventRegister
+EventSetInformation
+EventUnregister
+EventWriteTransfer
+FlsAlloc
+FlsFree
+FlsGetValue
+FlsSetValue
+InitializeCriticalSectionEx
+__based(
+__cdecl
+__pascal
+__stdcall
+__thiscall
+__fastcall
+__vectorcall
+__clrcall
+__eabi
+__ptr64
+__restrict
+__unaligned
+restrict(
+ new
+ delete
+operator
+`vftable'
+`vbtable'
+`vcall'
+`typeof'
+`local static guard'
+`string'
+`vbase destructor'
+`vector deleting destructor'
+`default constructor closure'
+`scalar deleting destructor'
+`vector constructor iterator'
+`vector destructor iterator'
+`vector vbase constructor iterator'
+`virtual displacement map'
+`eh vector constructor iterator'
+`eh vector destructor iterator'
+`eh vector vbase constructor iterator'
+`copy constructor closure'
+`udt returning'
+`RTTI
+`local vftable'
+`local vftable constructor closure'
+ new[]
+ delete[]
+`omni callsig'
+`placement delete closure'
+`placement delete[] closure'
+`managed vector constructor iterator'
+`managed vector destructor iterator'
+`eh vector copy constructor iterator'
+`eh vector vbase copy constructor iterator'
+`dynamic initializer for '
+`dynamic atexit destructor for '
+`vector copy constructor iterator'
+`vector vbase copy constructor iterator'
+`managed vector copy constructor iterator'
+`local static thread guard'
+operator "" 
+ Type Descriptor'
+ Base Class Descriptor at (
+ Base Class Array'
+ Class Hierarchy Descriptor'
+ Complete Object Locator'
+CV: 
+template-parameter-
+generic-type-
+`anonymous namespace'
+`non-type-template-parameter
+void
+`template-parameter
+NULL
+`template-type-parameter-
+`generic-class-parameter-
+`generic-method-parameter-
+`vtordispex{
+`vtordisp{
+`adjustor{
+`local static destructor helper'
+`template static data member constructor helper'
+`template static data member destructor helper'
+static 
+virtual 
+private: 
+protected: 
+public: 
+[thunk]:
+extern "C" 
+char 
+short 
+int 
+long 
+unsigned 
+void 
+volatile
+std::nullptr_t
+<ellipsis>
+,...
+,<ellipsis>
+ throw(
+char
+short
+long
+float
+double
+bool
+__int8
+__int16
+__int32
+__int64
+__int128
+<unknown>
+char16_t
+char32_t
+wchar_t
+__w64 
+UNKNOWN
+signed 
+const
+ volatile
+`unknown ecsu'
+union 
+struct 
+class 
+coclass 
+cointerface 
+enum 
+volatile 
+const 
+cli::array<
+cli::pin_ptr<
+{flat}
+{for 
+ ?? 
+( 8PX
+700WP
+`h````
+xpxxxx
+('8PW
+700PP
+`h`hhh
+xwpwpp
+(null)
+CorExitProcess
+NAN(SNAN)
+nan(snan)
+NAN(IND)
+nan(ind)
+e+000
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+Sunday
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+January
+February
+March
+April
+June
+July
+August
+September
+October
+November
+December
+MM/dd/yy
+dddd, MMMM dd, yyyy
+HH:mm:ss
+AreFileApisANSI
+CompareStringEx
+EnumSystemLocalesEx
+GetActiveWindow
+GetCurrentPackageId
+GetDateFormatEx
+GetEnabledXStateFeatures
+GetFileInformationByHandleEx
+GetLastActivePopup
+GetLocaleInfoEx
+GetProcessWindowStation
+GetSystemTimePreciseAsFileTime
+GetTimeFormatEx
+GetUserDefaultLocaleName
+GetUserObjectInformationW
+GetXStateFeaturesMask
+IsValidLocaleName
+LCMapStringEx
+LCIDToLocaleName
+LocaleNameToLCID
+LocateXStateFeature
+MessageBoxA
+MessageBoxW
+RoInitialize
+RoUninitialize
+SetThreadStackGuarantee
+SystemFunction036
+ !"#$%&'()*+,-./0123456789:;<=>?@abcdefghijklmnopqrstuvwxyz[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`ABCDEFGHIJKLMNOPQRSTUVWXYZ{|}~
+d8L2
+[aOni*{
+@2&@
+"RP(
+eLK(w
+FEMh
+h0'D
+owM&
+~ $s%r
+@b;zO]
+$qE}
+;*xh
+["93
+iu+-,
+\lo}
+obwQ4
+&Sgw
+?nz(
+=87M
+v2!L.2
+X/4B
+k=yI
+^<V7w
+W&|.
+1#INF
+1#QNAN
+1#SNAN
+1#IND
+log10
+lzZ?
+asin
+acos
+sqrt
+?5Wg4p
+Nv$^
+BC .=
+(lX 
+#{ =
+`~R=
+}s"=
+%S#[k
+"B <1=
+\-!y
+#.X'=
+i9+=
+tanh
+atan
+atan2
+ceil
+floor
+fabs
+modf
+ldexp
+_cabs
+_hypot
+fmod
+frexp
+_logb
+_nextafter
+sinh
+cosh
+ETW0
+InvokeMainViaCRT
+"Main Invoked."
+FileName
+ExitMainViaCRT
+"Main Returned."
+Microsoft.CRTProvider
+RSDS
+gGOk6
+E:\AssetBundleHook\Debug\AssetBundleHook.pdb
+AssetBundleHook.dll
+_HelloWorld@0
+qj"*
+                          
+abcdefghijklmnopqrstuvwxyz
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+.?AVBTList@@
+.?AVtype_info@@
+.?AVbad_alloc@std@@
+.?AVexception@std@@
+.?AVbad_array_new_length@std@@
+.?AVbad_exception@std@@
+.?AVDNameNode@@
+.?AVcharNode@@
+.?AVpcharNode@@
+.?AVpDNameNode@@
+.?AVDNameStatusNode@@
+.?AVpairNode@@
+SetFilePointer
+GetCurrentThread
+DisableThreadLibraryCalls
+GetModuleHandleW
+GetProcAddress
+KERNEL32.dll
+GetLastError
+InterlockedCompareExchange
+GetCurrentProcess
+GetCurrentThreadId
+SuspendThread
+ResumeThread
+GetThreadContext
+SetThreadContext
+FlushInstructionCache
+VirtualAlloc
+VirtualFree
+VirtualProtect
+VirtualQuery
+SetLastError
+UnhandledExceptionFilter
+SetUnhandledExceptionFilter
+TerminateProcess
+IsProcessorFeaturePresent
+IsDebuggerPresent
+RaiseException
+MultiByteToWideChar
+WideCharToMultiByte
+QueryPerformanceCounter
+GetCurrentProcessId
+GetSystemTimeAsFileTime
+InitializeSListHead
+GetStartupInfoW
+HeapAlloc
+HeapFree
+GetProcessHeap
+FreeLibrary
+RtlUnwind
+GetModuleFileNameW
+InterlockedPushEntrySList
+InterlockedFlushSList
+LoadLibraryExW
+EncodePointer
+InitializeCriticalSectionAndSpinCount
+TlsAlloc
+TlsGetValue
+TlsSetValue
+TlsFree
+EnterCriticalSection
+LeaveCriticalSection
+DeleteCriticalSection
+ExitProcess
+GetModuleHandleExW
+GetModuleFileNameA
+GetACP
+GetStdHandle
+GetFileType
+GetDateFormatW
+GetTimeFormatW
+CompareStringW
+LCMapStringW
+GetLocaleInfoW
+IsValidLocale
+GetUserDefaultLCID
+EnumSystemLocalesW
+FindClose
+FindFirstFileExA
+FindFirstFileExW
+FindNextFileA
+FindNextFileW
+IsValidCodePage
+GetOEMCP
+GetCPInfo
+GetCommandLineA
+GetCommandLineW
+GetEnvironmentStringsW
+FreeEnvironmentStringsW
+SetEnvironmentVariableA
+SetEnvironmentVariableW
+SetConsoleCtrlHandler
+GetStringTypeW
+SetStdHandle
+HeapSize
+HeapReAlloc
+WriteFile
+GetConsoleCP
+GetConsoleMode
+SetFilePointerEx
+FlushFileBuffers
+DecodePointer
+WriteConsoleW
+OutputDebugStringA
+OutputDebugStringW
+WaitForSingleObjectEx
+CreateThread
+ADVAPI32.dll
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<assembly xmlns='urn:schemas-microsoft-com:asm.v1' manifestVersion='1.0'>
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level='asInvoker' uiAccess='false' />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+</assembly>
+5$5-585F5T5w5
+7"7/7q7
+>9>L>
+'0P0
+1"1j1
+2k3.484v4
+6F6n6
+7\7g7
+8%818X8^8o8
+9;9E9
+9::N:V:\:n:{:
+<1=V=
+>X>b>t>{>
+0$070B0Y0c0b1-3
+:2;L;
+="?1?
+q041X1d1&2
+2>3j3
+4;4a4F5m5
+6 6&62686F6K6R6^6e6j6q6}6
+</<F<W<h<m<
+<F=P=^=p=
+0"0)00070>0E0L0T0\0d0p0y0~0
+0E1K1Q1W1]1c1j1q1x1
+1I2O2U2[2a2g2n2u2|2
+31383
+5R5[5i5
+566A6
+8T8x8
+819k9x9
+:0;9;
+<!<*<1<A<J<Q<k<u<
+=5=i=
+>?>{>
+0\1o1
+2.282
+3"3J3R3j3
+3'4/4a4g4p4
+5+6U6
+7H7M7|7
+8/8D8Y8{8
+;(;1;:;C;N;X;`;e;l;
+>R?[?c?
+9%939
+;$;(;,;0;
+2@2P2h2
+3+3V3
+9?9d9
+95:C:I:d:
+;);:;
+3f4x4
+4V5[5`5v5{5
+6 666;6@6V6[6`6
+7$7v7
+748U8_8q8
+80959:9x9}9
+: :%:I:c:h:m:
+;1;J;U;b;
+<*<1<7<[<b<n<
+<B=$>)?
+121G1
+4$4.434W4s4z4
+5C7R7
+<,<E<\<
+40M0
+;,;i;
+<.<;<n<
+>*>=>B>N>U>^>c>
+<0I1Y1
+1!2C2J2O2a2h2o2v2
+3*3@3G3N3U3
+4+4C4Z4y4
+4O5a5u5
+;[;{;
+<><k<
+0/0G0R0
+1+1B1K1
+3d4s4:5X5e5
+5'6.6F6h6o6v6
+6?7j7o7v7}7
+8 8g8
+9.9K9\9
+;U;m;
+=\>{>
+2Y2o2
+2K3i3
+4]4r4
+475A5u5
+7E7W7f7w7
+:,;;;^;s;
+=3=`=
+=2?M?Y?c?
+^0o0
+0L1[1
+112y2
+:.:?:
+;!;C;P;p;
+;/<?<S<z<
+<g=q=
+=h>m>
+0Q0h0
+2=3i3
+4/4P4
+9U:m:r:
+<"<G<R<
+=F=R=c=|=
+>L>^>
+1$1)1/14191?1D1J1T1d1k1h2
+2"3G3O3U3[3a3
+3Q4]4
+6'6E6S6
+888?8D8H8L8P8
+=Y=a=
+>,>:>L>
+?.?9?y?
+070u0
+94B4J4
+7;9=:4;
+2C2U2
+3E3Z3
+4#4R4g4
+4.52565:5>5B5F5J5
+8 8$8(8,8
+:);-;1;5;9;=;A;E;
+=L>P>T>X>\>`>d>h>8?
+0<1@1D1H1L1P1T1X1E2
+3`4d4h4l4p4t4x4|4
+2#2'2+2/23272;2?2C2G2K2D3
+8Y9r9
+;1<M<
+<_={=
+8V8\8b8h8n8t8z8
+;Z<*=
+;K<a<
+=0=J=v=
+>*>@>W>^>j>}>
+>T?[?m?
+0#0-060G0Y0
+2n2w2
+2U3_3e3k3
+;$;/;=;H;R;q;
+;,<Z<_<
+2<2T2
+2#3E3i3
+5L5^5
+8a8y8
+:9;K;
+;<<K<P<a<g<r<z<
+===B=x=
+?%?.?A?L?Z?c?
+0G0Y0z0
+*3C3
+4"454
+6%6-6W6
+6G7N7h7t7
+<+<K<e<
+=9=S=s=
+>7>U>o>
+2!3d3
+39>o>
+70S061
+<8=y?
+1W1,2X2f2
+3t3{3
+4I4Z4u4
+5%5S5]5
+050<0Z0
+3?3q3
+6*666D6T6i6
+7-787
+1>1I1S1b1j1r1
+0'1f1
+6(707
+<9<K<Y<
+<3=N=a=
+=$>)>/>5>G>M>h>m>r>
+?(?-?2?H?M?R?h?m?r?
+0(0-020H0M0R0h0m0r0
+1(1-121H1M1R1h1m1r1
+2(2-222H2M2R2
+3c3|3
+4B4L4^4|4
+555o5z5
+6&606a6l6q6v6
+777B7G7L7j7t7
+8H8S8X8]8u8
+8%90959:9^9s9
+:$:):S:h:
+: ;+;0;5;S;
+<6<M<
+=M=q=
+=">D>y>
+>/?:???D?_?
+0#0\0g0l0q0
+1-1:1?1D1a1
+2#2G2
+3I3[3g3
+5{9 :G:
+:`;&<M<
+A0G081P1*3
+4#454G4c4
+5!5(5/5X5g5q5~5
+6]6x6
+9=9B9
+:&:{:
+: ;V;i;
+;/<V<
+354X4~4
+5p5|5
+6?758G8[8h8
+? ?&?,?
+0"0.0R0
+0+1=1K1i1t1
+2c2k2
+5 6)6A6S6
+7#8n8x8~8
+:*:A:M:U:m:
+:";g;
+699C9M9
+Q7Y7
+5)606
+7=:2;:;q;x;}>
+0E1W1i1{1
+4l5~5
+=G?|?
+1M2V2
+9+9@9
+;_;i;
+<'<o<
+?5?=?
+0p0w0
+0.1;1j1v1
+2=2D2
+3E3O3
+4Z5n6
+7G7w7\8
+9;9h9
+3p3v3
+9(939@9
+:.;M;W;~;
+=D>c>y>
+>L?u?
+6P6m6
+6B7u7
+8,969`9
+9L:V:
+=V>l>
+:B<`<n<
+=$=B=I=O=]=c=x=
+=W>e>
+:E;><T<c<
+<a=m=
+>*>2>O>_>k>z>
+.0_0
+1a1i2
+6-656E6V607;7F7L7U7
+818\8t8
+<,<K<o<
+=8>C>
+?W?a?|?
+0J3Q3W3
+717X7p7
+9?9_9j9z9
+0M3T3
+4l7r7x7~7
+8 8&8,82888>8D8J8P8V8\8b8h8n8t8z8
+9"9(9.949:9@9F9L9R9X9^9d9j9p9v9|9
+:;:O:U:
+<R<Q=n=
+;#;';+;/;3;7;;;?;C;G;K;O;S;W;[;_;c;g;k;o;s;w;{;
+3$6(607@;D;H;L;
+<$<,<4<<<D<L<T<\<d<l<t<|<
+=$=,=4=<=D=L=T=\=d=l=t=|=
+>$>,>4><>D>L>T>\>d>l>t>|>
+?$?,?4?<?D?L?T?\?d?l?t?|?
+0$0,040<0D0L0T0\0d0l0t0|0
+1$1,141<1D1L1T1\1d1l1t1|1
+2$2,242<2D2L2T2\2d2l2t2|2
+3$3,343<3D3L3T3\3d3l3t3|3
+4$4,444<4D4L4T4\4d4l4t4|4
+5$5,545<5D5L5T5\5d5l5t5|5
+6$6,646<6D6L6T6\6d6l6t6|6
+7$7,747<7D7L7T7\7d7l7t7|7
+8$8,848<8D8L8T8\8d8l8t8|8
+9$9,949<9D9L9T9\9d9l9t9|9
+:$:,:4:<:D:L:T:\:d:l:t:|:
+;$;,;4;<;D;L;T;\;d;l;t;|;
+4080D0H0
+7 7$7
+8 8$8(8D8H8L8
+:`:d:h:l:
+:X<\<`<d<h<l<p<t<x<|<
+= =$=(=,=0=4=8=<=@=D=H=L=P=T=X=\=`=d=h=l=p=t=x=|=
+89<9@9D9L9P9T9X9`9d9h9l9t9x9|9
+< <,<4<8<<<@<D<
+(4,4044484<4@4D4H4L4P4T4X4\4`4d4h4l4p4t4x4|4
+5 5$5(5,5054585<5@5D5H5L5P5T5X5\5`5d5h5l5p5t5x5|5
+6 6$6D?H?L?P?
+h0t0
+1(141@1L1X1d1p1|1
+2$202<2H2T2`2l2x2
+3 3,383D3P3\3h3
+4$404<4H4T4`4l4x4
+h:p:x:
+; ;(;0;8;@;H;P;X;`;h;p;x;
+< <(<0<8<@<H<P<X<`<h<p<x<
+= =(=0=8=@=H=P=X=`=h=p=x=
+> >(>0>8>@>H>P>X>`>h>p>x>
+? ?(?0?8?@?H?P?X?`?h?p?x?
+0 0(00080@0H0P0X0`0h0p0x0
+1 1(10181@1H1P1X1`1h1p1x1
+Z0^0b0f0
+=$=,=4=<=D=L=T=\=d=
+h3l3
+40484@4X4p4t4
+5,505D5L5P5X5p5
+6$6<6@6T6\6`6h6
+7 787P7T7h7p7t7|7
+0 3$3\5h5
+6 6<6@6L6T6`6d6p6
+70787<7`7h7l7
+7,808<8D8P8T8`8t8
+989X9x9
+:(:D:H:h:
+;(;4;X;x;
+<8<X<x<
+=8=X=d=
+>(>H>h>
+D0x0
+2(24282<2|2
+9 9$9(9,989<9@9D9H9L9P9T9h9
+;<;l;

@@ -1,0 +1,10 @@
+﻿atlas UISettingAtlas  sprites=7
+  UI_fight_027  rect=629,1010,68,14
+  UI_fight_031  rect=629,1003,51,5
+  UI_install_02  rect=364,943,61,53
+  UI_install_03  rect=427,943,59,53
+  UI_install_04  rect=0,934,180,62
+  UI_install_05  rect=182,934,180,62
+  UI_install_06  rect=0,998,627,26
+
+

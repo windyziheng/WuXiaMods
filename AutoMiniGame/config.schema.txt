@@ -1,0 +1,19 @@
+# AutoMiniGame config schema (read by the in-game ModManager)
+# key|type|label|default|extra   type: bool/int/float/string/enum/color
+# extra for int/float: min,max[,step]
+enabled|bool|总开关（全部小游戏自动化）|1|
+mining|bool|挖矿自动化|1|
+herbs|bool|采药自动化|1|
+hunt|bool|打猎自动化|1|
+fish|bool|钓鱼自动化|1|
+treasure|bool|宝箱自动化|1|
+alchemy|bool|打铁/炼丹自动化|1|
+cooking|bool|厨艺自动化|1|
+flower|bool|花卉自动化|1|
+acupuncture|bool|针灸正确穴位高亮|1|
+acupuncture_color|color|针灸高亮颜色（RRGGBB）|00FF00|
+autoclose|bool|结果面板 3 秒自动关闭|1|
+log|bool|详细日志|1|
+hunt_point_cap|int|打猎分数上限|4000|0,100000,100
+fish_amount|int|钓鱼每轮条数|10|1,99
+debug_hunt_autostart|bool|调试：打猎自动开局|0|

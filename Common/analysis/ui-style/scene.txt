@@ -1,0 +1,5 @@
+﻿scene = GameMain  index=0
+unity=4.6.9f1 screen=1920x1080
+GameObjects loaded = 64
+
+

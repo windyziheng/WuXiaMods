@@ -1,0 +1,7 @@
+﻿type Heluo.Wulin.UI.SelectBtn : Heluo.Wulin.Widget
+-- fields --
+  Int32 m_iIndex
+-- properties --
+-- methods --
+  Void Start()
+  Void Update()
