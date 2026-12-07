@@ -30,10 +30,11 @@ namespace Payload
         public static bool Cooking = true;
         public static bool Flower = true;
         public static bool Acupuncture = true;   // visual-only correct-point color hint (针灸)
+        public static bool Puzzle = true;        // auto-clear 忘忧谷-丹青 jigsaw puzzle (拼图)
         public static bool Verbose = true;
 
         static float nextCheck;
-        static bool miningArmed, herbsArmed, huntArmed, fishArmed, treasureArmed, alchemyArmed, cookingArmed, flowerArmed, acupunctureArmed;
+        static bool miningArmed, herbsArmed, huntArmed, fishArmed, treasureArmed, alchemyArmed, cookingArmed, flowerArmed, acupunctureArmed, puzzleArmed;
 
         public static void LoadConfig()
         {
@@ -52,6 +53,7 @@ namespace Payload
                 Cooking  = ConfigFile.Bool(kv, "cooking", Cooking);
                 Flower   = ConfigFile.Bool(kv, "flower", Flower);
                 Acupuncture = ConfigFile.Bool(kv, "acupuncture", Acupuncture);
+                Puzzle   = ConfigFile.Bool(kv, "puzzle", Puzzle);
                 string acupColor;
                 if (kv.TryGetValue("acupuncture_color", out acupColor))
                 {
@@ -60,6 +62,7 @@ namespace Payload
                 }
                 Verbose  = ConfigFile.Bool(kv, "log", Verbose);
                 AcupunctureHint.Verbose = Verbose;
+                AutoPuzzle.Verbose = Verbose;
                 AutoHunt.DebugAutoStart = ConfigFile.Bool(kv, "debug_hunt_autostart", AutoHunt.DebugAutoStart);
                 int n = ConfigFile.Int(kv, "fish_amount", AutoFish.AmountPerRound);
                 if (n > 0) AutoFish.AmountPerRound = n;
@@ -70,9 +73,10 @@ namespace Payload
                 AutoHunt.AutoClose = close;
                 AutoFish.AutoClose = close;
                 AutoTreasure.AutoClose = close;
+                AutoPuzzle.AutoClose = close;
                 Log.Line("config: master=" + Master + " mining=" + Mining + " herbs=" + Herbs +
                          " hunt=" + Hunt + " fish=" + Fish + " treasure=" + Treasure +
-                         " alchemy=" + Alchemy + " cooking=" + Cooking + " flower=" + Flower + " acupuncture=" + Acupuncture + " verbose=" + Verbose + " fishAmount=" + AutoFish.AmountPerRound + " huntCap=" + AutoHunt.PointCap);
+                         " alchemy=" + Alchemy + " cooking=" + Cooking + " flower=" + Flower + " acupuncture=" + Acupuncture + " puzzle=" + Puzzle + " verbose=" + Verbose + " fishAmount=" + AutoFish.AmountPerRound + " huntCap=" + AutoHunt.PointCap);
             }
             catch (Exception e)
             {
@@ -119,6 +123,7 @@ namespace Payload
             if (Flower && AutoFlower.Enabled) AutoFlower.Tick();
             // visual-only: recolor the correct acupuncture point; never clicks/plays
             if (Acupuncture && AcupunctureHint.Enabled) AcupunctureHint.Tick();
+            if (Puzzle && AutoPuzzle.Enabled) AutoPuzzle.Tick();
         }
 
         // arm a driver when its layer shows up, disarm when it is gone
@@ -165,6 +170,7 @@ namespace Payload
             // acupuncture is a sub-game of UIDevelop; the hint driver itself waits for the
             // acupuncture board (m_GameAcupuncture active + m_bInGame) before recoloring.
             Watch("Heluo.Wulin.UI.UIDevelop", ref acupunctureArmed, Acupuncture, ref AcupunctureHint.Enabled, "acupuncture hint armed");
+            Watch("Heluo.Wulin.UI.UIPuzzleGame", ref puzzleArmed, Puzzle, ref AutoPuzzle.Enabled, "auto puzzle armed");
         }
 
         static void Watch(string typeName, ref bool armed, bool wanted, ref bool enabled, string armedLog)

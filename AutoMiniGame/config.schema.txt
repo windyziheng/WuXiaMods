@@ -12,6 +12,7 @@ cooking|bool|厨艺自动化|1|
 flower|bool|花卉自动化|1|
 acupuncture|bool|针灸正确穴位高亮|1|
 acupuncture_color|color|针灸高亮颜色（RRGGBB）|00FF00|
+puzzle|bool|拼图自动化（忘忧谷-丹青）|1|
 autoclose|bool|结果面板 3 秒自动关闭|1|
 log|bool|详细日志|1|
 hunt_point_cap|int|打猎分数上限|4000|0,100000,100

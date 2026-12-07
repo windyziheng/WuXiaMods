@@ -208,6 +208,50 @@ Cooking / Flower / Liquor / PuzzleGame` 这些名字会走 `PrefabSmallGame` 直
 
 ---
 
+## 10. 拼图 `Heluo.Wulin.UI.UIPuzzleGame`（养成模式 · 忘忧谷-丹青入口）
+
+真正的"绘画拼图"是独立层 `UIPuzzleGame`（**不是** `UIDevelop` 的辨真伪子游戏），从养成模式
+忘忧谷-丹青入口进入。
+
+| 字段/方法 | 含义 |
+|---|---|
+| `m_QuestionLeftList` / `m_QuestionRightList` | 两个 3×4 盘（`QuestionGridNode.m_QuestionGrid`），共 24 块 |
+| 块 sprite | 索引 0–11 在 `m_AtlasLeft` 的 UIAtlas、12–23 在 `m_AtlasRight`；`spriteName`=索引字符串 |
+| `PuzzleAnswer.m_iAnswerID` / `m_bRight` | 每格的**正确块索引** / 当前显示是否等于正确块 |
+| `GetGridIndex()` | 把 24 块随机打乱到两盘，置 `m_bRight=(显示==m_iAnswerID)` |
+| `QuestionLeftOnPress(go,state)` | 玩家输入：按非空格=与光标(`m_UISprite`)交换块；按空格=放入光标块并 `ClickEnd()` |
+| `ClickEnd()` | **全部**左+右格 `m_bRight` 才赢；赢→`m_bGameStart=false`；`m_iIndex<9`或`==12`→`m_LabelEnd`+`m_iGameResult=1`；`m_iIndex 9..11`→`m_iIndex++`+`AddIndex/SetAtlas/ResetGrid`（下一幅） |
+| `Update()` | 计时 `m_fOverTime=100+GetPropert(4,4)/5`；到点→输(`m_iGameResult=0`)。**不改计时** |
+| `m_BtnStart`(确定) / `LabelEndOnClick` | 开局按钮 / 结算关闭（`Game.PrefabSmallGameEnd`） |
+
+### 实现：完美摆块通关（`AutoPuzzle.cs`）
+
+1. 触发：`UIPuzzleGame` 层存在 + `m_Group` 激活。
+2. **自动开局**：`m_bGameStart=false` 且"确定"按钮可见 → 调 `BtnStartOnClick(null)`（养成模式自动开局，同挖矿/采药）。
+3. 开局后（`m_bGameStart=true`）**每轮一次**：遍历两盘每格，读 `m_iAnswerID`，把该格 UISprite 设成正确块
+   （atlas 按 `answer<12`、`spriteName=answer`）、`m_bRight=true`；清空光标；调游戏自己的 `ClickEnd()` → 完美通关。
+4. **多轮**：`m_iIndex` 变化或 `m_bGameStart` 上升沿 → 重新武装，逐轮解（9→12）。
+5. 结算 `m_LabelEnd` 出现后按统一 autoclose 延时关一次（`CloseGate`）。
+6. 不改计时、不跳过游戏自身结算；摆块后由 `ClickEnd` 走游戏自己的赢/推进逻辑。
+
+实测（真实存档，`m_iIndex=1` 单轮）：自动点确定 → `placed all correct tiles, ClickEnd (round 1)` →
+`m_iGameResult=1`（赢）→ 结算标签 `dismissed once` ✓。
+
+### 最后一次丹青事件：8 幅图 / 4 轮的兼容性（代码确认）
+
+每轮 = 左+右两幅（各 12 块），故 8 幅 = 4 轮 = `m_iIndex` **9→10→11→12**（`ClickEnd` 在 9/10/11 推进、12 收尾）。
+当前实现兼容，依据：
+- `PuzzleAnswer.Start/Update` 为空 → `m_iAnswerID` 是 prefab 序列化的**每格常量**，跨轮不变；驱动每轮重读。
+- `ClickEnd` 推进时调 `SetAtlas/CuttingImage` 重建 `m_AtlasLeft/Right`；驱动每轮**重新读** atlas，故 10/11/12 轮用各自的图。
+- 推进分支**隐藏 `m_LabelEnd`**、且**不**重显"确定"（`SetStartBtn` 不在推进路径）→ 不会提前自动关、不会重复自动开局。
+- 重武装双保险：`m_iIndex` 变化 **或** `m_bGameStart` 上升沿 → 每轮各解一次；第 12 轮赢→`m_iGameResult=1`→关一次；`clears` 累计 4。
+- 每轮 `PlayAnimation` 重置 `m_fOverTime/m_fTime`；驱动快速摆块，不碰计时。
+
+> **用户实测（2026-12-07）：最后一次丹青 8 幅/4 轮兼容，自动化通关正常** ✓（此前单轮亦实测）。
+配置：`puzzle=1`；REPL `auto puzzle on|off|status`。
+
+---
+
 ## 统一行为：结算面板关闭（CloseGate）
 
 关闭逻辑集中在 `CloseGate`（`src\Payload\CloseGate.cs`），**每个驱动各持一个实例**
@@ -294,6 +338,7 @@ UI 打开 → PlayerStatus.GetBookIDList(kind, type)
 | 厨艺 | `mock cooking`：4 菜完成、结算关闭 ✓ |
 | 花卉 | `mock flower`：answers=4、正确事件、结算关闭 ✓ |
 | 针灸（养成模式） | 真实存档：`correctId=9 matched=1 marker=UISprite orig=红tint`，正确穴位红点改绿、其余不变；纯视觉不代点击 ✓ |
+| 拼图（忘忧谷-丹青） | 真实存档：自动点确定→摆满正确块→`ClickEnd`→`m_iGameResult=1`、结算 `dismissed once` ✓（单轮；多轮逻辑已实现未实测） |
 
 ### 边界用例（本轮新增验证）
 

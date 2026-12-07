@@ -41,7 +41,7 @@ namespace Payload
         {
             return string.Join("\n", new string[] {
                 "-- AutoMiniGame --",
-                "auto mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|acupuncture|all on|off|status",
+                "auto mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|acupuncture|puzzle|all on|off|status",
                 "acupuncture (针灸) is a VISUAL-ONLY hint: recolors the correct point green, never clicks",
                 "mock hunt|flower|alchemy [index]|cooking|herbs|mining - test only: simulate the player's prerequisite choice",
                 "bag [limit]               - dump the player's backpack",
@@ -110,19 +110,25 @@ namespace Payload
                 else if (arg == "off") AcupunctureHint.Enabled = false;
                 return AcupunctureHint.Status();
             }
+            if (mode == "puzzle")
+            {
+                if (arg == "on") AutoPuzzle.Enabled = true;
+                else if (arg == "off") AutoPuzzle.Enabled = false;
+                return AutoPuzzle.Status();
+            }
             if (mode == "all")
             {
                 bool on = arg != "off";
                 AutoMining.Enabled = on; AutoHerbs.Enabled = on;
                 AutoHunt.Enabled = on; AutoFish.Enabled = on; AutoTreasure.Enabled = on;
                 AutoAlchemy.Enabled = on; AutoCooking.Enabled = on; AutoFlower.Enabled = on;
-                AcupunctureHint.Enabled = on;
+                AcupunctureHint.Enabled = on; AutoPuzzle.Enabled = on;
                 return AutoMining.Status() + "\n" + AutoHerbs.Status() + "\n" +
                        AutoHunt.Status() + "\n" + AutoFish.Status() + "\n" + AutoTreasure.Status() + "\n" +
                        AutoAlchemy.Status() + "\n" + AutoCooking.Status() + "\n" + AutoFlower.Status() + "\n" +
-                       AcupunctureHint.Status();
+                       AcupunctureHint.Status() + "\n" + AutoPuzzle.Status();
             }
-            return "usage: auto mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|acupuncture|all on|off|status";
+            return "usage: auto mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|acupuncture|puzzle|all on|off|status";
         }
 
         // ---------------------------------------------------------------- game data dumps
