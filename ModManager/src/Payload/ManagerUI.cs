@@ -172,6 +172,24 @@ namespace ModManager
             if (!built) { TryBuild(); return; }
             if (root == null) { built = false; return; }
 
+            // 文件夹选择器结果（独立 STA 线程回调消费）+ 段落每帧重排
+            if (importDialog != null)
+            {
+                LayoutDialogParas();
+                string pr = FolderPicker.Consume();
+                if (pr != null)
+                {
+                    if (pr.Length > 0 && pr[0] == '!') feedback = "文件夹选择失败：" + pr.Substring(1);
+                    else if (pr.Length == 0) feedback = "已取消选择";
+                    else
+                    {
+                        importPath = pr;
+                        if (importPathLabel != null) Ngui.SetText(importPathLabel, pr);
+                        feedback = "已选择：" + pr;
+                    }
+                }
+            }
+
             CommitInputs();
             if (Time.realtimeSinceStartup >= nextRefresh)
             {
@@ -219,6 +237,9 @@ namespace ModManager
             if (root != null) UnityEngine.Object.Destroy(root);
             root = null;
             built = false;
+            importDialog = null;      // 对话框随 root 销毁，清引用
+            importPathLabel = null;
+            importPath = null;
             Log.Line("manager panel close");
         }
 
@@ -400,6 +421,8 @@ namespace ModManager
             // ---- header zone (half-row gap under the top rule; spaced rows) ----
             GameObject lh = Ngui.Node("LeftHeader", root.transform, new Vector3(LX, Y(425), 0));
             Shadow(Ngui.Label(lh, uiFont, "Mod 列表（加载顺序）", 32, Gold, 4, "Center", "Center", false, 0));
+            GreenButton(root.transform, "BtnImport", new Vector3(LX + 330f * K, Y(425), 0), (int)(150f * K), 40, "导入数据Mod", 18,
+                delegate { OpenImportDialog(); });
             GameObject rh = Ngui.Node("RightHeader", root.transform, new Vector3(RX, Y(425), 0));
             Shadow(Ngui.Label(rh, uiFont, "动态配置", 32, Gold, 4, "Center", "Center", false, 0));
 
@@ -449,8 +472,8 @@ namespace ModManager
 
             // ---- bottom bar (no overlaps; spreads with the visible width) ----
             float fbW = Mathf.Max(200f, (-0.13f * Wd - 110f * F) - (-Half + 20f) - 20f);
-            GameObject fb = Ngui.Node("Feedback", root.transform, new Vector3(-Half + 20f, Y(-470), 0));
-            feedbackLabel = Ngui.Label(fb, uiFont, feedback, 22, new Color(0.95f, 0.9f, 0.6f), 4, "Left", "Left", true, (int)fbW);
+            GameObject fb = Ngui.Node("Feedback", root.transform, new Vector3(-Half + 20f, Y(-440), 0));
+            feedbackLabel = Ngui.Label(fb, uiFont, feedback, 16, new Color(0.95f, 0.9f, 0.6f), 4, "TopLeft", "Left", true, (int)fbW);
             Ngui.Set(feedbackLabel, "mEncoding", false);
 
             GreenButton(root.transform, "BtnSort", new Vector3(-0.13f * Wd, Y(-470), 0), (int)(220f * F), 52, "按优先级排序", 20,
@@ -466,7 +489,8 @@ namespace ModManager
                 {
                     ModRecord x = ModRegistry.Find(selected);
                     if (x == null) return;
-                    feedback = x.InManifest ? ModOps.RemoveFromManifest(selected) : ModOps.AddToManifest(selected);
+                    if (x.Kind == "data") feedback = ModOps.DataRemove(selected);
+                    else feedback = x.InManifest ? ModOps.RemoveFromManifest(selected) : ModOps.AddToManifest(selected);
                     RebuildModList();
                     RebuildDetail();
                 });
@@ -481,12 +505,134 @@ namespace ModManager
             {
                 GreenButton(root.transform, "BtnClose", new Vector3(0.425f * Wd, Y(-470), 0), (int)(164f * F), 62, "关闭", 24, delegate { Close(); });
             }
-            GameObject hint = Ngui.Node("Hint", root.transform, new Vector3(0, Y(-512), 0));
-            Ngui.Label(hint, uiFont, "启用/停用/配置即时生效 · 顺序与排序下次重启生效 · 列表/配置区可拖拽或滚轮滑动", 15,
+            GameObject hint = Ngui.Node("Hint", root.transform, new Vector3(0, Y(-435), 0));
+            Ngui.Label(hint, uiFont, "启用/停用/配置即时生效 · 数据Mod重合按优先级裁决(导入按数据量自动赋值) · 顺序下次重启生效 · 列表/配置区可滑动", 15,
                 new Color(0.65f, 0.65f, 0.6f), 4, "Center", "Center", false, (int)(Wd - 80f));
 
             RebuildModList();
             RebuildDetail();
+        }
+
+        // ---------------------------------------------------------------- import dialog
+
+        static GameObject importDialog;
+        static string importPath;
+        static object importPathLabel;
+        static readonly List<object> dialogParas = new List<object>();
+
+        // 段落动态排布：按 UILabel 实际打印高度顺次下落，段间 16 设计单位留白。
+        // 段落排布：块高取 UILabel.mHeight（ResizeHeight 下的实际打印高度；
+        // 注意 processedText 不含换行符，不能用来数行）。段间留白 14 设计单位。
+        // 对话框打开期间每帧重排：动态字体二次换行会改变 mHeight，每帧重排自动收敛。
+        static void LayoutDialogParas()
+        {
+            float y = 40f;
+            foreach (object p in dialogParas)
+            {
+                if (p == null) continue;
+                object h = Ngui.Get(p, "mHeight");
+                int hh = h is int ? (int)h : 0;
+                if (hh <= 0) hh = 32;   // 尚未打印：先用保守值，下一帧收敛
+                Component c = p as Component;
+                if (c != null) c.transform.localPosition = new Vector3(-650f * F, y, 0);
+                y -= hh + 14f;
+            }
+        }
+
+        static void OpenImportDialog()
+        {
+            CloseImportDialog();
+            if (root == null) return;
+            // 独立 UIPanel：滚动子面板(depth+2/+3)的 draw call 恒高于根面板 widget，
+            // 对话框必须自挂更高 depth 的面板才能盖住列表/配置区。
+            importDialog = Ngui.Node("ImportDialog", root.transform, Vector3.zero);
+            Ngui.Panel(importDialog, DepthBase + 30);
+            Ngui.DepthOffset = DepthBase + 30;
+            GameObject bg = Ngui.Node("DlgBg", importDialog.transform, Vector3.zero);
+            Solid(bg, new Color(0f, 0f, 0f, 0.65f), (int)Wd, (int)Hd, 0);
+            Ngui.Box(bg, Wd, Hd, style != null && style.Trigger);
+            Ngui.Click(bg, delegate { });
+            GameObject panel = FrameRect(importDialog.transform, "DlgPanel", new Vector3(0, Y(40), 0), (int)(1400f * F), 380, 2);
+            GameObject fill = Ngui.Node("DlgFill", panel.transform, Vector3.zero);
+            Solid(fill, Ink, (int)(1400f * F), 380, 1);
+            Ngui.Label(Ngui.Node("DlgTitle", panel.transform, new Vector3(0, 170, 0)), uiFont,
+                "导入数据 Mod（官方通道数据包）", 28, Gold, 2, "Center", "Center", false, 0);
+            Ngui.Label(Ngui.Node("PathLbl", panel.transform, new Vector3(-640f * F, 90, 0)), uiFont,
+                "包路径", 22, Color.white, 2, "Left", "Left", false, 0);
+            GameObject host = Ngui.Node("PathShow", panel.transform, new Vector3(-60f * F, 90, 0));
+            Solid(host, Color.black, (int)(760f * F), 44, 2);
+            FrameRect(host.transform, "PathFrame", Vector3.zero, (int)(760f * F), 44, 2);
+            // 路径文本左对齐：节点置于条内左缘+padding（TopLeft 枢轴），不再居中
+            GameObject pl = Ngui.Node("PathVal", host.transform, new Vector3(-370f * F, 18f, 0));
+            importPathLabel = Ngui.Label(pl, uiFont, "（未选择）", 18, new Color(0.8f, 0.85f, 0.8f), 3,
+                "TopLeft", "Left", true, (int)(740f * F));
+            Ngui.Set(importPathLabel, "mEncoding", false);
+            importPath = null;
+            GreenButton(panel.transform, "DlgPick", new Vector3(400f * F, 90, 0), (int)(150f * F), 44, "选择文件夹…", 19,
+                delegate
+                {
+                    if (FolderPicker.Pending) { feedback = "选择器已打开"; return; }
+                    FolderPicker.BeginPick("选择数据 Mod 包根目录（含 Mods 或 Image 文件夹）",
+                        System.IO.Path.Combine(Mod.Root, "logs"));
+                    feedback = "已打开文件夹选择器…";
+                });
+            GreenButton(panel.transform, "DlgPickFile", new Vector3(565f * F, 90, 0), (int)(150f * F), 44, "选择压缩包…", 19,
+                delegate
+                {
+                    if (FolderPicker.Pending) { feedback = "选择器已打开"; return; }
+                    FolderPicker.BeginPickFile("选择数据 Mod 压缩包（rar/zip/7z）",
+                        "Mod 压缩包 (*.rar;*.zip;*.7z)|*.rar;*.zip;*.7z|所有文件 (*.*)|*.*",
+                        System.IO.Path.Combine(Mod.Root, "logs"));
+                    feedback = "已打开压缩包选择器…";
+                });
+            // 描述分三段独立标签：段间留白，下一帧按实际打印高度动态排布（防固定槽位溢出）
+            dialogParas.Clear();
+            string[] paraTexts = new string[] {
+                "支持格式：目录或 rar/zip/7z 压缩包。包内为 Mods\\<版本>\\Config\\TextFiles\\*.txt（UTF-16LE、Tab 分隔）与/或 Image\\<子目录>\\…png；或根目录直接放表 txt（纯 TextFiles 包）。",
+                "导入与启停：只读拷贝进 Mods\\Library\\<id>（源不动）；按数据量自动赋优先级（越大越低），重合文件优先级高者胜；F9 勾选即启停（硬链接合并 + 数据表热重载）；战斗/剧情一致性建议重启。",
+                "手动安装（不走本导入）：将包内 Mods\\<版本>\\Config\\TextFiles 下 txt 复制到 游戏根\\Mods\\<游戏版本>\\Config\\TextFiles\\（目录不存在则新建）；Image 下各子目录合并复制到 游戏根\\Image\\ 同名子目录；重启游戏生效。卸载=删除这些新增文件/目录（勿动原版 .pk 与 exe）。手动文件不受本管理器接管。",
+            };
+            for (int i = 0; i < paraTexts.Length; i++)
+            {
+                GameObject pn = Ngui.Node("DlgP" + (i + 1), panel.transform, new Vector3(-650f * F, 40f - i * 60f, 0));
+                object plbl = Ngui.Label(pn, uiFont, paraTexts[i], 16, new Color(0.78f, 0.8f, 0.76f), 2,
+                    "TopLeft", "Left", true, (int)(1300f * F));
+                Ngui.Set(plbl, "mEncoding", false);
+                dialogParas.Add(plbl);
+            }
+            GreenButton(panel.transform, "DlgOk", new Vector3(-100f * F, -150, 0), 160, 52, "导入", 22,
+                delegate
+                {
+                    if (string.IsNullOrEmpty(importPath)) feedback = "请先选择数据 Mod 包文件夹";
+                    else feedback = ModOps.DataImport(importPath.Trim(), null, null, null, null);
+                    if (feedback.StartsWith("OK", StringComparison.Ordinal))
+                    {
+                        CloseImportDialog();
+                        RebuildModList();
+                        RebuildDetail();
+                    }
+                    // 失败保留对话框：反馈行显示原因，可重选/重试
+                });
+            GreenButton(panel.transform, "DlgCancel", new Vector3(100f * F, -150, 0), 160, 52, "取消", 22,
+                delegate { CloseImportDialog(); });
+            Ngui.CleanHandlers();
+        }
+
+        static void CloseImportDialog()
+        {
+            if (importDialog != null) UnityEngine.Object.Destroy(importDialog);
+            importDialog = null;
+            importPathLabel = null;
+            dialogParas.Clear();
+        }
+
+        // UI 调试/无头通道：直接设定待导入路径（配合 mgr uiclick ImportDialog/DlgPanel/DlgOk）。
+        public static string SetImportPath(string text)
+        {
+            if (importDialog == null) return "import dialog not open";
+            importPath = text;
+            if (importPathLabel != null) Ngui.SetText(importPathLabel, string.IsNullOrEmpty(text) ? "（未选择）" : text);
+            return "import path set";
         }
 
         // ---------------------------------------------------------------- mod list
@@ -510,7 +656,7 @@ namespace ModManager
                 modNodes.Add(row.Node);
 
                 GameObject nm = Ngui.Node("Name", row.Node.transform, new Vector3(-Half + 40f - LX, 0, 0));
-                row.Name = Ngui.Label(nm, uiFont, r.Name, 26, Color.white, 5, "Left", "Left", false, 0);
+                row.Name = Ngui.Label(nm, uiFont, r.Kind == "data" ? r.Name + "〔数据〕" : r.Name, 26, Color.white, 5, "Left", "Left", false, 0);
                 Shadow(row.Name);
                 Ngui.Set(row.Name, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
                 Ngui.Set(row.Name, "mWidth", (int)(260f * K));
@@ -532,17 +678,21 @@ namespace ModManager
                 GameObject st = Ngui.Node("Status", row.Node.transform, new Vector3(30f * K, 0, 0));
                 row.Status = Ngui.Label(st, uiFont, r.StatusCn, 22, StatusColor(r), 5, "Left", "Left", false, 0);
 
-                GameObject up = Frame(row.Node.transform, "Up", new Vector3(150f * K, 0, 0), 36, 4);
-                Ngui.Box(up, 36, 36, style != null && style.Trigger);
-                Ngui.Click(up, delegate { feedback = ModOps.Move(folder, "up"); RebuildModList(); });
-                Ngui.Label(Ngui.Node("UpLbl", up.transform, Vector3.zero), uiFont, "▲", 18, Gold, 5, "Center", "Center", false, 0);
-                WireScroll(up, true);
-                GameObject dn = Frame(row.Node.transform, "Down", new Vector3(200f * K, 0, 0), 36, 4);
-                Ngui.Box(dn, 36, 36, style != null && style.Trigger);
-                Ngui.Click(dn, delegate { feedback = ModOps.Move(folder, "down"); RebuildModList(); });
-                Ngui.Label(Ngui.Node("DownLbl", dn.transform, Vector3.zero), uiFont, "▼", 18, Gold, 5, "Center", "Center", false, 0);
-                WireScroll(dn, true);
+                if (r.Kind != "data")
+                {
+                    GameObject up = Frame(row.Node.transform, "Up", new Vector3(150f * K, 0, 0), 36, 4);
+                    Ngui.Box(up, 36, 36, style != null && style.Trigger);
+                    Ngui.Click(up, delegate { feedback = ModOps.Move(folder, "up"); RebuildModList(); });
+                    Ngui.Label(Ngui.Node("UpLbl", up.transform, Vector3.zero), uiFont, "▲", 18, Gold, 5, "Center", "Center", false, 0);
+                    WireScroll(up, true);
+                    GameObject dn = Frame(row.Node.transform, "Down", new Vector3(200f * K, 0, 0), 36, 4);
+                    Ngui.Box(dn, 36, 36, style != null && style.Trigger);
+                    Ngui.Click(dn, delegate { feedback = ModOps.Move(folder, "down"); RebuildModList(); });
+                    Ngui.Label(Ngui.Node("DownLbl", dn.transform, Vector3.zero), uiFont, "▼", 18, Gold, 5, "Center", "Center", false, 0);
+                    WireScroll(dn, true);
+                }
 
+                // 优先级对数据 Mod 有意义（重合裁决权），照常显示
                 GameObject pr = Ngui.Node("Prio", row.Node.transform, new Vector3(260f * K, 0, 0));
                 row.Prio = Ngui.Label(pr, uiFont, "P:" + r.Priority, 22, Color.white, 5, "Left", "Left", false, 0);
 
@@ -568,8 +718,11 @@ namespace ModManager
             switch (r.Status)
             {
                 case "running": return new Color(0.45f, 0.95f, 0.45f);
+                case "linked": return new Color(0.45f, 0.95f, 0.45f);
                 case "dormant": return new Color(0.62f, 0.62f, 0.62f);
+                case "unlinked": return new Color(0.62f, 0.62f, 0.62f);
                 case "unloaded": return new Color(0.95f, 0.8f, 0.3f);
+                case "version-mismatch": return new Color(0.95f, 0.8f, 0.3f);
                 default: return new Color(0.95f, 0.35f, 0.3f);
             }
         }
@@ -607,7 +760,7 @@ namespace ModManager
                 if (bl != null)
                 {
                     Component lc = bl.GetComponent(Ngui.T("UILabel"));
-                    Ngui.SetText(lc, r.InManifest ? "移出清单" : "加入清单");
+                    Ngui.SetText(lc, r.Kind == "data" ? "移除数据Mod" : (r.InManifest ? "移出清单" : "加入清单"));
                 }
             }
             GameObject blog = GameObject.Find("BtnLog");
@@ -638,6 +791,7 @@ namespace ModManager
 
         static float BuildConfigRows(ModRecord r)
         {
+            if (r.Kind == "data") return BuildDataInfoRows(r);
             string folder = r.Folder;
             Dictionary<string, string> kv = ReadKv(r);
             List<ConfigField> schema = ConfigSchema.Read(r.Root);
@@ -742,6 +896,43 @@ namespace ModManager
             return keys.Count * RowStepR + 20f * Hv;
         }
 
+        // 数据 Mod 详情页：只读信息行（无动态配置；启停=联接建撤）
+        static float BuildDataInfoRows(ModRecord r)
+        {
+            DataModRecord d = DataMod.ReadRecord(ModRegistry.ModsDir, r.Folder);
+            string gv = ModRegistry.GameVersion();
+            int[] mi = DataMod.MergeInfo(ModRegistry.ModsDir, r.Folder, gv);
+            List<string[]> rows = new List<string[]>();
+            rows.Add(new string[] { "类型", "官方通道数据 Mod（优先级合并视图，源包只读）" });
+            rows.Add(new string[] { "状态", r.StatusCn + "（" + r.Status + "）" });
+            rows.Add(new string[] { "包版本", d != null ? d.ModVersion : "?" });
+            rows.Add(new string[] { "游戏版本", gv ?? "(未取到)" });
+            rows.Add(new string[] { "数据量", d != null ? string.Format("{0:N1} MB", d.Bytes / 1048576.0) : "?" });
+            rows.Add(new string[] { "优先级", r.Priority + "（重合裁决：高者胜；导入按数据量自动赋值）" });
+            rows.Add(new string[] { "裁决", "胜出 " + mi[0] + " 文件 / 被更高优先级覆盖 " + mi[1] });
+            rows.Add(new string[] { "源包", d != null && d.Source != null ? d.Source : "?" });
+            rows.Add(new string[] { "库副本", "Mods\\Library\\" + r.Folder });
+            rows.Add(new string[] { "生效", "启停/改优先级即时重建合并视图并热重载数据表；散图下次场景加载" });
+            rows.Add(new string[] { "手动法", "不走本导入：txt 复制到 游戏根\\Mods\\<游戏版本>\\Config\\TextFiles\\，Image 子目录合并到 游戏根\\Image\\，重启生效；卸载删新增文件（详见文档）" });
+            rows.Add(new string[] { "注意", "战斗/剧情一致性建议重启；停用后读 Mod 期存档可能异常；移除=清视图+删库副本" });
+            for (int j = 0; j < rows.Count; j++)
+            {
+                float y = RightH / 2f - 32f * Hv - j * RowStepR;
+                GameObject node = Ngui.Node("DataInfo" + j, rightContent.transform, new Vector3(0, y, 0));
+                detailNodes.Add(node);
+                GameObject kl = Ngui.Node("Key", node.transform, new Vector3(40f - RX, 0, 0));
+                object kll = Ngui.Label(kl, uiFont, rows[j][0], 24, Color.white, 5, "Left", "Left", false, 0);
+                Shadow(kll);
+                Ngui.Set(kll, "mWidth", 150);
+                Ngui.Set(kll, "mHeight", 44);
+                Ngui.MarkChanged(kll);
+                GameObject vl = Ngui.Node("Val", node.transform, new Vector3(200f - RX, 0, 0));
+                object vll = Ngui.Label(vl, uiFont, rows[j][1], 20, new Color(0.85f, 0.87f, 0.8f), 5, "TopLeft", "Left", true, (int)(ClipW - 240f));
+                Ngui.Set(vll, "mEncoding", false);
+            }
+            return rows.Count * RowStepR + 20f * Hv;
+        }
+
         static void SetFill(CfgRow row, string val, ConfigField f)
         {
             if (row.Fill == null) return;
@@ -814,7 +1005,7 @@ namespace ModManager
                 Ngui.SetText(row.Status, r.StatusCn);
                 Ngui.SetColor(row.Status, StatusColor(r));
                 SetCheck(row.Check, r.Enabled);
-                Ngui.SetText(row.Prio, "P:" + r.Priority);
+                if (row.Prio != null) Ngui.SetText(row.Prio, "P:" + r.Priority);
             }
 
             ModRecord sel = null;

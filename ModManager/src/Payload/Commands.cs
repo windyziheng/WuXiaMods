@@ -87,6 +87,48 @@ namespace ModManager
                         int n = p.Length > 3 ? int.Parse(p[3]) : ManagerConfig.LogLines;
                         return ModOps.LogTail(p[2], n);
                     }
+                case "datamod":
+                    {
+                        string act = p.Length > 2 ? p[2].ToLowerInvariant() : "list";
+                        switch (act)
+                        {
+                            case "import":
+                                if (p.Length < 4) return "usage: mgr datamod import <源包路径> [id] [name] [author] [desc]（路径含空格用引号）";
+                                return ModOps.DataImport(p[3],
+                                    p.Length > 4 ? p[4] : null,
+                                    p.Length > 5 ? p[5] : null,
+                                    p.Length > 6 ? p[6] : null,
+                                    p.Length > 7 ? p[7] : null);
+                            case "enable": return p.Length > 3 ? ModOps.SetEnabled(p[3], true) : "usage: mgr datamod enable <id>";
+                            case "disable": return p.Length > 3 ? ModOps.SetEnabled(p[3], false) : "usage: mgr datamod disable <id>";
+                            case "remove": return p.Length > 3 ? ModOps.DataRemove(p[3]) : "usage: mgr datamod remove <id>";
+                            case "rebuild": return ModOps.DataRebuild();
+                            case "merge":
+                                {
+                                    if (p.Length < 4) return "usage: mgr datamod merge <id>";
+                                    string gv = ModRegistry.GameVersion();
+                                    int[] mi = DataMod.MergeInfo(ModRegistry.ModsDir, p[3], gv);
+                                    return p[3] + " 裁决：胜出 " + mi[0] + " 文件 / 被覆盖 " + mi[1] +
+                                           "（优先级 " + ManagerState.Get(ModRegistry.ModsDir, p[3]).Priority + "）";
+                                }
+                            case "version":
+                                {
+                                    string gv = ModRegistry.GameVersion();
+                                    return "GameGlobal.m_strVersion = " + (gv ?? "(反射未取到)");
+                                }
+                            case "list":
+                                {
+                                    StringBuilder sb = new StringBuilder();
+                                    string gv = ModRegistry.GameVersion();
+                                    sb.AppendLine("data mods (game version=" + (gv ?? "?") + ")");
+                                    foreach (DataModRecord d in DataMod.ListRecords(ModRegistry.ModsDir))
+                                        sb.AppendLine(d.Id + " | " + d.Name + " | " + DataMod.Status(ModRegistry.ModsDir, d.Id, gv) +
+                                                      " | en=" + ManagerState.IsEnabled(ModRegistry.ModsDir, d.Id) + " | " + d.Source);
+                                    return sb.ToString();
+                                }
+                            default: return "usage: mgr datamod import|enable|disable|remove|rebuild|merge|list|version";
+                        }
+                    }
                 case "selftest": return SelfTest();
                 case "res":
                     {
@@ -97,6 +139,13 @@ namespace ModManager
                         return "resolution set to " + w + "x" + h;
                     }
                 case "uiinfo": return ManagerUI.UiInfo();
+                case "dlgpath":
+                    {
+                        if (p.Length < 3) return "usage: mgr dlgpath <text>";
+                        StringBuilder pv = new StringBuilder();
+                        for (int i = 2; i < p.Length; i++) { if (pv.Length > 0) pv.Append(' '); pv.Append(p[i]); }
+                        return ManagerUI.SetImportPath(pv.ToString());
+                    }
                 case "dcdump":
                     {
                         Type dct = Ngui.T("UIDrawCall");
@@ -271,12 +320,16 @@ namespace ModManager
                 "mgr reload <mod>          - hot-reload its config.txt",
                 "mgr set <mod> <key> <val> - edit config (schema-validated) + reload",
                 "mgr get <mod> <key>       - read one config value",
-                "mgr priority <mod> <n>    - set priority",
+                "mgr priority <mod> <n>    - set priority (数据 Mod=重合裁决权, 即时重建)",
                 "mgr move <mod> up|down|top|bottom - load order (next restart)",
                 "mgr sort                  - reorder manifest by priority desc",
                 "mgr add|remove <mod>      - manifest membership (next restart)",
                 "mgr info <mod>            - metadata + schema",
                 "mgr log <mod> [lines]     - tail its mod.log",
+                "mgr datamod import <path> [id] [name] [author] [desc] - 导入外部数据 Mod",
+                "mgr datamod enable|disable|remove <id> - 数据 Mod 启停/移除（合并视图）",
+                "mgr datamod rebuild|merge <id> - 重建合并视图 / 查看重合裁决",
+                "mgr datamod list|version  - 数据 Mod 一览 / 游戏版本",
                 "mgr selftest              - manager verification suite",
                 "mgr uiclick <Node/Path>   - fire a panel button handler (entry = settings plank)",
             });
@@ -372,6 +425,21 @@ namespace ModManager
             // 9. self- protection
             string refuse = ModOps.SetEnabled(Mod.Name, false);
             Check(sb, ref pass, ref warn, ref fail, "self-disable refused", refuse.StartsWith("refused"), refuse, false);
+
+            // 10. 数据 Mod：版本反射 + 记录/链接一致性
+            string gv = ModRegistry.GameVersion();
+            Check(sb, ref pass, ref warn, ref fail, "game version reflected", gv != null && gv.Length > 0, "m_strVersion=" + (gv ?? "null"), true);
+            int dataMods = 0, dataBad = 0;
+            foreach (DataModRecord d in DataMod.ListRecords(ModRegistry.ModsDir))
+            {
+                dataMods++;
+                string st = DataMod.Status(ModRegistry.ModsDir, d.Id, gv);
+                bool en = ManagerState.IsEnabled(ModRegistry.ModsDir, d.Id);
+                if (en && st != "linked") dataBad++;
+                if (!en && st == "linked") dataBad++;
+            }
+            Check(sb, ref pass, ref warn, ref fail, "data mod link consistency", dataBad == 0,
+                  "dataMods=" + dataMods + " inconsistent=" + dataBad, dataMods == 0);
 
             sb.AppendLine("summary: " + pass + " pass, " + warn + " warn, " + fail + " fail");
             return sb.ToString();

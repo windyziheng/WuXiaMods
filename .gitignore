@@ -7,6 +7,12 @@ mode.txt
 manager.txt
 config.txt
 native.txt
+datamod.txt
+links.txt
+datamerge.txt
+
+# ── 外部数据 Mod 自建库（导入拷贝，含游戏衍生资产；绝不入库/再分发） ──
+/Library/
 
 # ── 构建产物（用 Common\build-entry.ps1 / build-payload.ps1 再生） ──
 build/

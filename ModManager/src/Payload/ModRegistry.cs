@@ -14,6 +14,7 @@ namespace ModManager
     public sealed class ModRecord
     {
         public string Folder;
+        public string Kind = "code";  // code = DLL 负载；data = 外部官方通道数据 Mod（联接）
         public string Dll;            // relative to Mods\ (null if unknown)
         public string Ns;             // Bootstrap namespace
         public string Root;           // Mods\<folder>
@@ -28,11 +29,14 @@ namespace ModManager
         public string Version = "";
         public string Author = "";
         public string Description = "";
+        public string Source;         // data：源包出处（仅展示）
+        public string DataState;      // data：DataMod.Status 结果码
 
         public string Status
         {
             get
             {
+                if (Kind == "data") return DataState ?? "absent";
                 if (!HasPayload) return "missing";
                 if (!Loaded) return "unloaded";
                 return Enabled ? "running" : "dormant";
@@ -43,6 +47,18 @@ namespace ModManager
         {
             get
             {
+                if (Kind == "data")
+                {
+                    switch (Status)
+                    {
+                        case "linked": return "已链接";
+                        case "unlinked": return "未链接";
+                        case "version-mismatch": return "版本不符";
+                        case "no-library": return "库缺失";
+                        case "broken": return "链接异常";
+                        default: return "缺失";
+                    }
+                }
                 switch (Status)
                 {
                     case "missing": return "缺失";
@@ -87,6 +103,7 @@ namespace ModManager
             {
                 foreach (string dir in Directory.GetDirectories(ModsDir))
                 {
+                    if (DataMod.IsReparsePoint(dir)) continue;   // 版本目录联接等，防穿透
                     string folder = Path.GetFileName(dir);
                     if (seen.ContainsKey(folder)) continue;
                     string payloadDir = Path.Combine(dir, "payload");
@@ -99,10 +116,55 @@ namespace ModManager
                     r.HasPayload = true;
                     Finish(r, state);
                     list.Add(r);
+                    seen[folder] = true;
+                }
+            }
+            catch { }
+
+            // 外部官方通道数据 Mod（datamod.txt 标记目录；启停=联接建撤，见 DataMod）
+            try
+            {
+                string gv = GameVersion();
+                foreach (DataModRecord d in DataMod.ListRecords(ModsDir))
+                {
+                    if (seen.ContainsKey(d.Id)) continue;
+                    ModRecord r = NewRecord(d.Id);
+                    r.Kind = "data";
+                    r.HasPayload = false;
+                    r.Name = d.Name;
+                    r.Version = d.Version ?? "";
+                    r.Author = d.Author ?? "";
+                    r.Description = d.Description ?? "";
+                    r.Source = d.Source;
+                    r.DataState = DataMod.Status(ModsDir, d.Id, gv);
+                    ModState s;
+                    if (state.TryGetValue(d.Id, out s)) { r.Enabled = s.Enabled; r.Priority = s.Priority; }
+                    list.Add(r);
+                    seen[d.Id] = true;
                 }
             }
             catch { }
             return list;
+        }
+
+        // 游戏版本（GameGlobal.m_strVersion，静态字段反射；进程内缓存）。
+        static string gameVersion;
+        public static string GameVersion()
+        {
+            if (gameVersion != null) return gameVersion.Length > 0 ? gameVersion : null;
+            string v = null;
+            try
+            {
+                Type t = Util.Find("GameGlobal");
+                if (t != null)
+                {
+                    FieldInfo f = t.GetField("m_strVersion", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                    if (f != null) v = f.GetValue(null) as string;
+                }
+            }
+            catch { }
+            gameVersion = v ?? "";
+            return v;
         }
 
         public static ModRecord Find(string folder)

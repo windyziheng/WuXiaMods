@@ -23,6 +23,18 @@ namespace ModManager
             if (r == null) return "no such mod: " + folder;
             if (!on && string.Equals(r.Folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
                 return "refused: cannot disable the ModManager itself";
+            if (r.Kind == "data")
+            {
+                // 数据 Mod：启停=合并视图重建（DataMod 内部同步 manager.txt），无 Runner 门控。
+                // 撤除旧视图前 DataMod 会强制 GC 释放游戏未 Dispose 的表读句柄。
+                string result = on
+                    ? DataMod.Enable(ModRegistry.ModsDir, r.Folder, ModRegistry.GameVersion())
+                    : DataMod.Disable(ModRegistry.ModsDir, r.Folder, ModRegistry.GameVersion());
+                Log.Line("manager: data " + r.Folder + " -> " + (on ? "enable" : "disable") + " | " + result);
+                if (result.StartsWith("OK", StringComparison.Ordinal))
+                    result += " | " + ReloadDataManagers();
+                return result;
+            }
             ManagerState.Set(ModRegistry.ModsDir, r.Folder, on, r.Priority);
             string note = "";
             if (on && !r.Loaded && r.HasPayload) note = " | " + LiveLoad(r.Folder);
@@ -30,10 +42,128 @@ namespace ModManager
             return r.Folder + (on ? " 已启用" : " 已停用（Tick 挂起，即时生效）") + note;
         }
 
+        // ── 外部数据 Mod 专属操作 ────────────────────────────────
+        public static string DataImport(string source, string id, string name, string author, string description)
+        {
+            if (string.IsNullOrEmpty(source)) return "usage: mgr datamod import <源包路径> [id] [name] [author] [desc]";
+            string result = DataMod.Import(ModRegistry.ModsDir, source, id, ModRegistry.GameVersion(), name, author, description);
+            Log.Line("manager: data import " + source + " | " + result);
+            return result;
+        }
+
+        public static string DataRemove(string folder)
+        {
+            ModRecord r = ModRegistry.Find(folder);
+            if (r == null) return "no such mod: " + folder;
+            if (r.Kind != "data") return folder + " 不是数据 Mod（代码 Mod 请用移出清单）";
+            string result = DataMod.Remove(ModRegistry.ModsDir, r.Folder);
+            Log.Line("manager: data remove " + r.Folder + " | " + result);
+            if (result.StartsWith("OK", StringComparison.Ordinal))
+            {
+                result += " | " + ReloadDataManagers();
+            }
+            return result;
+        }
+
+        // 手动重建合并视图（优先级/启停变更后的兜底与诊断）。
+        public static string DataRebuild()
+        {
+            string rb = DataMod.Rebuild(ModRegistry.ModsDir, ModRegistry.GameVersion());
+            Log.Line("manager: data merge rebuild | " + rb);
+            return rb;
+        }
+
+        static string DataGuard(ModRecord r, string op)
+        {
+            if (r != null && r.Kind == "data")
+                return r.Folder + " 是数据 Mod（官方通道联接），无" + op + "概念；启停即建/撤链接";
+            return null;
+        }
+
+        // 数据 Mod 启停后热重载全部数据管理器（ReLoadFile 重走 ExtractTextFile，
+        // 实证：联接建撤后调用即可让表格数据即时切换，无需重启）。逐个守卫，互不影响。
+        static string ReloadDataManagers()
+        {
+            int ok = 0, skip = 0, fail = 0;
+            foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type[] types;
+                try { types = asm.GetTypes(); }
+                catch { continue; }
+                foreach (Type t in types)
+                {
+                    if (t.FullName == null ||
+                        !t.FullName.StartsWith("Heluo.Wulin.", StringComparison.Ordinal) ||
+                        !t.FullName.EndsWith("Manager", StringComparison.Ordinal)) continue;
+                    // 注：表管理器命名不统一（NeigongUpValueManager/RoutineExpManager 不以
+                    // DataManager 结尾），故按 *Manager 全收；无重载方法者自然 skip。
+                    try
+                    {
+                        MethodInfo rl = t.GetMethod("ReLoadFile",
+                            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance,
+                            null, Type.EmptyTypes, null);
+                        // 部分管理器（如 NeigongUpValueManager）只有 LoadFile(String)：
+                        // 其内部走 ExtractTextFile（architecture §2），传 null 重读合并视图。
+                        bool viaLoadFile = false;
+                        if (rl == null)
+                        {
+                            rl = t.GetMethod("LoadFile",
+                                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance,
+                                null, new Type[] { typeof(string) }, null);
+                            viaLoadFile = rl != null;
+                        }
+                        if (rl == null) { skip++; continue; }
+                        object inst = null;
+                        PropertyInfo sp = t.GetProperty("Singleton", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                        if (sp != null) inst = sp.GetValue(null, null);
+                        if (inst == null)
+                        {
+                            FieldInfo inf = t.GetField("instance", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                            if (inf != null) inst = inf.GetValue(null);
+                        }
+                        if (inst == null) { skip++; continue; }
+                        if (viaLoadFile)
+                        {
+                            // LoadFile(表名) 语义（IL 实证：arg 直传 ExtractTextFile；且 Append 不清表）。
+                            // 表名候选：类型名去 Manager 后缀 / 类型名本身；优先当前合并视图有散档者。
+                            string n1 = t.Name.EndsWith("Manager", StringComparison.Ordinal)
+                                ? t.Name.Substring(0, t.Name.Length - 7) : t.Name;
+                            string n2 = t.Name;
+                            string view = Path.Combine(ModRegistry.ModsDir, ModRegistry.GameVersion() ?? "");
+                            string name = File.Exists(Path.Combine(view, "Config\\TextFiles\\" + n1 + ".txt")) ? n1
+                                : (File.Exists(Path.Combine(view, "Config\\TextFiles\\" + n2 + ".txt")) ? n2 : n1);
+                            // 快照→清表→重读→空则回滚，避免错名/no-op 留下空表
+                            FieldInfo lf = null;
+                            foreach (FieldInfo fi in t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
+                                if (typeof(System.Collections.IList).IsAssignableFrom(fi.FieldType) && fi.FieldType.IsGenericType)
+                                { lf = fi; break; }
+                            System.Collections.IList list = lf != null ? lf.GetValue(inst) as System.Collections.IList : null;
+                            object[] snap = null;
+                            if (list != null)
+                            {
+                                snap = new object[list.Count];
+                                list.CopyTo(snap, 0);
+                                list.Clear();
+                            }
+                            rl.Invoke(inst, new object[] { name });
+                            if (list != null && list.Count == 0 && snap != null)
+                                foreach (object o in snap) list.Add(o);
+                        }
+                        else rl.Invoke(inst, null);
+                        ok++;
+                    }
+                    catch { fail++; }
+                }
+            }
+            Log.Line("manager: data managers reloaded ok=" + ok + " skip=" + skip + " fail=" + fail);
+            return "数据表已热重载（" + ok + " 个管理器" + (fail > 0 ? "，" + fail + " 失败" : "") + "）";
+        }
+
         public static string LiveLoad(string folder)
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
+            string g = DataGuard(r, "启动加载"); if (g != null) return g;
             if (r.Loaded) return r.Folder + " already loaded";
             if (!r.HasPayload) return r.Folder + " payload missing";
             try
@@ -60,6 +190,7 @@ namespace ModManager
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
+            string g = DataGuard(r, "动态配置"); if (g != null) return g;
             if (!r.Loaded) return r.Folder + " 未加载（先启动加载或重启游戏）";
             try
             {
@@ -100,6 +231,7 @@ namespace ModManager
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
+            string g = DataGuard(r, "动态配置"); if (g != null) return g;
             key = (key ?? "").Trim().ToLowerInvariant();
             if (key.Length == 0) return "empty key";
             List<ConfigField> schema = ConfigSchema.Read(r.Root);
@@ -121,11 +253,20 @@ namespace ModManager
             if (r == null) return "no such mod: " + folder;
             ManagerState.Set(ModRegistry.ModsDir, r.Folder, r.Enabled, n);
             Log.Line("manager: priority " + r.Folder + "=" + n);
+            if (r.Kind == "data")
+            {
+                // 数据 Mod 优先级=重合裁决权：改后立即重建合并视图 + 热重载表格
+                string rb = DataMod.Rebuild(ModRegistry.ModsDir, ModRegistry.GameVersion());
+                if (rb.StartsWith("OK", StringComparison.Ordinal)) rb += " | " + ReloadDataManagers();
+                return r.Folder + " priority=" + n + " | " + rb;
+            }
             return r.Folder + " priority=" + n;
         }
 
         public static string Move(string folder, string how)
         {
+            ModRecord rr = ModRegistry.Find(folder);
+            string g = DataGuard(rr, "加载顺序"); if (g != null) return g;
             List<ManifestEntry> order = ModManifest.Read(ModRegistry.ModsDir);
             int idx = -1;
             for (int i = 0; i < order.Count; i++)
@@ -182,6 +323,7 @@ namespace ModManager
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
+            string g = DataGuard(r, "清单"); if (g != null) return g;
             if (r.InManifest) return folder + " already in manifest";
             if (!r.HasPayload) return folder + " has no payload dll";
             ManifestEntry e = new ManifestEntry();
@@ -209,10 +351,27 @@ namespace ModManager
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
+            if (n <= 0) n = 14;
+            if (r.Kind == "data")
+            {
+                // 数据 Mod 无独立日志：从管理器日志里过滤它的操作记录
+                string mine = Path.Combine(Mod.Root, "logs\\mod.log");
+                if (!File.Exists(mine)) return "no log: " + mine;
+                List<string> hits = new List<string>();
+                foreach (string line in File.ReadAllLines(mine))
+                    if (line.IndexOf("data " + r.Folder, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        line.IndexOf(r.Folder, StringComparison.OrdinalIgnoreCase) >= 0)
+                        hits.Add(line);
+                StringBuilder sb2 = new StringBuilder();
+                sb2.AppendLine("（数据 Mod 操作记录，来自管理器日志）");
+                int start2 = Math.Max(0, hits.Count - n);
+                for (int i = start2; i < hits.Count; i++) sb2.AppendLine(hits[i]);
+                if (hits.Count == 0) sb2.AppendLine("（暂无记录）");
+                return sb2.ToString();
+            }
             string path = Path.Combine(r.Root, "logs\\mod.log");
             if (!File.Exists(path)) return "no log: " + path;
             string[] all = File.ReadAllLines(path);
-            if (n <= 0) n = 14;
             int start = Math.Max(0, all.Length - n);
             StringBuilder sb = new StringBuilder();
             for (int i = start; i < all.Length; i++) sb.AppendLine(all[i]);
@@ -223,12 +382,13 @@ namespace ModManager
         {
             List<ModRecord> all = ModRegistry.Scan();
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("mods = " + all.Count + "  (manager.txt + mods.txt)");
-            sb.AppendLine("folder            status    en  prio  order  name");
+            sb.AppendLine("mods = " + all.Count + "  (manager.txt + mods.txt + datamod.txt)");
+            sb.AppendLine("folder            kind  status    en  prio  order  name");
             foreach (ModRecord r in all)
             {
                 sb.AppendLine(
                     Pad(r.Folder, 18) +
+                    Pad(r.Kind, 6) +
                     Pad(r.Status, 10) +
                     Pad(r.Enabled ? "1" : "0", 4) +
                     Pad(r.Priority.ToString(), 6) +

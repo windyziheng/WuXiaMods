@@ -9,6 +9,9 @@
 | 能力 | 机制 | 生效时机 |
 |---|---|---|
 | 启用/停用 Mod | `Mods\manager.txt` 状态 + 公共 Runner 门控（0.5s 轮询） | **即时**（停用=休眠：程序集仍在，Tick 挂起；REPL 诊断仍可用） |
+| 启用/停用**数据 Mod** | 优先级合并视图重建（`DataMod`，硬链接）+ 存活 `*DataManager.ReLoadFile()` 热重载 | **即时**（表格热切换实证；战斗/剧情一致性建议重启） |
+| 导入/移除数据 Mod | F9"导入数据Mod"→系统文件夹/压缩包选择器（独立 STA 进程）→`DataMod.Import`（目录或 rar/zip/7z；zip 内置零依赖解析，rar/7z 通用工具链；源只读拷贝进 `Mods\Library\<id>`，自动优先级=-MB）/ `Remove` | 即时；失败保留对话框并反馈原因 |
+| 数据 Mod 优先级 | 复用 manager.txt 整数优先级=重合裁决权（高者胜）；±/`mgr priority` 改后即时重建+热重载 | 即时 |
 | 启动加载（未加载的 Mod） | 管理器在 Mono 域内 `Assembly.LoadFrom` + 反射调 `<ns>.Bootstrap.Run()` | 即时 |
 | 加载顺序 | 重写 `Mods\mods.txt` 行序（保留注释），Shim 按行序加载 | 下次重启 |
 | 优先级 | `manager.txt` 每 Mod 一个整数；"按优先级排序"= 稳定降序重排清单 | 排序即时写入，加载下次重启 |
@@ -41,6 +44,14 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
 
 ### 2.3 `Mods\<Mod>\modinfo.txt`（新增，可选，key=value）
 `name / version / author / description` —— 界面展示元数据。
+
+### 2.3b 数据 Mod 契约（`datamods-plan.md` §3.2）
+- `Mods\Library\<id>\datamod.txt`：标记+元数据（source/modversion/gameversion/name/author/description/imported/bytes），**集中存放**于库目录；v1 遗留 `Mods\<id>\datamod.txt` 自动迁移。
+- 重复导入守卫：同 id / 同源 → FAIL 并指引"直接启用或先移除"，对话框保留。
+- `Mods\datamerge.txt`：全局合并账本 `V|<游戏版本>` + `F|<dest>|<src>|<id>` / `D|<dir>`；撤除只按账本。
+- `Mods\Library\<id>\`：导入拷贝（gitignore，含游戏衍生资产，不入库）。
+- 启停+优先级复用 `manager.txt`；数据 Mod 无 Runner/负载/顺序概念（UI 隐藏▲▼，保留优先级）。
+- 多 Mod 重合按优先级降序逐文件裁决（导入自动优先级=-MB，数据量小者优先）；硬链接落盘，失败回退拷贝。
 
 ### 2.4 `Mods\mods.txt`（现有，行序=加载顺序）
 管理器重写时保留头部注释块与尾部注释；条目按新顺序输出；条目间穿插的注释行归并到尾部注释块（`ModManifest.WriteOrder`）。

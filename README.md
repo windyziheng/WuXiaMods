@@ -15,6 +15,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 - **一条共用注入链**：`Mod.dll → Shim.dll → ModHook.dll(游戏原始 hook) → Mono 嵌入 API`，按清单把各 Mod 负载加载进游戏 Mono 域；入口分支、日志、REPL、反射/IL、诊断全部公共化。
 - **Mod 相互独立**：独立程序集 / 配置 / 日志 / 开关；关掉或删除任意一个不影响其余。
 - **游戏内管理器**（`ModManager`）：设置菜单第 4 块木牌（系统设定之下）或 **F9** 进入；启停 / 加载顺序 / 优先级 / 配置热重载 / 日志查看 / 自检。
+- **外部数据 Mod 导入**：其他作者的官方通道数据包（标准 `Mods\<版本>` 树、**纯 TextFiles 扁平包**、或 **rar/zip/7z 压缩包**；zip 内置零依赖解析，rar/7z 通用工具链自动发现）经 F9"导入数据Mod"（系统文件夹/文件选择器）或 `Import-DataMod.ps1` / `mgr datamod import` 导入自建库（源只读、不入库）；多 Mod 共存按优先级逐文件裁决（导入按数据量自动赋值，小者优先），F9 勾选即启停（硬链接合并视图 + 数据表热重载）；设计见 [datamods-plan](ModManager/docs/datamods-plan.md)。
 - **小游戏自动化**（`AutoMiniGame`）：挖矿 / 采药 / 打猎 / 钓鱼 / 宝箱 / 打铁炼丹 / 厨艺 / 花卉八类自动游玩。
 - **答案高亮**（`AnswerHighlight`）：文考与对话（含仙音乐曲问答）正确答案绿色高亮，悬停重着色对抗。
 - **公共取证工具链**：REPL（反射 / IL 反汇编 / 场景 / UI 树 / 纹理导出）、日志分析、异常环缓冲、健康自检、安装校验。
@@ -99,6 +100,9 @@ pwsh -NoProfile -File Mods\Common\tools\Test-ModHealth.ps1
 | `Common/tools/Get-ModLog.ps1` | 聚合/过滤各 Mod 日志、原生状态、游戏 output_log |
 | `Common/tools/Test-ModHealth.ps1` | 静态检查 + 活体 health/selftest 回归（exit 0/1/2） |
 | `Common/tools/Install-ModDll.ps1` | 入口安装/卸载，原始 hook 哈希校验 |
+| `Common/tools/Import-DataMod.ps1` | 导入外部官方通道数据 Mod（拷贝进自建库，源包只读） |
+| `Common/tools/Set-DataMod.ps1` | 数据 Mod 游戏外启停/移除/查询（恢复通道） |
+| `Common/tools/Test-DataMod.ps1` | 数据 Mod 离线回归（夹具 + 真实包往返） |
 | `Common/tools/Get-PEInfo.ps1` / `Dump-Assembly.ps1` / `Get-GameModules.ps1` | PE/托管装配/模块勘察 |
 | `Common/tools/gametools/` | 窗口焦点/截图辅助（合成点击受前台抢占限制，优先 REPL） |
 

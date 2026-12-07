@@ -103,7 +103,7 @@ namespace WuxiaMod
             outp.AddRange(interleaved);
             outp.AddRange(tail);
             Directory.CreateDirectory(modsDir);
-            File.WriteAllLines(path, outp.ToArray(), Encoding.UTF8);
+            File.WriteAllLines(path, outp.ToArray(), new UTF8Encoding(false));
         }
 
         public static void Add(string modsDir, ManifestEntry e)

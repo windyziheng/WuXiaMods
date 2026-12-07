@@ -50,7 +50,8 @@ pwsh -NoProfile -File Mods\Common\tools\Send-Cmd.ps1 -Mod AnswerHighlight "highl
 - **AnswerHighlight**：`highlight`、`talk`、`dumpq`、`catalog`、`scanqa`、`dumptalk`、`talkgroup`、
   `dumpmovie`、`dumpdata`、`textfile`、`closeq`；其 `il/ilfile/ilall` 覆写为写 `analysis\` —— 见其 README。
 - **ModManager**：`mgr list/open/close/enable/disable/load/reload/set/get/priority/move/sort/add/remove/info/log/selftest`
-  及 UI 调试子命令 `toggle/res/uiinfo/dcdump/scroll/hover/uidbg/entrydbg/uiclick`
+  及 `mgr datamod import|enable|disable|remove|list|version`（外部数据 Mod）
+  及 UI 调试子命令 `toggle/res/uiinfo/dcdump/scroll/hover/uidbg/entrydbg/uiclick/dlgpath`
   —— 内嵌 Mod 管理器的操作通道，见 `Mods\ModManager\README.md` 与游戏内 `mgr` help。
 
 ## 扩展契约（新 Mod 如何挂自己的命令）
