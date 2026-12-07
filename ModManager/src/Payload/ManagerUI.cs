@@ -36,7 +36,7 @@ namespace ModManager
         static float RowStepL = 72f, RowStepR = 64f;
         static float LeftCY = 13f, LeftH = 786f;
         static float RightCY = -57.5f, RightH = 645f;
-        static int builtW, builtH;
+        static float builtW, builtH;   // design space at build time (not Screen.*)
         static float Y(float v) { return v * Hv; }
 
         // UIRoot is Constrained (1920x1080, fit both, minH 1080 maxH 1536): odd
@@ -50,10 +50,14 @@ namespace ModManager
                 Camera cam = uiRoot.GetComponentInChildren<Camera>();
                 if (cam != null && cam.orthographic)
                 {
-                    float ppu = Screen.height / (2f * cam.orthographicSize);
+                    // Use the camera's ACTUAL pixel rect, not Screen.*: under a letterbox
+                    // (WindowScale mod) the UI camera renders into a centered sub-rect, so
+                    // Screen.width/height would over-state the visible design space and push
+                    // bottom-bar buttons (e.g. the 确定/close at 0.425*Wd) into the black bars.
+                    float ppu = cam.pixelHeight / (2f * cam.orthographicSize);
                     float dpp = 1f / (ppu * uiRoot.transform.lossyScale.x);
-                    Wd = Screen.width * dpp;
-                    Hd = Screen.height * dpp;
+                    Wd = cam.pixelWidth * dpp;
+                    Hd = cam.pixelHeight * dpp;
                 }
             }
             catch { }
@@ -143,18 +147,26 @@ namespace ModManager
             EnsureEntry();
             SyncEntryTween();
 
-            if (built && (Screen.width != builtW || Screen.height != builtH))
+            if (built)
             {
-                // Resolution changed: rebuild in place against the new visible
-                // design space. Staying open matters: the game restarts its title
-                // movie on resize when no form is open, and that movie overlay
-                // then covers everything until a keypress.
-                bool wasOpen = IsOpen;
-                if (root != null) UnityEngine.Object.Destroy(root);
-                root = null;
-                built = false;
-                Log.Line("resolution changed to " + Screen.width + "x" + Screen.height + "; rebuilding panel");
-                if (wasOpen) TryBuild();
+                // Rebuild only when the visible DESIGN space changes, not on every
+                // Screen-size change: under the WindowScale letterbox the design space
+                // stays 1920x1080 while the window is drag-resized, so rebuilding each
+                // frame would flicker. MeasureDesignSpace uses the camera pixel rect.
+                GameObject ur = GameObject.Find("UI Root");
+                if (ur != null) MeasureDesignSpace(ur);
+                if (Mathf.Abs(Wd - builtW) > 1f || Mathf.Abs(Hd - builtH) > 1f)
+                {
+                    // Design space changed: rebuild in place. Staying open matters: the
+                    // game restarts its title movie on resize when no form is open, and
+                    // that movie overlay then covers everything until a keypress.
+                    bool wasOpen = IsOpen;
+                    if (root != null) UnityEngine.Object.Destroy(root);
+                    root = null;
+                    built = false;
+                    Log.Line("design space changed to " + Wd.ToString("F0") + "x" + Hd.ToString("F0") + "; rebuilding panel");
+                    if (wasOpen) TryBuild();
+                }
             }
             if (!IsOpen) return;
             if (!built) { TryBuild(); return; }
@@ -256,7 +268,7 @@ namespace ModManager
 
             // measure the visible design space through the UI camera
             MeasureDesignSpace(uiRoot);
-            builtW = Screen.width; builtH = Screen.height;
+            builtW = Wd; builtH = Hd;
 
             Ngui.DepthOffset = DepthBase;
             BuildPanel(uiRoot.transform);

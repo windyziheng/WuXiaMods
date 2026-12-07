@@ -1,4 +1,4 @@
-﻿# Tale of Wuxia mod manifest - read by Shim.dll (the shared native entry) at startup.
+# Tale of Wuxia mod manifest - read by Shim.dll (the shared native entry) at startup.
 # One line per mod:  <folder>|<payload path relative to Mods\>|<Bootstrap namespace>
 #   - order = load order; each mod is loaded guarded (one failing mod never affects others)
 #   - a missing payload DLL is skipped (delete the DLL or the line to disable a mod)
@@ -7,3 +7,4 @@
 ModManager|ModManager\payload\ModManager.dll|ModManager
 AutoMiniGame|AutoMiniGame\payload\Payload.dll|Payload
 AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
+WindowScale|WindowScale\payload\WindowScale.dll|WindowScale

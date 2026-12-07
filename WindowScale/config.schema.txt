@@ -1,0 +1,4 @@
+# WindowScale config schema (read by the in-game ModManager)
+# 无玩法配置项：比例取游戏自身 16:9，启用即支持鼠标拖拽缩放；启停请在 Mod 管理器操作。
+# key|type|label|default|extra
+log|bool|详细日志|1|
