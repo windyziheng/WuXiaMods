@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Text;
 using UnityEngine;
 using WuxiaMod;
 
@@ -72,6 +73,33 @@ namespace ModManager
             RowStepL = 72f * Hv; RowStepR = 64f * Hv;
             LeftH = 786f * Hv; LeftCY = 13f * Hv;
             RightH = 645f * Hv; RightCY = -57.5f * Hv;
+        }
+
+        // REPL probe: form-open contract state + world clock (big-map pause check)
+        public static string WorldInfo()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append("cformOpen=").Append(CFormOpen());
+            System.Collections.IList names = FormNames();
+            sb.Append(" forms=[");
+            if (names != null) foreach (object n in names) sb.Append(n).Append(',');
+            sb.Append(']');
+            try
+            {
+                GameObject go = GameObject.FindGameObjectWithTag("WorldTime");
+                if (go == null) { sb.Append(" noWorldTimeTag"); return sb.ToString(); }
+                sb.Append(" go=").Append(go.name);
+                Component tt = go.GetComponent(Ngui.T("TOD_Time"));
+                if (tt != null) sb.Append(" todTimeEnabled=").Append(((Behaviour)tt).enabled);
+                Component sky = go.GetComponent(Ngui.T("TOD_Sky"));
+                if (sky != null)
+                {
+                    object cycle = Ngui.Get(sky, "Cycle");
+                    if (cycle != null) sb.Append(" hour=").Append(Ngui.Get(cycle, "Hour"));
+                }
+            }
+            catch (Exception e) { sb.Append(" err=").Append(e.Message); }
+            return sb.ToString();
         }
 
         public static string UiInfo()
@@ -134,8 +162,53 @@ namespace ModManager
         static object feedbackLabel, logLabel, selNameLabel, descLabel, authorLabel, prioValLabel;
         static GameObject entryBtn;
         static Component entryTween;
+        static bool pendingEscClose;
         static GameObject logoClone;
         static bool logosDone;
+
+        // ---------------------------------------------------------------- form-open contract
+        // The game pauses the world clock (TOD_Time.Update) and blocks map clicks
+        // (NpcCollider.ClickToMove) while GameGlobal.m_bCFormOpen is true; every
+        // native form also registers its name in PlayerStatus.m_strcFormName so ESC
+        // (PlayerStatus.EscCloseOneForm) pops it instead of opening the system menu.
+        // Mirror that contract exactly while the manager is open.
+        const string FormName = "cFormModManager";
+
+        static System.Collections.IList FormNames()
+        {
+            Type ps = Util.Find("PlayerStatus");
+            if (ps == null) return null;
+            FieldInfo inf = ps.GetField("m_Instance", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            object inst = inf != null ? inf.GetValue(null) : null;
+            if (inst == null) return null;
+            FieldInfo lf = inst.GetType().GetField("m_strcFormName", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            return lf != null ? lf.GetValue(inst) as System.Collections.IList : null;
+        }
+
+        static void SetCFormOpen(bool open)
+        {
+            Type gg = Util.Find("GameGlobal");
+            if (gg == null) return;
+            FieldInfo f = gg.GetField("m_bCFormOpen", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            if (f != null) f.SetValue(null, open);
+        }
+
+        static void RegisterForm(bool add)
+        {
+            System.Collections.IList names = FormNames();
+            if (names == null) return;
+            if (add) { if (!names.Contains(FormName)) names.Add(FormName); }
+            else names.Remove(FormName);
+        }
+
+        static bool CFormOpen()
+        {
+            Type gg = Util.Find("GameGlobal");
+            if (gg == null) return false;
+            FieldInfo f = gg.GetField("m_bCFormOpen", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            object v = f != null ? f.GetValue(null) : null;
+            return v is bool && (bool)v;
+        }
 
         // ---------------------------------------------------------------- lifecycle
 
@@ -169,6 +242,28 @@ namespace ModManager
                 }
             }
             if (!IsOpen) return;
+            // ESC closes the import dialog first, else the manager. Defer the close
+            // one frame so PlayerStatus.Update still sees our registered name this
+            // frame (EscCloseOneForm no-ops on it) and does not open the system menu.
+            try
+            {
+                if (Input.GetKeyDown(KeyCode.Escape))
+                {
+                    if (importDialog != null) CloseImportDialog();
+                    else pendingEscClose = true;
+                }
+            }
+            catch { }
+            if (pendingEscClose)
+            {
+                pendingEscClose = false;
+                Close();
+                return;
+            }
+            // self-heal: native FormClose / scene loads may clear the flag or list
+            if (!CFormOpen()) SetCFormOpen(true);
+            System.Collections.IList hn = FormNames();
+            if (hn != null && !hn.Contains(FormName)) hn.Add(FormName);
             if (!built) { TryBuild(); return; }
             if (root == null) { built = false; return; }
 
@@ -219,6 +314,10 @@ namespace ModManager
                 }
             }
             catch (Exception e) { Log.Line("FormClose failed: " + e.Message); }
+            // the cloned hover mark must not survive into the next menu open:
+            // UICamera sends no hover-leave when the Group deactivates, and
+            // SystemOpen only resets the game's own SelectLogo list.
+            if (logoClone != null) logoClone.SetActive(false);
             IsOpen = true;
             // always rebuild: close destroys the root so no stale NGUI draw-call
             // geometry can survive between opens or across resolution changes
@@ -226,6 +325,8 @@ namespace ModManager
             root = null;
             built = false;
             TryBuild();
+            RegisterForm(true);
+            SetCFormOpen(true);
             Log.Line("manager panel open");
         }
 
@@ -240,6 +341,9 @@ namespace ModManager
             importDialog = null;      // 对话框随 root 销毁，清引用
             importPathLabel = null;
             importPath = null;
+            RegisterForm(false);
+            System.Collections.IList names = FormNames();
+            SetCFormOpen(names != null && names.Count > 0);
             Log.Line("manager panel close");
         }
 
@@ -1287,6 +1391,11 @@ namespace ModManager
             {
                 Transform g = system.transform.Find("Group");
                 active = g != null && g.gameObject.activeSelf;
+            }
+            if (active && !lastGroupActive)
+            {
+                // mirror SystemOpen: reset hover marks on every menu open
+                if (logoClone != null) logoClone.SetActive(false);
             }
             if (active && !lastGroupActive && entryTween != null)
             {

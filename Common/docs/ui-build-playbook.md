@@ -63,6 +63,10 @@ ignoreTimeScale)；`SystemOpen` 只重置游戏自己的按钮。自定义入口
 SelectBtn.m_iIndex** 匹配固定槽位（并给悬停木牌 ±5x 微移）；`Control.GameObject` 是**属性**不是字段。
 木牌下移后必须把 index≥3 的标记同步下移；自定义档板克隆**对应槽位**的标记（各槽 pivot 不同，
 克隆 index0 会偏左上半行），接 onHover 显隐+微移。REPL `mgr hover entry|game<N> 0|1` 可无鼠标验证。
+**克隆标记的复位坑**：UICamera 在 Group 失活时**不补发 hover-leave**，clone 的 activeSelf=true
+会保留到下次 SystemOpen（游戏只重置自己的 SelectLogo 列表，IL 逐个 SetActive(false)）→
+红圈常显。正解：① Open() 里立即隐藏 clone；② Group 每次 inactive→active 边沿（SyncEntryTween）
+再隐藏一次，镜像 SystemOpen 的复位语义。实证：hover2-01（重开无圈）/hover2-02（悬停有圈）。
 
 **P6 Clipping 枚举位置**：本 NGUI build 的 Clipping 枚举挂在 **UIDrawCall** 下（非 UIPanel 嵌套）。
 正解：从 `mClipping` 字段的 FieldType 解析枚举；直接设字段不触发重建，走 `clipping` 属性 setter。
@@ -100,7 +104,24 @@ F=Wd/1920、K=ClipW/920、Hv=Hd/1080；分辨率变化 → Destroy+**原地重�
 NGUI 全反射（`Ngui.T/Set/Get`）。Common 源码改动后**所有 Mod payload 都要重编**。
 
 **P16 验证通道**：合成点击受前台抢占不可靠 → REPL `mgr uiclick <路径>`、`call <Layer> <Method>`；
-构件状态 `mgr uidbg <名>[#occ] [depth]`；分辨率 `mgr res/uiinfo`；滚动 `mgr scroll`；悬停 `mgr hover`。
+构件状态 `mgr uidbg <名>[#occ] [depth]`；分辨率 `mgr res/uiinfo`；滚动 `mgr scroll`；悬停 `mgr hover`；
+世界暂停/门控 `mgr world`（m_bCFormOpen + 表单名列表 + WorldTime 时钟）。
+
+**P17 世界暂停与点击透传（大地图必读）**：游戏世界时钟 `TOD_Time.Update` 与地图点击
+`NpcCollider.ClickToMove` 都在 `GameGlobal.m_bCFormOpen==true` 时早退——这就是"设置打开时
+时间暂停、点击不透传"的全部机制（IL：ilall-TOD_Time Update IL_002D、ilall-NpcCollider
+ClickToMove IL_0015）。原生表单打开时置 true 并把自身名字注册进
+`PlayerStatus.m_Instance.m_strcFormName`（ESC 的 `EscCloseOneForm` 按名字 dispatch），
+关闭时置 false 并除名。**Mod 全屏面板必须遵守同一契约**：
+- Open：`m_bCFormOpen=true` + 注册名字（若先关原菜单，注意 FormClose 会清 flag，须在其后再置 true）；
+- Close：除名 + 按"列表是否仍非空"决定 flag（别无条件 false，避免关掉别人开的表单的暂停）；
+- 打开期间每帧 self-heal（原生 FormClose / 场景加载可能清 flag 或列表）；
+- ESC 自己关自己，且**延迟一帧**执行：同帧 PlayerStatus.Update 也响应 ESC，若名字先被移除
+  它会走"列表空→开系统菜单"分支；注册名字本身让 EscCloseOneForm 对未知名字 no-op，
+  从而 ESC 不会穿透去开系统菜单；
+- 只设 flag 不注册名字 → ESC 会穿透开菜单；只注册名字不设 flag → 时间不暂停、点击透传。
+实证：大地图读档后 open 期间 hour 冻结（8.612856→8.612856）、close 后恢复走动；
+截图 `ModManager\analysis\pause-02/03-bigmap-panel.png`。
 
 ## 4. 配方速查
 

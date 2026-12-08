@@ -140,6 +140,7 @@ namespace ModManager
                         return "resolution set to " + w + "x" + h;
                     }
                 case "uiinfo": return ManagerUI.UiInfo();
+                case "world": return ManagerUI.WorldInfo();
                 case "dlgpath":
                     {
                         if (p.Length < 3) return "usage: mgr dlgpath <text>";

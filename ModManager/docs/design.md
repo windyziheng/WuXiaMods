@@ -98,6 +98,8 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
   `SelectBtn.m_iIndex` 匹配固定槽位（并给悬停木牌 +5x 微移）；木牌下移后须把
   index≥3 的标记同步下移 72（`Control.GameObject` 是属性不是字段），并为插入档板
   克隆 index3 的标记（继承其 pivot/锚点）接 onHover，含同款 ±5x 微移。
+  **clone 复位**：UICamera 在 Group 失活时不补发 hover-leave，故 Open() 与 Group 激活边沿
+  都强制隐藏 clone（镜像 SystemOpen 对自有 SelectLogo 的逐个 SetActive(false)），否则红圈常显。
   REPL `mgr hover entry|game<N> 0|1` 可无鼠标验证。
 - **主面板全屏**（1920×1080，参考原设置页 GameSetting 的逻辑与布局；v3 分区+滚动）：
   背景=原设置纹理的 uvRect 裁剪重组（顶木框/标题带四段连续裁剪避开烘焙字/
@@ -140,6 +142,15 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
   （UIMovie 覆盖层，含黑边），覆盖一切界面直到播放结束/按键跳过；② 超宽屏关闭面板后
   游戏淡入覆盖层可能残留一帧快照碎片。二者只影响游戏自身覆盖层，管理器打开时渲染正常。
 - REPL：`mgr res <w> <h>` 切换分辨率、`mgr uiinfo` 查看实测设计空间、`mgr dcdump` 查看 draw call。
+
+### 4.3 世界暂停与输入门控（v5，大地图）
+- 机制（IL 实证）：`TOD_Time.Update`（世界时钟）与 `NpcCollider.ClickToMove`（地图点击）
+  均在 `GameGlobal.m_bCFormOpen==true` 时早退；原生表单打开置 true 并向
+  `PlayerStatus.m_strcFormName` 注册名字（ESC dispatch 用），关闭置 false 并除名。
+- 管理器遵守同一契约：Open 置 true+注册 `cFormModManager`；Close 除名+按列表余量置 flag；
+  打开期间每帧 self-heal；ESC 延迟一帧自关（避免与 PlayerStatus.Update 同帧竞态开菜单）。
+- 实测：大地图 open 期间 hour 冻结、close 后恢复；`mgr world` 探针输出 flag/表单列表/时钟。
+- 详见 `Common\docs\ui-build-playbook.md` P17。
 - 左列：Mod 列表（加载顺序），每行=名称 + 状态 + 开/关 + ▲▼ + 优先级（无木牌底贴图）；
   点击行选中；底部"按优先级排序"。
 - 右列：选中 Mod 元数据 + 配置编辑（bool 开关 / int·float ±步进+蓝色比例条 /
