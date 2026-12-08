@@ -1,0 +1,3 @@
+﻿UIDevelop: physical=8 noEnough=False mood=4
+PlayerStatus.m_iPhysical = 10
+

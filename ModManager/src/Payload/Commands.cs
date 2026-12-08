@@ -52,6 +52,7 @@ namespace ModManager
                         return ModOps.SetConfig(p[2], p[3], v.ToString());
                     }
                     return "usage: mgr set <folder> <key> <value>";
+                case "reset": return p.Length > 3 ? ModOps.ResetConfig(p[2], p[3]) : "usage: mgr reset <folder> <key>";
                 case "get":
                     {
                         if (p.Length < 4) return "usage: mgr get <folder> <key>";

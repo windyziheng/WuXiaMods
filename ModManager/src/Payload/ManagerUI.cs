@@ -856,9 +856,9 @@ namespace ModManager
                     Ngui.Click(pi, delegate { StepValue(folder, key, f, 1); });
                     Ngui.Label(Ngui.Node("PlusLbl", pi.transform, Vector3.zero), uiFont, "+", 20, Color.white, 5, "Center", "Center", false, 0);
                     WireScroll(pi, false);
-                    GameObject strip = Ngui.Node("Strip", row.Node.transform, new Vector3(340f * K, 0, 0));
-                    Solid(strip, Color.black, (int)(160f * K), 10, 4);
-                    GameObject fill = Ngui.Node("Fill", strip.transform, new Vector3(-80f * K, 0, 0));
+                    GameObject strip = Ngui.Node("Strip", row.Node.transform, new Vector3(280f * K, 0, 0));
+                    Solid(strip, Color.black, (int)(120f * K), 10, 4);
+                    GameObject fill = Ngui.Node("Fill", strip.transform, new Vector3(-60f * K, 0, 0));
                     row.Fill = Solid(fill, Blue, 1, 10, 5);
                     SetFill(row, val, f);
                 }
@@ -890,6 +890,16 @@ namespace ModManager
                     row.Input = Ngui.Input(vn, row.ValueLabel, "None", 64);
                     Ngui.Box(vn, 260f * K, 40, style != null && style.Trigger);
                     WireScroll(vn, false);
+                }
+                // 单项重置按钮（数值/枚举/文本行；bool 开关自身即两态直切，不需要重置）：
+                // 删除该键 → 回到 schema 默认/隐式默认 + 热重载
+                if (type != "bool")
+                {
+                    GameObject rb = FrameRect(row.Node.transform, "Reset", new Vector3(400f * K, 0, 0), (int)(100f * K), 40, 4);
+                    Ngui.Box(rb, 100f * K, 40, style != null && style.Trigger);
+                    Ngui.Click(rb, delegate { feedback = ModOps.ResetConfig(folder, key); RebuildDetail(); });
+                    Ngui.Label(Ngui.Node("ResetLbl", rb.transform, Vector3.zero), uiFont, "重置", 20, Color.white, 5, "Center", "Center", false, 0);
+                    WireScroll(rb, false);
                 }
                 cfgRows.Add(row);
             }
@@ -942,10 +952,10 @@ namespace ModManager
             float ratio = max > min ? (x - min) / (max - min) : 0;
             if (ratio < 0) ratio = 0;
             if (ratio > 1) ratio = 1;
-            int w = Math.Max(1, (int)(160f * K * ratio));
+            int w = Math.Max(1, (int)(120f * K * ratio));
             Ngui.Set(row.Fill, "mWidth", w);
             Component fc = row.Fill as Component;
-            if (fc != null) fc.transform.localPosition = new Vector3(-80f * K + w / 2f, 0, 0);
+            if (fc != null) fc.transform.localPosition = new Vector3(-60f * K + w / 2f, 0, 0);
             Ngui.MarkChanged(row.Fill);
         }
 

@@ -1,0 +1,14 @@
+# PhysicalTune config schema (read by the in-game ModManager)
+# 养成体力消耗：按大类统一调整，固定范围 0..10（边界不可改）；每类带重置按钮（删键还原数据表当前值）。
+# 默认值 = 原版该类消耗（活体提取 DevelopBtnData 表，证据 analysis\vanilla-costs.txt）。
+# 商店(80009)固定 0 消耗不列入；休息为原版固定+10恢复不列入；纯菜单按钮无消耗不列入。
+# key|type|label|default|extra
+cost.daza|int|打杂(打扫/挑水等6项)|2|0,10,1
+cost.basic|int|基本功(眼/耳/软/硬/轻/内功)|5|0,10,1
+cost.wander|int|闲逛(逍遥谷/森林等9项)|6|0,10,1
+cost.output|int|生产(挖矿/打猎/钓鱼等9项)|3|0,10,1
+cost.art|int|技艺(乐理/棋艺/医术等8项)|3|0,10,1
+cost.neigong|int|内功(全部心法14项)|5|0,10,1
+cost.routine|int|武艺(拳掌/剑法/刀法等10项)|5|0,10,1
+cost.relay|int|驿站(传书/送礼)|4|0,10,1
+log|bool|详细日志|1|

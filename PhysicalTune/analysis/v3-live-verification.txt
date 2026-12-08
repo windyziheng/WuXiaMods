@@ -1,0 +1,54 @@
+PhysicalTune v3 活体验证记录（2026-12-08 21:13-21:18，游戏 v1.0.3.1 经 Steam 运行，pid=10156，养成模式）
+====================================================================================================
+
+1) 加载与自检
+   mod.log: "PhysicalTune ready (养成体力消耗按大类统一调节 0..10; catCosts=0)"
+   phy selftest: 6 pass / 0 warn / 0 fail
+     resolve OK nodes=71 container=list nodeType=Heluo.Wulin.DevelopBtnDataNode btnTypeField=yes
+     m_iPhy 可写往返 2->3->2 OK；目标值恒在 0..10；无覆盖即原值；商店(80009)排除
+   phy status: tracked=63（71 节点减去商店+7 个纯菜单按钮）
+
+2) 大类设置（英文键 + 中文别名）
+   phy set neigong 3  -> applied 14 changes；phy list neigong：14 项 orig=5 cur=3 target=3
+   phy set 打杂 0     -> applied 6 changes（中文别名归一 daza）
+
+3) 重置（管理器通道 = F9 重置按钮同路径）
+   mgr reset PhysicalTune cost.neigong -> "已重置为默认 | 配置已热重载"；list neigong cur 回 5
+   phy reset all -> removed 1 category overrides；list daza cur 回 2
+
+4) 门控双向（停用还原 / 启用重应用）
+   phy set basic 2 -> applied 6
+   mgr disable PhysicalTune -> 2s 后 list basic：orig=5 cur=5 target=2（已还原）
+   mgr enable  PhysicalTune -> 2s 后 list basic：cur=2（重新应用）
+
+5) F9 面板真实用户操作（ModManager mod.log 21:14:46-56）
+   manager: config PhysicalTune cost.relay=5 / =4 / =3 / =2   （用户点 −/+ 步进）
+   manager: config reset PhysicalTune cost.relay (removed)    （用户点该行"重置"按钮）
+   截图 Mods\ModManager\shots\phytune-v3-panel.png（本地-only）：
+     8 大类行 + 详细日志行，每行 −/值/+/比例条/重置 按钮渲染正常；基本功行显示测试值 2。
+
+6) 端到端扣减实测（用户真实点击）
+   前置：cost.basic=2，phy dev：UIDevelop physical=10 mood=5
+   用户点击 基本功→软功(20003) 一次，自述"确实消耗了2点"
+   phy dev 复核：UIDevelop physical=8（10-2，原版应扣 5）mood=4  → analysis\v3-click-test-after.txt
+   （PlayerStatus.m_iPhysical 于回合结束 SaveDevelopValue 回写，点击瞬间界面本地值即扣减）
+
+7) 收尾
+   phy reset all -> catCosts=0，lastChanged=0（全部节点==原值）
+   phy selftest 复跑 6/6 PASS
+
+8) v3.1 修订验证（2026-12-08 21:25-21:28，pid 重启后，用户两点反馈）
+   反馈①：详细日志不需要重置按钮 → ManagerUI bool 行不建 Reset 按钮。
+     面板打开后 UI 树实证（无读图）：tree CfgRow8 2 = Key/Toggle/StateLbl（无 Reset）；
+     tree CfgRow7 2 = Key/Minus/Val/Plus/Strip/Reset（数值行保留）。
+   反馈②：驿站默认应为实际消耗 4（原版结算硬编码 -4），而非门槛列 3。
+     修订：schema cost.relay 默认 4；项表示实际消耗；设 X 时门槛节点同步 X，
+     结算帧（UIRelay.m_Group 开→关 且 体力恰 -4 且 m_iOpenType==0）补偿 +(4-X)。
+     调用链证据：analysis\ilall-UIRelay.txt（BtnLetterOnClick L966-970 关面板、
+     L1012-1026 openType==0 调 RelayEnd；BtnGiftsOnClick L1228 同）。
+     实测：预置 cost.relay=1，重启后用户驿站传书一次：
+       mod.log 21:26:00.796 "relay settle: vanilla -4 compensated +3 -> effective 1"
+       phy dev：UIDevelop physical=9（读档 10，净扣 1；原版应扣 4）
+       phy list relay：orig=3 cur=1 target=1（门槛同步）
+     重置：phy reset relay -> cur 回 3（原版门槛），键删除；显示回 schema 默认 4。
+   回归：Test-ModHealth 40 pass / 1 warn（既有 COM 记录）/ 0 fail；五 Mod live selftest 各 9/9。

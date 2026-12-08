@@ -8,3 +8,4 @@ ModManager|ModManager\payload\ModManager.dll|ModManager
 AutoMiniGame|AutoMiniGame\payload\Payload.dll|Payload
 AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 WindowScale|WindowScale\payload\WindowScale.dll|WindowScale
+PhysicalTune|PhysicalTune\payload\PhysicalTune.dll|PhysicalTune

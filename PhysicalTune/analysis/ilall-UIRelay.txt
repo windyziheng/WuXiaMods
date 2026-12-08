@@ -1,0 +1,2246 @@
+﻿==== Heluo.Wulin.UI.UIRelay.Awake () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: newobj List`1::.ctor
+  IL_0006: stfld UIRelay::m_FriendList
+  IL_000B: ldarg.0
+  IL_000C: newobj List`1::.ctor
+  IL_0011: stfld UIRelay::m_LblItmeNameList
+  IL_0016: ldarg.0
+  IL_0017: newobj List`1::.ctor
+  IL_001C: stfld UIRelay::m_LblAmountList
+  IL_0021: ldarg.0
+  IL_0022: newobj List`1::.ctor
+  IL_0027: stfld UIRelay::m_OnItemList
+  IL_002C: ldarg.0
+  IL_002D: newobj List`1::.ctor
+  IL_0032: stfld UIRelay::m_StoreItemList
+  IL_0037: ldarg.0
+  IL_0038: call UILayer::Awake
+  IL_003D: ret
+
+==== Heluo.Wulin.UI.UIRelay.Start () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldc.i4.s 12
+  IL_0003: stfld UIRelay::m_iOnePageItem
+  IL_0008: ldarg.0
+  IL_0009: ldc.i4.1
+  IL_000A: stfld UIRelay::m_iNowPage
+  IL_000F: ldarg.0
+  IL_0010: ldc.i4.m1
+  IL_0011: stfld UIRelay::m_iMaxBackpackPage
+  IL_0016: ldarg.0
+  IL_0017: ldc.i4.m1
+  IL_0018: stfld UIRelay::m_iIndex
+  IL_001D: ldarg.0
+  IL_001E: ldc.i4.m1
+  IL_001F: stfld UIRelay::m_iOpenType
+  IL_0024: ldarg.0
+  IL_0025: ldc.i4.0
+  IL_0026: stfld UIRelay::m_iRelayType
+  IL_002B: ldarg.0
+  IL_002C: ldc.i4.0
+  IL_002D: stfld UIRelay::m_bBattle
+  IL_0032: ret
+
+==== Heluo.Wulin.UI.UIRelay.AssignControl (Transform sender) : Void
+  locals: 4
+  IL_0000: ldarg.1
+  IL_0001: callvirt Object::get_name
+  IL_0006: stloc.1
+  IL_0007: ldloc.1
+  IL_0008: brfalse IL_05DC
+  IL_000D: ldsfld UIRelay::<>f__switch$map17
+  IL_0012: brtrue IL_01D6
+  IL_0017: ldc.i4.s 34
+  IL_0019: newobj Dictionary`2::.ctor
+  IL_001E: stloc.2
+  IL_001F: ldloc.2
+  IL_0020: ldstr "Group"
+  IL_0025: ldc.i4.0
+  IL_0026: callvirt Dictionary`2::Add
+  IL_002B: ldloc.2
+  IL_002C: ldstr "BtnGiftsOff"
+  IL_0031: ldc.i4.1
+  IL_0032: callvirt Dictionary`2::Add
+  IL_0037: ldloc.2
+  IL_0038: ldstr "BtnGiftsOn"
+  IL_003D: ldc.i4.2
+  IL_003E: callvirt Dictionary`2::Add
+  IL_0043: ldloc.2
+  IL_0044: ldstr "BtnYourselfOff"
+  IL_0049: ldc.i4.3
+  IL_004A: callvirt Dictionary`2::Add
+  IL_004F: ldloc.2
+  IL_0050: ldstr "BtnYourselfOn"
+  IL_0055: ldc.i4.4
+  IL_0056: callvirt Dictionary`2::Add
+  IL_005B: ldloc.2
+  IL_005C: ldstr "BtnSelectItem"
+  IL_0061: ldc.i4.5
+  IL_0062: callvirt Dictionary`2::Add
+  IL_0067: ldloc.2
+  IL_0068: ldstr "BtnChange"
+  IL_006D: ldc.i4.6
+  IL_006E: callvirt Dictionary`2::Add
+  IL_0073: ldloc.2
+  IL_0074: ldstr "LabelRelayExplain"
+  IL_0079: ldc.i4.7
+  IL_007A: callvirt Dictionary`2::Add
+  IL_007F: ldloc.2
+  IL_0080: ldstr "GiftsItemIcon"
+  IL_0085: ldc.i4.8
+  IL_0086: callvirt Dictionary`2::Add
+  IL_008B: ldloc.2
+  IL_008C: ldstr "FriendIcon"
+  IL_0091: ldc.i4.s 9
+  IL_0093: callvirt Dictionary`2::Add
+  IL_0098: ldloc.2
+  IL_0099: ldstr "RelayScrollBar"
+  IL_009E: ldc.i4.s 10
+  IL_00A0: callvirt Dictionary`2::Add
+  IL_00A5: ldloc.2
+  IL_00A6: ldstr "RelayList"
+  IL_00AB: ldc.i4.s 11
+  IL_00AD: callvirt Dictionary`2::Add
+  IL_00B2: ldloc.2
+  IL_00B3: ldstr "BtnRelayClose"
+  IL_00B8: ldc.i4.s 12
+  IL_00BA: callvirt Dictionary`2::Add
+  IL_00BF: ldloc.2
+  IL_00C0: ldstr "RelayScrollView"
+  IL_00C5: ldc.i4.s 13
+  IL_00C7: callvirt Dictionary`2::Add
+  IL_00CC: ldloc.2
+  IL_00CD: ldstr "SelectFriendIcon"
+  IL_00D2: ldc.i4.s 14
+  IL_00D4: callvirt Dictionary`2::Add
+  IL_00D9: ldloc.2
+  IL_00DA: ldstr "LabelFriendName"
+  IL_00DF: ldc.i4.s 15
+  IL_00E1: callvirt Dictionary`2::Add
+  IL_00E6: ldloc.2
+  IL_00E7: ldstr "LabelFriendly"
+  IL_00EC: ldc.i4.s 16
+  IL_00EE: callvirt Dictionary`2::Add
+  IL_00F3: ldloc.2
+  IL_00F4: ldstr "FriendlyBase"
+  IL_00F9: ldc.i4.s 17
+  IL_00FB: callvirt Dictionary`2::Add
+  IL_0100: ldloc.2
+  IL_0101: ldstr "LabelFriendlyTitle"
+  IL_0106: ldc.i4.s 18
+  IL_0108: callvirt Dictionary`2::Add
+  IL_010D: ldloc.2
+  IL_010E: ldstr "BtnGifts"
+  IL_0113: ldc.i4.s 19
+  IL_0115: callvirt Dictionary`2::Add
+  IL_011A: ldloc.2
+  IL_011B: ldstr "BtnLetter"
+  IL_0120: ldc.i4.s 20
+  IL_0122: callvirt Dictionary`2::Add
+  IL_0127: ldloc.2
+  IL_0128: ldstr "LabelItemName"
+  IL_012D: ldc.i4.s 21
+  IL_012F: callvirt Dictionary`2::Add
+  IL_0134: ldloc.2
+  IL_0135: ldstr "BackpackGroup"
+  IL_013A: ldc.i4.s 22
+  IL_013C: callvirt Dictionary`2::Add
+  IL_0141: ldloc.2
+  IL_0142: ldstr "BtnBreak"
+  IL_0147: ldc.i4.s 23
+  IL_0149: callvirt Dictionary`2::Add
+  IL_014E: ldloc.2
+  IL_014F: ldstr "LblAllPage"
+  IL_0154: ldc.i4.s 24
+  IL_0156: callvirt Dictionary`2::Add
+  IL_015B: ldloc.2
+  IL_015C: ldstr "LblNowPage"
+  IL_0161: ldc.i4.s 25
+  IL_0163: callvirt Dictionary`2::Add
+  IL_0168: ldloc.2
+  IL_0169: ldstr "LblItmeName"
+  IL_016E: ldc.i4.s 26
+  IL_0170: callvirt Dictionary`2::Add
+  IL_0175: ldloc.2
+  IL_0176: ldstr "BtnItemPageDown"
+  IL_017B: ldc.i4.s 27
+  IL_017D: callvirt Dictionary`2::Add
+  IL_0182: ldloc.2
+  IL_0183: ldstr "BtnItemPageUp"
+  IL_0188: ldc.i4.s 28
+  IL_018A: callvirt Dictionary`2::Add
+  IL_018F: ldloc.2
+  IL_0190: ldstr "OnItem"
+  IL_0195: ldc.i4.s 29
+  IL_0197: callvirt Dictionary`2::Add
+  IL_019C: ldloc.2
+  IL_019D: ldstr "BigItemName"
+  IL_01A2: ldc.i4.s 30
+  IL_01A4: callvirt Dictionary`2::Add
+  IL_01A9: ldloc.2
+  IL_01AA: ldstr "LabelExplain"
+  IL_01AF: ldc.i4.s 31
+  IL_01B1: callvirt Dictionary`2::Add
+  IL_01B6: ldloc.2
+  IL_01B7: ldstr "ItemBigIcon"
+  IL_01BC: ldc.i4.s 32
+  IL_01BE: callvirt Dictionary`2::Add
+  IL_01C3: ldloc.2
+  IL_01C4: ldstr "LblAmount"
+  IL_01C9: ldc.i4.s 33
+  IL_01CB: callvirt Dictionary`2::Add
+  IL_01D0: ldloc.2
+  IL_01D1: stsfld UIRelay::<>f__switch$map17
+  IL_01D6: ldsfld UIRelay::<>f__switch$map17
+  IL_01DB: ldloc.1
+  IL_01DC: ldloca.s 3
+  IL_01DE: callvirt Dictionary`2::TryGetValue
+  IL_01E3: brfalse IL_05DC
+  IL_01E8: ldloc.3
+  IL_01E9: switch (IL_027B, IL_028C, IL_02B4, IL_02C5, IL_02ED, IL_02FE, IL_0326, IL_034E, IL_035F, IL_0370, IL_0381, IL_0392, IL_03A3, IL_03CB, IL_03DC, IL_03ED, IL_03FE, IL_040F, IL_0420, IL_0431, IL_0459, IL_0481, IL_0492, IL_04A3, IL_04CB, IL_04DC, IL_04ED, IL_0529, IL_0551, IL_0579, IL_0591, IL_05A2, IL_05B3, IL_05C4)
+  IL_0276: br IL_05DC
+  IL_027B: ldarg.0
+  IL_027C: ldarg.1
+  IL_027D: call Control::op_Implicit
+  IL_0282: stfld UIRelay::m_Group
+  IL_0287: br IL_05DC
+  IL_028C: ldarg.0
+  IL_028D: ldarg.1
+  IL_028E: call Control::op_Implicit
+  IL_0293: stfld UIRelay::m_BtnGiftsOff
+  IL_0298: ldarg.0
+  IL_0299: ldfld UIRelay::m_BtnGiftsOff
+  IL_029E: ldarg.0
+  IL_029F: ldftn UIRelay::BtnGiftsOffOnClick
+  IL_02A5: newobj VoidDelegate::.ctor
+  IL_02AA: callvirt Control::add_OnClick
+  IL_02AF: br IL_05DC
+  IL_02B4: ldarg.0
+  IL_02B5: ldarg.1
+  IL_02B6: call Control::op_Implicit
+  IL_02BB: stfld UIRelay::m_BtnGiftsOn
+  IL_02C0: br IL_05DC
+  IL_02C5: ldarg.0
+  IL_02C6: ldarg.1
+  IL_02C7: call Control::op_Implicit
+  IL_02CC: stfld UIRelay::m_BtnYourselfOff
+  IL_02D1: ldarg.0
+  IL_02D2: ldfld UIRelay::m_BtnYourselfOff
+  IL_02D7: ldarg.0
+  IL_02D8: ldftn UIRelay::BtnYourselfOffOnClick
+  IL_02DE: newobj VoidDelegate::.ctor
+  IL_02E3: callvirt Control::add_OnClick
+  IL_02E8: br IL_05DC
+  IL_02ED: ldarg.0
+  IL_02EE: ldarg.1
+  IL_02EF: call Control::op_Implicit
+  IL_02F4: stfld UIRelay::m_BtnYourselfOn
+  IL_02F9: br IL_05DC
+  IL_02FE: ldarg.0
+  IL_02FF: ldarg.1
+  IL_0300: call Control::op_Implicit
+  IL_0305: stfld UIRelay::m_BtnSelectItem
+  IL_030A: ldarg.0
+  IL_030B: ldfld UIRelay::m_BtnSelectItem
+  IL_0310: ldarg.0
+  IL_0311: ldftn UIRelay::BtnSelectItemOnClick
+  IL_0317: newobj VoidDelegate::.ctor
+  IL_031C: callvirt Control::add_OnClick
+  IL_0321: br IL_05DC
+  IL_0326: ldarg.0
+  IL_0327: ldarg.1
+  IL_0328: call Control::op_Implicit
+  IL_032D: stfld UIRelay::m_BtnChange
+  IL_0332: ldarg.0
+  IL_0333: ldfld UIRelay::m_BtnChange
+  IL_0338: ldarg.0
+  IL_0339: ldftn UIRelay::BtnSelectItemOnClick
+  IL_033F: newobj VoidDelegate::.ctor
+  IL_0344: callvirt Control::add_OnClick
+  IL_0349: br IL_05DC
+  IL_034E: ldarg.0
+  IL_034F: ldarg.1
+  IL_0350: call Control::op_Implicit
+  IL_0355: stfld UIRelay::m_LabelRelayExplain
+  IL_035A: br IL_05DC
+  IL_035F: ldarg.0
+  IL_0360: ldarg.1
+  IL_0361: call Control::op_Implicit
+  IL_0366: stfld UIRelay::m_GiftsItemIcon
+  IL_036B: br IL_05DC
+  IL_0370: ldarg.0
+  IL_0371: ldarg.1
+  IL_0372: call Control::op_Implicit
+  IL_0377: stfld UIRelay::m_FriendIcon
+  IL_037C: br IL_05DC
+  IL_0381: ldarg.0
+  IL_0382: ldarg.1
+  IL_0383: call Control::op_Implicit
+  IL_0388: stfld UIRelay::m_RelayScrollBar
+  IL_038D: br IL_05DC
+  IL_0392: ldarg.0
+  IL_0393: ldarg.1
+  IL_0394: call Control::op_Implicit
+  IL_0399: stfld UIRelay::m_RelayList
+  IL_039E: br IL_05DC
+  IL_03A3: ldarg.0
+  IL_03A4: ldarg.1
+  IL_03A5: call Control::op_Implicit
+  IL_03AA: stfld UIRelay::m_BtnRelayClose
+  IL_03AF: ldarg.0
+  IL_03B0: ldfld UIRelay::m_BtnRelayClose
+  IL_03B5: ldarg.0
+  IL_03B6: ldftn UIRelay::BtnRelayCloseOnClick
+  IL_03BC: newobj VoidDelegate::.ctor
+  IL_03C1: callvirt Control::add_OnClick
+  IL_03C6: br IL_05DC
+  IL_03CB: ldarg.0
+  IL_03CC: ldarg.1
+  IL_03CD: call Control::op_Implicit
+  IL_03D2: stfld UIRelay::m_RelayScrollView
+  IL_03D7: br IL_05DC
+  IL_03DC: ldarg.0
+  IL_03DD: ldarg.1
+  IL_03DE: call Control::op_Implicit
+  IL_03E3: stfld UIRelay::m_SelectFriendIcon
+  IL_03E8: br IL_05DC
+  IL_03ED: ldarg.0
+  IL_03EE: ldarg.1
+  IL_03EF: call Control::op_Implicit
+  IL_03F4: stfld UIRelay::m_LabelFriendName
+  IL_03F9: br IL_05DC
+  IL_03FE: ldarg.0
+  IL_03FF: ldarg.1
+  IL_0400: call Control::op_Implicit
+  IL_0405: stfld UIRelay::m_LabelFriendly
+  IL_040A: br IL_05DC
+  IL_040F: ldarg.0
+  IL_0410: ldarg.1
+  IL_0411: call Control::op_Implicit
+  IL_0416: stfld UIRelay::m_FriendlyBase
+  IL_041B: br IL_05DC
+  IL_0420: ldarg.0
+  IL_0421: ldarg.1
+  IL_0422: call Control::op_Implicit
+  IL_0427: stfld UIRelay::m_LabelFriendlyTitle
+  IL_042C: br IL_05DC
+  IL_0431: ldarg.0
+  IL_0432: ldarg.1
+  IL_0433: call Control::op_Implicit
+  IL_0438: stfld UIRelay::m_BtnGifts
+  IL_043D: ldarg.0
+  IL_043E: ldfld UIRelay::m_BtnGifts
+  IL_0443: ldarg.0
+  IL_0444: ldftn UIRelay::BtnGiftsOnClick
+  IL_044A: newobj VoidDelegate::.ctor
+  IL_044F: callvirt Control::add_OnClick
+  IL_0454: br IL_05DC
+  IL_0459: ldarg.0
+  IL_045A: ldarg.1
+  IL_045B: call Control::op_Implicit
+  IL_0460: stfld UIRelay::m_BtnLetter
+  IL_0465: ldarg.0
+  IL_0466: ldfld UIRelay::m_BtnLetter
+  IL_046B: ldarg.0
+  IL_046C: ldftn UIRelay::BtnLetterOnClick
+  IL_0472: newobj VoidDelegate::.ctor
+  IL_0477: callvirt Control::add_OnClick
+  IL_047C: br IL_05DC
+  IL_0481: ldarg.0
+  IL_0482: ldarg.1
+  IL_0483: call Control::op_Implicit
+  IL_0488: stfld UIRelay::m_LabelItemName
+  IL_048D: br IL_05DC
+  IL_0492: ldarg.0
+  IL_0493: ldarg.1
+  IL_0494: call Control::op_Implicit
+  IL_0499: stfld UIRelay::m_BackpackGroup
+  IL_049E: br IL_05DC
+  IL_04A3: ldarg.0
+  IL_04A4: ldarg.1
+  IL_04A5: call Control::op_Implicit
+  IL_04AA: stfld UIRelay::m_BtnBreak
+  IL_04AF: ldarg.0
+  IL_04B0: ldfld UIRelay::m_BtnBreak
+  IL_04B5: ldarg.0
+  IL_04B6: ldftn UIRelay::BtnBreakOnClick
+  IL_04BC: newobj VoidDelegate::.ctor
+  IL_04C1: callvirt Control::add_OnClick
+  IL_04C6: br IL_05DC
+  IL_04CB: ldarg.0
+  IL_04CC: ldarg.1
+  IL_04CD: call Control::op_Implicit
+  IL_04D2: stfld UIRelay::m_LblAllPage
+  IL_04D7: br IL_05DC
+  IL_04DC: ldarg.0
+  IL_04DD: ldarg.1
+  IL_04DE: call Control::op_Implicit
+  IL_04E3: stfld UIRelay::m_LblNowPage
+  IL_04E8: br IL_05DC
+  IL_04ED: ldarg.1
+  IL_04EE: call Control::op_Implicit
+  IL_04F3: stloc.0
+  IL_04F4: ldloc.0
+  IL_04F5: ldarg.0
+  IL_04F6: ldftn UIRelay::LblItmeNameOnPress
+  IL_04FC: newobj BoolDelegate::.ctor
+  IL_0501: callvirt Control::add_OnPress
+  IL_0506: ldloc.0
+  IL_0507: ldarg.0
+  IL_0508: ldftn UIRelay::LblItmeNameOnHover
+  IL_050E: newobj BoolDelegate::.ctor
+  IL_0513: callvirt Control::add_OnHover
+  IL_0518: ldarg.0
+  IL_0519: ldfld UIRelay::m_LblItmeNameList
+  IL_051E: ldloc.0
+  IL_051F: callvirt List`1::Add
+  IL_0524: br IL_05DC
+  IL_0529: ldarg.0
+  IL_052A: ldarg.1
+  IL_052B: call Control::op_Implicit
+  IL_0530: stfld UIRelay::m_BtnItemPageDown
+  IL_0535: ldarg.0
+  IL_0536: ldfld UIRelay::m_BtnItemPageDown
+  IL_053B: ldarg.0
+  IL_053C: ldftn UIRelay::BtnItemPageDownOnClick
+  IL_0542: newobj VoidDelegate::.ctor
+  IL_0547: callvirt Control::add_OnClick
+  IL_054C: br IL_05DC
+  IL_0551: ldarg.0
+  IL_0552: ldarg.1
+  IL_0553: call Control::op_Implicit
+  IL_0558: stfld UIRelay::m_BtnItemPageUp
+  IL_055D: ldarg.0
+  IL_055E: ldfld UIRelay::m_BtnItemPageUp
+  IL_0563: ldarg.0
+  IL_0564: ldftn UIRelay::BtnItemPageUpOnClick
+  IL_056A: newobj VoidDelegate::.ctor
+  IL_056F: callvirt Control::add_OnClick
+  IL_0574: br IL_05DC
+  IL_0579: ldarg.1
+  IL_057A: call Control::op_Implicit
+  IL_057F: stloc.0
+  IL_0580: ldarg.0
+  IL_0581: ldfld UIRelay::m_OnItemList
+  IL_0586: ldloc.0
+  IL_0587: callvirt List`1::Add
+  IL_058C: br IL_05DC
+  IL_0591: ldarg.0
+  IL_0592: ldarg.1
+  IL_0593: call Control::op_Implicit
+  IL_0598: stfld UIRelay::m_BigItemName
+  IL_059D: br IL_05DC
+  IL_05A2: ldarg.0
+  IL_05A3: ldarg.1
+  IL_05A4: call Control::op_Implicit
+  IL_05A9: stfld UIRelay::m_LabelExplain
+  IL_05AE: br IL_05DC
+  IL_05B3: ldarg.0
+  IL_05B4: ldarg.1
+  IL_05B5: call Control::op_Implicit
+  IL_05BA: stfld UIRelay::m_ItemBigIcon
+  IL_05BF: br IL_05DC
+  IL_05C4: ldarg.1
+  IL_05C5: call Control::op_Implicit
+  IL_05CA: stloc.0
+  IL_05CB: ldarg.0
+  IL_05CC: ldfld UIRelay::m_LblAmountList
+  IL_05D1: ldloc.0
+  IL_05D2: callvirt List`1::Add
+  IL_05D7: br IL_05DC
+  IL_05DC: ret
+
+==== Heluo.Wulin.UI.UIRelay.BtnRelayCloseOnClick (GameObject go) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: call UIRelay::FormClose
+  IL_0006: ret
+
+==== Heluo.Wulin.UI.UIRelay.FormClose () : Void
+  locals: 2
+  IL_0000: ldarg.0
+  IL_0001: ldarg.0
+  IL_0002: ldfld UIRelay::m_RelayList
+  IL_0007: callvirt Control::get_GameObject
+  IL_000C: callvirt GameObject::get_transform
+  IL_0011: call UIRelay::RelayNpcListClear
+  IL_0016: ldarg.0
+  IL_0017: ldfld UIRelay::m_iOpenType
+  IL_001C: ldc.i4.1
+  IL_001D: bne.un IL_0031
+  IL_0022: ldc.r4 1
+  IL_0027: call Time::set_timeScale
+  IL_002C: br IL_0084
+  IL_0031: ldarg.0
+  IL_0032: ldfld UIRelay::m_iOpenType
+  IL_0037: brtrue IL_0084
+  IL_003C: ldstr "cForm"
+  IL_0041: call GameObject::FindGameObjectsWithTag
+  IL_0046: stloc.0
+  IL_0047: ldc.i4.0
+  IL_0048: stloc.1
+  IL_0049: br IL_007B
+  IL_004E: ldloc.0
+  IL_004F: ldloc.1
+  IL_0050: ldelem.ref
+  IL_0051: callvirt Object::get_name
+  IL_0056: ldstr "cFormDevelop"
+  IL_005B: callvirt String::Equals
+  IL_0060: brfalse IL_0077
+  IL_0065: ldloc.0
+  IL_0066: ldloc.1
+  IL_0067: ldelem.ref
+  IL_0068: callvirt GameObject::GetComponent
+  IL_006D: callvirt UIDevelop::CloseRelay
+  IL_0072: br IL_0084
+  IL_0077: ldloc.1
+  IL_0078: ldc.i4.1
+  IL_0079: add
+  IL_007A: stloc.1
+  IL_007B: ldloc.1
+  IL_007C: ldloc.0
+  IL_007D: ldlen
+  IL_007E: conv.i4
+  IL_007F: blt IL_004E
+  IL_0084: ldc.i4.0
+  IL_0085: stsfld GameGlobal::m_bCFormOpen
+  IL_008A: ldarg.0
+  IL_008B: ldfld UIRelay::m_Group
+  IL_0090: callvirt Control::get_GameObject
+  IL_0095: ldc.i4.0
+  IL_0096: callvirt GameObject::SetActive
+  IL_009B: ldsfld PlayerStatus::m_Instance
+  IL_00A0: ldfld PlayerStatus::m_strcFormName
+  IL_00A5: ldarg.0
+  IL_00A6: call Component::get_gameObject
+  IL_00AB: callvirt Object::get_name
+  IL_00B0: callvirt List`1::Remove
+  IL_00B5: pop
+  IL_00B6: ldarg.0
+  IL_00B7: ldc.i4.0
+  IL_00B8: stfld UIRelay::m_iRelayType
+  IL_00BD: ldarg.0
+  IL_00BE: ldc.i4.m1
+  IL_00BF: stfld UIRelay::m_iIndex
+  IL_00C4: ldarg.0
+  IL_00C5: ldc.i4.0
+  IL_00C6: stfld UIRelay::m_bItem
+  IL_00CB: ldarg.0
+  IL_00CC: call UIRelay::ReSetVisible
+  IL_00D1: ldarg.0
+  IL_00D2: ldfld UIRelay::m_BtnSelectItem
+  IL_00D7: callvirt Control::get_GameObject
+  IL_00DC: ldc.i4.1
+  IL_00DD: callvirt GameObject::SetActive
+  IL_00E2: ldarg.0
+  IL_00E3: ldfld UIRelay::m_GiftsItemIcon
+  IL_00E8: callvirt Control::get_GameObject
+  IL_00ED: ldc.i4.0
+  IL_00EE: callvirt GameObject::SetActive
+  IL_00F3: ldarg.0
+  IL_00F4: ldfld UIRelay::m_BtnYourselfOff
+  IL_00F9: callvirt Control::get_GameObject
+  IL_00FE: ldc.i4.1
+  IL_00FF: callvirt GameObject::SetActive
+  IL_0104: ldarg.0
+  IL_0105: ldfld UIRelay::m_BtnYourselfOn
+  IL_010A: callvirt Control::get_GameObject
+  IL_010F: ldc.i4.0
+  IL_0110: callvirt GameObject::SetActive
+  IL_0115: ldarg.0
+  IL_0116: ldfld UIRelay::m_BtnGiftsOn
+  IL_011B: callvirt Control::get_GameObject
+  IL_0120: ldc.i4.1
+  IL_0121: callvirt GameObject::SetActive
+  IL_0126: ldarg.0
+  IL_0127: ldfld UIRelay::m_BtnGiftsOff
+  IL_012C: callvirt Control::get_GameObject
+  IL_0131: ldc.i4.0
+  IL_0132: callvirt GameObject::SetActive
+  IL_0137: ldarg.0
+  IL_0138: ldfld UIRelay::m_BtnChange
+  IL_013D: callvirt Control::get_GameObject
+  IL_0142: ldc.i4.0
+  IL_0143: callvirt GameObject::SetActive
+  IL_0148: ldarg.0
+  IL_0149: ldfld UIRelay::m_BtnGifts
+  IL_014E: callvirt Control::get_GameObject
+  IL_0153: ldc.i4.0
+  IL_0154: callvirt GameObject::SetActive
+  IL_0159: ldarg.0
+  IL_015A: ldnull
+  IL_015B: stfld UIRelay::m_ItemDataNode
+  IL_0160: ret
+
+==== Heluo.Wulin.UI.UIRelay.ShowRelay (Int32 iType) : Void
+  locals: 0
+  IL_0000: ldc.i4.1
+  IL_0001: stsfld GameGlobal::m_bCFormOpen
+  IL_0006: ldarg.0
+  IL_0007: ldarg.1
+  IL_0008: stfld UIRelay::m_iOpenType
+  IL_000D: ldarg.1
+  IL_000E: ldc.i4.1
+  IL_000F: bne.un IL_001E
+  IL_0014: ldc.r4 1E-06
+  IL_0019: call Time::set_timeScale
+  IL_001E: ldarg.0
+  IL_001F: ldfld UIRelay::m_RelayList
+  IL_0024: callvirt Control::get_GameObject
+  IL_0029: callvirt GameObject::get_transform
+  IL_002E: call Vector3::get_zero
+  IL_0033: callvirt Transform::set_localPosition
+  IL_0038: ldarg.0
+  IL_0039: ldfld UIRelay::m_LblAllPage
+  IL_003E: ldsfld String::Empty
+  IL_0043: callvirt Control::set_Text
+  IL_0048: ldarg.0
+  IL_0049: ldfld UIRelay::m_LblNowPage
+  IL_004E: ldsfld String::Empty
+  IL_0053: callvirt Control::set_Text
+  IL_0058: ldarg.0
+  IL_0059: ldfld UIRelay::m_Group
+  IL_005E: callvirt Control::get_GameObject
+  IL_0063: ldc.i4.1
+  IL_0064: callvirt GameObject::SetActive
+  IL_0069: ldsfld PlayerStatus::m_Instance
+  IL_006E: ldfld PlayerStatus::m_strcFormName
+  IL_0073: ldarg.0
+  IL_0074: call Component::get_gameObject
+  IL_0079: callvirt Object::get_name
+  IL_007E: callvirt List`1::Add
+  IL_0083: ldarg.0
+  IL_0084: call UIRelay::SetFriendItemData
+  IL_0089: ldarg.0
+  IL_008A: ldfld UIRelay::m_RelayScrollBar
+  IL_008F: callvirt Control::GetComponent
+  IL_0094: ldc.r4 0
+  IL_0099: callvirt UIProgressBar::set_value
+  IL_009E: ret
+
+==== Heluo.Wulin.UI.UIRelay.SetFriendItemData () : Void
+  locals: 3
+  IL_0000: ldarg.0
+  IL_0001: ldfld UIRelay::m_FriendList
+  IL_0006: callvirt List`1::Clear
+  IL_000B: ldarg.0
+  IL_000C: call Game::get_NpcData
+  IL_0011: callvirt NpcDataManager::GetFriend
+  IL_0016: stfld UIRelay::m_FriendList
+  IL_001B: newobj <SetFriendItemData>c__AnonStoreyAA::.ctor
+  IL_0020: stloc.2
+  IL_0021: ldloc.2
+  IL_0022: ldarg.0
+  IL_0023: stfld <SetFriendItemData>c__AnonStoreyAA::<>f__this
+  IL_0028: ldloc.2
+  IL_0029: ldc.i4.0
+  IL_002A: stfld <SetFriendItemData>c__AnonStoreyAA::i
+  IL_002F: br IL_00F3
+  IL_0034: ldarg.0
+  IL_0035: ldfld UIRelay::FriendItemPrefab
+  IL_003A: call Object::Instantiate
+  IL_003F: isinst GameObject
+  IL_0044: stloc.0
+  IL_0045: ldloc.0
+  IL_0046: callvirt GameObject::get_transform
+  IL_004B: ldarg.0
+  IL_004C: ldfld UIRelay::m_RelayList
+  IL_0051: callvirt Control::get_GameObject
+  IL_0056: callvirt GameObject::get_transform
+  IL_005B: callvirt Transform::set_parent
+  IL_0060: ldc.i4.0
+  IL_0061: stloc.1
+  IL_0062: ldloc.1
+  IL_0063: ldloc.2
+  IL_0064: ldfld <SetFriendItemData>c__AnonStoreyAA::i
+  IL_0069: ldc.i4 136
+  IL_006E: mul
+  IL_006F: sub
+  IL_0070: stloc.1
+  IL_0071: ldloc.0
+  IL_0072: callvirt GameObject::get_transform
+  IL_0077: ldc.r4 0
+  IL_007C: ldloc.1
+  IL_007D: conv.r4
+  IL_007E: ldc.r4 0
+  IL_0083: newobj Vector3::.ctor
+  IL_0088: callvirt Transform::set_localPosition
+  IL_008D: ldloc.0
+  IL_008E: callvirt GameObject::get_transform
+  IL_0093: call Vector3::get_one
+  IL_0098: callvirt Transform::set_localScale
+  IL_009D: ldloc.0
+  IL_009E: ldarg.0
+  IL_009F: ldfld UIRelay::m_FriendList
+  IL_00A4: ldloc.2
+  IL_00A5: ldfld <SetFriendItemData>c__AnonStoreyAA::i
+  IL_00AA: callvirt List`1::get_Item
+  IL_00AF: ldflda NpcFriendlyNode::m_iNpcID
+  IL_00B4: call Int32::ToString
+  IL_00B9: callvirt Object::set_name
+  IL_00BE: ldloc.0
+  IL_00BF: callvirt GameObject::get_transform
+  IL_00C4: ldloc.2
+  IL_00C5: ldftn <SetFriendItemData>c__AnonStoreyAA::<>m__10
+  IL_00CB: newobj Action`1::.ctor
+  IL_00D0: call ExtendMethod::Traversal
+  IL_00D5: ldarg.0
+  IL_00D6: ldfld UIRelay::m_RelayList
+  IL_00DB: callvirt Control::GetComponent
+  IL_00E0: callvirt UIGrid::Reposition
+  IL_00E5: ldloc.2
+  IL_00E6: ldloc.2
+  IL_00E7: ldfld <SetFriendItemData>c__AnonStoreyAA::i
+  IL_00EC: ldc.i4.1
+  IL_00ED: add
+  IL_00EE: stfld <SetFriendItemData>c__AnonStoreyAA::i
+  IL_00F3: ldloc.2
+  IL_00F4: ldfld <SetFriendItemData>c__AnonStoreyAA::i
+  IL_00F9: ldarg.0
+  IL_00FA: ldfld UIRelay::m_FriendList
+  IL_00FF: callvirt List`1::get_Count
+  IL_0104: blt IL_0034
+  IL_0109: ldarg.0
+  IL_010A: ldfld UIRelay::m_RelayScrollView
+  IL_010F: callvirt Control::GetComponent
+  IL_0114: callvirt UIScrollView::ResetPosition
+  IL_0119: ldarg.0
+  IL_011A: ldfld UIRelay::m_RelayScrollView
+  IL_011F: callvirt Control::GetComponent
+  IL_0124: ldc.i4.1
+  IL_0125: callvirt UIScrollView::UpdateScrollbars
+  IL_012A: ret
+
+==== Heluo.Wulin.UI.UIRelay.RelayNpcListClear (Transform transform) : Void
+  locals: 5
+  IL_0000: ldarg.1
+  IL_0001: stloc.0
+  IL_0002: newobj List`1::.ctor
+  IL_0007: stloc.1
+  IL_0008: ldc.i4.0
+  IL_0009: stloc.2
+  IL_000A: br IL_0027
+  IL_000F: ldloc.0
+  IL_0010: ldloc.2
+  IL_0011: callvirt Transform::GetChild
+  IL_0016: stloc.3
+  IL_0017: ldloc.1
+  IL_0018: ldloc.3
+  IL_0019: callvirt Component::get_gameObject
+  IL_001E: callvirt List`1::Add
+  IL_0023: ldloc.2
+  IL_0024: ldc.i4.1
+  IL_0025: add
+  IL_0026: stloc.2
+  IL_0027: ldloc.2
+  IL_0028: ldloc.0
+  IL_0029: callvirt Transform::get_childCount
+  IL_002E: blt IL_000F
+  IL_0033: ldc.i4.0
+  IL_0034: stloc.s 4
+  IL_0036: br IL_0061
+  IL_003B: ldloc.1
+  IL_003C: ldloc.s 4
+  IL_003E: callvirt List`1::get_Item
+  IL_0043: callvirt GameObject::get_transform
+  IL_0048: ldnull
+  IL_0049: callvirt Transform::set_parent
+  IL_004E: ldloc.1
+  IL_004F: ldloc.s 4
+  IL_0051: callvirt List`1::get_Item
+  IL_0056: call Object::Destroy
+  IL_005B: ldloc.s 4
+  IL_005D: ldc.i4.1
+  IL_005E: add
+  IL_005F: stloc.s 4
+  IL_0061: ldloc.s 4
+  IL_0063: ldloc.1
+  IL_0064: callvirt List`1::get_Count
+  IL_0069: blt IL_003B
+  IL_006E: ret
+
+==== Heluo.Wulin.UI.UIRelay.FriendItemOnClick (GameObject go) : Void
+  locals: 3
+  IL_0000: ldarg.0
+  IL_0001: ldfld UIRelay::m_LabelRelayExplain
+  IL_0006: callvirt Control::get_GameObject
+  IL_000B: ldc.i4.0
+  IL_000C: callvirt GameObject::SetActive
+  IL_0011: ldarg.0
+  IL_0012: ldarg.1
+  IL_0013: callvirt GameObject::GetComponent
+  IL_0018: ldfld BtnData::m_iBtnID
+  IL_001D: stfld UIRelay::m_iIndex
+  IL_0022: ldsfld Game::g_MapHeadBundle
+  IL_0027: ldstr "2dtexture/gameui/maphead/"
+  IL_002C: ldarg.0
+  IL_002D: ldfld UIRelay::m_FriendList
+  IL_0032: ldarg.0
+  IL_0033: ldfld UIRelay::m_iIndex
+  IL_0038: callvirt List`1::get_Item
+  IL_003D: ldfld NpcFriendlyNode::m_iNpcID
+  IL_0042: box Int32
+  IL_0047: call String::Concat
+  IL_004C: callvirt PatchAssetBundle::Load
+  IL_0051: isinst Texture2D
+  IL_0056: stloc.0
+  IL_0057: ldloc.0
+  IL_0058: ldnull
+  IL_0059: call Object::op_Inequality
+  IL_005E: brfalse IL_023F
+  IL_0063: ldarg.0
+  IL_0064: ldfld UIRelay::m_FriendlyBase
+  IL_0069: callvirt Control::get_GameObject
+  IL_006E: ldc.i4.1
+  IL_006F: callvirt GameObject::SetActive
+  IL_0074: ldarg.0
+  IL_0075: ldfld UIRelay::m_LabelFriendlyTitle
+  IL_007A: callvirt Control::get_GameObject
+  IL_007F: ldc.i4.1
+  IL_0080: callvirt GameObject::SetActive
+  IL_0085: call Game::get_NpcData
+  IL_008A: ldarg.0
+  IL_008B: ldfld UIRelay::m_FriendList
+  IL_0090: ldarg.0
+  IL_0091: ldfld UIRelay::m_iIndex
+  IL_0096: callvirt List`1::get_Item
+  IL_009B: ldfld NpcFriendlyNode::m_iNpcID
+  IL_00A0: callvirt NpcDataManager::GetNpcFriendly
+  IL_00A5: stloc.1
+  IL_00A6: ldsfld String::Empty
+  IL_00AB: stloc.2
+  IL_00AC: ldloc.1
+  IL_00AD: brtrue IL_00C7
+  IL_00B2: call Game::get_StringTable
+  IL_00B7: ldc.i4 100167
+  IL_00BC: callvirt StringTableManager::GetString
+  IL_00C1: stloc.2
+  IL_00C2: br IL_0197
+  IL_00C7: ldloc.1
+  IL_00C8: ldc.i4.1
+  IL_00C9: blt IL_00EB
+  IL_00CE: ldloc.1
+  IL_00CF: ldc.i4.s 20
+  IL_00D1: bgt IL_00EB
+  IL_00D6: call Game::get_StringTable
+  IL_00DB: ldc.i4 100168
+  IL_00E0: callvirt StringTableManager::GetString
+  IL_00E5: stloc.2
+  IL_00E6: br IL_0197
+  IL_00EB: ldloc.1
+  IL_00EC: ldc.i4.s 21
+  IL_00EE: blt IL_0110
+  IL_00F3: ldloc.1
+  IL_00F4: ldc.i4.s 40
+  IL_00F6: bgt IL_0110
+  IL_00FB: call Game::get_StringTable
+  IL_0100: ldc.i4 100169
+  IL_0105: callvirt StringTableManager::GetString
+  IL_010A: stloc.2
+  IL_010B: br IL_0197
+  IL_0110: ldloc.1
+  IL_0111: ldc.i4.s 41
+  IL_0113: blt IL_0135
+  IL_0118: ldloc.1
+  IL_0119: ldc.i4.s 60
+  IL_011B: bgt IL_0135
+  IL_0120: call Game::get_StringTable
+  IL_0125: ldc.i4 100170
+  IL_012A: callvirt StringTableManager::GetString
+  IL_012F: stloc.2
+  IL_0130: br IL_0197
+  IL_0135: ldloc.1
+  IL_0136: ldc.i4.s 61
+  IL_0138: blt IL_015A
+  IL_013D: ldloc.1
+  IL_013E: ldc.i4.s 80
+  IL_0140: bgt IL_015A
+  IL_0145: call Game::get_StringTable
+  IL_014A: ldc.i4 100171
+  IL_014F: callvirt StringTableManager::GetString
+  IL_0154: stloc.2
+  IL_0155: br IL_0197
+  IL_015A: ldloc.1
+  IL_015B: ldc.i4.s 81
+  IL_015D: blt IL_017F
+  IL_0162: ldloc.1
+  IL_0163: ldc.i4.s 99
+  IL_0165: bgt IL_017F
+  IL_016A: call Game::get_StringTable
+  IL_016F: ldc.i4 100172
+  IL_0174: callvirt StringTableManager::GetString
+  IL_0179: stloc.2
+  IL_017A: br IL_0197
+  IL_017F: ldloc.1
+  IL_0180: ldc.i4.s 100
+  IL_0182: bne.un IL_0197
+  IL_0187: call Game::get_StringTable
+  IL_018C: ldc.i4 100173
+  IL_0191: callvirt StringTableManager::GetString
+  IL_0196: stloc.2
+  IL_0197: ldarg.0
+  IL_0198: ldfld UIRelay::m_LabelFriendly
+  IL_019D: ldloc.2
+  IL_019E: callvirt Control::set_Text
+  IL_01A3: ldarg.0
+  IL_01A4: ldfld UIRelay::m_LabelFriendly
+  IL_01A9: callvirt Control::get_GameObject
+  IL_01AE: ldc.i4.1
+  IL_01AF: callvirt GameObject::SetActive
+  IL_01B4: ldarg.0
+  IL_01B5: ldfld UIRelay::m_FriendIcon
+  IL_01BA: callvirt Control::GetComponent
+  IL_01BF: ldloc.0
+  IL_01C0: callvirt UITexture::set_mainTexture
+  IL_01C5: ldarg.0
+  IL_01C6: ldfld UIRelay::m_FriendIcon
+  IL_01CB: callvirt Control::get_GameObject
+  IL_01D0: ldc.i4.1
+  IL_01D1: callvirt GameObject::SetActive
+  IL_01D6: ldarg.0
+  IL_01D7: ldfld UIRelay::m_LabelFriendName
+  IL_01DC: callvirt Control::get_GameObject
+  IL_01E1: ldc.i4.1
+  IL_01E2: callvirt GameObject::SetActive
+  IL_01E7: ldarg.0
+  IL_01E8: ldfld UIRelay::m_LabelFriendName
+  IL_01ED: call Game::get_NpcData
+  IL_01F2: ldarg.0
+  IL_01F3: ldfld UIRelay::m_FriendList
+  IL_01F8: ldarg.0
+  IL_01F9: ldfld UIRelay::m_iIndex
+  IL_01FE: callvirt List`1::get_Item
+  IL_0203: ldfld NpcFriendlyNode::m_iNpcID
+  IL_0208: callvirt NpcDataManager::GetNpcName
+  IL_020D: callvirt Control::set_Text
+  IL_0212: ldarg.0
+  IL_0213: ldfld UIRelay::m_SelectFriendIcon
+  IL_0218: callvirt Control::get_GameObject
+  IL_021D: ldc.i4.0
+  IL_021E: callvirt GameObject::SetActive
+  IL_0223: ldarg.0
+  IL_0224: ldfld UIRelay::m_ItemDataNode
+  IL_0229: brfalse IL_023F
+  IL_022E: ldarg.0
+  IL_022F: ldfld UIRelay::m_BtnGifts
+  IL_0234: callvirt Control::get_GameObject
+  IL_0239: ldc.i4.1
+  IL_023A: callvirt GameObject::SetActive
+  IL_023F: ldarg.0
+  IL_0240: ldfld UIRelay::m_iRelayType
+  IL_0245: brtrue IL_026B
+  IL_024A: ldarg.0
+  IL_024B: ldfld UIRelay::m_bItem
+  IL_0250: brfalse IL_0266
+  IL_0255: ldarg.0
+  IL_0256: ldfld UIRelay::m_BtnGifts
+  IL_025B: callvirt Control::get_GameObject
+  IL_0260: ldc.i4.1
+  IL_0261: callvirt GameObject::SetActive
+  IL_0266: br IL_0288
+  IL_026B: ldarg.0
+  IL_026C: ldfld UIRelay::m_iRelayType
+  IL_0271: ldc.i4.1
+  IL_0272: bne.un IL_0288
+  IL_0277: ldarg.0
+  IL_0278: ldfld UIRelay::m_BtnLetter
+  IL_027D: callvirt Control::get_GameObject
+  IL_0282: ldc.i4.1
+  IL_0283: callvirt GameObject::SetActive
+  IL_0288: ret
+
+==== Heluo.Wulin.UI.UIRelay.BtnLetterOnClick (GameObject go) : Void
+  locals: 4
+  IL_0000: ldarg.0
+  IL_0001: ldarg.0
+  IL_0002: ldfld UIRelay::m_RelayList
+  IL_0007: callvirt Control::get_GameObject
+  IL_000C: callvirt GameObject::get_transform
+  IL_0011: call UIRelay::RelayNpcListClear
+  IL_0016: ldstr "cForm"
+  IL_001B: call GameObject::FindGameObjectsWithTag
+  IL_0020: stloc.0
+  IL_0021: ldarg.0
+  IL_0022: ldfld UIRelay::m_Group
+  IL_0027: callvirt Control::get_GameObject
+  IL_002C: ldc.i4.0
+  IL_002D: callvirt GameObject::SetActive
+  IL_0032: ldsfld PlayerStatus::m_Instance
+  IL_0037: ldfld PlayerStatus::m_strcFormName
+  IL_003C: ldarg.0
+  IL_003D: call Component::get_gameObject
+  IL_0042: callvirt Object::get_name
+  IL_0047: callvirt List`1::Remove
+  IL_004C: pop
+  IL_004D: ldc.i4.0
+  IL_004E: stsfld GameGlobal::m_bCFormOpen
+  IL_0053: ldc.i4.s 10
+  IL_0055: stloc.1
+  IL_0056: call Game::get_NpcData
+  IL_005B: ldarg.0
+  IL_005C: ldfld UIRelay::m_FriendList
+  IL_0061: ldarg.0
+  IL_0062: ldfld UIRelay::m_iIndex
+  IL_0067: callvirt List`1::get_Item
+  IL_006C: ldfld NpcFriendlyNode::m_iNpcID
+  IL_0071: ldloc.1
+  IL_0072: callvirt NpcDataManager::SetNpcFriendly
+  IL_0077: call Game::get_StringTable
+  IL_007C: ldc.i4 200005
+  IL_0081: callvirt StringTableManager::GetString
+  IL_0086: stloc.2
+  IL_0087: ldloc.2
+  IL_0088: call Game::get_NpcData
+  IL_008D: ldarg.0
+  IL_008E: ldfld UIRelay::m_FriendList
+  IL_0093: ldarg.0
+  IL_0094: ldfld UIRelay::m_iIndex
+  IL_0099: callvirt List`1::get_Item
+  IL_009E: ldfld NpcFriendlyNode::m_iNpcID
+  IL_00A3: callvirt NpcDataManager::GetNpcName
+  IL_00A8: ldloca.s 1
+  IL_00AA: call Int32::ToString
+  IL_00AF: call String::Format
+  IL_00B4: stloc.2
+  IL_00B5: ldc.i4.0
+  IL_00B6: stloc.3
+  IL_00B7: br IL_013A
+  IL_00BC: ldarg.0
+  IL_00BD: ldfld UIRelay::m_iOpenType
+  IL_00C2: brtrue IL_00F6
+  IL_00C7: ldloc.0
+  IL_00C8: ldloc.3
+  IL_00C9: ldelem.ref
+  IL_00CA: callvirt Object::get_name
+  IL_00CF: ldstr "cFormDevelop"
+  IL_00D4: callvirt String::Equals
+  IL_00D9: brfalse IL_00F1
+  IL_00DE: ldloc.0
+  IL_00DF: ldloc.3
+  IL_00E0: ldelem.ref
+  IL_00E1: callvirt GameObject::GetComponent
+  IL_00E6: ldloc.2
+  IL_00E7: callvirt UIDevelop::RelayEnd
+  IL_00EC: br IL_0143
+  IL_00F1: br IL_0136
+  IL_00F6: ldarg.0
+  IL_00F7: ldfld UIRelay::m_iOpenType
+  IL_00FC: ldc.i4.1
+  IL_00FD: bne.un IL_0136
+  IL_0102: ldloc.0
+  IL_0103: ldloc.3
+  IL_0104: ldelem.ref
+  IL_0105: callvirt Object::get_name
+  IL_010A: ldstr "cFormManager"
+  IL_010F: callvirt String::Equals
+  IL_0114: brfalse IL_0136
+  IL_0119: ldloc.0
+  IL_011A: ldloc.3
+  IL_011B: ldelem.ref
+  IL_011C: callvirt GameObject::GetComponent
+  IL_0121: ldloc.2
+  IL_0122: callvirt UIMapMessage::SetMsg
+  IL_0127: ldc.r4 1
+  IL_012C: call Time::set_timeScale
+  IL_0131: br IL_0143
+  IL_0136: ldloc.3
+  IL_0137: ldc.i4.1
+  IL_0138: add
+  IL_0139: stloc.3
+  IL_013A: ldloc.3
+  IL_013B: ldloc.0
+  IL_013C: ldlen
+  IL_013D: conv.i4
+  IL_013E: blt IL_00BC
+  IL_0143: ldarg.0
+  IL_0144: ldc.i4.0
+  IL_0145: stfld UIRelay::m_iRelayType
+  IL_014A: ldarg.0
+  IL_014B: ldc.i4.m1
+  IL_014C: stfld UIRelay::m_iIndex
+  IL_0151: ldarg.0
+  IL_0152: ldnull
+  IL_0153: stfld UIRelay::m_ItemDataNode
+  IL_0158: ldarg.0
+  IL_0159: call UIRelay::ReSetVisible
+  IL_015E: ldarg.0
+  IL_015F: ldfld UIRelay::m_BtnSelectItem
+  IL_0164: callvirt Control::get_GameObject
+  IL_0169: ldc.i4.1
+  IL_016A: callvirt GameObject::SetActive
+  IL_016F: ldarg.0
+  IL_0170: ldfld UIRelay::m_GiftsItemIcon
+  IL_0175: callvirt Control::get_GameObject
+  IL_017A: ldc.i4.0
+  IL_017B: callvirt GameObject::SetActive
+  IL_0180: ldarg.0
+  IL_0181: ldfld UIRelay::m_BtnYourselfOff
+  IL_0186: callvirt Control::get_GameObject
+  IL_018B: ldc.i4.1
+  IL_018C: callvirt GameObject::SetActive
+  IL_0191: ldarg.0
+  IL_0192: ldfld UIRelay::m_BtnYourselfOn
+  IL_0197: callvirt Control::get_GameObject
+  IL_019C: ldc.i4.0
+  IL_019D: callvirt GameObject::SetActive
+  IL_01A2: ldarg.0
+  IL_01A3: ldfld UIRelay::m_BtnGiftsOn
+  IL_01A8: callvirt Control::get_GameObject
+  IL_01AD: ldc.i4.1
+  IL_01AE: callvirt GameObject::SetActive
+  IL_01B3: ldarg.0
+  IL_01B4: ldfld UIRelay::m_BtnGiftsOff
+  IL_01B9: callvirt Control::get_GameObject
+  IL_01BE: ldc.i4.0
+  IL_01BF: callvirt GameObject::SetActive
+  IL_01C4: ret
+
+==== Heluo.Wulin.UI.UIRelay.BtnGiftsOnClick (GameObject go) : Void
+  locals: 6
+  IL_0000: ldarg.0
+  IL_0001: ldarg.0
+  IL_0002: ldfld UIRelay::m_RelayList
+  IL_0007: callvirt Control::get_GameObject
+  IL_000C: callvirt GameObject::get_transform
+  IL_0011: call UIRelay::RelayNpcListClear
+  IL_0016: ldstr "cForm"
+  IL_001B: call GameObject::FindGameObjectsWithTag
+  IL_0020: stloc.0
+  IL_0021: ldarg.0
+  IL_0022: ldfld UIRelay::m_Group
+  IL_0027: callvirt Control::get_GameObject
+  IL_002C: ldc.i4.0
+  IL_002D: callvirt GameObject::SetActive
+  IL_0032: ldsfld PlayerStatus::m_Instance
+  IL_0037: ldfld PlayerStatus::m_strcFormName
+  IL_003C: ldarg.0
+  IL_003D: call Component::get_gameObject
+  IL_0042: callvirt Object::get_name
+  IL_0047: callvirt List`1::Remove
+  IL_004C: pop
+  IL_004D: ldc.i4.0
+  IL_004E: stsfld GameGlobal::m_bCFormOpen
+  IL_0053: ldc.i4.0
+  IL_0054: stloc.1
+  IL_0055: call Game::get_StringTable
+  IL_005A: ldc.i4 200005
+  IL_005F: callvirt StringTableManager::GetString
+  IL_0064: stloc.2
+  IL_0065: ldc.i4.0
+  IL_0066: stloc.3
+  IL_0067: br IL_0124
+  IL_006C: ldarg.0
+  IL_006D: ldfld UIRelay::m_ItemDataNode
+  IL_0072: ldfld ItemDataNode::m_strNpcLikeList
+  IL_0077: ldloc.3
+  IL_0078: callvirt List`1::get_Item
+  IL_007D: ldfld NpcLikeNode::m_iNpcID
+  IL_0082: ldarg.0
+  IL_0083: ldfld UIRelay::m_FriendList
+  IL_0088: ldarg.0
+  IL_0089: ldfld UIRelay::m_iIndex
+  IL_008E: callvirt List`1::get_Item
+  IL_0093: ldfld NpcFriendlyNode::m_iNpcID
+  IL_0098: bne.un IL_0120
+  IL_009D: ldc.i4.1
+  IL_009E: stloc.1
+  IL_009F: ldloc.2
+  IL_00A0: call Game::get_NpcData
+  IL_00A5: ldarg.0
+  IL_00A6: ldfld UIRelay::m_FriendList
+  IL_00AB: ldarg.0
+  IL_00AC: ldfld UIRelay::m_iIndex
+  IL_00B1: callvirt List`1::get_Item
+  IL_00B6: ldfld NpcFriendlyNode::m_iNpcID
+  IL_00BB: callvirt NpcDataManager::GetNpcName
+  IL_00C0: ldarg.0
+  IL_00C1: ldfld UIRelay::m_ItemDataNode
+  IL_00C6: ldfld ItemDataNode::m_strNpcLikeList
+  IL_00CB: ldloc.3
+  IL_00CC: callvirt List`1::get_Item
+  IL_00D1: ldfld NpcLikeNode::m_iValue
+  IL_00D6: box Int32
+  IL_00DB: call String::Format
+  IL_00E0: stloc.2
+  IL_00E1: ldarg.0
+  IL_00E2: ldfld UIRelay::m_ItemDataNode
+  IL_00E7: ldfld ItemDataNode::m_strNpcLikeList
+  IL_00EC: ldloc.3
+  IL_00ED: callvirt List`1::get_Item
+  IL_00F2: ldfld NpcLikeNode::m_iValue
+  IL_00F7: stloc.s 4
+  IL_00F9: call Game::get_NpcData
+  IL_00FE: ldarg.0
+  IL_00FF: ldfld UIRelay::m_FriendList
+  IL_0104: ldarg.0
+  IL_0105: ldfld UIRelay::m_iIndex
+  IL_010A: callvirt List`1::get_Item
+  IL_010F: ldfld NpcFriendlyNode::m_iNpcID
+  IL_0114: ldloc.s 4
+  IL_0116: callvirt NpcDataManager::SetNpcFriendly
+  IL_011B: br IL_013A
+  IL_0120: ldloc.3
+  IL_0121: ldc.i4.1
+  IL_0122: add
+  IL_0123: stloc.3
+  IL_0124: ldloc.3
+  IL_0125: ldarg.0
+  IL_0126: ldfld UIRelay::m_ItemDataNode
+  IL_012B: ldfld ItemDataNode::m_strNpcLikeList
+  IL_0130: callvirt List`1::get_Count
+  IL_0135: blt IL_006C
+  IL_013A: ldloc.1
+  IL_013B: brtrue IL_016D
+  IL_0140: ldloc.2
+  IL_0141: call Game::get_NpcData
+  IL_0146: ldarg.0
+  IL_0147: ldfld UIRelay::m_FriendList
+  IL_014C: ldarg.0
+  IL_014D: ldfld UIRelay::m_iIndex
+  IL_0152: callvirt List`1::get_Item
+  IL_0157: ldfld NpcFriendlyNode::m_iNpcID
+  IL_015C: callvirt NpcDataManager::GetNpcName
+  IL_0161: ldc.i4.0
+  IL_0162: box Int32
+  IL_0167: call String::Format
+  IL_016C: stloc.2
+  IL_016D: ldc.i4.0
+  IL_016E: stloc.s 5
+  IL_0170: br IL_01F9
+  IL_0175: ldarg.0
+  IL_0176: ldfld UIRelay::m_iOpenType
+  IL_017B: brtrue IL_01B1
+  IL_0180: ldloc.0
+  IL_0181: ldloc.s 5
+  IL_0183: ldelem.ref
+  IL_0184: callvirt Object::get_name
+  IL_0189: ldstr "cFormDevelop"
+  IL_018E: callvirt String::Equals
+  IL_0193: brfalse IL_01AC
+  IL_0198: ldloc.0
+  IL_0199: ldloc.s 5
+  IL_019B: ldelem.ref
+  IL_019C: callvirt GameObject::GetComponent
+  IL_01A1: ldloc.2
+  IL_01A2: callvirt UIDevelop::RelayEnd
+  IL_01A7: br IL_0203
+  IL_01AC: br IL_01F3
+  IL_01B1: ldarg.0
+  IL_01B2: ldfld UIRelay::m_iOpenType
+  IL_01B7: ldc.i4.1
+  IL_01B8: bne.un IL_01F3
+  IL_01BD: ldloc.0
+  IL_01BE: ldloc.s 5
+  IL_01C0: ldelem.ref
+  IL_01C1: callvirt Object::get_name
+  IL_01C6: ldstr "cFormManager"
+  IL_01CB: callvirt String::Equals
+  IL_01D0: brfalse IL_01F3
+  IL_01D5: ldloc.0
+  IL_01D6: ldloc.s 5
+  IL_01D8: ldelem.ref
+  IL_01D9: callvirt GameObject::GetComponent
+  IL_01DE: ldloc.2
+  IL_01DF: callvirt UIMapMessage::SetMsg
+  IL_01E4: ldc.r4 1
+  IL_01E9: call Time::set_timeScale
+  IL_01EE: br IL_0203
+  IL_01F3: ldloc.s 5
+  IL_01F5: ldc.i4.1
+  IL_01F6: add
+  IL_01F7: stloc.s 5
+  IL_01F9: ldloc.s 5
+  IL_01FB: ldloc.0
+  IL_01FC: ldlen
+  IL_01FD: conv.i4
+  IL_01FE: blt IL_0175
+  IL_0203: ldsfld PlayerStatus::m_Instance
+  IL_0208: ldarg.0
+  IL_0209: ldfld UIRelay::m_ItemDataNode
+  IL_020E: ldc.i4.1
+  IL_020F: callvirt PlayerStatus::LessBackpackItem
+  IL_0214: ldarg.0
+  IL_0215: ldc.i4.0
+  IL_0216: stfld UIRelay::m_iRelayType
+  IL_021B: ldarg.0
+  IL_021C: ldc.i4.m1
+  IL_021D: stfld UIRelay::m_iIndex
+  IL_0222: ldarg.0
+  IL_0223: ldnull
+  IL_0224: stfld UIRelay::m_ItemDataNode
+  IL_0229: ldarg.0
+  IL_022A: call UIRelay::ReSetVisible
+  IL_022F: ldarg.0
+  IL_0230: ldfld UIRelay::m_BtnSelectItem
+  IL_0235: callvirt Control::get_GameObject
+  IL_023A: ldc.i4.1
+  IL_023B: callvirt GameObject::SetActive
+  IL_0240: ldarg.0
+  IL_0241: ldfld UIRelay::m_GiftsItemIcon
+  IL_0246: callvirt Control::get_GameObject
+  IL_024B: ldc.i4.0
+  IL_024C: callvirt GameObject::SetActive
+  IL_0251: ldarg.0
+  IL_0252: ldfld UIRelay::m_BtnYourselfOff
+  IL_0257: callvirt Control::get_GameObject
+  IL_025C: ldc.i4.1
+  IL_025D: callvirt GameObject::SetActive
+  IL_0262: ldarg.0
+  IL_0263: ldfld UIRelay::m_BtnYourselfOn
+  IL_0268: callvirt Control::get_GameObject
+  IL_026D: ldc.i4.0
+  IL_026E: callvirt GameObject::SetActive
+  IL_0273: ldarg.0
+  IL_0274: ldfld UIRelay::m_BtnGiftsOn
+  IL_0279: callvirt Control::get_GameObject
+  IL_027E: ldc.i4.1
+  IL_027F: callvirt GameObject::SetActive
+  IL_0284: ldarg.0
+  IL_0285: ldfld UIRelay::m_BtnGiftsOff
+  IL_028A: callvirt Control::get_GameObject
+  IL_028F: ldc.i4.0
+  IL_0290: callvirt GameObject::SetActive
+  IL_0295: ldarg.0
+  IL_0296: ldfld UIRelay::m_BtnChange
+  IL_029B: callvirt Control::get_GameObject
+  IL_02A0: ldc.i4.0
+  IL_02A1: callvirt GameObject::SetActive
+  IL_02A6: ret
+
+==== Heluo.Wulin.UI.UIRelay.BtnSelectItemOnClick (GameObject go) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldfld UIRelay::m_BackpackGroup
+  IL_0006: callvirt Control::get_GameObject
+  IL_000B: ldc.i4.1
+  IL_000C: callvirt GameObject::SetActive
+  IL_0011: ldsfld PlayerStatus::m_Instance
+  IL_0016: ldfld PlayerStatus::m_strcFormName
+  IL_001B: ldstr "RelayBackpack"
+  IL_0020: callvirt List`1::Add
+  IL_0025: ldarg.0
+  IL_0026: call UIRelay::ReSetItemExplain
+  IL_002B: ldarg.0
+  IL_002C: ldc.i4.1
+  IL_002D: stfld UIRelay::m_iNowPage
+  IL_0032: ldarg.0
+  IL_0033: ldc.i4.m1
+  IL_0034: stfld UIRelay::m_iMaxBackpackPage
+  IL_0039: ldarg.0
+  IL_003A: ldfld UIRelay::m_BtnItemPageDown
+  IL_003F: callvirt Control::get_GameObject
+  IL_0044: ldc.i4.0
+  IL_0045: callvirt GameObject::SetActive
+  IL_004A: ldarg.0
+  IL_004B: ldfld UIRelay::m_BtnItemPageUp
+  IL_0050: callvirt Control::get_GameObject
+  IL_0055: ldc.i4.0
+  IL_0056: callvirt GameObject::SetActive
+  IL_005B: ldarg.0
+  IL_005C: call UIRelay::SetBackpackData
+  IL_0061: ret
+
+==== Heluo.Wulin.UI.UIRelay.BtnGiftsOffOnClick (GameObject go) : Void
+  locals: 0
+  IL_0000: ldarg.1
+  IL_0001: ldc.i4.0
+  IL_0002: callvirt GameObject::SetActive
+  IL_0007: ldarg.0
+  IL_0008: ldfld UIRelay::m_BtnChange
+  IL_000D: callvirt Control::get_GameObject
+  IL_0012: ldc.i4.0
+  IL_0013: callvirt GameObject::SetActive
+  IL_0018: ldarg.0
+  IL_0019: ldfld UIRelay::m_GiftsItemIcon
+  IL_001E: callvirt Control::get_GameObject
+  IL_0023: ldc.i4.0
+  IL_0024: callvirt GameObject::SetActive
+  IL_0029: ldarg.0
+  IL_002A: ldfld UIRelay::m_BtnGiftsOn
+  IL_002F: callvirt Control::get_GameObject
+  IL_0034: ldc.i4.1
+  IL_0035: callvirt GameObject::SetActive
+  IL_003A: ldarg.0
+  IL_003B: ldfld UIRelay::m_BtnYourselfOff
+  IL_0040: callvirt Control::get_GameObject
+  IL_0045: ldc.i4.1
+  IL_0046: callvirt GameObject::SetActive
+  IL_004B: ldarg.0
+  IL_004C: ldfld UIRelay::m_BtnYourselfOn
+  IL_0051: callvirt Control::get_GameObject
+  IL_0056: ldc.i4.0
+  IL_0057: callvirt GameObject::SetActive
+  IL_005C: ldarg.0
+  IL_005D: ldfld UIRelay::m_BtnSelectItem
+  IL_0062: callvirt Control::get_GameObject
+  IL_0067: ldc.i4.1
+  IL_0068: callvirt GameObject::SetActive
+  IL_006D: ldarg.0
+  IL_006E: call UIRelay::ReSetVisible
+  IL_0073: ldarg.0
+  IL_0074: ldc.i4.0
+  IL_0075: stfld UIRelay::m_iRelayType
+  IL_007A: ldarg.0
+  IL_007B: ldc.i4.m1
+  IL_007C: stfld UIRelay::m_iIndex
+  IL_0081: ldarg.0
+  IL_0082: ldnull
+  IL_0083: stfld UIRelay::m_ItemDataNode
+  IL_0088: ret
+
+==== Heluo.Wulin.UI.UIRelay.BtnYourselfOffOnClick (GameObject go) : Void
+  locals: 0
+  IL_0000: ldarg.1
+  IL_0001: ldc.i4.0
+  IL_0002: callvirt GameObject::SetActive
+  IL_0007: ldarg.0
+  IL_0008: ldfld UIRelay::m_BtnYourselfOn
+  IL_000D: callvirt Control::get_GameObject
+  IL_0012: ldc.i4.1
+  IL_0013: callvirt GameObject::SetActive
+  IL_0018: ldarg.0
+  IL_0019: ldfld UIRelay::m_BtnGiftsOn
+  IL_001E: callvirt Control::get_GameObject
+  IL_0023: ldc.i4.0
+  IL_0024: callvirt GameObject::SetActive
+  IL_0029: ldarg.0
+  IL_002A: ldfld UIRelay::m_BtnGiftsOff
+  IL_002F: callvirt Control::get_GameObject
+  IL_0034: ldc.i4.1
+  IL_0035: callvirt GameObject::SetActive
+  IL_003A: ldarg.0
+  IL_003B: ldfld UIRelay::m_BtnSelectItem
+  IL_0040: callvirt Control::get_GameObject
+  IL_0045: ldc.i4.0
+  IL_0046: callvirt GameObject::SetActive
+  IL_004B: ldarg.0
+  IL_004C: ldfld UIRelay::m_BtnChange
+  IL_0051: callvirt Control::get_GameObject
+  IL_0056: ldc.i4.0
+  IL_0057: callvirt GameObject::SetActive
+  IL_005C: ldarg.0
+  IL_005D: ldfld UIRelay::m_GiftsItemIcon
+  IL_0062: callvirt Control::get_GameObject
+  IL_0067: ldc.i4.0
+  IL_0068: callvirt GameObject::SetActive
+  IL_006D: ldarg.0
+  IL_006E: call UIRelay::ReSetVisible
+  IL_0073: ldarg.0
+  IL_0074: ldc.i4.1
+  IL_0075: stfld UIRelay::m_iRelayType
+  IL_007A: ldarg.0
+  IL_007B: ldc.i4.m1
+  IL_007C: stfld UIRelay::m_iIndex
+  IL_0081: ldarg.0
+  IL_0082: ldnull
+  IL_0083: stfld UIRelay::m_ItemDataNode
+  IL_0088: ret
+
+==== Heluo.Wulin.UI.UIRelay.ReSetVisible () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldfld UIRelay::m_RelayScrollBar
+  IL_0006: callvirt Control::GetComponent
+  IL_000B: ldc.r4 0
+  IL_0010: callvirt UIProgressBar::set_value
+  IL_0015: ldarg.0
+  IL_0016: ldfld UIRelay::m_LabelFriendName
+  IL_001B: callvirt Control::get_GameObject
+  IL_0020: ldc.i4.0
+  IL_0021: callvirt GameObject::SetActive
+  IL_0026: ldarg.0
+  IL_0027: ldfld UIRelay::m_FriendIcon
+  IL_002C: callvirt Control::get_GameObject
+  IL_0031: ldc.i4.0
+  IL_0032: callvirt GameObject::SetActive
+  IL_0037: ldarg.0
+  IL_0038: ldfld UIRelay::m_SelectFriendIcon
+  IL_003D: callvirt Control::get_GameObject
+  IL_0042: ldc.i4.1
+  IL_0043: callvirt GameObject::SetActive
+  IL_0048: ldarg.0
+  IL_0049: ldfld UIRelay::m_LabelRelayExplain
+  IL_004E: callvirt Control::get_GameObject
+  IL_0053: ldc.i4.1
+  IL_0054: callvirt GameObject::SetActive
+  IL_0059: ldarg.0
+  IL_005A: ldfld UIRelay::m_LabelFriendly
+  IL_005F: callvirt Control::get_GameObject
+  IL_0064: ldc.i4.0
+  IL_0065: callvirt GameObject::SetActive
+  IL_006A: ldarg.0
+  IL_006B: ldfld UIRelay::m_FriendlyBase
+  IL_0070: callvirt Control::get_GameObject
+  IL_0075: ldc.i4.0
+  IL_0076: callvirt GameObject::SetActive
+  IL_007B: ldarg.0
+  IL_007C: ldfld UIRelay::m_LabelFriendlyTitle
+  IL_0081: callvirt Control::get_GameObject
+  IL_0086: ldc.i4.0
+  IL_0087: callvirt GameObject::SetActive
+  IL_008C: ldarg.0
+  IL_008D: ldfld UIRelay::m_BtnGifts
+  IL_0092: callvirt Control::get_GameObject
+  IL_0097: ldc.i4.0
+  IL_0098: callvirt GameObject::SetActive
+  IL_009D: ldarg.0
+  IL_009E: ldfld UIRelay::m_BtnLetter
+  IL_00A3: callvirt Control::get_GameObject
+  IL_00A8: ldc.i4.0
+  IL_00A9: callvirt GameObject::SetActive
+  IL_00AE: ret
+
+==== Heluo.Wulin.UI.UIRelay.LblItmeNameOnPress (GameObject go, Boolean state) : Void
+  locals: 3
+  IL_0000: ldc.i4.1
+  IL_0001: call Input::GetMouseButton
+  IL_0006: brfalse IL_000C
+  IL_000B: ret
+  IL_000C: ldc.i4.0
+  IL_000D: call Input::GetMouseButton
+  IL_0012: brfalse IL_0196
+  IL_0017: ldarg.2
+  IL_0018: brfalse IL_0196
+  IL_001D: ldarg.1
+  IL_001E: callvirt GameObject::GetComponent
+  IL_0023: ldfld LabelData::m_iIndex
+  IL_0028: stloc.0
+  IL_0029: ldc.i4.0
+  IL_002A: stloc.1
+  IL_002B: ldarg.0
+  IL_002C: ldfld UIRelay::m_iNowPage
+  IL_0031: ldc.i4.1
+  IL_0032: sub
+  IL_0033: ldarg.0
+  IL_0034: ldfld UIRelay::m_iOnePageItem
+  IL_0039: mul
+  IL_003A: ldloc.0
+  IL_003B: add
+  IL_003C: stloc.1
+  IL_003D: ldarg.0
+  IL_003E: ldfld UIRelay::m_bBattle
+  IL_0043: brfalse IL_0091
+  IL_0048: ldarg.0
+  IL_0049: ldarg.0
+  IL_004A: ldfld UIRelay::m_StoreItemList
+  IL_004F: ldloc.1
+  IL_0050: callvirt List`1::get_Item
+  IL_0055: ldfld BackpackNode::_ItemDataNode
+  IL_005A: stfld UIRelay::m_ItemDataNode
+  IL_005F: ldsfld UINGUI::instance
+  IL_0064: ldnull
+  IL_0065: call Object::op_Inequality
+  IL_006A: brfalse IL_008C
+  IL_006F: ldsfld UINGUI::instance
+  IL_0074: ldarg.0
+  IL_0075: ldfld UIRelay::m_ItemDataNode
+  IL_007A: callvirt UINGUI::UseItem
+  IL_007F: ldarg.0
+  IL_0080: ldarg.0
+  IL_0081: call UIRelay::_DelayClose
+  IL_0086: call MonoBehaviour::StartCoroutine
+  IL_008B: pop
+  IL_008C: br IL_0196
+  IL_0091: ldarg.0
+  IL_0092: ldarg.0
+  IL_0093: ldfld UIRelay::m_StoreItemList
+  IL_0098: ldloc.1
+  IL_0099: callvirt List`1::get_Item
+  IL_009E: ldfld BackpackNode::_ItemDataNode
+  IL_00A3: stfld UIRelay::m_ItemDataNode
+  IL_00A8: ldarg.0
+  IL_00A9: ldfld UIRelay::m_BtnChange
+  IL_00AE: callvirt Control::get_GameObject
+  IL_00B3: ldc.i4.1
+  IL_00B4: callvirt GameObject::SetActive
+  IL_00B9: ldarg.0
+  IL_00BA: ldfld UIRelay::m_BtnSelectItem
+  IL_00BF: callvirt Control::get_GameObject
+  IL_00C4: ldc.i4.0
+  IL_00C5: callvirt GameObject::SetActive
+  IL_00CA: ldarg.0
+  IL_00CB: ldfld UIRelay::m_GiftsItemIcon
+  IL_00D0: callvirt Control::get_GameObject
+  IL_00D5: ldc.i4.1
+  IL_00D6: callvirt GameObject::SetActive
+  IL_00DB: ldsfld Game::g_Item
+  IL_00E0: ldstr "2dtexture/gameui/item/"
+  IL_00E5: ldarg.0
+  IL_00E6: ldfld UIRelay::m_ItemDataNode
+  IL_00EB: ldfld ItemDataNode::m_strIcon
+  IL_00F0: call String::Concat
+  IL_00F5: callvirt PatchAssetBundle::Load
+  IL_00FA: isinst Texture2D
+  IL_00FF: stloc.2
+  IL_0100: ldloc.2
+  IL_0101: ldnull
+  IL_0102: call Object::op_Inequality
+  IL_0107: brfalse IL_0127
+  IL_010C: ldarg.0
+  IL_010D: ldfld UIRelay::m_GiftsItemIcon
+  IL_0112: callvirt Control::get_GameObject
+  IL_0117: callvirt GameObject::GetComponent
+  IL_011C: ldloc.2
+  IL_011D: callvirt UITexture::set_mainTexture
+  IL_0122: br IL_013D
+  IL_0127: ldarg.0
+  IL_0128: ldfld UIRelay::m_GiftsItemIcon
+  IL_012D: callvirt Control::get_GameObject
+  IL_0132: callvirt GameObject::GetComponent
+  IL_0137: ldnull
+  IL_0138: callvirt UITexture::set_mainTexture
+  IL_013D: ldarg.0
+  IL_013E: ldfld UIRelay::m_LabelItemName
+  IL_0143: ldarg.0
+  IL_0144: ldfld UIRelay::m_ItemDataNode
+  IL_0149: ldfld ItemDataNode::m_strItemName
+  IL_014E: callvirt Control::set_Text
+  IL_0153: ldarg.0
+  IL_0154: ldfld UIRelay::m_BackpackGroup
+  IL_0159: callvirt Control::get_GameObject
+  IL_015E: ldc.i4.0
+  IL_015F: callvirt GameObject::SetActive
+  IL_0164: ldsfld PlayerStatus::m_Instance
+  IL_0169: ldfld PlayerStatus::m_strcFormName
+  IL_016E: ldstr "RelayBackpack"
+  IL_0173: callvirt List`1::Remove
+  IL_0178: pop
+  IL_0179: ldarg.0
+  IL_017A: ldfld UIRelay::m_iIndex
+  IL_017F: ldc.i4.m1
+  IL_0180: beq IL_0196
+  IL_0185: ldarg.0
+  IL_0186: ldfld UIRelay::m_BtnGifts
+  IL_018B: callvirt Control::get_GameObject
+  IL_0190: ldc.i4.1
+  IL_0191: callvirt GameObject::SetActive
+  IL_0196: ret
+
+==== Heluo.Wulin.UI.UIRelay.BtnBreakOnClick (GameObject go) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: call UIRelay::CloseBackpack
+  IL_0006: ret
+
+==== Heluo.Wulin.UI.UIRelay.CloseBackpack () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldfld UIRelay::m_BackpackGroup
+  IL_0006: callvirt Control::get_GameObject
+  IL_000B: ldc.i4.0
+  IL_000C: callvirt GameObject::SetActive
+  IL_0011: ldsfld PlayerStatus::m_Instance
+  IL_0016: ldfld PlayerStatus::m_strcFormName
+  IL_001B: ldstr "RelayBackpack"
+  IL_0020: callvirt List`1::Remove
+  IL_0025: pop
+  IL_0026: ret
+
+==== Heluo.Wulin.UI.UIRelay.LblItmeNameOnHover (GameObject go, Boolean isOver) : Void
+  locals: 7
+  IL_0000: ldarg.1
+  IL_0001: callvirt GameObject::GetComponent
+  IL_0006: ldfld LabelData::m_iIndex
+  IL_000B: stloc.0
+  IL_000C: ldc.i4.0
+  IL_000D: stloc.1
+  IL_000E: ldarg.0
+  IL_000F: ldfld UIRelay::m_iNowPage
+  IL_0014: ldc.i4.1
+  IL_0015: sub
+  IL_0016: ldarg.0
+  IL_0017: ldfld UIRelay::m_iOnePageItem
+  IL_001C: mul
+  IL_001D: ldloc.0
+  IL_001E: add
+  IL_001F: stloc.1
+  IL_0020: ldc.i4.0
+  IL_0021: stloc.2
+  IL_0022: br IL_0165
+  IL_0027: ldarg.0
+  IL_0028: ldfld UIRelay::m_OnItemList
+  IL_002D: ldloc.2
+  IL_002E: callvirt List`1::get_Item
+  IL_0033: callvirt Control::get_GameObject
+  IL_0038: ldc.i4.0
+  IL_0039: callvirt GameObject::SetActive
+  IL_003E: ldloc.0
+  IL_003F: ldarg.0
+  IL_0040: ldfld UIRelay::m_OnItemList
+  IL_0045: ldloc.2
+  IL_0046: callvirt List`1::get_Item
+  IL_004B: callvirt Control::GetComponent
+  IL_0050: ldfld BtnData::m_iBtnID
+  IL_0055: bne.un IL_0161
+  IL_005A: ldarg.0
+  IL_005B: ldfld UIRelay::m_OnItemList
+  IL_0060: ldloc.2
+  IL_0061: callvirt List`1::get_Item
+  IL_0066: callvirt Control::get_GameObject
+  IL_006B: ldc.i4.1
+  IL_006C: callvirt GameObject::SetActive
+  IL_0071: ldarg.0
+  IL_0072: ldfld UIRelay::m_BigItemName
+  IL_0077: callvirt Control::get_GameObject
+  IL_007C: ldc.i4.1
+  IL_007D: callvirt GameObject::SetActive
+  IL_0082: ldarg.0
+  IL_0083: ldfld UIRelay::m_LabelExplain
+  IL_0088: callvirt Control::get_GameObject
+  IL_008D: ldc.i4.1
+  IL_008E: callvirt GameObject::SetActive
+  IL_0093: ldarg.0
+  IL_0094: ldfld UIRelay::m_ItemBigIcon
+  IL_0099: callvirt Control::get_GameObject
+  IL_009E: ldc.i4.1
+  IL_009F: callvirt GameObject::SetActive
+  IL_00A4: ldarg.0
+  IL_00A5: ldfld UIRelay::m_StoreItemList
+  IL_00AA: ldloc.1
+  IL_00AB: callvirt List`1::get_Item
+  IL_00B0: ldfld BackpackNode::_ItemDataNode
+  IL_00B5: stloc.3
+  IL_00B6: ldarg.0
+  IL_00B7: ldfld UIRelay::m_BigItemName
+  IL_00BC: ldloc.3
+  IL_00BD: ldfld ItemDataNode::m_strItemName
+  IL_00C2: callvirt Control::set_Text
+  IL_00C7: ldloc.3
+  IL_00C8: ldfld ItemDataNode::m_strTip
+  IL_00CD: call TextParser::IDtoString
+  IL_00D2: stloc.s 4
+  IL_00D4: ldsfld String::Empty
+  IL_00D9: stloc.s 5
+  IL_00DB: ldloc.s 4
+  IL_00DD: brfalse IL_00F6
+  IL_00E2: ldloc.3
+  IL_00E3: ldfld ItemDataNode::m_strTip
+  IL_00E8: ldloc.s 4
+  IL_00EA: call TextParser::StringToFormat
+  IL_00EF: stloc.s 5
+  IL_00F1: br IL_00FE
+  IL_00F6: ldloc.3
+  IL_00F7: ldfld ItemDataNode::m_strTip
+  IL_00FC: stloc.s 5
+  IL_00FE: ldarg.0
+  IL_00FF: ldfld UIRelay::m_LabelExplain
+  IL_0104: ldloc.s 5
+  IL_0106: callvirt Control::set_Text
+  IL_010B: ldsfld Game::g_Item
+  IL_0110: ldstr "2dtexture/gameui/item/"
+  IL_0115: ldloc.3
+  IL_0116: ldfld ItemDataNode::m_strIcon
+  IL_011B: call String::Concat
+  IL_0120: callvirt PatchAssetBundle::Load
+  IL_0125: isinst Texture2D
+  IL_012A: stloc.s 6
+  IL_012C: ldloc.s 6
+  IL_012E: ldnull
+  IL_012F: call Object::op_Inequality
+  IL_0134: brfalse IL_0150
+  IL_0139: ldarg.0
+  IL_013A: ldfld UIRelay::m_ItemBigIcon
+  IL_013F: callvirt Control::GetComponent
+  IL_0144: ldloc.s 6
+  IL_0146: callvirt UITexture::set_mainTexture
+  IL_014B: br IL_0161
+  IL_0150: ldarg.0
+  IL_0151: ldfld UIRelay::m_ItemBigIcon
+  IL_0156: callvirt Control::GetComponent
+  IL_015B: ldnull
+  IL_015C: callvirt UITexture::set_mainTexture
+  IL_0161: ldloc.2
+  IL_0162: ldc.i4.1
+  IL_0163: add
+  IL_0164: stloc.2
+  IL_0165: ldloc.2
+  IL_0166: ldarg.0
+  IL_0167: ldfld UIRelay::m_OnItemList
+  IL_016C: callvirt List`1::get_Count
+  IL_0171: blt IL_0027
+  IL_0176: ret
+
+==== Heluo.Wulin.UI.UIRelay.SetBackpackData () : Void
+  locals: 2
+  IL_0000: ldarg.0
+  IL_0001: ldfld UIRelay::m_StoreItemList
+  IL_0006: callvirt List`1::Clear
+  IL_000B: ldc.i4.0
+  IL_000C: stloc.0
+  IL_000D: br IL_0055
+  IL_0012: ldsfld PlayerStatus::m_Instance
+  IL_0017: ldfld PlayerStatus::m_BackpackList
+  IL_001C: ldloc.0
+  IL_001D: callvirt List`1::get_Item
+  IL_0022: ldfld BackpackNode::_ItemDataNode
+  IL_0027: ldfld ItemDataNode::m_strNpcLikeList
+  IL_002C: callvirt List`1::get_Count
+  IL_0031: brfalse IL_0051
+  IL_0036: ldarg.0
+  IL_0037: ldfld UIRelay::m_StoreItemList
+  IL_003C: ldsfld PlayerStatus::m_Instance
+  IL_0041: ldfld PlayerStatus::m_BackpackList
+  IL_0046: ldloc.0
+  IL_0047: callvirt List`1::get_Item
+  IL_004C: callvirt List`1::Add
+  IL_0051: ldloc.0
+  IL_0052: ldc.i4.1
+  IL_0053: add
+  IL_0054: stloc.0
+  IL_0055: ldloc.0
+  IL_0056: ldsfld PlayerStatus::m_Instance
+  IL_005B: ldfld PlayerStatus::m_BackpackList
+  IL_0060: callvirt List`1::get_Count
+  IL_0065: blt IL_0012
+  IL_006A: ldarg.0
+  IL_006B: ldfld UIRelay::m_StoreItemList
+  IL_0070: callvirt List`1::get_Count
+  IL_0075: stloc.1
+  IL_0076: ldarg.0
+  IL_0077: ldloc.1
+  IL_0078: ldarg.0
+  IL_0079: ldfld UIRelay::m_iOnePageItem
+  IL_007E: div
+  IL_007F: stfld UIRelay::m_iMaxBackpackPage
+  IL_0084: ldloc.1
+  IL_0085: ldarg.0
+  IL_0086: ldfld UIRelay::m_iOnePageItem
+  IL_008B: rem
+  IL_008C: brfalse IL_009F
+  IL_0091: ldarg.0
+  IL_0092: dup
+  IL_0093: ldfld UIRelay::m_iMaxBackpackPage
+  IL_0098: ldc.i4.1
+  IL_0099: add
+  IL_009A: stfld UIRelay::m_iMaxBackpackPage
+  IL_009F: ldarg.0
+  IL_00A0: ldfld UIRelay::m_iMaxBackpackPage
+  IL_00A5: brtrue IL_00B1
+  IL_00AA: ldarg.0
+  IL_00AB: ldc.i4.1
+  IL_00AC: stfld UIRelay::m_iMaxBackpackPage
+  IL_00B1: ldarg.0
+  IL_00B2: ldfld UIRelay::m_LblAllPage
+  IL_00B7: ldarg.0
+  IL_00B8: ldflda UIRelay::m_iMaxBackpackPage
+  IL_00BD: call Int32::ToString
+  IL_00C2: callvirt Control::set_Text
+  IL_00C7: ldarg.0
+  IL_00C8: ldfld UIRelay::m_LblNowPage
+  IL_00CD: ldarg.0
+  IL_00CE: ldflda UIRelay::m_iNowPage
+  IL_00D3: call Int32::ToString
+  IL_00D8: callvirt Control::set_Text
+  IL_00DD: ldarg.0
+  IL_00DE: ldfld UIRelay::m_iMaxBackpackPage
+  IL_00E3: ldc.i4.1
+  IL_00E4: ble IL_00FA
+  IL_00E9: ldarg.0
+  IL_00EA: ldfld UIRelay::m_BtnItemPageDown
+  IL_00EF: callvirt Control::get_GameObject
+  IL_00F4: ldc.i4.1
+  IL_00F5: callvirt GameObject::SetActive
+  IL_00FA: ldloc.1
+  IL_00FB: brtrue IL_0101
+  IL_0100: ret
+  IL_0101: ldarg.0
+  IL_0102: call UIRelay::SetItemData
+  IL_0107: ret
+
+==== Heluo.Wulin.UI.UIRelay.SetBattleBackpackData (Int32 iType) : Void
+  locals: 2
+  IL_0000: ldarg.0
+  IL_0001: ldfld UIRelay::m_StoreItemList
+  IL_0006: callvirt List`1::Clear
+  IL_000B: ldc.i4.0
+  IL_000C: stloc.0
+  IL_000D: br IL_009D
+  IL_0012: ldarg.1
+  IL_0013: ldc.i4.1
+  IL_0014: bne.un IL_0059
+  IL_0019: ldsfld PlayerStatus::m_Instance
+  IL_001E: ldfld PlayerStatus::m_BackpackList
+  IL_0023: ldloc.0
+  IL_0024: callvirt List`1::get_Item
+  IL_0029: ldfld BackpackNode::_ItemDataNode
+  IL_002E: ldfld ItemDataNode::m_iItemKind
+  IL_0033: ldc.i4.1
+  IL_0034: bne.un IL_0059
+  IL_0039: ldarg.0
+  IL_003A: ldfld UIRelay::m_StoreItemList
+  IL_003F: ldsfld PlayerStatus::m_Instance
+  IL_0044: ldfld PlayerStatus::m_BackpackList
+  IL_0049: ldloc.0
+  IL_004A: callvirt List`1::get_Item
+  IL_004F: callvirt List`1::Add
+  IL_0054: br IL_0099
+  IL_0059: ldsfld PlayerStatus::m_Instance
+  IL_005E: ldfld PlayerStatus::m_BackpackList
+  IL_0063: ldloc.0
+  IL_0064: callvirt List`1::get_Item
+  IL_0069: ldfld BackpackNode::_ItemDataNode
+  IL_006E: ldfld ItemDataNode::m_iUseTime
+  IL_0073: ldc.i4.2
+  IL_0074: beq IL_007E
+  IL_0079: br IL_0099
+  IL_007E: ldarg.0
+  IL_007F: ldfld UIRelay::m_StoreItemList
+  IL_0084: ldsfld PlayerStatus::m_Instance
+  IL_0089: ldfld PlayerStatus::m_BackpackList
+  IL_008E: ldloc.0
+  IL_008F: callvirt List`1::get_Item
+  IL_0094: callvirt List`1::Add
+  IL_0099: ldloc.0
+  IL_009A: ldc.i4.1
+  IL_009B: add
+  IL_009C: stloc.0
+  IL_009D: ldloc.0
+  IL_009E: ldsfld PlayerStatus::m_Instance
+  IL_00A3: ldfld PlayerStatus::m_BackpackList
+  IL_00A8: callvirt List`1::get_Count
+  IL_00AD: blt IL_0012
+  IL_00B2: ldarg.0
+  IL_00B3: ldfld UIRelay::m_StoreItemList
+  IL_00B8: callvirt List`1::get_Count
+  IL_00BD: stloc.1
+  IL_00BE: ldarg.0
+  IL_00BF: ldloc.1
+  IL_00C0: ldarg.0
+  IL_00C1: ldfld UIRelay::m_iOnePageItem
+  IL_00C6: div
+  IL_00C7: stfld UIRelay::m_iMaxBackpackPage
+  IL_00CC: ldloc.1
+  IL_00CD: ldarg.0
+  IL_00CE: ldfld UIRelay::m_iOnePageItem
+  IL_00D3: rem
+  IL_00D4: brfalse IL_00E7
+  IL_00D9: ldarg.0
+  IL_00DA: dup
+  IL_00DB: ldfld UIRelay::m_iMaxBackpackPage
+  IL_00E0: ldc.i4.1
+  IL_00E1: add
+  IL_00E2: stfld UIRelay::m_iMaxBackpackPage
+  IL_00E7: ldarg.0
+  IL_00E8: ldfld UIRelay::m_iMaxBackpackPage
+  IL_00ED: brtrue IL_00F9
+  IL_00F2: ldarg.0
+  IL_00F3: ldc.i4.1
+  IL_00F4: stfld UIRelay::m_iMaxBackpackPage
+  IL_00F9: ldarg.0
+  IL_00FA: ldfld UIRelay::m_LblAllPage
+  IL_00FF: ldarg.0
+  IL_0100: ldflda UIRelay::m_iMaxBackpackPage
+  IL_0105: call Int32::ToString
+  IL_010A: callvirt Control::set_Text
+  IL_010F: ldarg.0
+  IL_0110: ldfld UIRelay::m_LblNowPage
+  IL_0115: ldarg.0
+  IL_0116: ldflda UIRelay::m_iNowPage
+  IL_011B: call Int32::ToString
+  IL_0120: callvirt Control::set_Text
+  IL_0125: ldarg.0
+  IL_0126: ldfld UIRelay::m_iMaxBackpackPage
+  IL_012B: ldc.i4.1
+  IL_012C: ble IL_0142
+  IL_0131: ldarg.0
+  IL_0132: ldfld UIRelay::m_BtnItemPageDown
+  IL_0137: callvirt Control::get_GameObject
+  IL_013C: ldc.i4.1
+  IL_013D: callvirt GameObject::SetActive
+  IL_0142: ldloc.1
+  IL_0143: brtrue IL_0149
+  IL_0148: ret
+  IL_0149: ldarg.0
+  IL_014A: call UIRelay::SetItemData
+  IL_014F: ret
+
+==== Heluo.Wulin.UI.UIRelay.SetItemData () : Void
+  locals: 4
+  IL_0000: ldc.i4.0
+  IL_0001: stloc.0
+  IL_0002: br IL_011E
+  IL_0007: ldc.i4.0
+  IL_0008: stloc.1
+  IL_0009: ldarg.0
+  IL_000A: ldfld UIRelay::m_iNowPage
+  IL_000F: ldc.i4.1
+  IL_0010: sub
+  IL_0011: ldarg.0
+  IL_0012: ldfld UIRelay::m_iOnePageItem
+  IL_0017: mul
+  IL_0018: ldloc.0
+  IL_0019: add
+  IL_001A: stloc.1
+  IL_001B: ldloc.1
+  IL_001C: ldarg.0
+  IL_001D: ldfld UIRelay::m_StoreItemList
+  IL_0022: callvirt List`1::get_Count
+  IL_0027: bge IL_011A
+  IL_002C: ldc.i4.0
+  IL_002D: stloc.2
+  IL_002E: br IL_0093
+  IL_0033: ldloc.0
+  IL_0034: ldarg.0
+  IL_0035: ldfld UIRelay::m_LblItmeNameList
+  IL_003A: ldloc.2
+  IL_003B: callvirt List`1::get_Item
+  IL_0040: callvirt Control::GetComponent
+  IL_0045: ldfld LabelData::m_iIndex
+  IL_004A: bne.un IL_008F
+  IL_004F: ldarg.0
+  IL_0050: ldfld UIRelay::m_StoreItemList
+  IL_0055: ldloc.1
+  IL_0056: callvirt List`1::get_Item
+  IL_005B: ldfld BackpackNode::_ItemDataNode
+  IL_0060: stloc.3
+  IL_0061: ldarg.0
+  IL_0062: ldfld UIRelay::m_LblItmeNameList
+  IL_0067: ldloc.2
+  IL_0068: callvirt List`1::get_Item
+  IL_006D: ldloc.3
+  IL_006E: ldfld ItemDataNode::m_strItemName
+  IL_0073: callvirt Control::set_Text
+  IL_0078: ldarg.0
+  IL_0079: ldfld UIRelay::m_LblItmeNameList
+  IL_007E: ldloc.2
+  IL_007F: callvirt List`1::get_Item
+  IL_0084: callvirt Control::get_GameObject
+  IL_0089: ldc.i4.1
+  IL_008A: callvirt GameObject::SetActive
+  IL_008F: ldloc.2
+  IL_0090: ldc.i4.1
+  IL_0091: add
+  IL_0092: stloc.2
+  IL_0093: ldloc.2
+  IL_0094: ldarg.0
+  IL_0095: ldfld UIRelay::m_LblItmeNameList
+  IL_009A: callvirt List`1::get_Count
+  IL_009F: blt IL_0033
+  IL_00A4: ldc.i4.0
+  IL_00A5: stloc.2
+  IL_00A6: br IL_0109
+  IL_00AB: ldloc.0
+  IL_00AC: ldarg.0
+  IL_00AD: ldfld UIRelay::m_LblAmountList
+  IL_00B2: ldloc.2
+  IL_00B3: callvirt List`1::get_Item
+  IL_00B8: callvirt Control::GetComponent
+  IL_00BD: ldfld LabelData::m_iIndex
+  IL_00C2: bne.un IL_0105
+  IL_00C7: ldarg.0
+  IL_00C8: ldfld UIRelay::m_LblAmountList
+  IL_00CD: ldloc.2
+  IL_00CE: callvirt List`1::get_Item
+  IL_00D3: ldarg.0
+  IL_00D4: ldfld UIRelay::m_StoreItemList
+  IL_00D9: ldloc.1
+  IL_00DA: callvirt List`1::get_Item
+  IL_00DF: ldflda BackpackNode::m_iAmount
+  IL_00E4: call Int32::ToString
+  IL_00E9: callvirt Control::set_Text
+  IL_00EE: ldarg.0
+  IL_00EF: ldfld UIRelay::m_LblAmountList
+  IL_00F4: ldloc.2
+  IL_00F5: callvirt List`1::get_Item
+  IL_00FA: callvirt Control::get_GameObject
+  IL_00FF: ldc.i4.1
+  IL_0100: callvirt GameObject::SetActive
+  IL_0105: ldloc.2
+  IL_0106: ldc.i4.1
+  IL_0107: add
+  IL_0108: stloc.2
+  IL_0109: ldloc.2
+  IL_010A: ldarg.0
+  IL_010B: ldfld UIRelay::m_LblAmountList
+  IL_0110: callvirt List`1::get_Count
+  IL_0115: blt IL_00AB
+  IL_011A: ldloc.0
+  IL_011B: ldc.i4.1
+  IL_011C: add
+  IL_011D: stloc.0
+  IL_011E: ldloc.0
+  IL_011F: ldarg.0
+  IL_0120: ldfld UIRelay::m_iOnePageItem
+  IL_0125: blt IL_0007
+  IL_012A: ret
+
+==== Heluo.Wulin.UI.UIRelay.BtnItemPageDownOnClick (GameObject go) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: dup
+  IL_0002: ldfld UIRelay::m_iNowPage
+  IL_0007: ldc.i4.1
+  IL_0008: add
+  IL_0009: stfld UIRelay::m_iNowPage
+  IL_000E: ldarg.0
+  IL_000F: ldfld UIRelay::m_iNowPage
+  IL_0014: ldarg.0
+  IL_0015: ldfld UIRelay::m_iMaxBackpackPage
+  IL_001A: bne.un IL_0026
+  IL_001F: ldarg.1
+  IL_0020: ldc.i4.0
+  IL_0021: callvirt GameObject::SetActive
+  IL_0026: ldarg.0
+  IL_0027: ldfld UIRelay::m_iNowPage
+  IL_002C: ldc.i4.0
+  IL_002D: ble IL_0043
+  IL_0032: ldarg.0
+  IL_0033: ldfld UIRelay::m_BtnItemPageUp
+  IL_0038: callvirt Control::get_GameObject
+  IL_003D: ldc.i4.1
+  IL_003E: callvirt GameObject::SetActive
+  IL_0043: ldarg.0
+  IL_0044: ldfld UIRelay::m_LblNowPage
+  IL_0049: ldarg.0
+  IL_004A: ldflda UIRelay::m_iNowPage
+  IL_004F: call Int32::ToString
+  IL_0054: callvirt Control::set_Text
+  IL_0059: ldarg.0
+  IL_005A: call UIRelay::ReSetItemExplain
+  IL_005F: ldarg.0
+  IL_0060: call UIRelay::SetItemData
+  IL_0065: ret
+
+==== Heluo.Wulin.UI.UIRelay.BtnItemPageUpOnClick (GameObject go) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: dup
+  IL_0002: ldfld UIRelay::m_iNowPage
+  IL_0007: ldc.i4.1
+  IL_0008: sub
+  IL_0009: stfld UIRelay::m_iNowPage
+  IL_000E: ldarg.0
+  IL_000F: ldfld UIRelay::m_iNowPage
+  IL_0014: ldarg.0
+  IL_0015: ldfld UIRelay::m_iMaxBackpackPage
+  IL_001A: bge IL_0030
+  IL_001F: ldarg.0
+  IL_0020: ldfld UIRelay::m_BtnItemPageDown
+  IL_0025: callvirt Control::get_GameObject
+  IL_002A: ldc.i4.1
+  IL_002B: callvirt GameObject::SetActive
+  IL_0030: ldarg.0
+  IL_0031: ldfld UIRelay::m_iNowPage
+  IL_0036: ldc.i4.1
+  IL_0037: bne.un IL_0043
+  IL_003C: ldarg.1
+  IL_003D: ldc.i4.0
+  IL_003E: callvirt GameObject::SetActive
+  IL_0043: ldarg.0
+  IL_0044: ldfld UIRelay::m_LblNowPage
+  IL_0049: ldarg.0
+  IL_004A: ldflda UIRelay::m_iNowPage
+  IL_004F: call Int32::ToString
+  IL_0054: callvirt Control::set_Text
+  IL_0059: ldarg.0
+  IL_005A: call UIRelay::ReSetItemExplain
+  IL_005F: ldarg.0
+  IL_0060: call UIRelay::SetItemData
+  IL_0065: ret
+
+==== Heluo.Wulin.UI.UIRelay.ReSetItemExplain () : Void
+  locals: 1
+  IL_0000: ldc.i4.0
+  IL_0001: stloc.0
+  IL_0002: br IL_0050
+  IL_0007: ldarg.0
+  IL_0008: ldfld UIRelay::m_OnItemList
+  IL_000D: ldloc.0
+  IL_000E: callvirt List`1::get_Item
+  IL_0013: callvirt Control::get_GameObject
+  IL_0018: ldc.i4.0
+  IL_0019: callvirt GameObject::SetActive
+  IL_001E: ldarg.0
+  IL_001F: ldfld UIRelay::m_LblItmeNameList
+  IL_0024: ldloc.0
+  IL_0025: callvirt List`1::get_Item
+  IL_002A: callvirt Control::get_GameObject
+  IL_002F: ldc.i4.0
+  IL_0030: callvirt GameObject::SetActive
+  IL_0035: ldarg.0
+  IL_0036: ldfld UIRelay::m_LblAmountList
+  IL_003B: ldloc.0
+  IL_003C: callvirt List`1::get_Item
+  IL_0041: callvirt Control::get_GameObject
+  IL_0046: ldc.i4.0
+  IL_0047: callvirt GameObject::SetActive
+  IL_004C: ldloc.0
+  IL_004D: ldc.i4.1
+  IL_004E: add
+  IL_004F: stloc.0
+  IL_0050: ldloc.0
+  IL_0051: ldarg.0
+  IL_0052: ldfld UIRelay::m_LblAmountList
+  IL_0057: callvirt List`1::get_Count
+  IL_005C: blt IL_0007
+  IL_0061: ldarg.0
+  IL_0062: ldfld UIRelay::m_BigItemName
+  IL_0067: callvirt Control::get_GameObject
+  IL_006C: ldc.i4.0
+  IL_006D: callvirt GameObject::SetActive
+  IL_0072: ldarg.0
+  IL_0073: ldfld UIRelay::m_LabelExplain
+  IL_0078: callvirt Control::get_GameObject
+  IL_007D: ldc.i4.0
+  IL_007E: callvirt GameObject::SetActive
+  IL_0083: ldarg.0
+  IL_0084: ldfld UIRelay::m_ItemBigIcon
+  IL_0089: callvirt Control::get_GameObject
+  IL_008E: ldc.i4.0
+  IL_008F: callvirt GameObject::SetActive
+  IL_0094: ret
+
+==== Heluo.Wulin.UI.UIRelay.Update () : Void
+  locals: 0
+  IL_0000: ret
+
+==== Heluo.Wulin.UI.UIRelay.ShowBattleBackpack (Int32 iType) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldfld UIRelay::m_BackpackGroup
+  IL_0006: callvirt Control::get_GameObject
+  IL_000B: ldc.i4.1
+  IL_000C: callvirt GameObject::SetActive
+  IL_0011: ldsfld PlayerStatus::m_Instance
+  IL_0016: ldfld PlayerStatus::m_strcFormName
+  IL_001B: ldstr "RelayBackpack"
+  IL_0020: callvirt List`1::Add
+  IL_0025: ldarg.0
+  IL_0026: call UIRelay::ReSetItemExplain
+  IL_002B: ldarg.0
+  IL_002C: ldc.i4.1
+  IL_002D: stfld UIRelay::m_bBattle
+  IL_0032: ldarg.0
+  IL_0033: ldc.i4.1
+  IL_0034: stfld UIRelay::m_iNowPage
+  IL_0039: ldarg.0
+  IL_003A: ldc.i4.m1
+  IL_003B: stfld UIRelay::m_iMaxBackpackPage
+  IL_0040: ldarg.0
+  IL_0041: ldfld UIRelay::m_BtnItemPageDown
+  IL_0046: callvirt Control::get_GameObject
+  IL_004B: ldc.i4.0
+  IL_004C: callvirt GameObject::SetActive
+  IL_0051: ldarg.0
+  IL_0052: ldfld UIRelay::m_BtnItemPageUp
+  IL_0057: callvirt Control::get_GameObject
+  IL_005C: ldc.i4.0
+  IL_005D: callvirt GameObject::SetActive
+  IL_0062: ldarg.0
+  IL_0063: ldarg.1
+  IL_0064: call UIRelay::SetBattleBackpackData
+  IL_0069: ret
+
+==== Heluo.Wulin.UI.UIRelay._DelayClose () : IEnumerator
+  locals: 1
+  IL_0000: newobj <_DelayClose>c__Iterator44::.ctor
+  IL_0005: stloc.0
+  IL_0006: ldloc.0
+  IL_0007: ldarg.0
+  IL_0008: stfld <_DelayClose>c__Iterator44::<>f__this
+  IL_000D: ldloc.0
+  IL_000E: ret
+

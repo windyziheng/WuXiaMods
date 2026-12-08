@@ -16,6 +16,7 @@
 | 优先级 | 详情右上 −/+；`mgr priority <mod> <n>` | 即时保存 |
 | 按优先级排序 | 左下"按优先级排序"；`mgr sort` | 稳定降序重排 mods.txt，下次重启 |
 | 动态配置 | 详情配置区：bool 开关 / 数值 ±步进（蓝色比例条） / enum 循环 / 文本·颜色输入框（失焦即提交）；`mgr set <mod> <key> <val>` | 写 config.txt（保留注释）+ 热重载，即时 |
+| 单项重置 | 每个配置行右侧"重置"按钮；`mgr reset <mod> <key>` | 删该键（保留注释）回到 schema 默认/隐式默认 + 热重载，即时 |
 | 清单成员 | "加入清单/移出清单"；`mgr add|remove <mod>` | 下次重启 |
 | 日志/状态/自检 | "查看日志"、`mgr log/info/list/selftest` | 即时 |
 

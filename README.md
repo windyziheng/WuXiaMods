@@ -18,6 +18,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 - **外部数据 Mod 导入**：其他作者的官方通道数据包（标准 `Mods\<版本>` 树、**纯 TextFiles 扁平包**、或 **rar/zip/7z 压缩包**；zip 内置零依赖解析，rar/7z 通用工具链自动发现）经 F9"导入数据Mod"（系统文件夹/文件选择器）或 `Import-DataMod.ps1` / `mgr datamod import` 导入自建库（源只读、不入库）；多 Mod 共存按优先级逐文件裁决（导入按数据量自动赋值，小者优先），F9 勾选即启停（硬链接合并视图 + 数据表热重载）；设计见 [datamods-plan](ModManager/docs/datamods-plan.md)。
 - **小游戏自动化**（`AutoMiniGame`）：挖矿 / 采药 / 打猎 / 钓鱼 / 宝箱 / 打铁炼丹 / 厨艺 / 花卉八类自动游玩。
 - **答案高亮**（`AnswerHighlight`）：文考与对话（含仙音乐曲问答）正确答案绿色高亮，悬停重着色对抗。
+- **体力调节**（`PhysicalTune`）：养成模式体力消耗按大类统一调整（打杂/基本功/闲逛/生产/技艺/内功/武艺/驿站，固定 0..10），F9 每类独立调整+重置按钮，即时生效，停用自动还原；商店保持 0 消耗不参与。
 - **公共取证工具链**：REPL（反射 / IL 反汇编 / 场景 / UI 树 / 纹理导出）、日志分析、异常环缓冲、健康自检、安装校验。
 - **UI 风格分析文档**：三档立绘 / 材质隐喻 / 调色板 / 资源覆盖机制，全部结论带引用证据，服务后续 UI 调整类 Mod。
 
@@ -29,6 +30,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 | [`ModManager/`](ModManager/README.md) | 内嵌 Mod 管理器（F9），门控其余 Mod 的启停与优先级 | [设计](ModManager/docs/design.md) |
 | [`AutoMiniGame/`](AutoMiniGame/README.md) | 八类小游戏自动化 | [小游戏机制](AutoMiniGame/docs/minigames.md) |
 | [`AnswerHighlight/`](AnswerHighlight/README.md) | 问答正确答案高亮 | [README](AnswerHighlight/README.md) |
+| [`PhysicalTune/`](PhysicalTune/README.md) | 养成体力消耗按大类调节（0..10，每类调整+重置，停用还原） | [设计](PhysicalTune/docs/design.md) |
 
 ## 目录结构
 
@@ -62,6 +64,7 @@ Mods/
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod ModManager
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AutoMiniGame
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AnswerHighlight
+pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod PhysicalTune
 
 # 2) 构建并安装共用入口（已安装且未改动时可跳过）
 pwsh -NoProfile -File Mods\Common\build-entry.ps1

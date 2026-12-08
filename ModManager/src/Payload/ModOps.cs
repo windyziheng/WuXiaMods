@@ -247,6 +247,21 @@ namespace ModManager
             return r.Folder + " " + key + "=" + norm + " | " + reload;
         }
 
+        // 单项重置：删除 config.txt 中该键（保留注释），回到 schema 默认/隐式默认，
+        // 随后热重载目标 Mod 配置。与 SetConfig 同样跨程序集走 Hooks.Configure。
+        public static string ResetConfig(string folder, string key)
+        {
+            ModRecord r = ModRegistry.Find(folder);
+            if (r == null) return "no such mod: " + folder;
+            string g = DataGuard(r, "动态配置"); if (g != null) return g;
+            key = (key ?? "").Trim().ToLowerInvariant();
+            if (key.Length == 0) return "empty key";
+            bool removed = ConfigFile.Remove(Path.Combine(r.Root, "config.txt"), key);
+            string reload = r.Loaded ? ReloadConfig(r.Folder) : "未加载，下次启动生效";
+            Log.Line("manager: config reset " + r.Folder + " " + key + (removed ? " (removed)" : " (absent)"));
+            return r.Folder + " " + key + " 已重置为默认" + (removed ? "" : "（本就未设置）") + " | " + reload;
+        }
+
         public static string SetPriority(string folder, int n)
         {
             ModRecord r = ModRegistry.Find(folder);

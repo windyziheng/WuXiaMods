@@ -58,6 +58,31 @@ namespace WuxiaMod
             File.WriteAllLines(path, lines.ToArray(), Encoding.UTF8);
         }
 
+        // Remove one key's line (preserving comments, order and every other line).
+        // Returns true when a line was removed. Used by per-field "reset to default":
+        // deleting the key lets the schema default / implicit fallback apply again.
+        public static bool Remove(string path, string key)
+        {
+            if (!File.Exists(path)) return false;
+            key = (key ?? "").Trim().ToLowerInvariant();
+            if (key.Length == 0) return false;
+            List<string> keep = new List<string>();
+            bool found = false;
+            foreach (string raw in File.ReadAllLines(path))
+            {
+                string line = raw.Trim();
+                if (line.Length > 0 && line[0] != '#')
+                {
+                    int eq = line.IndexOf('=');
+                    if (eq > 0 && line.Substring(0, eq).Trim().ToLowerInvariant() == key)
+                    { found = true; continue; }
+                }
+                keep.Add(raw);
+            }
+            if (found) File.WriteAllLines(path, keep.ToArray(), Encoding.UTF8);
+            return found;
+        }
+
         public static bool IsOn(string val)
         {
             return val == "1" || val.Equals("true", StringComparison.OrdinalIgnoreCase) ||

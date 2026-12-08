@@ -44,6 +44,8 @@ AnswerHighlight/analysis/qa-unclassified.txt
 AnswerHighlight/analysis/talkgroup-*.txt
 AnswerHighlight/docs/catalog.*
 AnswerHighlight/docs/talk-qa-catalog.txt
+# 原版数据表全量 dump（游戏内容；摘要 vanilla-costs.txt 入库，全量仅本地留证）
+PhysicalTune/analysis/vanilla-DevelopBtnData-raw.txt
 
 # ── 系统 / 编辑器杂项 ──
 Thumbs.db
