@@ -36,6 +36,7 @@ Common/acl-recovery/
 # 文本证据与 IL 反汇编笔记入库；像素证据本地保留，复现命令见各文档。
 **/analysis/**/*.png
 AnswerHighlight/analysis/data-*.txt
+AnswerHighlight/analysis/textfile-*.txt
 AnswerHighlight/analysis/qa-scan.txt
 AnswerHighlight/docs/qa-scan-full.txt
 # 题库/对话全量 dump（scanqa / QDump 可再生）

@@ -1,0 +1,5 @@
+# QuickStart 快速开局（两个独立开关）
+# key|type|label|default|extra
+intro|bool|跳过开场动画|1|
+quickstart|bool|快速开局(直达杜康村+仇霸战)|1|
+log|bool|详细日志|1|
