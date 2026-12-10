@@ -20,7 +20,8 @@ namespace QuickStart
                 {
                     Config.Load();
                     Driver.Ensure();
-                    Log.Line("QuickStart ready (intro=" + Config.Intro + " quickstart=" + Config.QuickStart + ")");
+                    Log.Line("QuickStart ready (intro=" + Config.Intro + " quickstart=" + Config.QuickStart +
+                             " temple=" + (Config.HasTemple ? Config.Temple.ToString() : "原版") + ")");
                 },
                 Tick = null,
                 Command = Repl.Execute,

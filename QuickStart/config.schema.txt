@@ -1,5 +1,6 @@
-# QuickStart 快速开局（两个独立开关）
+# QuickStart 快速开局（两个独立开关 + 圣堂之力覆盖）
 # key|type|label|default|extra
 intro|bool|跳过开场动画|1|
 quickstart|bool|快速开局(直达杜康村+仇霸战)|1|
+temple|int|圣堂之力(留空=原版 0~10)||0,10,1
 log|bool|详细日志|1|
