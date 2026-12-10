@@ -1,0 +1,90 @@
+﻿==== Heluo.Wulin.Game.LoadScene (String name) : Void
+  locals: 1
+  IL_0000: call Game::get_SceneName
+  IL_0005: brfalse IL_0029
+  IL_000A: call Game::get_SceneName
+  IL_000F: ldsfld String::Empty
+  IL_0014: call String::op_Inequality
+  IL_0019: brfalse IL_0029
+  IL_001E: ldstr "Already Load Scene"
+  IL_0023: call Debug::LogError
+  IL_0028: ret
+  IL_0029: ldc.i4.1
+  IL_002A: stsfld GameGlobal::m_bCFormOpen
+  IL_002F: ldarg.0
+  IL_0030: ldstr "Hunt"
+  IL_0035: call String::op_Equality
+  IL_003A: brtrue IL_00DF
+  IL_003F: ldarg.0
+  IL_0040: ldstr "Herbs"
+  IL_0045: call String::op_Equality
+  IL_004A: brtrue IL_00DF
+  IL_004F: ldarg.0
+  IL_0050: ldstr "Fish"
+  IL_0055: call String::op_Equality
+  IL_005A: brtrue IL_00DF
+  IL_005F: ldarg.0
+  IL_0060: ldstr "Mining"
+  IL_0065: call String::op_Equality
+  IL_006A: brtrue IL_00DF
+  IL_006F: ldarg.0
+  IL_0070: ldstr "TreasureBox"
+  IL_0075: call String::op_Equality
+  IL_007A: brtrue IL_00DF
+  IL_007F: ldarg.0
+  IL_0080: ldstr "Alchemy"
+  IL_0085: call String::op_Equality
+  IL_008A: brtrue IL_00DF
+  IL_008F: ldarg.0
+  IL_0090: ldstr "Blacksmith"
+  IL_0095: call String::op_Equality
+  IL_009A: brtrue IL_00DF
+  IL_009F: ldarg.0
+  IL_00A0: ldstr "Cooking"
+  IL_00A5: call String::op_Equality
+  IL_00AA: brtrue IL_00DF
+  IL_00AF: ldarg.0
+  IL_00B0: ldstr "Flower"
+  IL_00B5: call String::op_Equality
+  IL_00BA: brtrue IL_00DF
+  IL_00BF: ldarg.0
+  IL_00C0: ldstr "Liquor"
+  IL_00C5: call String::op_Equality
+  IL_00CA: brtrue IL_00DF
+  IL_00CF: ldarg.0
+  IL_00D0: ldstr "PuzzleGame"
+  IL_00D5: call String::op_Equality
+  IL_00DA: brfalse IL_00ED
+  IL_00DF: ldarg.0
+  IL_00E0: call Game::PrefabSmallGame
+  IL_00E5: stloc.0
+  IL_00E6: ldloc.0
+  IL_00E7: brfalse IL_00ED
+  IL_00EC: ret
+  IL_00ED: ldc.i4.0
+  IL_00EE: stsfld GameGlobal::m_iLoadPos
+  IL_00F3: ldc.i4 160001
+  IL_00F8: stsfld GameGlobal::m_iLoadStringID
+  IL_00FD: ldsfld Game::instance
+  IL_0102: callvirt Game::ShowLoadingPercentage
+  IL_0107: ldarg.0
+  IL_0108: call Game::set_NextSceneName
+  IL_010D: ldarg.0
+  IL_010E: call Game::set_SceneName
+  IL_0113: ldsfld Game::instance
+  IL_0118: callvirt Component::GetComponent
+  IL_011D: ldnull
+  IL_011E: call Object::op_Inequality
+  IL_0123: brfalse IL_0137
+  IL_0128: ldsfld Game::instance
+  IL_012D: callvirt Component::GetComponent
+  IL_0132: callvirt MovieEventTrigger::BeforeChangeSceneResetMovieStyle
+  IL_0137: ldsfld PlayerStatus::m_Instance
+  IL_013C: callvirt PlayerStatus::RenewMapNpc
+  IL_0141: ldsfld Game::instance
+  IL_0146: call Game::get_NextSceneName
+  IL_014B: call Game::ChangeToLoadingScene
+  IL_0150: callvirt MonoBehaviour::StartCoroutine
+  IL_0155: pop
+  IL_0156: ret
+

@@ -10,3 +10,4 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 WindowScale|WindowScale\payload\WindowScale.dll|WindowScale
 PhysicalTune|PhysicalTune\payload\PhysicalTune.dll|PhysicalTune
 QuickStart|QuickStart\payload\QuickStart.dll|QuickStart
+QuickSave|QuickSave\payload\QuickSave.dll|QuickSave

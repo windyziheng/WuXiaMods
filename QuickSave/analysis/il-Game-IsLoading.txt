@@ -1,0 +1,13 @@
+﻿==== Heluo.Wulin.Game.IsLoading () : Boolean
+  locals: 0
+  IL_0000: call Game::get_SceneName
+  IL_0005: brfalse IL_0020
+  IL_000A: call Game::get_SceneName
+  IL_000F: ldsfld String::Empty
+  IL_0014: call String::op_Inequality
+  IL_0019: brfalse IL_0020
+  IL_001E: ldc.i4.1
+  IL_001F: ret
+  IL_0020: ldc.i4.0
+  IL_0021: ret
+

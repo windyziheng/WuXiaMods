@@ -19,6 +19,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 - **小游戏自动化**（`AutoMiniGame`）：挖矿 / 采药 / 打猎 / 钓鱼 / 宝箱 / 打铁炼丹 / 厨艺 / 花卉八类自动游玩。
 - **答案高亮**（`AnswerHighlight`）：文考与对话（含仙音乐曲问答）正确答案绿色高亮，悬停重着色对抗。
 - **体力调节**（`PhysicalTune`）：养成模式体力消耗按大类统一调整（打杂/基本功/闲逛/生产/技艺/内功/武艺/驿站，固定 0..10），F9 每类独立调整+重置按钮，即时生效，停用自动还原；商店保持 0 消耗不参与。
+- **快速存档/读档**（`QuickSave`）：F5 一键存档、F8 一键读档（键位/槽位 F9 可改，即时生效），无头直调游戏存读档代码写入专用快速槽（默认第 20 槽），战斗/电影/对话/小游戏/加载中安全禁用，落盘校验+屏幕提示。
 - **公共取证工具链**：REPL（反射 / IL 反汇编 / 场景 / UI 树 / 纹理导出）、日志分析、异常环缓冲、健康自检、安装校验。
 - **UI 风格分析文档**：三档立绘 / 材质隐喻 / 调色板 / 资源覆盖机制，全部结论带引用证据，服务后续 UI 调整类 Mod。
 
@@ -31,6 +32,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 | [`AutoMiniGame/`](AutoMiniGame/README.md) | 八类小游戏自动化 | [小游戏机制](AutoMiniGame/docs/minigames.md) |
 | [`AnswerHighlight/`](AnswerHighlight/README.md) | 问答正确答案高亮 | [README](AnswerHighlight/README.md) |
 | [`PhysicalTune/`](PhysicalTune/README.md) | 养成体力消耗按大类调节（0..10，每类调整+重置，停用还原） | [设计](PhysicalTune/docs/design.md) |
+| [`QuickSave/`](QuickSave/README.md) | 快捷键快速存档/读档（F5/F8 可改，专用快速槽，门控+落盘校验） | [README](QuickSave/README.md) |
 
 ## 目录结构
 

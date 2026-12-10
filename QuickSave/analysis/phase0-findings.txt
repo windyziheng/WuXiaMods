@@ -1,0 +1,79 @@
+# Phase 0 活体取证结论（2026-12-10 22:11~22:20，游戏 pid=29392，v1.0.3.1）
+# 取证方式：Steam 启动游戏后经 ModManager REPL（只读 il/members/get + 受控 set/call 往返）。
+# IL 全文见同目录 il-*.txt（ilfile 产出）。
+
+## 1. 调用契约（已活体往返验证，无需回退梯）
+
+快速存档 = 反射置 UISaveLoad.m_iIndex = 槽位-1 → 调 SaveData()。
+快速读档 = 反射置 UISaveLoad.m_iIndex = 槽位-1 → 调 LoadData()。
+两者均无头安全：不依赖 SetOpen/m_iOpenType/表单激活，无覆盖确认弹窗。
+
+### SaveData()（il-UISaveLoad-SaveData.txt）
+- 仅读 m_iIndex；从 WorldTime(TOD_Sky) 取当前时刻（null 守卫）。
+- 更新 PlayerStatus.m_ManuallySaveTitleList[m_iIndex]（SaveDataNode：
+  m_bHaveData=1、姓名、地点、年月时刻、真实时间戳、头像）。
+  地点：GameGlobal.m_bUIDevelop 为真 → "Develop"，否则 loadedLevelName；
+  Develop 时遍历 cForm 标签找 cFormDevelop 调 UIDevelop.SaveDevelopValue()（找不到即跳过，安全）。
+- 调 SetSaveData() 刷新槽位标签（对非激活控件安全，NGUI set_Text）。
+- JsonWriter.Serialize 标题列表 → UTF8 → SteamRemoteStorage.FileWrite("SaveTitle.SaveTitle")。
+- 组装 SavePlayerDataNode（PlayerStatus + GameGlobal + NpcData 全量状态）→
+  SteamRemoteStorage.FileWrite("Save" + m_iIndex + ".Save")。
+- Debug.Log("FileWrite True/False")。M0033 场景有硬编码坐标特例（原版逻辑，不干预）。
+- 前置：PlayerStatus.m_Instance 非空（游戏内）。标题界面 m_Instance 也存在但状态为空壳，
+  故门控必须显式拒绝 m_bUIStart 时存档。
+
+### LoadData()（il-UISaveLoad-LoadData.txt）
+- SteamRemoteStorage.FileExists("Save{m_iIndex}.Save") 内建空槽守卫：不存在仅 Log 返回，不崩。
+- FileRead → JsonReader.Deserialize → 还原 PlayerStatus 全量字段、GameGlobal 旗标、NPC 好感等。
+- PlayerStatus.m_bLoad = true（豁免养成下一次自动档，UIDevelop 行动后清零）。
+- 末尾 Game.LoadScene(m_strSceneName) 切场景。不激活任何表单。
+
+### SetOpen(iType)（il-UISaveLoad-SetOpen.txt）
+- 纯 UI 呈现：激活 m_Group、注册表单名、置 m_iOpenType、GameGlobal.m_bCFormOpen=true、
+  ClearAll、按 iType 切换 LoadGroup 显隐、SetSaveData/SetAutomaticData/SetAutomaticDData。
+- 0=存档模式 1=读档模式（与 UISystem/OnGameLoadClick IL 一致）。无头路径不需要它。
+
+### Game.IsLoading() / Game.LoadScene()（il-Game-IsLoading.txt / il-Game-LoadScene.txt）
+- IsLoading() = Game.SceneName 非 null 且非空。加载完成即清零 → 可靠的完成信号。
+- LoadScene 自带防重入：SceneName 已置位 → LogError("Already Load Scene") 返回。
+- LoadScene 置 GameGlobal.m_bCFormOpen=true（加载期间）；
+  ToLoadScene 三个完成分支（Develop/Start/Map）均清零 m_bCFormOpen（il-Game-ToLoadScene-MoveNext
+  IL_0553/IL_05DD/IL_0CE4，见 Common/analysis/ui-style）。门控不会卡死。
+- 小游戏场景名（Hunt/Herbs/Fish/Mining/…）走 PrefabSmallGame 不切场景；
+  门控禁止小游戏/战斗时存档，快速槽不会含此类状态。
+
+## 2. 表单可见性
+- cFormSaveLoad 根 GameObject 恒 active；可见面板是子节点 "Group"（m_Group）。
+- 无头存/读档后 Group 保持 inactive（tree 实测）→ 无残留表单。
+- 防御性收尾：仅当 Group activeSelf 时调 BtnCloseOnClick(null)（正常路径不会触发）。
+
+## 3. 槽位与存储
+- m_ManuallySaveTitleList = List[20]（get 实测）；ManuallyGrid 20 个 ManuallyBackground（tree 实测）。
+- 存档目录 D:\steam\userdata\238072867\377530\remote\（Steam Auto-Cloud）：
+  Save0..19.Save + SaveTitle.SaveTitle（JSON，可直接读盘核对元数据）。
+- 写盘经 Steamworks SteamRemoteStorage.FileWrite → 云同步天然一致。
+- 目录解析：注册表 HKCU\Software\Valve\Steam\SteamPath + Config\SaveData\steam_autocloud.vdf
+  的 accountid + Steamworks.SteamAPI.GetAppId()（反射）；回退扫描 userdata。
+
+## 4. 门控旗标（members GameGlobal 实测存在）
+m_bUIStart / m_bMovie / m_bPlayerTalk / m_bChangeDevelopRound / m_bPlayingSmallGame /
+m_bBattle / m_bBattleTalk / m_bCFormOpen / m_bUIEnd / m_bUIDevelop（均 static bool）。
+原版 Esc 菜单（手动存读档入口）在 UIStart/Movie/PlayerTalk/ChangeDevelopRound/PlayingSmallGame/Battle
+任一为真时拒绝（PlayerStatus.Update IL）→ 快速存档沿用同一门控。
+注意：REPL get/fields 对纯静态类报 "no live instance"（Util.ResolveTarget 限制），
+Mod 代码用 Util.FindField(t,name).GetValue(null) 直读静态字段，不受影响。
+
+## 5. 受控往返实测（槽位 20，用户已批准覆盖）
+1) 标题界面 set m_iIndex=19 → call LoadData：读入 Save19（原 M0026 序章档）成功。
+2) set m_iIndex=1 → call LoadData：进入养成（槽位 02，第二年一月初，money=42783）。
+3) set m_iIndex=19 → call SaveData：
+   Save19.Save 190633B @22:14:40、SaveTitle.SaveTitle @22:14:40 落盘；
+   output_log "FileWrite True" ×2；槽位 20 元数据 place=Develop year=2 month=一月初 true=22：14。
+4) call LoadData（index=19）：year=2 month=1 money=42783 scene=Develop 精确还原；
+   cFormDevelop active、Group inactive、errors=0。
+结论：无头存/读档契约成立，标题读档路径成立，落盘校验方案（mtime+元数据）成立。
+
+## 6. 原版按键占用（IL 实证，候选键表据此排除）
+Esc=菜单/关表单(27)、Space=捏人重随(32)、C=人物状态(99)、Q=电影跳过(113，
+QuickStart README 的"F2"说法与 IL 不符，以 IL 为准）、F12=截图(293)、F9=ModManager。
+F5/F8 空闲 → 默认快速存档=F5、快速读档=F8。

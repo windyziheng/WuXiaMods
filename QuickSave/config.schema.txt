@@ -1,0 +1,9 @@
+# QuickSave 快速存档/读档（快捷键可改，热重载即时生效）
+# key|type|label|default|extra
+# 候选键已排除原版占用：Esc菜单 Space捏人重随 C状态 Q电影跳过 F12截图 F9管理器
+savekey|enum|快速存档键|F5|None,F1,F4,F5,F6,F7,F8,F10,F11,Insert,Home,End,PageUp,PageDown
+loadkey|enum|快速读档键|F8|None,F1,F4,F5,F6,F7,F8,F10,F11,Insert,Home,End,PageUp,PageDown
+slot|int|快速槽位(1..20)|20|1,20,1
+titleload|bool|标题界面允许快速读档|1|
+toast|bool|屏幕提示|1|
+log|bool|详细日志|1|
