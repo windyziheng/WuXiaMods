@@ -1,0 +1,84 @@
+﻿# PlayerStatus.BuildBasePropert —— 属性组构建：type1(基本功) 全部 m_iMax=100
+# 来源：活体 REPL ilall 转储（游戏 v1.0.3.1，pid 31568，2026-12-10，数据 Mod 全停用）
+# 原始文件：Mods\ModManager\logs\ilall-PlayerStatus.txt
+
+==== Heluo.Wulin.PlayerStatus.BuildBasePropert () : Void
+  locals: 4
+  IL_0000: ldc.i4.0
+  IL_0001: stloc.0
+  IL_0002: br IL_00B4
+  IL_0007: newobj PropertyGroupsNodw::.ctor
+  IL_000C: stloc.1
+  IL_000D: ldloc.1
+  IL_000E: ldloc.0
+  IL_000F: stfld PropertyGroupsNodw::m_iType
+  IL_0014: ldc.i4.0
+  IL_0015: stloc.2
+  IL_0016: br IL_0096
+  IL_001B: newobj PropertyNodw::.ctor
+  IL_0020: stloc.3
+  IL_0021: ldloc.3
+  IL_0022: ldc.i4.0
+  IL_0023: stfld PropertyNodw::m_iExp
+  IL_0028: ldloc.3
+  IL_0029: ldloc.2
+  IL_002A: stfld PropertyNodw::m_iIndex
+  IL_002F: ldloc.3
+  IL_0030: ldc.i4.0
+  IL_0031: stfld PropertyNodw::m_iValue
+  IL_0036: ldloc.0
+  IL_0037: brtrue IL_007E
+  IL_003C: ldloc.2
+  IL_003D: ldc.i4.4
+  IL_003E: bne.un IL_0050
+  IL_0043: ldloc.3
+  IL_0044: ldc.i4.s 100
+  IL_0046: stfld PropertyNodw::m_iMax
+  IL_004B: br IL_0079
+  IL_0050: ldloc.2
+  IL_0051: ldc.i4.5
+  IL_0052: beq IL_005E
+  IL_0057: ldloc.2
+  IL_0058: ldc.i4.6
+  IL_0059: bne.un IL_006E
+  IL_005E: ldloc.3
+  IL_005F: ldc.i4 9999
+  IL_0064: stfld PropertyNodw::m_iMax
+  IL_0069: br IL_0079
+  IL_006E: ldloc.3
+  IL_006F: ldc.i4 500
+  IL_0074: stfld PropertyNodw::m_iMax
+  IL_0079: br IL_0086
+  IL_007E: ldloc.3
+  IL_007F: ldc.i4.s 100
+  IL_0081: stfld PropertyNodw::m_iMax
+  IL_0086: ldloc.1
+  IL_0087: ldfld PropertyGroupsNodw::m_GroupsNodwList
+  IL_008C: ldloc.3
+  IL_008D: callvirt List`1::Add
+  IL_0092: ldloc.2
+  IL_0093: ldc.i4.1
+  IL_0094: add
+  IL_0095: stloc.2
+  IL_0096: ldloc.2
+  IL_0097: ldarg.0
+  IL_0098: ldfld PlayerStatus::m_aiPropertyCount
+  IL_009D: ldloc.0
+  IL_009E: ldelem.i4
+  IL_009F: blt IL_001B
+  IL_00A4: ldarg.0
+  IL_00A5: ldfld PlayerStatus::m_PropertyGroupsNodeList
+  IL_00AA: ldloc.1
+  IL_00AB: callvirt List`1::Add
+  IL_00B0: ldloc.0
+  IL_00B1: ldc.i4.1
+  IL_00B2: add
+  IL_00B3: stloc.0
+  IL_00B4: ldloc.0
+  IL_00B5: ldarg.0
+  IL_00B6: ldfld PlayerStatus::m_aiPropertyCount
+  IL_00BB: ldlen
+  IL_00BC: conv.i4
+  IL_00BD: blt IL_0007
+  IL_00C2: ret
+

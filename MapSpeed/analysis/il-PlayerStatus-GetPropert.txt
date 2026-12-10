@@ -1,0 +1,122 @@
+﻿# PlayerStatus.GetPropert(int,int) —— 返回 Min(m_iValue+装备加成, m_iMax)；type1 无装备加成
+# 来源：活体 REPL ilall 转储（游戏 v1.0.3.1，pid 31568，2026-12-10，数据 Mod 全停用）
+# 原始文件：Mods\ModManager\logs\ilall-PlayerStatus.txt
+
+==== Heluo.Wulin.PlayerStatus.GetPropert (Int32 iType, Int32 iIndex) : Int32
+  locals: 6
+  IL_0000: ldc.i4.0
+  IL_0001: stloc.0
+  IL_0002: ldarg.1
+  IL_0003: brtrue IL_0087
+  IL_0008: ldarg.2
+  IL_0009: stloc.s 5
+  IL_000B: ldloc.s 5
+  IL_000D: switch (IL_0033, IL_003F, IL_004B, IL_0057, IL_0063, IL_006F, IL_007B)
+  IL_002E: br IL_0087
+  IL_0033: ldarg.0
+  IL_0034: ldfld PlayerStatus::m_iEquipAddReal
+  IL_0039: stloc.0
+  IL_003A: br IL_0087
+  IL_003F: ldarg.0
+  IL_0040: ldfld PlayerStatus::m_iEquipAddWushu
+  IL_0045: stloc.0
+  IL_0046: br IL_0087
+  IL_004B: ldarg.0
+  IL_004C: ldfld PlayerStatus::m_iEquipAddEthics
+  IL_0051: stloc.0
+  IL_0052: br IL_0087
+  IL_0057: ldarg.0
+  IL_0058: ldfld PlayerStatus::m_iEquipAddReputation
+  IL_005D: stloc.0
+  IL_005E: br IL_0087
+  IL_0063: ldarg.0
+  IL_0064: ldfld PlayerStatus::m_iEquipAddSavvy
+  IL_0069: stloc.0
+  IL_006A: br IL_0087
+  IL_006F: ldarg.0
+  IL_0070: ldfld PlayerStatus::m_iEquipAddHp
+  IL_0075: stloc.0
+  IL_0076: br IL_0087
+  IL_007B: ldarg.0
+  IL_007C: ldfld PlayerStatus::m_iEquipAddMp
+  IL_0081: stloc.0
+  IL_0082: br IL_0087
+  IL_0087: ldc.i4.0
+  IL_0088: stloc.1
+  IL_0089: br IL_00F8
+  IL_008E: ldarg.0
+  IL_008F: ldfld PlayerStatus::m_PropertyGroupsNodeList
+  IL_0094: ldloc.1
+  IL_0095: callvirt List`1::get_Item
+  IL_009A: stloc.2
+  IL_009B: ldarg.1
+  IL_009C: ldloc.2
+  IL_009D: ldfld PropertyGroupsNodw::m_iType
+  IL_00A2: bne.un IL_00F4
+  IL_00A7: ldc.i4.0
+  IL_00A8: stloc.3
+  IL_00A9: br IL_00E3
+  IL_00AE: ldloc.2
+  IL_00AF: ldfld PropertyGroupsNodw::m_GroupsNodwList
+  IL_00B4: ldloc.3
+  IL_00B5: callvirt List`1::get_Item
+  IL_00BA: stloc.s 4
+  IL_00BC: ldarg.2
+  IL_00BD: ldloc.s 4
+  IL_00BF: ldfld PropertyNodw::m_iIndex
+  IL_00C4: bne.un IL_00DF
+  IL_00C9: ldloc.s 4
+  IL_00CB: ldfld PropertyNodw::m_iValue
+  IL_00D0: ldloc.0
+  IL_00D1: add
+  IL_00D2: ldloc.s 4
+  IL_00D4: ldfld PropertyNodw::m_iMax
+  IL_00D9: call Math::Min
+  IL_00DE: ret
+  IL_00DF: ldloc.3
+  IL_00E0: ldc.i4.1
+  IL_00E1: add
+  IL_00E2: stloc.3
+  IL_00E3: ldloc.3
+  IL_00E4: ldloc.2
+  IL_00E5: ldfld PropertyGroupsNodw::m_GroupsNodwList
+  IL_00EA: callvirt List`1::get_Count
+  IL_00EF: blt IL_00AE
+  IL_00F4: ldloc.1
+  IL_00F5: ldc.i4.1
+  IL_00F6: add
+  IL_00F7: stloc.1
+  IL_00F8: ldloc.1
+  IL_00F9: ldarg.0
+  IL_00FA: ldfld PlayerStatus::m_PropertyGroupsNodeList
+  IL_00FF: callvirt List`1::get_Count
+  IL_0104: blt IL_008E
+  IL_0109: ldc.i4.5
+  IL_010A: newarr String
+  IL_010F: dup
+  IL_0110: ldc.i4.0
+  IL_0111: ldstr "Propert "
+  IL_0116: stelem.ref
+  IL_0117: dup
+  IL_0118: ldc.i4.1
+  IL_0119: ldarga.s 1
+  IL_011B: call Int32::ToString
+  IL_0120: stelem.ref
+  IL_0121: dup
+  IL_0122: ldc.i4.2
+  IL_0123: ldstr ","
+  IL_0128: stelem.ref
+  IL_0129: dup
+  IL_012A: ldc.i4.3
+  IL_012B: ldarga.s 2
+  IL_012D: call Int32::ToString
+  IL_0132: stelem.ref
+  IL_0133: dup
+  IL_0134: ldc.i4.4
+  IL_0135: ldstr " no found"
+  IL_013A: stelem.ref
+  IL_013B: call String::Concat
+  IL_0140: call Debug::LogWarning
+  IL_0145: ldc.i4.0
+  IL_0146: ret
+

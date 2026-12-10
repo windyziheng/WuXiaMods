@@ -11,3 +11,4 @@ WindowScale|WindowScale\payload\WindowScale.dll|WindowScale
 PhysicalTune|PhysicalTune\payload\PhysicalTune.dll|PhysicalTune
 QuickStart|QuickStart\payload\QuickStart.dll|QuickStart
 QuickSave|QuickSave\payload\QuickSave.dll|QuickSave
+MapSpeed|MapSpeed\payload\MapSpeed.dll|MapSpeed

@@ -1,0 +1,31 @@
+﻿# 实机冲刺采样（2026-12-10 23:10，场景 M0031，轻功 q=62，上下限模式 min=8 max=20）
+# 目标：步行=8，满冲刺=8+12×0.275=11.3。每~1秒经 REPL 读 PlayerController 活体字段。
+# 结论：按住左键 now 精确达 11.3（agent.speed 同步）；松开 dec=3.3=11.3-8，0.5s 回落至 8；
+#       全部中间值 ∈ [8,11.3]，原版爬升/回落管线在改写参数下正常工作。
+
+dash sampling start 23:10:05 (bounds 8/20, q=62, 目标满冲刺=11.3)
+23:10:06  current: base=8 add=0.413 now=8 move=8 dec=2.2 mouseLDown=False agent.speed=8
+23:10:07  current: base=8 add=0.413 now=8 move=8 dec=2.2 mouseLDown=False agent.speed=8
+23:10:09  current: base=8 add=0.413 now=8 move=8 dec=2.2 mouseLDown=False agent.speed=8
+23:10:10  current: base=8 add=0.413 now=11.3 move=11.3 dec=2.2 mouseLDown=True agent.speed=11.3
+23:10:11  current: base=8 add=0.413 now=11.3 move=11.3 dec=2.2 mouseLDown=True agent.speed=11.3
+23:10:12  current: base=8 add=0.413 now=11.3 move=11.3 dec=2.2 mouseLDown=True agent.speed=11.3
+23:10:13  current: base=8 add=0.413 now=11.3 move=11.3 dec=2.2 mouseLDown=True agent.speed=11.3
+23:10:15  current: base=8 add=0.413 now=11.3 move=11.3 dec=2.2 mouseLDown=True agent.speed=11.3
+23:10:16  current: base=8 add=0.413 now=11.3 move=11.3 dec=2.2 mouseLDown=True agent.speed=11.3
+23:10:17  current: base=8 add=0.413 now=11.3 move=11.3 dec=2.2 mouseLDown=True agent.speed=11.3
+23:10:18  current: base=8 add=0.413 now=8 move=8 dec=3.3 mouseLDown=False agent.speed=8
+23:10:20  current: base=8 add=0.413 now=9.832 move=9.832 dec=3.3 mouseLDown=False agent.speed=9.832
+23:10:21  current: base=8 add=0.413 now=10.644 move=10.644 dec=3.3 mouseLDown=False agent.speed=10.644
+23:10:22  current: base=8 add=0.413 now=10.324 move=10.324 dec=3.3 mouseLDown=True agent.speed=10.324
+23:10:23  current: base=8 add=0.413 now=8.765 move=8.765 dec=3.3 mouseLDown=True agent.speed=8.765
+23:10:24  current: base=8 add=0.413 now=8 move=8 dec=3.3 mouseLDown=False agent.speed=8
+23:10:26  current: base=8 add=0.413 now=10.26 move=10.26 dec=3.3 mouseLDown=False agent.speed=10.26
+23:10:27  current: base=8 add=0.413 now=11.3 move=11.3 dec=3.3 mouseLDown=True agent.speed=11.3
+23:10:28  current: base=8 add=0.413 now=8 move=8 dec=3.3 mouseLDown=False agent.speed=8
+23:10:29  current: base=8 add=0.413 now=8 move=8 dec=3.3 mouseLDown=False agent.speed=8
+23:10:31  current: base=8 add=0.413 now=8 move=8 dec=3.3 mouseLDown=False agent.speed=8
+23:10:32  current: base=8 add=0.413 now=8 move=8 dec=3.3 mouseLDown=False agent.speed=8
+23:10:33  current: base=8 add=0.413 now=8 move=8 dec=3.3 mouseLDown=False agent.speed=8
+23:10:34  current: base=8 add=0.413 now=8 move=8 dec=3.3 mouseLDown=False agent.speed=8
+done 23:10:35

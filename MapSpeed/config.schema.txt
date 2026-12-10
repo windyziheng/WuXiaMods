@@ -1,0 +1,7 @@
+# MapSpeed 配置契约（F9 管理器自动渲染；无键=默认=原版）
+# key|type|label|default|extra
+mode|enum|调整方式（二选一）|倍率|倍率,上下限
+mult|enum|移速倍率（方式=倍率时生效）|1.0x|0.5x,1.0x,1.5x,2.0x,2.5x,3.0x
+speed.min|float|最低移速·步行（方式=上下限时生效）|5|1,15,1
+speed.max|float|最高移速·冲刺封顶（方式=上下限时生效）|10|5,30,1
+log|bool|详细日志|1|

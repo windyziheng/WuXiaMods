@@ -1,0 +1,1851 @@
+﻿==== PlayerController.Awake () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldarg.0
+  IL_0002: call Component::get_gameObject
+  IL_0007: callvirt GameObject::GetComponent
+  IL_000C: stfld PlayerController::m_Player
+  IL_0011: ldarg.0
+  IL_0012: ldarg.0
+  IL_0013: call Component::GetComponent
+  IL_0018: stfld PlayerController::m_Contrller
+  IL_001D: ldsfld PlayerController::m_Instance
+  IL_0022: ldnull
+  IL_0023: call Object::op_Equality
+  IL_0028: brfalse IL_0033
+  IL_002D: ldarg.0
+  IL_002E: stsfld PlayerController::m_Instance
+  IL_0033: ret
+
+==== PlayerController.Start () : Void
+  locals: 3
+  IL_0000: ldarg.0
+  IL_0001: ldc.i4.s 11
+  IL_0003: stfld PlayerController::m_iLayerActiveGround
+  IL_0008: ldarg.0
+  IL_0009: ldc.i4.s 10
+  IL_000B: stfld PlayerController::m_iLayerActiveItem
+  IL_0010: ldarg.0
+  IL_0011: ldc.i4.s 9
+  IL_0013: stfld PlayerController::m_iLayerActiveEnemy
+  IL_0018: ldarg.0
+  IL_0019: ldc.r4 0
+  IL_001E: stfld PlayerController::m_fOldDestinationDistance
+  IL_0023: ldarg.0
+  IL_0024: ldc.r4 8
+  IL_0029: stfld PlayerController::m_fJumpSpeed
+  IL_002E: ldarg.0
+  IL_002F: ldarg.0
+  IL_0030: call Component::get_transform
+  IL_0035: callvirt Transform::get_position
+  IL_003A: stfld PlayerController::m_DestinationPosition
+  IL_003F: ldarg.0
+  IL_0040: ldc.r4 0
+  IL_0045: stfld PlayerController::m_fAddSpeed
+  IL_004A: ldsfld PlayerStatus::m_Instance
+  IL_004F: ldc.i4.1
+  IL_0050: ldc.i4.4
+  IL_0051: callvirt PlayerStatus::GetPropert
+  IL_0056: stloc.0
+  IL_0057: ldloc.0
+  IL_0058: ldc.i4.s 40
+  IL_005A: ble IL_0087
+  IL_005F: ldloc.0
+  IL_0060: ldc.i4.s 120
+  IL_0062: bgt IL_0087
+  IL_0067: ldarg.0
+  IL_0068: ldloc.0
+  IL_0069: conv.r4
+  IL_006A: stfld PlayerController::m_fAddSpeed
+  IL_006F: ldarg.0
+  IL_0070: ldarg.0
+  IL_0071: ldfld PlayerController::m_fAddSpeed
+  IL_0076: ldc.r4 40
+  IL_007B: sub
+  IL_007C: ldc.r4 80
+  IL_0081: div
+  IL_0082: stfld PlayerController::m_fAddSpeed
+  IL_0087: ldarg.0
+  IL_0088: ldc.r4 5
+  IL_008D: stfld PlayerController::m_fBaseSpeed
+  IL_0092: ldarg.0
+  IL_0093: ldarg.0
+  IL_0094: ldfld PlayerController::m_fBaseSpeed
+  IL_0099: stfld PlayerController::m_fNowSpeed
+  IL_009E: ldarg.0
+  IL_009F: ldc.r4 0.5
+  IL_00A4: stfld PlayerController::m_fAddSpeedTime
+  IL_00A9: ldarg.0
+  IL_00AA: ldc.r4 0.5
+  IL_00AF: stfld PlayerController::m_fDecSpeedTime
+  IL_00B4: ldarg.0
+  IL_00B5: ldarg.0
+  IL_00B6: ldfld PlayerController::m_fBaseSpeed
+  IL_00BB: stfld PlayerController::m_fMoveSpeed
+  IL_00C0: ldarg.0
+  IL_00C1: ldfld PlayerController::m_Player
+  IL_00C6: ldarg.0
+  IL_00C7: ldfld PlayerController::m_fBaseSpeed
+  IL_00CC: callvirt NavMeshAgent::set_speed
+  IL_00D1: ldsfld GameSetting::m_Instance
+  IL_00D6: ldc.i4.0
+  IL_00D7: callvirt GameSetting::SetMouseCursor
+  IL_00DC: ldarg.0
+  IL_00DD: call Component::get_animation
+  IL_00E2: ldnull
+  IL_00E3: call Object::op_Inequality
+  IL_00E8: brfalse IL_028B
+  IL_00ED: ldarg.0
+  IL_00EE: call Component::get_animation
+  IL_00F3: ldstr "stand01"
+  IL_00F8: callvirt Animation::get_Item
+  IL_00FD: ldnull
+  IL_00FE: call TrackedReference::op_Equality
+  IL_0103: brfalse IL_011D
+  IL_0108: ldsfld Game::g_ModelBundle
+  IL_010D: ldarg.0
+  IL_010E: call Component::get_animation
+  IL_0113: ldstr "stand01"
+  IL_0118: callvirt ModelAssetBundle::LoadAnimation
+  IL_011D: ldarg.0
+  IL_011E: call Component::get_animation
+  IL_0123: ldstr "run"
+  IL_0128: callvirt Animation::get_Item
+  IL_012D: ldnull
+  IL_012E: call TrackedReference::op_Equality
+  IL_0133: brfalse IL_014D
+  IL_0138: ldsfld Game::g_ModelBundle
+  IL_013D: ldarg.0
+  IL_013E: call Component::get_animation
+  IL_0143: ldstr "run"
+  IL_0148: callvirt ModelAssetBundle::LoadAnimation
+  IL_014D: ldarg.0
+  IL_014E: call Component::get_animation
+  IL_0153: ldstr "jump"
+  IL_0158: callvirt Animation::get_Item
+  IL_015D: ldnull
+  IL_015E: call TrackedReference::op_Equality
+  IL_0163: brfalse IL_017D
+  IL_0168: ldsfld Game::g_ModelBundle
+  IL_016D: ldarg.0
+  IL_016E: call Component::get_animation
+  IL_0173: ldstr "jump"
+  IL_0178: callvirt ModelAssetBundle::LoadAnimation
+  IL_017D: ldarg.0
+  IL_017E: call Component::get_animation
+  IL_0183: ldstr "stand01"
+  IL_0188: callvirt Animation::get_Item
+  IL_018D: ldnull
+  IL_018E: call TrackedReference::op_Inequality
+  IL_0193: brfalse IL_01C9
+  IL_0198: ldarg.0
+  IL_0199: call Component::get_animation
+  IL_019E: ldstr "stand01"
+  IL_01A3: callvirt Animation::get_Item
+  IL_01A8: ldc.i4.0
+  IL_01A9: callvirt AnimationState::set_layer
+  IL_01AE: ldarg.0
+  IL_01AF: call Component::get_animation
+  IL_01B4: ldstr "stand01"
+  IL_01B9: callvirt Animation::get_Item
+  IL_01BE: ldc.i4.2
+  IL_01BF: callvirt AnimationState::set_wrapMode
+  IL_01C4: br IL_01DE
+  IL_01C9: ldarg.0
+  IL_01CA: call Object::get_name
+  IL_01CF: ldstr " stand01 animation clip  no found"
+  IL_01D4: call String::Concat
+  IL_01D9: call Debug::LogError
+  IL_01DE: ldarg.0
+  IL_01DF: call Component::get_animation
+  IL_01E4: ldstr "run"
+  IL_01E9: callvirt Animation::get_Item
+  IL_01EE: ldnull
+  IL_01EF: call TrackedReference::op_Inequality
+  IL_01F4: brfalse IL_022A
+  IL_01F9: ldarg.0
+  IL_01FA: call Component::get_animation
+  IL_01FF: ldstr "run"
+  IL_0204: callvirt Animation::get_Item
+  IL_0209: ldc.i4.0
+  IL_020A: callvirt AnimationState::set_layer
+  IL_020F: ldarg.0
+  IL_0210: call Component::get_animation
+  IL_0215: ldstr "run"
+  IL_021A: callvirt Animation::get_Item
+  IL_021F: ldc.i4.2
+  IL_0220: callvirt AnimationState::set_wrapMode
+  IL_0225: br IL_023F
+  IL_022A: ldarg.0
+  IL_022B: call Object::get_name
+  IL_0230: ldstr " run animation clip no found"
+  IL_0235: call String::Concat
+  IL_023A: call Debug::LogError
+  IL_023F: ldarg.0
+  IL_0240: call Component::get_animation
+  IL_0245: ldstr "jump"
+  IL_024A: callvirt Animation::get_Item
+  IL_024F: ldnull
+  IL_0250: call TrackedReference::op_Inequality
+  IL_0255: brfalse IL_0286
+  IL_025A: ldarg.0
+  IL_025B: call Component::get_animation
+  IL_0260: ldstr "jump"
+  IL_0265: callvirt Animation::get_Item
+  IL_026A: ldc.i4.0
+  IL_026B: callvirt AnimationState::set_layer
+  IL_0270: ldarg.0
+  IL_0271: call Component::get_animation
+  IL_0276: ldstr "jump"
+  IL_027B: callvirt Animation::get_Item
+  IL_0280: ldc.i4.1
+  IL_0281: callvirt AnimationState::set_wrapMode
+  IL_0286: br IL_02A0
+  IL_028B: ldarg.0
+  IL_028C: call Object::get_name
+  IL_0291: ldstr " animation no found"
+  IL_0296: call String::Concat
+  IL_029B: call Debug::LogError
+  IL_02A0: ldstr "cForm"
+  IL_02A5: call GameObject::FindGameObjectsWithTag
+  IL_02AA: stloc.1
+  IL_02AB: ldc.i4.0
+  IL_02AC: stloc.2
+  IL_02AD: br IL_02DB
+  IL_02B2: ldloc.1
+  IL_02B3: ldloc.2
+  IL_02B4: ldelem.ref
+  IL_02B5: callvirt Object::get_name
+  IL_02BA: ldstr "cFormTime"
+  IL_02BF: callvirt String::Equals
+  IL_02C4: brfalse IL_02D7
+  IL_02C9: ldarg.0
+  IL_02CA: ldloc.1
+  IL_02CB: ldloc.2
+  IL_02CC: ldelem.ref
+  IL_02CD: stfld PlayerController::m_cFormTime
+  IL_02D2: br IL_02E4
+  IL_02D7: ldloc.2
+  IL_02D8: ldc.i4.1
+  IL_02D9: add
+  IL_02DA: stloc.2
+  IL_02DB: ldloc.2
+  IL_02DC: ldloc.1
+  IL_02DD: ldlen
+  IL_02DE: conv.i4
+  IL_02DF: blt IL_02B2
+  IL_02E4: ret
+
+==== PlayerController.Update () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: call PlayerController::SetPlayerOnTerrain
+  IL_0006: ldsfld GameGlobal::m_bMovie
+  IL_000B: brtrue IL_0024
+  IL_0010: ldsfld GameGlobal::m_bCFormOpen
+  IL_0015: brtrue IL_0024
+  IL_001A: ldsfld GameGlobal::m_bPlayingSmallGame
+  IL_001F: brfalse IL_0025
+  IL_0024: ret
+  IL_0025: ldarg.0
+  IL_0026: call PlayerController::TargetLock
+  IL_002B: ldarg.0
+  IL_002C: call PlayerController::HeroAnimationState
+  IL_0031: ldarg.0
+  IL_0032: call PlayerController::ClickToMove
+  IL_0037: ldarg.0
+  IL_0038: call PlayerController::UpdateMoveSpeed
+  IL_003D: ret
+
+==== PlayerController.UpdateMoveSpeed () : Void
+  locals: 3
+  IL_0000: ldarg.0
+  IL_0001: ldfld PlayerController::m_fAddSpeedTime
+  IL_0006: ldc.r4 0
+  IL_000B: bgt.un IL_0011
+  IL_0010: ret
+  IL_0011: ldc.i4.0
+  IL_0012: stloc.0
+  IL_0013: ldarg.0
+  IL_0014: ldfld PlayerController::m_bMouseLDown
+  IL_0019: brfalse IL_009B
+  IL_001E: call Time::get_time
+  IL_0023: stloc.1
+  IL_0024: ldloc.1
+  IL_0025: ldarg.0
+  IL_0026: ldfld PlayerController::m_fMouseDownTime
+  IL_002B: sub
+  IL_002C: ldarg.0
+  IL_002D: ldfld PlayerController::m_fAddSpeedTime
+  IL_0032: bge.un IL_006D
+  IL_0037: ldloc.1
+  IL_0038: ldarg.0
+  IL_0039: ldfld PlayerController::m_fMouseDownTime
+  IL_003E: sub
+  IL_003F: stloc.1
+  IL_0040: ldloc.1
+  IL_0041: ldarg.0
+  IL_0042: ldfld PlayerController::m_fAddSpeedTime
+  IL_0047: div
+  IL_0048: stloc.1
+  IL_0049: ldloc.1
+  IL_004A: ldarg.0
+  IL_004B: ldfld PlayerController::m_fAddSpeed
+  IL_0050: mul
+  IL_0051: stloc.1
+  IL_0052: ldarg.0
+  IL_0053: ldarg.0
+  IL_0054: ldfld PlayerController::m_fBaseSpeed
+  IL_0059: ldc.r4 1
+  IL_005E: ldloc.1
+  IL_005F: add
+  IL_0060: mul
+  IL_0061: stfld PlayerController::m_fNowSpeed
+  IL_0066: ldc.i4.1
+  IL_0067: stloc.0
+  IL_0068: br IL_0096
+  IL_006D: ldarg.0
+  IL_006E: ldfld PlayerController::m_fBaseSpeed
+  IL_0073: ldc.r4 1
+  IL_0078: ldarg.0
+  IL_0079: ldfld PlayerController::m_fAddSpeed
+  IL_007E: add
+  IL_007F: mul
+  IL_0080: stloc.1
+  IL_0081: ldloc.1
+  IL_0082: ldarg.0
+  IL_0083: ldfld PlayerController::m_fNowSpeed
+  IL_0088: ble.un IL_0096
+  IL_008D: ldarg.0
+  IL_008E: ldloc.1
+  IL_008F: stfld PlayerController::m_fNowSpeed
+  IL_0094: ldc.i4.1
+  IL_0095: stloc.0
+  IL_0096: br IL_0149
+  IL_009B: call Time::get_time
+  IL_00A0: stloc.2
+  IL_00A1: ldarg.0
+  IL_00A2: ldfld PlayerController::m_fDecSpeed
+  IL_00A7: ldc.r4 0
+  IL_00AC: ble.un IL_0149
+  IL_00B1: ldarg.0
+  IL_00B2: ldfld PlayerController::m_fDecSpeed
+  IL_00B7: ldc.r4 0.05
+  IL_00BC: bge.un IL_00DF
+  IL_00C1: ldarg.0
+  IL_00C2: ldc.r4 0
+  IL_00C7: stfld PlayerController::m_fDecSpeed
+  IL_00CC: ldarg.0
+  IL_00CD: ldarg.0
+  IL_00CE: ldfld PlayerController::m_fBaseSpeed
+  IL_00D3: stfld PlayerController::m_fNowSpeed
+  IL_00D8: ldc.i4.1
+  IL_00D9: stloc.0
+  IL_00DA: br IL_0149
+  IL_00DF: ldloc.2
+  IL_00E0: ldarg.0
+  IL_00E1: ldfld PlayerController::m_fMouseDownTime
+  IL_00E6: sub
+  IL_00E7: ldarg.0
+  IL_00E8: ldfld PlayerController::m_fDecSpeedTime
+  IL_00ED: bge.un IL_012A
+  IL_00F2: ldloc.2
+  IL_00F3: ldarg.0
+  IL_00F4: ldfld PlayerController::m_fMouseDownTime
+  IL_00F9: sub
+  IL_00FA: stloc.2
+  IL_00FB: ldloc.2
+  IL_00FC: ldarg.0
+  IL_00FD: ldfld PlayerController::m_fDecSpeedTime
+  IL_0102: div
+  IL_0103: stloc.2
+  IL_0104: ldc.r4 1
+  IL_0109: ldloc.2
+  IL_010A: sub
+  IL_010B: stloc.2
+  IL_010C: ldloc.2
+  IL_010D: ldarg.0
+  IL_010E: ldfld PlayerController::m_fDecSpeed
+  IL_0113: mul
+  IL_0114: stloc.2
+  IL_0115: ldarg.0
+  IL_0116: ldarg.0
+  IL_0117: ldfld PlayerController::m_fBaseSpeed
+  IL_011C: ldloc.2
+  IL_011D: add
+  IL_011E: stfld PlayerController::m_fNowSpeed
+  IL_0123: ldc.i4.1
+  IL_0124: stloc.0
+  IL_0125: br IL_0149
+  IL_012A: ldarg.0
+  IL_012B: ldfld PlayerController::m_fNowSpeed
+  IL_0130: ldarg.0
+  IL_0131: ldfld PlayerController::m_fBaseSpeed
+  IL_0136: ble.un IL_0149
+  IL_013B: ldarg.0
+  IL_013C: ldarg.0
+  IL_013D: ldfld PlayerController::m_fBaseSpeed
+  IL_0142: stfld PlayerController::m_fNowSpeed
+  IL_0147: ldc.i4.1
+  IL_0148: stloc.0
+  IL_0149: ldloc.0
+  IL_014A: brfalse IL_01A9
+  IL_014F: ldarg.0
+  IL_0150: ldarg.0
+  IL_0151: ldfld PlayerController::m_fNowSpeed
+  IL_0156: stfld PlayerController::m_fMoveSpeed
+  IL_015B: ldarg.0
+  IL_015C: ldfld PlayerController::m_Player
+  IL_0161: ldarg.0
+  IL_0162: ldfld PlayerController::m_fNowSpeed
+  IL_0167: callvirt NavMeshAgent::set_speed
+  IL_016C: ldarg.0
+  IL_016D: call Component::get_animation
+  IL_0172: ldstr "run"
+  IL_0177: callvirt Animation::get_Item
+  IL_017C: ldnull
+  IL_017D: call TrackedReference::op_Inequality
+  IL_0182: brfalse IL_01A9
+  IL_0187: ldarg.0
+  IL_0188: call Component::get_animation
+  IL_018D: ldstr "run"
+  IL_0192: callvirt Animation::get_Item
+  IL_0197: ldarg.0
+  IL_0198: ldfld PlayerController::m_fNowSpeed
+  IL_019D: ldarg.0
+  IL_019E: ldfld PlayerController::m_fBaseSpeed
+  IL_01A3: div
+  IL_01A4: callvirt AnimationState::set_speed
+  IL_01A9: ret
+
+==== PlayerController.TargetLock () : Void
+  locals: 7
+  IL_0000: ldarg.0
+  IL_0001: ldfld PlayerController::m_bOpenStore
+  IL_0006: brfalse IL_000C
+  IL_000B: ret
+  IL_000C: call Camera::get_main
+  IL_0011: call Object::op_Implicit
+  IL_0016: brfalse IL_026C
+  IL_001B: call Camera::get_main
+  IL_0020: call Input::get_mousePosition
+  IL_0025: callvirt Camera::ScreenPointToRay
+  IL_002A: stloc.0
+  IL_002B: ldc.i4 11264
+  IL_0030: stloc.2
+  IL_0031: ldloc.0
+  IL_0032: ldloca.s 1
+  IL_0034: ldc.r4 50
+  IL_0039: ldloc.2
+  IL_003A: call Physics::Raycast
+  IL_003F: brfalse IL_026C
+  IL_0044: ldloca.s 1
+  IL_0046: call RaycastHit::get_collider
+  IL_004B: ldnull
+  IL_004C: call Object::op_Inequality
+  IL_0051: brfalse IL_026C
+  IL_0056: ldloca.s 1
+  IL_0058: call RaycastHit::get_collider
+  IL_005D: callvirt Component::get_tag
+  IL_0062: ldstr "Enemy"
+  IL_0067: call String::op_Equality
+  IL_006C: brfalse IL_0081
+  IL_0071: ldsfld GameSetting::m_Instance
+  IL_0076: ldc.i4.1
+  IL_0077: callvirt GameSetting::SetMouseCursor
+  IL_007C: br IL_026C
+  IL_0081: ldloca.s 1
+  IL_0083: call RaycastHit::get_collider
+  IL_0088: callvirt Component::get_tag
+  IL_008D: ldstr "Ground"
+  IL_0092: call String::op_Equality
+  IL_0097: brfalse IL_00AC
+  IL_009C: ldsfld GameSetting::m_Instance
+  IL_00A1: ldc.i4.0
+  IL_00A2: callvirt GameSetting::SetMouseCursor
+  IL_00A7: br IL_026C
+  IL_00AC: ldloca.s 1
+  IL_00AE: call RaycastHit::get_collider
+  IL_00B3: callvirt Component::get_tag
+  IL_00B8: ldstr "Npc"
+  IL_00BD: call String::op_Equality
+  IL_00C2: brfalse IL_00D7
+  IL_00C7: ldsfld GameSetting::m_Instance
+  IL_00CC: ldc.i4.2
+  IL_00CD: callvirt GameSetting::SetMouseCursor
+  IL_00D2: br IL_026C
+  IL_00D7: ldloca.s 1
+  IL_00D9: call RaycastHit::get_collider
+  IL_00DE: callvirt Component::get_tag
+  IL_00E3: ldstr "Store"
+  IL_00E8: call String::op_Equality
+  IL_00ED: brfalse IL_0102
+  IL_00F2: ldsfld GameSetting::m_Instance
+  IL_00F7: ldc.i4.3
+  IL_00F8: callvirt GameSetting::SetMouseCursor
+  IL_00FD: br IL_026C
+  IL_0102: ldloca.s 1
+  IL_0104: call RaycastHit::get_collider
+  IL_0109: callvirt Component::get_tag
+  IL_010E: ldstr "Chest"
+  IL_0113: call String::op_Equality
+  IL_0118: brfalse IL_016B
+  IL_011D: ldloca.s 1
+  IL_011F: call RaycastHit::get_transform
+  IL_0124: callvirt Component::GetComponent
+  IL_0129: stloc.3
+  IL_012A: ldloc.3
+  IL_012B: ldnull
+  IL_012C: call Object::op_Inequality
+  IL_0131: brfalse IL_0166
+  IL_0136: ldloca.s 1
+  IL_0138: call RaycastHit::get_transform
+  IL_013D: callvirt Component::GetComponent
+  IL_0142: ldfld MouseEventCube::m_iEventID
+  IL_0147: stloc.s 4
+  IL_0149: ldsfld PlayerStatus::m_Instance
+  IL_014E: ldloc.s 4
+  IL_0150: callvirt PlayerStatus::CheckMouseEvent
+  IL_0155: brfalse IL_015B
+  IL_015A: ret
+  IL_015B: ldsfld GameSetting::m_Instance
+  IL_0160: ldc.i4.3
+  IL_0161: callvirt GameSetting::SetMouseCursor
+  IL_0166: br IL_026C
+  IL_016B: ldloca.s 1
+  IL_016D: call RaycastHit::get_collider
+  IL_0172: callvirt Component::get_tag
+  IL_0177: ldstr "SmallGame"
+  IL_017C: call String::op_Equality
+  IL_0181: brfalse IL_021F
+  IL_0186: ldloca.s 1
+  IL_0188: call RaycastHit::get_transform
+  IL_018D: callvirt Component::GetComponent
+  IL_0192: stloc.s 5
+  IL_0194: ldloc.s 5
+  IL_0196: ldnull
+  IL_0197: call Object::op_Inequality
+  IL_019C: brfalse IL_021A
+  IL_01A1: ldarg.0
+  IL_01A2: ldfld PlayerController::m_bCheckChest
+  IL_01A7: brtrue IL_021A
+  IL_01AC: ldloc.s 5
+  IL_01AE: ldfld SmallGame::m_iType
+  IL_01B3: brtrue IL_01C8
+  IL_01B8: ldsfld GameSetting::m_Instance
+  IL_01BD: ldc.i4.6
+  IL_01BE: callvirt GameSetting::SetMouseCursor
+  IL_01C3: br IL_021A
+  IL_01C8: ldloc.s 5
+  IL_01CA: ldfld SmallGame::m_iType
+  IL_01CF: ldc.i4.1
+  IL_01D0: bne.un IL_01E5
+  IL_01D5: ldsfld GameSetting::m_Instance
+  IL_01DA: ldc.i4.7
+  IL_01DB: callvirt GameSetting::SetMouseCursor
+  IL_01E0: br IL_021A
+  IL_01E5: ldloc.s 5
+  IL_01E7: ldfld SmallGame::m_iType
+  IL_01EC: ldc.i4.2
+  IL_01ED: bne.un IL_0202
+  IL_01F2: ldsfld GameSetting::m_Instance
+  IL_01F7: ldc.i4.8
+  IL_01F8: callvirt GameSetting::SetMouseCursor
+  IL_01FD: br IL_021A
+  IL_0202: ldloc.s 5
+  IL_0204: ldfld SmallGame::m_iType
+  IL_0209: ldc.i4.3
+  IL_020A: bne.un IL_021A
+  IL_020F: ldsfld GameSetting::m_Instance
+  IL_0214: ldc.i4.3
+  IL_0215: callvirt GameSetting::SetMouseCursor
+  IL_021A: br IL_026C
+  IL_021F: ldloca.s 1
+  IL_0221: call RaycastHit::get_collider
+  IL_0226: callvirt Component::get_tag
+  IL_022B: ldstr "TreasureBox"
+  IL_0230: call String::op_Equality
+  IL_0235: brfalse IL_026C
+  IL_023A: ldloca.s 1
+  IL_023C: call RaycastHit::get_transform
+  IL_0241: callvirt Component::GetComponent
+  IL_0246: stloc.s 6
+  IL_0248: ldloc.s 6
+  IL_024A: ldnull
+  IL_024B: call Object::op_Inequality
+  IL_0250: brfalse IL_026C
+  IL_0255: ldloc.s 6
+  IL_0257: ldfld TreasureBox::m_bOpen
+  IL_025C: brtrue IL_026C
+  IL_0261: ldsfld GameSetting::m_Instance
+  IL_0266: ldc.i4.3
+  IL_0267: callvirt GameSetting::SetMouseCursor
+  IL_026C: ret
+
+==== PlayerController.SetAnimationMove (GameObject go) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldarg.1
+  IL_0002: stfld PlayerController::m_Target
+  IL_0007: ret
+
+==== PlayerController.HeroAnimationState () : Void
+  locals: 1
+  IL_0000: ldsfld GameGlobal::m_bMovie
+  IL_0005: brfalse IL_000B
+  IL_000A: ret
+  IL_000B: ldarg.0
+  IL_000C: ldfld PlayerController::m_NowCtrlAnimState
+  IL_0011: ldarg.0
+  IL_0012: ldfld PlayerController::m_CtrlAnimState
+  IL_0017: bne.un IL_001D
+  IL_001C: ret
+  IL_001D: ldarg.0
+  IL_001E: ldfld PlayerController::m_CtrlAnimState
+  IL_0023: stloc.0
+  IL_0024: ldloc.0
+  IL_0025: switch (IL_003F, IL_0054, IL_0069, IL_007E)
+  IL_003A: br IL_00B5
+  IL_003F: ldarg.0
+  IL_0040: call Component::get_animation
+  IL_0045: ldstr "stand01"
+  IL_004A: callvirt Animation::CrossFade
+  IL_004F: br IL_00B5
+  IL_0054: ldarg.0
+  IL_0055: call Component::get_animation
+  IL_005A: ldstr "run"
+  IL_005F: callvirt Animation::CrossFade
+  IL_0064: br IL_00B5
+  IL_0069: ldarg.0
+  IL_006A: call Component::get_animation
+  IL_006F: ldstr "jump"
+  IL_0074: callvirt Animation::CrossFade
+  IL_0079: br IL_00B5
+  IL_007E: ldarg.0
+  IL_007F: ldfld PlayerController::m_strTalkAinID
+  IL_0084: brfalse IL_00B0
+  IL_0089: ldarg.0
+  IL_008A: ldfld PlayerController::m_strTalkAinID
+  IL_008F: ldsfld String::Empty
+  IL_0094: callvirt String::Equals
+  IL_0099: brtrue IL_00B0
+  IL_009E: ldarg.0
+  IL_009F: call Component::get_animation
+  IL_00A4: ldarg.0
+  IL_00A5: ldfld PlayerController::m_strTalkAinID
+  IL_00AA: callvirt Animation::Play
+  IL_00AF: pop
+  IL_00B0: br IL_00B5
+  IL_00B5: ldarg.0
+  IL_00B6: ldarg.0
+  IL_00B7: ldfld PlayerController::m_CtrlAnimState
+  IL_00BC: stfld PlayerController::m_NowCtrlAnimState
+  IL_00C1: ret
+
+==== PlayerController.ClickToMove () : Void
+  locals: 32
+  IL_0000: ldarg.0
+  IL_0001: ldfld PlayerController::m_Target
+  IL_0006: ldnull
+  IL_0007: call Object::op_Inequality
+  IL_000C: brfalse IL_0430
+  IL_0011: ldarg.0
+  IL_0012: ldfld PlayerController::m_CtrlAnimState
+  IL_0017: ldc.i4.3
+  IL_0018: beq IL_042B
+  IL_001D: ldarg.0
+  IL_001E: ldarg.0
+  IL_001F: ldfld PlayerController::m_Target
+  IL_0024: callvirt GameObject::get_transform
+  IL_0029: callvirt Transform::get_position
+  IL_002E: stloc.s 12
+  IL_0030: ldloca.s 12
+  IL_0032: ldfld Vector3::x
+  IL_0037: ldarg.0
+  IL_0038: ldfld PlayerController::m_Target
+  IL_003D: callvirt GameObject::get_transform
+  IL_0042: callvirt Transform::get_position
+  IL_0047: stloc.s 13
+  IL_0049: ldloca.s 13
+  IL_004B: ldfld Vector3::z
+  IL_0050: newobj Vector2::.ctor
+  IL_0055: ldarg.0
+  IL_0056: call Component::get_transform
+  IL_005B: callvirt Transform::get_position
+  IL_0060: stloc.s 14
+  IL_0062: ldloca.s 14
+  IL_0064: ldfld Vector3::x
+  IL_0069: ldarg.0
+  IL_006A: call Component::get_transform
+  IL_006F: callvirt Transform::get_position
+  IL_0074: stloc.s 15
+  IL_0076: ldloca.s 15
+  IL_0078: ldfld Vector3::z
+  IL_007D: newobj Vector2::.ctor
+  IL_0082: call Vector2::Distance
+  IL_0087: stfld PlayerController::m_fDestinationDistance
+  IL_008C: ldarg.0
+  IL_008D: ldfld PlayerController::m_Target
+  IL_0092: callvirt GameObject::get_tag
+  IL_0097: ldstr "Npc"
+  IL_009C: call String::op_Equality
+  IL_00A1: brtrue IL_00C0
+  IL_00A6: ldarg.0
+  IL_00A7: ldfld PlayerController::m_Target
+  IL_00AC: callvirt GameObject::get_tag
+  IL_00B1: ldstr "Npc_Shop"
+  IL_00B6: call String::op_Equality
+  IL_00BB: brfalse IL_01A1
+  IL_00C0: ldarg.0
+  IL_00C1: ldfld PlayerController::m_fDestinationDistance
+  IL_00C6: ldsfld PlayerStatus::m_Instance
+  IL_00CB: ldfld PlayerStatus::m_fTalkRange
+  IL_00D0: bgt.un IL_010D
+  IL_00D5: ldarg.0
+  IL_00D6: ldfld PlayerController::m_bDontClick
+  IL_00DB: brtrue IL_0101
+  IL_00E0: ldarg.0
+  IL_00E1: call Component::get_animation
+  IL_00E6: ldstr "stand01"
+  IL_00EB: callvirt Animation::Play
+  IL_00F0: pop
+  IL_00F1: ldarg.0
+  IL_00F2: ldfld PlayerController::m_Target
+  IL_00F7: callvirt GameObject::GetComponent
+  IL_00FC: callvirt NpcCollider::ClickTalk
+  IL_0101: ldarg.0
+  IL_0102: ldc.i4.0
+  IL_0103: stfld PlayerController::m_CtrlAnimState
+  IL_0108: br IL_019C
+  IL_010D: ldarg.0
+  IL_010E: ldfld PlayerController::m_fDestinationDistance
+  IL_0113: ldsfld PlayerStatus::m_Instance
+  IL_0118: ldfld PlayerStatus::m_fTalkRange
+  IL_011D: ble.un IL_019C
+  IL_0122: ldarg.0
+  IL_0123: ldfld PlayerController::m_fDestinationDistance
+  IL_0128: ldc.r4 4
+  IL_012D: bgt.un IL_0179
+  IL_0132: ldarg.0
+  IL_0133: ldfld PlayerController::m_Target
+  IL_0138: callvirt Object::get_name
+  IL_013D: ldstr "100166"
+  IL_0142: callvirt String::Equals
+  IL_0147: brfalse IL_0179
+  IL_014C: ldarg.0
+  IL_014D: call Component::get_animation
+  IL_0152: ldstr "stand01"
+  IL_0157: callvirt Animation::Play
+  IL_015C: pop
+  IL_015D: ldarg.0
+  IL_015E: ldc.i4.3
+  IL_015F: stfld PlayerController::m_CtrlAnimState
+  IL_0164: ldarg.0
+  IL_0165: ldfld PlayerController::m_Target
+  IL_016A: callvirt GameObject::GetComponent
+  IL_016F: callvirt NpcCollider::ClickTalk
+  IL_0174: br IL_019C
+  IL_0179: ldarg.0
+  IL_017A: ldc.i4.1
+  IL_017B: stfld PlayerController::m_CtrlAnimState
+  IL_0180: ldarg.0
+  IL_0181: ldfld PlayerController::m_Player
+  IL_0186: ldarg.0
+  IL_0187: ldfld PlayerController::m_Target
+  IL_018C: callvirt GameObject::get_transform
+  IL_0191: callvirt Transform::get_position
+  IL_0196: callvirt NavMeshAgent::SetDestination
+  IL_019B: pop
+  IL_019C: br IL_042B
+  IL_01A1: ldarg.0
+  IL_01A2: ldfld PlayerController::m_Target
+  IL_01A7: callvirt GameObject::get_tag
+  IL_01AC: ldstr "Store"
+  IL_01B1: call String::op_Equality
+  IL_01B6: brfalse IL_021B
+  IL_01BB: ldarg.0
+  IL_01BC: ldfld PlayerController::m_fDestinationDistance
+  IL_01C1: ldsfld PlayerStatus::m_Instance
+  IL_01C6: ldfld PlayerStatus::m_fTalkRange
+  IL_01CB: bgt.un IL_0216
+  IL_01D0: ldarg.0
+  IL_01D1: ldc.i4.0
+  IL_01D2: stfld PlayerController::m_CtrlAnimState
+  IL_01D7: ldarg.0
+  IL_01D8: call Component::get_animation
+  IL_01DD: ldstr "stand01"
+  IL_01E2: callvirt Animation::Play
+  IL_01E7: pop
+  IL_01E8: ldarg.0
+  IL_01E9: ldfld PlayerController::m_Player
+  IL_01EE: ldc.i4.1
+  IL_01EF: callvirt NavMeshAgent::Stop
+  IL_01F4: ldarg.0
+  IL_01F5: ldfld PlayerController::m_bOpenStore
+  IL_01FA: brtrue IL_0216
+  IL_01FF: ldarg.0
+  IL_0200: ldc.i4.1
+  IL_0201: stfld PlayerController::m_bOpenStore
+  IL_0206: ldarg.0
+  IL_0207: ldfld PlayerController::m_Target
+  IL_020C: callvirt GameObject::GetComponent
+  IL_0211: callvirt Store::SetDataToForm
+  IL_0216: br IL_042B
+  IL_021B: ldarg.0
+  IL_021C: ldfld PlayerController::m_Target
+  IL_0221: callvirt GameObject::get_tag
+  IL_0226: ldstr "Chest"
+  IL_022B: call String::op_Equality
+  IL_0230: brfalse IL_02E0
+  IL_0235: ldarg.0
+  IL_0236: ldfld PlayerController::m_fDestinationDistance
+  IL_023B: ldsfld PlayerStatus::m_Instance
+  IL_0240: ldfld PlayerStatus::m_fTalkRange
+  IL_0245: bgt.un IL_02A3
+  IL_024A: ldarg.0
+  IL_024B: ldfld PlayerController::m_Target
+  IL_0250: callvirt GameObject::GetComponent
+  IL_0255: stloc.0
+  IL_0256: ldloc.0
+  IL_0257: ldnull
+  IL_0258: call Object::op_Inequality
+  IL_025D: brfalse IL_029E
+  IL_0262: ldsfld GameSetting::m_Instance
+  IL_0267: ldc.i4.0
+  IL_0268: callvirt GameSetting::SetMouseCursor
+  IL_026D: ldarg.0
+  IL_026E: ldc.i4.0
+  IL_026F: stfld PlayerController::m_CtrlAnimState
+  IL_0274: ldarg.0
+  IL_0275: call Component::get_animation
+  IL_027A: ldstr "stand01"
+  IL_027F: callvirt Animation::Play
+  IL_0284: pop
+  IL_0285: ldarg.0
+  IL_0286: ldfld PlayerController::m_Player
+  IL_028B: ldc.i4.1
+  IL_028C: callvirt NavMeshAgent::Stop
+  IL_0291: ldloc.0
+  IL_0292: callvirt MouseEventCube::SetEvent
+  IL_0297: ldarg.0
+  IL_0298: ldnull
+  IL_0299: stfld PlayerController::m_Target
+  IL_029E: br IL_02DB
+  IL_02A3: ldarg.0
+  IL_02A4: ldfld PlayerController::m_fDestinationDistance
+  IL_02A9: ldsfld PlayerStatus::m_Instance
+  IL_02AE: ldfld PlayerStatus::m_fTalkRange
+  IL_02B3: ble.un IL_02DB
+  IL_02B8: ldarg.0
+  IL_02B9: ldc.i4.1
+  IL_02BA: stfld PlayerController::m_CtrlAnimState
+  IL_02BF: ldarg.0
+  IL_02C0: ldfld PlayerController::m_Player
+  IL_02C5: ldarg.0
+  IL_02C6: ldfld PlayerController::m_Target
+  IL_02CB: callvirt GameObject::get_transform
+  IL_02D0: callvirt Transform::get_position
+  IL_02D5: callvirt NavMeshAgent::SetDestination
+  IL_02DA: pop
+  IL_02DB: br IL_042B
+  IL_02E0: ldarg.0
+  IL_02E1: ldfld PlayerController::m_Target
+  IL_02E6: callvirt GameObject::get_tag
+  IL_02EB: ldstr "SmallGame"
+  IL_02F0: call String::op_Equality
+  IL_02F5: brfalse IL_0386
+  IL_02FA: ldarg.0
+  IL_02FB: ldfld PlayerController::m_fDestinationDistance
+  IL_0300: ldc.r4 2
+  IL_0305: bgt.un IL_035E
+  IL_030A: ldarg.0
+  IL_030B: ldfld PlayerController::m_Target
+  IL_0310: callvirt GameObject::GetComponent
+  IL_0315: stloc.1
+  IL_0316: ldarg.0
+  IL_0317: ldc.i4.1
+  IL_0318: stfld PlayerController::m_bCheckChest
+  IL_031D: ldsfld GameSetting::m_Instance
+  IL_0322: ldc.i4.0
+  IL_0323: callvirt GameSetting::SetMouseCursor
+  IL_0328: ldarg.0
+  IL_0329: ldc.i4.0
+  IL_032A: stfld PlayerController::m_CtrlAnimState
+  IL_032F: ldarg.0
+  IL_0330: call Component::get_animation
+  IL_0335: ldstr "stand01"
+  IL_033A: callvirt Animation::Play
+  IL_033F: pop
+  IL_0340: ldarg.0
+  IL_0341: ldfld PlayerController::m_Player
+  IL_0346: ldc.i4.1
+  IL_0347: callvirt NavMeshAgent::Stop
+  IL_034C: ldloc.1
+  IL_034D: callvirt SmallGame::GotoSmallGame
+  IL_0352: ldarg.0
+  IL_0353: ldnull
+  IL_0354: stfld PlayerController::m_Target
+  IL_0359: br IL_0381
+  IL_035E: ldarg.0
+  IL_035F: ldc.i4.1
+  IL_0360: stfld PlayerController::m_CtrlAnimState
+  IL_0365: ldarg.0
+  IL_0366: ldfld PlayerController::m_Player
+  IL_036B: ldarg.0
+  IL_036C: ldfld PlayerController::m_Target
+  IL_0371: callvirt GameObject::get_transform
+  IL_0376: callvirt Transform::get_position
+  IL_037B: callvirt NavMeshAgent::SetDestination
+  IL_0380: pop
+  IL_0381: br IL_042B
+  IL_0386: ldarg.0
+  IL_0387: ldfld PlayerController::m_Target
+  IL_038C: callvirt GameObject::get_tag
+  IL_0391: ldstr "TreasureBox"
+  IL_0396: call String::op_Equality
+  IL_039B: brfalse IL_042B
+  IL_03A0: ldarg.0
+  IL_03A1: ldfld PlayerController::m_fDestinationDistance
+  IL_03A6: ldc.r4 2
+  IL_03AB: bgt.un IL_0408
+  IL_03B0: ldarg.0
+  IL_03B1: ldfld PlayerController::m_Target
+  IL_03B6: callvirt GameObject::GetComponent
+  IL_03BB: stloc.2
+  IL_03BC: ldarg.0
+  IL_03BD: ldc.i4.0
+  IL_03BE: stfld PlayerController::m_CtrlAnimState
+  IL_03C3: ldarg.0
+  IL_03C4: call Component::get_animation
+  IL_03C9: ldstr "stand01"
+  IL_03CE: callvirt Animation::Play
+  IL_03D3: pop
+  IL_03D4: ldarg.0
+  IL_03D5: ldfld PlayerController::m_Player
+  IL_03DA: ldc.i4.1
+  IL_03DB: callvirt NavMeshAgent::Stop
+  IL_03E0: ldloc.2
+  IL_03E1: ldfld TreasureBox::m_bOpen
+  IL_03E6: brtrue IL_0403
+  IL_03EB: ldsfld GameSetting::m_Instance
+  IL_03F0: ldc.i4.0
+  IL_03F1: callvirt GameSetting::SetMouseCursor
+  IL_03F6: ldloc.2
+  IL_03F7: callvirt TreasureBox::OpenBox
+  IL_03FC: ldarg.0
+  IL_03FD: ldnull
+  IL_03FE: stfld PlayerController::m_Target
+  IL_0403: br IL_042B
+  IL_0408: ldarg.0
+  IL_0409: ldc.i4.1
+  IL_040A: stfld PlayerController::m_CtrlAnimState
+  IL_040F: ldarg.0
+  IL_0410: ldfld PlayerController::m_Player
+  IL_0415: ldarg.0
+  IL_0416: ldfld PlayerController::m_Target
+  IL_041B: callvirt GameObject::get_transform
+  IL_0420: callvirt Transform::get_position
+  IL_0425: callvirt NavMeshAgent::SetDestination
+  IL_042A: pop
+  IL_042B: br IL_058E
+  IL_0430: ldarg.0
+  IL_0431: ldarg.0
+  IL_0432: ldflda PlayerController::m_DestinationPosition
+  IL_0437: ldfld Vector3::x
+  IL_043C: ldarg.0
+  IL_043D: ldflda PlayerController::m_DestinationPosition
+  IL_0442: ldfld Vector3::z
+  IL_0447: newobj Vector2::.ctor
+  IL_044C: ldarg.0
+  IL_044D: call Component::get_transform
+  IL_0452: callvirt Transform::get_position
+  IL_0457: stloc.s 16
+  IL_0459: ldloca.s 16
+  IL_045B: ldfld Vector3::x
+  IL_0460: ldarg.0
+  IL_0461: call Component::get_transform
+  IL_0466: callvirt Transform::get_position
+  IL_046B: stloc.s 17
+  IL_046D: ldloca.s 17
+  IL_046F: ldfld Vector3::z
+  IL_0474: newobj Vector2::.ctor
+  IL_0479: call Vector2::Distance
+  IL_047E: stfld PlayerController::m_fDestinationDistance
+  IL_0483: ldarg.0
+  IL_0484: ldfld PlayerController::m_fDestinationDistance
+  IL_0489: ldsfld PlayerStatus::m_Instance
+  IL_048E: ldfld PlayerStatus::m_fStopRange
+  IL_0493: bge.un IL_04CC
+  IL_0498: ldarg.0
+  IL_0499: ldfld PlayerController::m_CtrlAnimState
+  IL_049E: brfalse IL_04AF
+  IL_04A3: ldarg.0
+  IL_04A4: ldfld PlayerController::m_CtrlAnimState
+  IL_04A9: ldc.i4.1
+  IL_04AA: bne.un IL_04C7
+  IL_04AF: ldarg.0
+  IL_04B0: ldc.i4.0
+  IL_04B1: stfld PlayerController::m_CtrlAnimState
+  IL_04B6: ldarg.0
+  IL_04B7: ldarg.0
+  IL_04B8: call Component::get_transform
+  IL_04BD: callvirt Transform::get_position
+  IL_04C2: stfld PlayerController::m_DestinationPosition
+  IL_04C7: br IL_058E
+  IL_04CC: ldarg.0
+  IL_04CD: ldfld PlayerController::m_fDestinationDistance
+  IL_04D2: ldsfld PlayerStatus::m_Instance
+  IL_04D7: ldfld PlayerStatus::m_fStopRange
+  IL_04DC: ble.un IL_058E
+  IL_04E1: ldarg.0
+  IL_04E2: ldfld PlayerController::m_fOldDestinationDistance
+  IL_04E7: ldarg.0
+  IL_04E8: ldfld PlayerController::m_fDestinationDistance
+  IL_04ED: beq IL_0587
+  IL_04F2: ldarg.0
+  IL_04F3: ldfld PlayerController::m_fOldDestinationDistance
+  IL_04F8: ldarg.0
+  IL_04F9: ldfld PlayerController::m_fDestinationDistance
+  IL_04FE: sub
+  IL_04FF: stloc.3
+  IL_0500: ldloc.3
+  IL_0501: ldc.r4 0
+  IL_0506: ble.un IL_0511
+  IL_050B: ldloc.3
+  IL_050C: br IL_0513
+  IL_0511: ldloc.3
+  IL_0512: neg
+  IL_0513: stloc.3
+  IL_0514: ldloc.3
+  IL_0515: conv.r8
+  IL_0516: ldc.r8 0.005
+  IL_051F: bgt.un IL_0558
+  IL_0524: ldarg.0
+  IL_0525: ldc.i4.0
+  IL_0526: stfld PlayerController::m_CtrlAnimState
+  IL_052B: ldarg.0
+  IL_052C: ldarg.0
+  IL_052D: call Component::get_transform
+  IL_0532: callvirt Transform::get_position
+  IL_0537: stfld PlayerController::m_DestinationPosition
+  IL_053C: ldarg.0
+  IL_053D: ldc.r4 0
+  IL_0542: stfld PlayerController::m_fOldDestinationDistance
+  IL_0547: ldarg.0
+  IL_0548: ldfld PlayerController::m_Player
+  IL_054D: ldc.i4.1
+  IL_054E: callvirt NavMeshAgent::Stop
+  IL_0553: br IL_0582
+  IL_0558: ldarg.0
+  IL_0559: ldarg.0
+  IL_055A: ldfld PlayerController::m_fDestinationDistance
+  IL_055F: stfld PlayerController::m_fOldDestinationDistance
+  IL_0564: ldarg.0
+  IL_0565: ldfld PlayerController::m_CtrlAnimState
+  IL_056A: ldc.i4.1
+  IL_056B: beq IL_057B
+  IL_0570: ldarg.0
+  IL_0571: ldfld PlayerController::m_CtrlAnimState
+  IL_0576: brtrue IL_0582
+  IL_057B: ldarg.0
+  IL_057C: ldc.i4.1
+  IL_057D: stfld PlayerController::m_CtrlAnimState
+  IL_0582: br IL_058E
+  IL_0587: ldarg.0
+  IL_0588: ldc.i4.0
+  IL_0589: stfld PlayerController::m_CtrlAnimState
+  IL_058E: ldarg.0
+  IL_058F: ldfld PlayerController::m_cFormTime
+  IL_0594: callvirt GameObject::GetComponent
+  IL_0599: ldfld UITime::m_bBtnProDown
+  IL_059E: brfalse IL_05A4
+  IL_05A3: ret
+  IL_05A4: ldc.i4.0
+  IL_05A5: call Input::GetMouseButtonDown
+  IL_05AA: brfalse IL_0A45
+  IL_05AF: ldarg.0
+  IL_05B0: ldfld PlayerController::m_bDontClick
+  IL_05B5: brtrue IL_0A45
+  IL_05BA: call GUIUtility::get_hotControl
+  IL_05BF: brtrue IL_0A45
+  IL_05C4: ldarg.0
+  IL_05C5: ldfld PlayerController::m_bMouseLDown
+  IL_05CA: brtrue IL_05E1
+  IL_05CF: ldarg.0
+  IL_05D0: ldc.i4.1
+  IL_05D1: stfld PlayerController::m_bMouseLDown
+  IL_05D6: ldarg.0
+  IL_05D7: call Time::get_time
+  IL_05DC: stfld PlayerController::m_fMouseDownTime
+  IL_05E1: call Camera::get_main
+  IL_05E6: ldnull
+  IL_05E7: call Object::op_Equality
+  IL_05EC: brfalse IL_05F2
+  IL_05F1: ret
+  IL_05F2: ldc.r4 0
+  IL_05F7: stloc.s 4
+  IL_05F9: ldarg.0
+  IL_05FA: ldc.r4 0
+  IL_05FF: stfld PlayerController::m_fOldDestinationDistance
+  IL_0604: ldarg.0
+  IL_0605: ldfld PlayerController::m_cFormTime
+  IL_060A: callvirt GameObject::GetComponent
+  IL_060F: callvirt UITime::CloseProBackground
+  IL_0614: call Camera::get_main
+  IL_0619: call Input::get_mousePosition
+  IL_061E: callvirt Camera::ScreenPointToRay
+  IL_0623: stloc.s 5
+  IL_0625: ldarg.0
+  IL_0626: call MonoBehaviour::StopAllCoroutines
+  IL_062B: ldarg.0
+  IL_062C: ldarg.0
+  IL_062D: call Component::get_transform
+  IL_0632: callvirt Transform::get_position
+  IL_0637: stfld PlayerController::m_DestinationPosition
+  IL_063C: ldc.i4 11264
+  IL_0641: stloc.s 7
+  IL_0643: ldloc.s 5
+  IL_0645: ldloca.s 6
+  IL_0647: ldc.r4 50
+  IL_064C: ldloc.s 7
+  IL_064E: call Physics::Raycast
+  IL_0653: brfalse IL_0A40
+  IL_0658: ldloca.s 6
+  IL_065A: call RaycastHit::get_collider
+  IL_065F: callvirt Component::get_tag
+  IL_0664: ldstr "Player"
+  IL_0669: call String::op_Inequality
+  IL_066E: brfalse IL_0A19
+  IL_0673: ldarg.0
+  IL_0674: ldloca.s 6
+  IL_0676: call RaycastHit::get_point
+  IL_067B: stfld PlayerController::m_DestinationPosition
+  IL_0680: ldarg.0
+  IL_0681: ldfld PlayerController::m_Target
+  IL_0686: ldnull
+  IL_0687: call Object::op_Inequality
+  IL_068C: brfalse IL_0705
+  IL_0691: ldarg.0
+  IL_0692: ldarg.0
+  IL_0693: ldfld PlayerController::m_Target
+  IL_0698: callvirt GameObject::get_transform
+  IL_069D: callvirt Transform::get_position
+  IL_06A2: stloc.s 18
+  IL_06A4: ldloca.s 18
+  IL_06A6: ldfld Vector3::x
+  IL_06AB: ldarg.0
+  IL_06AC: ldfld PlayerController::m_Target
+  IL_06B1: callvirt GameObject::get_transform
+  IL_06B6: callvirt Transform::get_position
+  IL_06BB: stloc.s 19
+  IL_06BD: ldloca.s 19
+  IL_06BF: ldfld Vector3::z
+  IL_06C4: newobj Vector2::.ctor
+  IL_06C9: ldarg.0
+  IL_06CA: call Component::get_transform
+  IL_06CF: callvirt Transform::get_position
+  IL_06D4: stloc.s 20
+  IL_06D6: ldloca.s 20
+  IL_06D8: ldfld Vector3::x
+  IL_06DD: ldarg.0
+  IL_06DE: call Component::get_transform
+  IL_06E3: callvirt Transform::get_position
+  IL_06E8: stloc.s 21
+  IL_06EA: ldloca.s 21
+  IL_06EC: ldfld Vector3::z
+  IL_06F1: newobj Vector2::.ctor
+  IL_06F6: call Vector2::Distance
+  IL_06FB: stfld PlayerController::m_fDestinationDistance
+  IL_0700: br IL_0758
+  IL_0705: ldarg.0
+  IL_0706: ldarg.0
+  IL_0707: ldflda PlayerController::m_DestinationPosition
+  IL_070C: ldfld Vector3::x
+  IL_0711: ldarg.0
+  IL_0712: ldflda PlayerController::m_DestinationPosition
+  IL_0717: ldfld Vector3::z
+  IL_071C: newobj Vector2::.ctor
+  IL_0721: ldarg.0
+  IL_0722: call Component::get_transform
+  IL_0727: callvirt Transform::get_position
+  IL_072C: stloc.s 22
+  IL_072E: ldloca.s 22
+  IL_0730: ldfld Vector3::x
+  IL_0735: ldarg.0
+  IL_0736: call Component::get_transform
+  IL_073B: callvirt Transform::get_position
+  IL_0740: stloc.s 23
+  IL_0742: ldloca.s 23
+  IL_0744: ldfld Vector3::z
+  IL_0749: newobj Vector2::.ctor
+  IL_074E: call Vector2::Distance
+  IL_0753: stfld PlayerController::m_fDestinationDistance
+  IL_0758: ldloca.s 6
+  IL_075A: call RaycastHit::get_collider
+  IL_075F: callvirt Component::get_tag
+  IL_0764: ldstr "Ground"
+  IL_0769: call String::op_Equality
+  IL_076E: brfalse IL_07FC
+  IL_0773: ldsfld PlayerStatus::m_Instance
+  IL_0778: ldfld PlayerStatus::m_fWalkRange
+  IL_077D: stloc.s 4
+  IL_077F: ldarg.0
+  IL_0780: ldfld PlayerController::m_fDestinationDistance
+  IL_0785: ldsfld PlayerStatus::m_Instance
+  IL_078A: ldfld PlayerStatus::m_fWalkRange
+  IL_078F: ble.un IL_07F7
+  IL_0794: ldarg.0
+  IL_0795: ldnull
+  IL_0796: stfld PlayerController::m_Target
+  IL_079B: ldsfld GameSetting::m_Instance
+  IL_07A0: ldfld GameSetting::m_MousefxNormal
+  IL_07A5: ldloca.s 6
+  IL_07A7: call RaycastHit::get_point
+  IL_07AC: stloc.s 24
+  IL_07AE: ldloca.s 24
+  IL_07B0: ldfld Vector3::x
+  IL_07B5: ldloca.s 6
+  IL_07B7: call RaycastHit::get_point
+  IL_07BC: stloc.s 25
+  IL_07BE: ldloca.s 25
+  IL_07C0: ldfld Vector3::y
+  IL_07C5: ldc.r4 0.1
+  IL_07CA: add
+  IL_07CB: ldloca.s 6
+  IL_07CD: call RaycastHit::get_point
+  IL_07D2: stloc.s 26
+  IL_07D4: ldloca.s 26
+  IL_07D6: ldfld Vector3::z
+  IL_07DB: newobj Vector3::.ctor
+  IL_07E0: ldloca.s 6
+  IL_07E2: call RaycastHit::get_collider
+  IL_07E7: callvirt Component::get_transform
+  IL_07EC: callvirt Transform::get_rotation
+  IL_07F1: call Object::Instantiate
+  IL_07F6: pop
+  IL_07F7: br IL_09F4
+  IL_07FC: ldloca.s 6
+  IL_07FE: call RaycastHit::get_collider
+  IL_0803: callvirt Component::get_tag
+  IL_0808: ldstr "Enemy"
+  IL_080D: call String::op_Equality
+  IL_0812: brfalse IL_08C5
+  IL_0817: ldsfld PlayerStatus::m_Instance
+  IL_081C: ldfld PlayerStatus::m_fTalkRange
+  IL_0821: stloc.s 4
+  IL_0823: ldarg.0
+  IL_0824: ldloca.s 6
+  IL_0826: call RaycastHit::get_collider
+  IL_082B: callvirt Component::get_gameObject
+  IL_0830: stfld PlayerController::m_Target
+  IL_0835: ldsfld GameSetting::m_Instance
+  IL_083A: ldfld GameSetting::m_MousefxAttack
+  IL_083F: ldloca.s 6
+  IL_0841: call RaycastHit::get_collider
+  IL_0846: callvirt Component::get_transform
+  IL_084B: callvirt Transform::get_position
+  IL_0850: stloc.s 27
+  IL_0852: ldloca.s 27
+  IL_0854: ldfld Vector3::x
+  IL_0859: ldloca.s 6
+  IL_085B: call RaycastHit::get_collider
+  IL_0860: callvirt Component::get_transform
+  IL_0865: callvirt Transform::get_position
+  IL_086A: stloc.s 28
+  IL_086C: ldloca.s 28
+  IL_086E: ldfld Vector3::y
+  IL_0873: ldc.r4 0.02
+  IL_0878: add
+  IL_0879: ldloca.s 6
+  IL_087B: call RaycastHit::get_collider
+  IL_0880: callvirt Component::get_transform
+  IL_0885: callvirt Transform::get_position
+  IL_088A: stloc.s 29
+  IL_088C: ldloca.s 29
+  IL_088E: ldfld Vector3::z
+  IL_0893: newobj Vector3::.ctor
+  IL_0898: call Quaternion::get_identity
+  IL_089D: call Object::Instantiate
+  IL_08A2: castclass GameObject
+  IL_08A7: stloc.s 8
+  IL_08A9: ldloc.s 8
+  IL_08AB: callvirt GameObject::get_transform
+  IL_08B0: ldarg.0
+  IL_08B1: ldfld PlayerController::m_Target
+  IL_08B6: callvirt GameObject::get_transform
+  IL_08BB: callvirt Transform::set_parent
+  IL_08C0: br IL_09F4
+  IL_08C5: ldloca.s 6
+  IL_08C7: call RaycastHit::get_collider
+  IL_08CC: callvirt Component::get_tag
+  IL_08D1: ldstr "Npc"
+  IL_08D6: call String::op_Equality
+  IL_08DB: brtrue IL_08FB
+  IL_08E0: ldloca.s 6
+  IL_08E2: call RaycastHit::get_collider
+  IL_08E7: callvirt Component::get_tag
+  IL_08EC: ldstr "Npc_Shop"
+  IL_08F1: call String::op_Equality
+  IL_08F6: brfalse IL_093F
+  IL_08FB: ldsfld PlayerStatus::m_Instance
+  IL_0900: ldfld PlayerStatus::m_fTalkRange
+  IL_0905: stloc.s 4
+  IL_0907: ldarg.0
+  IL_0908: ldloca.s 6
+  IL_090A: call RaycastHit::get_collider
+  IL_090F: callvirt Component::get_gameObject
+  IL_0914: stfld PlayerController::m_Target
+  IL_0919: ldarg.0
+  IL_091A: ldfld PlayerController::m_Target
+  IL_091F: callvirt Object::get_name
+  IL_0924: ldstr "100166"
+  IL_0929: callvirt String::Equals
+  IL_092E: brfalse IL_093A
+  IL_0933: ldc.r4 4
+  IL_0938: stloc.s 4
+  IL_093A: br IL_09F4
+  IL_093F: ldloca.s 6
+  IL_0941: call RaycastHit::get_collider
+  IL_0946: callvirt Component::get_tag
+  IL_094B: ldstr "Chest"
+  IL_0950: call String::op_Equality
+  IL_0955: brfalse IL_097D
+  IL_095A: ldsfld PlayerStatus::m_Instance
+  IL_095F: ldfld PlayerStatus::m_fTalkRange
+  IL_0964: stloc.s 4
+  IL_0966: ldarg.0
+  IL_0967: ldloca.s 6
+  IL_0969: call RaycastHit::get_collider
+  IL_096E: callvirt Component::get_gameObject
+  IL_0973: stfld PlayerController::m_Target
+  IL_0978: br IL_09F4
+  IL_097D: ldloca.s 6
+  IL_097F: call RaycastHit::get_collider
+  IL_0984: callvirt Component::get_tag
+  IL_0989: ldstr "SmallGame"
+  IL_098E: call String::op_Equality
+  IL_0993: brfalse IL_09BB
+  IL_0998: ldsfld PlayerStatus::m_Instance
+  IL_099D: ldfld PlayerStatus::m_fTalkRange
+  IL_09A2: stloc.s 4
+  IL_09A4: ldarg.0
+  IL_09A5: ldloca.s 6
+  IL_09A7: call RaycastHit::get_collider
+  IL_09AC: callvirt Component::get_gameObject
+  IL_09B1: stfld PlayerController::m_Target
+  IL_09B6: br IL_09F4
+  IL_09BB: ldloca.s 6
+  IL_09BD: call RaycastHit::get_collider
+  IL_09C2: callvirt Component::get_tag
+  IL_09C7: ldstr "TreasureBox"
+  IL_09CC: call String::op_Equality
+  IL_09D1: brfalse IL_09F4
+  IL_09D6: ldsfld PlayerStatus::m_Instance
+  IL_09DB: ldfld PlayerStatus::m_fTalkRange
+  IL_09E0: stloc.s 4
+  IL_09E2: ldarg.0
+  IL_09E3: ldloca.s 6
+  IL_09E5: call RaycastHit::get_collider
+  IL_09EA: callvirt Component::get_gameObject
+  IL_09EF: stfld PlayerController::m_Target
+  IL_09F4: ldarg.0
+  IL_09F5: ldfld PlayerController::m_fDestinationDistance
+  IL_09FA: ldloc.s 4
+  IL_09FC: ble.un IL_0A14
+  IL_0A01: ldarg.0
+  IL_0A02: ldfld PlayerController::m_Player
+  IL_0A07: ldloca.s 6
+  IL_0A09: call RaycastHit::get_point
+  IL_0A0E: callvirt NavMeshAgent::SetDestination
+  IL_0A13: pop
+  IL_0A14: br IL_0A40
+  IL_0A19: ldloca.s 6
+  IL_0A1B: call RaycastHit::get_collider
+  IL_0A20: callvirt Component::get_tag
+  IL_0A25: ldstr "Player"
+  IL_0A2A: call String::op_Equality
+  IL_0A2F: brfalse IL_0A40
+  IL_0A34: ldarg.0
+  IL_0A35: ldfld PlayerController::m_Player
+  IL_0A3A: ldc.i4.1
+  IL_0A3B: callvirt NavMeshAgent::Stop
+  IL_0A40: br IL_0B57
+  IL_0A45: ldc.i4.0
+  IL_0A46: call Input::GetMouseButton
+  IL_0A4B: brfalse IL_0B57
+  IL_0A50: call GUIUtility::get_hotControl
+  IL_0A55: brtrue IL_0B57
+  IL_0A5A: ldarg.0
+  IL_0A5B: ldfld PlayerController::m_Target
+  IL_0A60: ldnull
+  IL_0A61: call Object::op_Equality
+  IL_0A66: brfalse IL_0B57
+  IL_0A6B: call Camera::get_main
+  IL_0A70: ldnull
+  IL_0A71: call Object::op_Equality
+  IL_0A76: brfalse IL_0A7C
+  IL_0A7B: ret
+  IL_0A7C: ldarg.0
+  IL_0A7D: ldc.r4 0
+  IL_0A82: stfld PlayerController::m_fOldDestinationDistance
+  IL_0A87: call Camera::get_main
+  IL_0A8C: call Input::get_mousePosition
+  IL_0A91: callvirt Camera::ScreenPointToRay
+  IL_0A96: stloc.s 9
+  IL_0A98: ldc.i4 11264
+  IL_0A9D: stloc.s 11
+  IL_0A9F: ldloc.s 9
+  IL_0AA1: ldloca.s 10
+  IL_0AA3: ldc.r4 50
+  IL_0AA8: ldloc.s 11
+  IL_0AAA: call Physics::Raycast
+  IL_0AAF: brfalse IL_0B57
+  IL_0AB4: ldloca.s 10
+  IL_0AB6: call RaycastHit::get_collider
+  IL_0ABB: callvirt Component::get_tag
+  IL_0AC0: ldstr "Player"
+  IL_0AC5: call String::op_Inequality
+  IL_0ACA: brfalse IL_0B57
+  IL_0ACF: ldarg.0
+  IL_0AD0: ldloca.s 10
+  IL_0AD2: call RaycastHit::get_point
+  IL_0AD7: stfld PlayerController::m_DestinationPosition
+  IL_0ADC: ldarg.0
+  IL_0ADD: ldarg.0
+  IL_0ADE: ldflda PlayerController::m_DestinationPosition
+  IL_0AE3: ldfld Vector3::x
+  IL_0AE8: ldarg.0
+  IL_0AE9: ldflda PlayerController::m_DestinationPosition
+  IL_0AEE: ldfld Vector3::z
+  IL_0AF3: newobj Vector2::.ctor
+  IL_0AF8: ldarg.0
+  IL_0AF9: call Component::get_transform
+  IL_0AFE: callvirt Transform::get_position
+  IL_0B03: stloc.s 30
+  IL_0B05: ldloca.s 30
+  IL_0B07: ldfld Vector3::x
+  IL_0B0C: ldarg.0
+  IL_0B0D: call Component::get_transform
+  IL_0B12: callvirt Transform::get_position
+  IL_0B17: stloc.s 31
+  IL_0B19: ldloca.s 31
+  IL_0B1B: ldfld Vector3::z
+  IL_0B20: newobj Vector2::.ctor
+  IL_0B25: call Vector2::Distance
+  IL_0B2A: stfld PlayerController::m_fDestinationDistance
+  IL_0B2F: ldarg.0
+  IL_0B30: ldfld PlayerController::m_fDestinationDistance
+  IL_0B35: ldsfld PlayerStatus::m_Instance
+  IL_0B3A: ldfld PlayerStatus::m_fWalkRange
+  IL_0B3F: ble.un IL_0B57
+  IL_0B44: ldarg.0
+  IL_0B45: ldfld PlayerController::m_Player
+  IL_0B4A: ldloca.s 10
+  IL_0B4C: call RaycastHit::get_point
+  IL_0B51: callvirt NavMeshAgent::SetDestination
+  IL_0B56: pop
+  IL_0B57: ldc.i4.0
+  IL_0B58: call Input::GetMouseButtonUp
+  IL_0B5D: brfalse IL_0B92
+  IL_0B62: ldarg.0
+  IL_0B63: ldfld PlayerController::m_bMouseLDown
+  IL_0B68: brfalse IL_0B92
+  IL_0B6D: ldarg.0
+  IL_0B6E: ldc.i4.0
+  IL_0B6F: stfld PlayerController::m_bMouseLDown
+  IL_0B74: ldarg.0
+  IL_0B75: call Time::get_time
+  IL_0B7A: stfld PlayerController::m_fMouseDownTime
+  IL_0B7F: ldarg.0
+  IL_0B80: ldarg.0
+  IL_0B81: ldfld PlayerController::m_fNowSpeed
+  IL_0B86: ldarg.0
+  IL_0B87: ldfld PlayerController::m_fBaseSpeed
+  IL_0B8C: sub
+  IL_0B8D: stfld PlayerController::m_fDecSpeed
+  IL_0B92: ldarg.0
+  IL_0B93: ldfld PlayerController::m_Player
+  IL_0B98: callvirt NavMeshAgent::get_isOnOffMeshLink
+  IL_0B9D: brfalse IL_0BA8
+  IL_0BA2: ldarg.0
+  IL_0BA3: call PlayerController::OnOffMeshLinkJump
+  IL_0BA8: ldarg.0
+  IL_0BA9: ldfld PlayerController::m_bBigJump
+  IL_0BAE: brfalse IL_0BB9
+  IL_0BB3: ldarg.0
+  IL_0BB4: call PlayerController::BigJump
+  IL_0BB9: ret
+
+==== PlayerController.OnOffMeshLinkJump () : Void
+  locals: 5
+  IL_0000: ldarg.0
+  IL_0001: ldfld PlayerController::m_bJumpIng
+  IL_0006: brtrue IL_0063
+  IL_000B: ldarg.0
+  IL_000C: call Time::get_time
+  IL_0011: stfld PlayerController::m_fStartTime
+  IL_0016: ldarg.0
+  IL_0017: ldc.i4.1
+  IL_0018: stfld PlayerController::m_bJumpIng
+  IL_001D: ldarg.0
+  IL_001E: ldc.i4.2
+  IL_001F: stfld PlayerController::m_CtrlAnimState
+  IL_0024: ldarg.0
+  IL_0025: call Component::get_transform
+  IL_002A: ldarg.0
+  IL_002B: ldflda PlayerController::m_DestinationPosition
+  IL_0030: ldfld Vector3::x
+  IL_0035: ldarg.0
+  IL_0036: ldfld PlayerController::m_Contrller
+  IL_003B: callvirt Component::get_transform
+  IL_0040: callvirt Transform::get_position
+  IL_0045: stloc.s 4
+  IL_0047: ldloca.s 4
+  IL_0049: ldfld Vector3::y
+  IL_004E: ldarg.0
+  IL_004F: ldflda PlayerController::m_DestinationPosition
+  IL_0054: ldfld Vector3::z
+  IL_0059: newobj Vector3::.ctor
+  IL_005E: callvirt Transform::LookAt
+  IL_0063: ldarg.0
+  IL_0064: ldfld PlayerController::m_CtrlAnimState
+  IL_0069: ldc.i4.2
+  IL_006A: bne.un IL_00EF
+  IL_006F: ldarg.0
+  IL_0070: ldfld PlayerController::m_Player
+  IL_0075: callvirt NavMeshAgent::get_currentOffMeshLinkData
+  IL_007A: stloc.0
+  IL_007B: ldloca.s 0
+  IL_007D: call OffMeshLinkData::get_startPos
+  IL_0082: ldloca.s 0
+  IL_0084: call OffMeshLinkData::get_endPos
+  IL_0089: call Vector3::Distance
+  IL_008E: stloc.1
+  IL_008F: call Time::get_time
+  IL_0094: ldarg.0
+  IL_0095: ldfld PlayerController::m_fStartTime
+  IL_009A: sub
+  IL_009B: ldarg.0
+  IL_009C: ldfld PlayerController::m_fJumpSpeed
+  IL_00A1: mul
+  IL_00A2: stloc.2
+  IL_00A3: ldloc.2
+  IL_00A4: ldloc.1
+  IL_00A5: div
+  IL_00A6: stloc.3
+  IL_00A7: ldarg.0
+  IL_00A8: ldfld PlayerController::m_Contrller
+  IL_00AD: callvirt Component::get_transform
+  IL_00B2: ldloca.s 0
+  IL_00B4: call OffMeshLinkData::get_startPos
+  IL_00B9: ldloca.s 0
+  IL_00BB: call OffMeshLinkData::get_endPos
+  IL_00C0: ldloc.3
+  IL_00C1: call Vector3::Lerp
+  IL_00C6: callvirt Transform::set_position
+  IL_00CB: ldloc.3
+  IL_00CC: ldc.r4 1
+  IL_00D1: blt.un IL_00EF
+  IL_00D6: ldarg.0
+  IL_00D7: ldfld PlayerController::m_Player
+  IL_00DC: callvirt NavMeshAgent::CompleteOffMeshLink
+  IL_00E1: ldarg.0
+  IL_00E2: ldc.i4.0
+  IL_00E3: stfld PlayerController::m_bJumpIng
+  IL_00E8: ldarg.0
+  IL_00E9: ldc.i4.0
+  IL_00EA: stfld PlayerController::m_CtrlAnimState
+  IL_00EF: ret
+
+==== PlayerController.BigJump () : Void
+  locals: 6
+  IL_0000: ldarg.0
+  IL_0001: ldfld PlayerController::m_bJumpIng
+  IL_0006: brtrue IL_007E
+  IL_000B: ldarg.0
+  IL_000C: call Time::get_time
+  IL_0011: stfld PlayerController::m_fStartTime
+  IL_0016: ldarg.0
+  IL_0017: ldc.i4.1
+  IL_0018: stfld PlayerController::m_bJumpIng
+  IL_001D: ldarg.0
+  IL_001E: ldc.i4.2
+  IL_001F: stfld PlayerController::m_CtrlAnimState
+  IL_0024: ldarg.0
+  IL_0025: call Component::get_transform
+  IL_002A: ldarg.0
+  IL_002B: ldfld PlayerController::m_EndPos
+  IL_0030: callvirt GameObject::get_transform
+  IL_0035: callvirt Transform::get_position
+  IL_003A: stloc.3
+  IL_003B: ldloca.s 3
+  IL_003D: ldfld Vector3::x
+  IL_0042: ldarg.0
+  IL_0043: ldfld PlayerController::m_Contrller
+  IL_0048: callvirt Component::get_transform
+  IL_004D: callvirt Transform::get_position
+  IL_0052: stloc.s 4
+  IL_0054: ldloca.s 4
+  IL_0056: ldfld Vector3::y
+  IL_005B: ldarg.0
+  IL_005C: ldfld PlayerController::m_EndPos
+  IL_0061: callvirt GameObject::get_transform
+  IL_0066: callvirt Transform::get_position
+  IL_006B: stloc.s 5
+  IL_006D: ldloca.s 5
+  IL_006F: ldfld Vector3::z
+  IL_0074: newobj Vector3::.ctor
+  IL_0079: callvirt Transform::LookAt
+  IL_007E: ldarg.0
+  IL_007F: ldfld PlayerController::m_CtrlAnimState
+  IL_0084: ldc.i4.2
+  IL_0085: bne.un IL_0157
+  IL_008A: ldarg.0
+  IL_008B: ldfld PlayerController::m_Player
+  IL_0090: ldc.i4.1
+  IL_0091: callvirt NavMeshAgent::Stop
+  IL_0096: ldarg.0
+  IL_0097: ldfld PlayerController::m_StartPos
+  IL_009C: callvirt GameObject::get_transform
+  IL_00A1: callvirt Transform::get_position
+  IL_00A6: ldarg.0
+  IL_00A7: ldfld PlayerController::m_EndPos
+  IL_00AC: callvirt GameObject::get_transform
+  IL_00B1: callvirt Transform::get_position
+  IL_00B6: call Vector3::Distance
+  IL_00BB: stloc.0
+  IL_00BC: call Time::get_time
+  IL_00C1: ldarg.0
+  IL_00C2: ldfld PlayerController::m_fStartTime
+  IL_00C7: sub
+  IL_00C8: ldarg.0
+  IL_00C9: ldfld PlayerController::m_fJumpSpeed
+  IL_00CE: mul
+  IL_00CF: stloc.1
+  IL_00D0: ldloc.1
+  IL_00D1: ldloc.0
+  IL_00D2: div
+  IL_00D3: stloc.2
+  IL_00D4: ldarg.0
+  IL_00D5: ldfld PlayerController::m_Contrller
+  IL_00DA: callvirt Component::get_transform
+  IL_00DF: ldarg.0
+  IL_00E0: ldfld PlayerController::m_StartPos
+  IL_00E5: callvirt GameObject::get_transform
+  IL_00EA: callvirt Transform::get_position
+  IL_00EF: ldarg.0
+  IL_00F0: ldfld PlayerController::m_EndPos
+  IL_00F5: callvirt GameObject::get_transform
+  IL_00FA: callvirt Transform::get_position
+  IL_00FF: ldloc.2
+  IL_0100: call Vector3::Lerp
+  IL_0105: callvirt Transform::set_position
+  IL_010A: ldloc.2
+  IL_010B: ldc.r4 1
+  IL_0110: blt.un IL_0157
+  IL_0115: ldarg.0
+  IL_0116: ldc.i4.0
+  IL_0117: stfld PlayerController::m_bJumpIng
+  IL_011C: ldarg.0
+  IL_011D: ldc.i4.0
+  IL_011E: stfld PlayerController::m_bBigJump
+  IL_0123: ldarg.0
+  IL_0124: ldc.i4.0
+  IL_0125: stfld PlayerController::m_CtrlAnimState
+  IL_012A: ldarg.0
+  IL_012B: ldarg.0
+  IL_012C: call Component::get_transform
+  IL_0131: callvirt Transform::get_position
+  IL_0136: stfld PlayerController::m_DestinationPosition
+  IL_013B: ldarg.0
+  IL_013C: ldfld PlayerController::m_Player
+  IL_0141: ldarg.0
+  IL_0142: ldfld PlayerController::m_EndPos
+  IL_0147: callvirt GameObject::get_transform
+  IL_014C: callvirt Transform::get_position
+  IL_0151: callvirt NavMeshAgent::Warp
+  IL_0156: pop
+  IL_0157: ret
+
+==== PlayerController.SetPlayerOnTerrain () : Void
+  locals: 6
+  IL_0000: ldloca.s 1
+  IL_0002: ldarg.0
+  IL_0003: ldfld PlayerController::m_Contrller
+  IL_0008: callvirt Component::get_transform
+  IL_000D: callvirt Transform::get_position
+  IL_0012: stloc.3
+  IL_0013: ldloca.s 3
+  IL_0015: ldfld Vector3::x
+  IL_001A: ldarg.0
+  IL_001B: ldfld PlayerController::m_Contrller
+  IL_0020: callvirt Component::get_transform
+  IL_0025: callvirt Transform::get_position
+  IL_002A: stloc.s 4
+  IL_002C: ldloca.s 4
+  IL_002E: ldfld Vector3::y
+  IL_0033: ldc.r4 1
+  IL_0038: add
+  IL_0039: ldarg.0
+  IL_003A: ldfld PlayerController::m_Contrller
+  IL_003F: callvirt Component::get_transform
+  IL_0044: callvirt Transform::get_position
+  IL_0049: stloc.s 5
+  IL_004B: ldloca.s 5
+  IL_004D: ldfld Vector3::z
+  IL_0052: call Vector3::.ctor
+  IL_0057: ldc.i4 2048
+  IL_005C: stloc.2
+  IL_005D: ldloc.1
+  IL_005E: call Vector3::get_up
+  IL_0063: call Vector3::op_UnaryNegation
+  IL_0068: ldloca.s 0
+  IL_006A: ldc.r4 2
+  IL_006F: ldloc.2
+  IL_0070: call Physics::Raycast
+  IL_0075: brfalse IL_0091
+  IL_007A: ldarg.0
+  IL_007B: ldfld PlayerController::m_Contrller
+  IL_0080: callvirt Component::get_transform
+  IL_0085: ldloca.s 0
+  IL_0087: call RaycastHit::get_point
+  IL_008C: callvirt Transform::set_position
+  IL_0091: ret
+
+==== PlayerController.SetTalkAni (String strAniID) : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldarg.1
+  IL_0002: stfld PlayerController::m_strTalkAinID
+  IL_0007: ldarg.0
+  IL_0008: call Component::get_animation
+  IL_000D: ldarg.0
+  IL_000E: ldfld PlayerController::m_strTalkAinID
+  IL_0013: callvirt Animation::get_Item
+  IL_0018: ldnull
+  IL_0019: call TrackedReference::op_Equality
+  IL_001E: brfalse IL_0039
+  IL_0023: ldsfld Game::g_ModelBundle
+  IL_0028: ldarg.0
+  IL_0029: call Component::get_animation
+  IL_002E: ldarg.0
+  IL_002F: ldfld PlayerController::m_strTalkAinID
+  IL_0034: callvirt ModelAssetBundle::LoadAnimation
+  IL_0039: ldarg.0
+  IL_003A: call Component::get_animation
+  IL_003F: ldarg.0
+  IL_0040: ldfld PlayerController::m_strTalkAinID
+  IL_0045: callvirt Animation::get_Item
+  IL_004A: ldnull
+  IL_004B: call TrackedReference::op_Equality
+  IL_0050: brfalse IL_0056
+  IL_0055: ret
+  IL_0056: ldarg.0
+  IL_0057: ldc.i4.3
+  IL_0058: stfld PlayerController::m_CtrlAnimState
+  IL_005D: ldarg.0
+  IL_005E: call Component::get_animation
+  IL_0063: ldarg.0
+  IL_0064: ldfld PlayerController::m_strTalkAinID
+  IL_0069: callvirt Animation::get_Item
+  IL_006E: ldc.i4.0
+  IL_006F: callvirt AnimationState::set_layer
+  IL_0074: ldarg.0
+  IL_0075: call Component::get_animation
+  IL_007A: ldarg.0
+  IL_007B: ldfld PlayerController::m_strTalkAinID
+  IL_0080: callvirt Animation::get_Item
+  IL_0085: ldc.i4.1
+  IL_0086: callvirt AnimationState::set_wrapMode
+  IL_008B: ret
+
+==== PlayerController.TalkStop () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldarg.0
+  IL_0002: call Component::get_transform
+  IL_0007: callvirt Transform::get_position
+  IL_000C: stfld PlayerController::m_DestinationPosition
+  IL_0011: ldarg.0
+  IL_0012: ldc.i4.0
+  IL_0013: stfld PlayerController::m_CtrlAnimState
+  IL_0018: ldarg.0
+  IL_0019: ldfld PlayerController::m_Contrller
+  IL_001E: ldnull
+  IL_001F: call Object::op_Inequality
+  IL_0024: brfalse IL_0044
+  IL_0029: ldarg.0
+  IL_002A: ldfld PlayerController::m_Contrller
+  IL_002F: callvirt Component::get_transform
+  IL_0034: ldarg.0
+  IL_0035: call Component::get_transform
+  IL_003A: callvirt Transform::get_position
+  IL_003F: callvirt Transform::set_position
+  IL_0044: ldarg.0
+  IL_0045: ldfld PlayerController::m_Player
+  IL_004A: ldnull
+  IL_004B: call Object::op_Inequality
+  IL_0050: brfalse IL_006C
+  IL_0055: ldarg.0
+  IL_0056: ldfld PlayerController::m_Player
+  IL_005B: ldarg.0
+  IL_005C: call Component::get_transform
+  IL_0061: callvirt Transform::get_position
+  IL_0066: callvirt NavMeshAgent::Warp
+  IL_006B: pop
+  IL_006C: ret
+
+==== PlayerController.ResetNav () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldarg.0
+  IL_0002: call Component::get_gameObject
+  IL_0007: callvirt GameObject::GetComponent
+  IL_000C: stfld PlayerController::m_Player
+  IL_0011: ret
+
+==== PlayerController.ReSetMoveDate () : Void
+  locals: 0
+  IL_0000: ldarg.0
+  IL_0001: ldnull
+  IL_0002: stfld PlayerController::m_Target
+  IL_0007: ldarg.0
+  IL_0008: ldc.i4.0
+  IL_0009: stfld PlayerController::m_bDontClick
+  IL_000E: ldarg.0
+  IL_000F: ldsfld String::Empty
+  IL_0014: stfld PlayerController::m_strTalkAinID
+  IL_0019: ldarg.0
+  IL_001A: ldarg.0
+  IL_001B: call Component::get_transform
+  IL_0020: callvirt Transform::get_position
+  IL_0025: stfld PlayerController::m_DestinationPosition
+  IL_002A: ldarg.0
+  IL_002B: ldc.i4.0
+  IL_002C: stfld PlayerController::m_CtrlAnimState
+  IL_0031: ldarg.0
+  IL_0032: ldfld PlayerController::m_Contrller
+  IL_0037: ldnull
+  IL_0038: call Object::op_Inequality
+  IL_003D: brfalse IL_005D
+  IL_0042: ldarg.0
+  IL_0043: ldfld PlayerController::m_Contrller
+  IL_0048: callvirt Component::get_transform
+  IL_004D: ldarg.0
+  IL_004E: call Component::get_transform
+  IL_0053: callvirt Transform::get_position
+  IL_0058: callvirt Transform::set_position
+  IL_005D: ldarg.0
+  IL_005E: ldfld PlayerController::m_Player
+  IL_0063: ldnull
+  IL_0064: call Object::op_Inequality
+  IL_0069: brfalse IL_0085
+  IL_006E: ldarg.0
+  IL_006F: ldfld PlayerController::m_Player
+  IL_0074: ldarg.0
+  IL_0075: call Component::get_transform
+  IL_007A: callvirt Transform::get_position
+  IL_007F: callvirt NavMeshAgent::Warp
+  IL_0084: pop
+  IL_0085: ret
+

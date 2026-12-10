@@ -1,0 +1,650 @@
+﻿# UIStart.BtnPlayerOkOnClick —— 创角确认：轻功(1,4).m_iMax += GetTalentValue(71)（含转世神童56→20，上限100→120）
+# 来源：活体 REPL ilall 转储（游戏 v1.0.3.1，pid 31568，2026-12-10，数据 Mod 全停用）
+# 原始文件：Mods\ModManager\logs\ilall-UIStart.txt
+
+==== Heluo.Wulin.UI.UIStart.BtnPlayerOkOnClick (GameObject go) : Void
+  locals: 9
+  IL_0000: ldarg.0
+  IL_0001: ldfld UIStart::m_bClick
+  IL_0006: brfalse IL_000C
+  IL_000B: ret
+  IL_000C: ldarg.0
+  IL_000D: ldc.i4.1
+  IL_000E: stfld UIStart::m_bClick
+  IL_0013: ldc.i4.0
+  IL_0014: stloc.0
+  IL_0015: br IL_02CC
+  IL_001A: ldarg.0
+  IL_001B: ldfld UIStart::m_LabelValueList
+  IL_0020: ldloc.0
+  IL_0021: callvirt List`1::get_Item
+  IL_0026: callvirt Control::GetComponent
+  IL_002B: ldfld LabelData::m_iIndex
+  IL_0030: stloc.1
+  IL_0031: ldnull
+  IL_0032: stloc.2
+  IL_0033: ldloc.1
+  IL_0034: stloc.s 8
+  IL_0036: ldloc.s 8
+  IL_0038: switch (IL_00AE, IL_00C0, IL_00D2, IL_00E4, IL_00F6, IL_0108, IL_011A, IL_0131, IL_0148, IL_015A, IL_016C, IL_017E, IL_0190, IL_01A2, IL_01B4, IL_01C6, IL_01D8, IL_01EA, IL_01FC, IL_020E, IL_0220, IL_0232, IL_0244, IL_0256, IL_0268, IL_027A, IL_028C)
+  IL_00A9: br IL_029E
+  IL_00AE: ldsfld PlayerStatus::m_Instance
+  IL_00B3: ldc.i4.1
+  IL_00B4: ldc.i4.0
+  IL_00B5: callvirt PlayerStatus::GetPropertyNodw
+  IL_00BA: stloc.2
+  IL_00BB: br IL_029E
+  IL_00C0: ldsfld PlayerStatus::m_Instance
+  IL_00C5: ldc.i4.1
+  IL_00C6: ldc.i4.1
+  IL_00C7: callvirt PlayerStatus::GetPropertyNodw
+  IL_00CC: stloc.2
+  IL_00CD: br IL_029E
+  IL_00D2: ldsfld PlayerStatus::m_Instance
+  IL_00D7: ldc.i4.1
+  IL_00D8: ldc.i4.2
+  IL_00D9: callvirt PlayerStatus::GetPropertyNodw
+  IL_00DE: stloc.2
+  IL_00DF: br IL_029E
+  IL_00E4: ldsfld PlayerStatus::m_Instance
+  IL_00E9: ldc.i4.1
+  IL_00EA: ldc.i4.3
+  IL_00EB: callvirt PlayerStatus::GetPropertyNodw
+  IL_00F0: stloc.2
+  IL_00F1: br IL_029E
+  IL_00F6: ldsfld PlayerStatus::m_Instance
+  IL_00FB: ldc.i4.1
+  IL_00FC: ldc.i4.4
+  IL_00FD: callvirt PlayerStatus::GetPropertyNodw
+  IL_0102: stloc.2
+  IL_0103: br IL_029E
+  IL_0108: ldsfld PlayerStatus::m_Instance
+  IL_010D: ldc.i4.1
+  IL_010E: ldc.i4.5
+  IL_010F: callvirt PlayerStatus::GetPropertyNodw
+  IL_0114: stloc.2
+  IL_0115: br IL_029E
+  IL_011A: ldsfld PlayerStatus::m_Instance
+  IL_011F: ldarg.0
+  IL_0120: ldfld UIStart::m_ValueArray
+  IL_0125: ldloc.1
+  IL_0126: ldelem.i4
+  IL_0127: stfld PlayerStatus::m_iAttack
+  IL_012C: br IL_029E
+  IL_0131: ldsfld PlayerStatus::m_Instance
+  IL_0136: ldarg.0
+  IL_0137: ldfld UIStart::m_ValueArray
+  IL_013C: ldloc.1
+  IL_013D: ldelem.i4
+  IL_013E: stfld PlayerStatus::m_iDefense
+  IL_0143: br IL_029E
+  IL_0148: ldsfld PlayerStatus::m_Instance
+  IL_014D: ldc.i4.3
+  IL_014E: ldc.i4.0
+  IL_014F: callvirt PlayerStatus::GetPropertyNodw
+  IL_0154: stloc.2
+  IL_0155: br IL_029E
+  IL_015A: ldsfld PlayerStatus::m_Instance
+  IL_015F: ldc.i4.3
+  IL_0160: ldc.i4.1
+  IL_0161: callvirt PlayerStatus::GetPropertyNodw
+  IL_0166: stloc.2
+  IL_0167: br IL_029E
+  IL_016C: ldsfld PlayerStatus::m_Instance
+  IL_0171: ldc.i4.3
+  IL_0172: ldc.i4.2
+  IL_0173: callvirt PlayerStatus::GetPropertyNodw
+  IL_0178: stloc.2
+  IL_0179: br IL_029E
+  IL_017E: ldsfld PlayerStatus::m_Instance
+  IL_0183: ldc.i4.3
+  IL_0184: ldc.i4.3
+  IL_0185: callvirt PlayerStatus::GetPropertyNodw
+  IL_018A: stloc.2
+  IL_018B: br IL_029E
+  IL_0190: ldsfld PlayerStatus::m_Instance
+  IL_0195: ldc.i4.3
+  IL_0196: ldc.i4.4
+  IL_0197: callvirt PlayerStatus::GetPropertyNodw
+  IL_019C: stloc.2
+  IL_019D: br IL_029E
+  IL_01A2: ldsfld PlayerStatus::m_Instance
+  IL_01A7: ldc.i4.3
+  IL_01A8: ldc.i4.5
+  IL_01A9: callvirt PlayerStatus::GetPropertyNodw
+  IL_01AE: stloc.2
+  IL_01AF: br IL_029E
+  IL_01B4: ldsfld PlayerStatus::m_Instance
+  IL_01B9: ldc.i4.3
+  IL_01BA: ldc.i4.8
+  IL_01BB: callvirt PlayerStatus::GetPropertyNodw
+  IL_01C0: stloc.2
+  IL_01C1: br IL_029E
+  IL_01C6: ldsfld PlayerStatus::m_Instance
+  IL_01CB: ldc.i4.4
+  IL_01CC: ldc.i4.8
+  IL_01CD: callvirt PlayerStatus::GetPropertyNodw
+  IL_01D2: stloc.2
+  IL_01D3: br IL_029E
+  IL_01D8: ldsfld PlayerStatus::m_Instance
+  IL_01DD: ldc.i4.4
+  IL_01DE: ldc.i4.0
+  IL_01DF: callvirt PlayerStatus::GetPropertyNodw
+  IL_01E4: stloc.2
+  IL_01E5: br IL_029E
+  IL_01EA: ldsfld PlayerStatus::m_Instance
+  IL_01EF: ldc.i4.4
+  IL_01F0: ldc.i4.1
+  IL_01F1: callvirt PlayerStatus::GetPropertyNodw
+  IL_01F6: stloc.2
+  IL_01F7: br IL_029E
+  IL_01FC: ldsfld PlayerStatus::m_Instance
+  IL_0201: ldc.i4.4
+  IL_0202: ldc.i4.2
+  IL_0203: callvirt PlayerStatus::GetPropertyNodw
+  IL_0208: stloc.2
+  IL_0209: br IL_029E
+  IL_020E: ldsfld PlayerStatus::m_Instance
+  IL_0213: ldc.i4.4
+  IL_0214: ldc.i4.3
+  IL_0215: callvirt PlayerStatus::GetPropertyNodw
+  IL_021A: stloc.2
+  IL_021B: br IL_029E
+  IL_0220: ldsfld PlayerStatus::m_Instance
+  IL_0225: ldc.i4.4
+  IL_0226: ldc.i4.4
+  IL_0227: callvirt PlayerStatus::GetPropertyNodw
+  IL_022C: stloc.2
+  IL_022D: br IL_029E
+  IL_0232: ldsfld PlayerStatus::m_Instance
+  IL_0237: ldc.i4.4
+  IL_0238: ldc.i4.5
+  IL_0239: callvirt PlayerStatus::GetPropertyNodw
+  IL_023E: stloc.2
+  IL_023F: br IL_029E
+  IL_0244: ldsfld PlayerStatus::m_Instance
+  IL_0249: ldc.i4.4
+  IL_024A: ldc.i4.6
+  IL_024B: callvirt PlayerStatus::GetPropertyNodw
+  IL_0250: stloc.2
+  IL_0251: br IL_029E
+  IL_0256: ldsfld PlayerStatus::m_Instance
+  IL_025B: ldc.i4.4
+  IL_025C: ldc.i4.7
+  IL_025D: callvirt PlayerStatus::GetPropertyNodw
+  IL_0262: stloc.2
+  IL_0263: br IL_029E
+  IL_0268: ldsfld PlayerStatus::m_Instance
+  IL_026D: ldc.i4.0
+  IL_026E: ldc.i4.5
+  IL_026F: callvirt PlayerStatus::GetPropertyNodw
+  IL_0274: stloc.2
+  IL_0275: br IL_029E
+  IL_027A: ldsfld PlayerStatus::m_Instance
+  IL_027F: ldc.i4.0
+  IL_0280: ldc.i4.6
+  IL_0281: callvirt PlayerStatus::GetPropertyNodw
+  IL_0286: stloc.2
+  IL_0287: br IL_029E
+  IL_028C: ldsfld PlayerStatus::m_Instance
+  IL_0291: ldc.i4.0
+  IL_0292: ldc.i4.4
+  IL_0293: callvirt PlayerStatus::GetPropertyNodw
+  IL_0298: stloc.2
+  IL_0299: br IL_029E
+  IL_029E: ldloc.2
+  IL_029F: brfalse IL_02C8
+  IL_02A4: ldloc.2
+  IL_02A5: ldarg.0
+  IL_02A6: ldfld UIStart::m_ValueArray
+  IL_02AB: ldloc.1
+  IL_02AC: ldelem.i4
+  IL_02AD: stfld PropertyNodw::m_iValue
+  IL_02B2: ldloc.2
+  IL_02B3: call Game::get_BasicExp
+  IL_02B8: ldloc.2
+  IL_02B9: ldfld PropertyNodw::m_iValue
+  IL_02BE: callvirt BasicExpManager::GetExp
+  IL_02C3: stfld PropertyNodw::m_iExp
+  IL_02C8: ldloc.0
+  IL_02C9: ldc.i4.1
+  IL_02CA: add
+  IL_02CB: stloc.0
+  IL_02CC: ldloc.0
+  IL_02CD: ldarg.0
+  IL_02CE: ldfld UIStart::m_LabelValueList
+  IL_02D3: callvirt List`1::get_Count
+  IL_02D8: blt IL_001A
+  IL_02DD: ldsfld PlayerStatus::m_Instance
+  IL_02E2: ldc.i4.0
+  IL_02E3: ldc.i4.2
+  IL_02E4: callvirt PlayerStatus::GetPropertyNodw
+  IL_02E9: stloc.3
+  IL_02EA: ldloc.3
+  IL_02EB: ldc.i4.s 50
+  IL_02ED: stfld PropertyNodw::m_iValue
+  IL_02F2: ldarg.0
+  IL_02F3: ldfld UIStart::m_CreatePlayerBackground
+  IL_02F8: callvirt Control::get_GameObject
+  IL_02FD: ldc.i4.0
+  IL_02FE: callvirt GameObject::SetActive
+  IL_0303: ldsfld PlayerStatus::m_Instance
+  IL_0308: ldstr "Player_ModelPrefab"
+  IL_030D: stfld PlayerStatus::m_strModelName
+  IL_0312: ldsfld PlayerStatus::m_Instance
+  IL_0317: ldc.i4.5
+  IL_0318: stfld PlayerStatus::m_iNowTime
+  IL_031D: ldsfld PlayerStatus::m_Instance
+  IL_0322: ldc.r4 8.4
+  IL_0327: stfld PlayerStatus::m_fNowTime
+  IL_032C: ldsfld PlayerStatus::m_Instance
+  IL_0331: ldc.r4 77.59
+  IL_0336: ldc.r4 0.58
+  IL_033B: ldc.r4 51
+  IL_0340: newobj Vector3::.ctor
+  IL_0345: stfld PlayerStatus::m_TransferPos
+  IL_034A: call Game::get_StoreData
+  IL_034F: callvirt StoreDataManager::ReLoadFile
+  IL_0354: ldsfld PlayerStatus::m_Instance
+  IL_0359: call Game::get_StoreData
+  IL_035E: ldfld StoreDataManager::m_StoreDataNodeList
+  IL_0363: stfld PlayerStatus::m_StoreDataNodeList
+  IL_0368: ldsfld PlayerStatus::m_Instance
+  IL_036D: ldc.r4 0
+  IL_0372: stfld PlayerStatus::m_fDir
+  IL_0377: ldsfld PlayerStatus::m_Instance
+  IL_037C: ldc.i4.s 9
+  IL_037E: stfld PlayerStatus::m_iMonth
+  IL_0383: ldsfld PlayerStatus::m_Instance
+  IL_0388: ldc.i4.0
+  IL_0389: stfld PlayerStatus::m_iMonthInterval
+  IL_038E: ldsfld PlayerStatus::m_Instance
+  IL_0393: ldc.i4.1
+  IL_0394: stfld PlayerStatus::m_iYear
+  IL_0399: ldsfld PlayerStatus::m_Instance
+  IL_039E: ldc.i4.2
+  IL_039F: stfld PlayerStatus::m_iSeason
+  IL_03A4: ldsfld PlayerStatus::m_Instance
+  IL_03A9: ldc.i4.3
+  IL_03AA: stfld PlayerStatus::m_iMood
+  IL_03AF: ldsfld PlayerStatus::m_Instance
+  IL_03B4: ldarg.0
+  IL_03B5: ldfld UIStart::m_iRound
+  IL_03BA: stfld PlayerStatus::m_iPlotRound
+  IL_03BF: ldsfld PlayerStatus::m_Instance
+  IL_03C4: ldc.i4.s 10
+  IL_03C6: stfld PlayerStatus::m_iPhysical
+  IL_03CB: ldsfld PlayerStatus::m_Instance
+  IL_03D0: ldc.i4 10001
+  IL_03D5: callvirt PlayerStatus::AddTitle
+  IL_03DA: ldsfld PlayerStatus::m_Instance
+  IL_03DF: ldc.i4.0
+  IL_03E0: stfld PlayerStatus::m_iCritical
+  IL_03E5: ldsfld PlayerStatus::m_Instance
+  IL_03EA: ldc.i4.0
+  IL_03EB: stfld PlayerStatus::m_iDodge
+  IL_03F0: ldsfld PlayerStatus::m_Instance
+  IL_03F5: ldc.i4.0
+  IL_03F6: stfld PlayerStatus::m_iConter
+  IL_03FB: ldsfld PlayerStatus::m_Instance
+  IL_0400: ldc.i4.1
+  IL_0401: stfld PlayerStatus::m_iFre
+  IL_0406: ldsfld PlayerStatus::m_Instance
+  IL_040B: ldstr "PlayBout"
+  IL_0410: ldc.i4.1
+  IL_0411: call PlayerPrefs::GetInt
+  IL_0416: stfld PlayerStatus::m_iPlayBout
+  IL_041B: ldsfld PlayerStatus::m_Instance
+  IL_0420: ldfld PlayerStatus::m_QuestList
+  IL_0425: ldstr "M00000000"
+  IL_042A: callvirt List`1::Add
+  IL_042F: ldsfld PlayerStatus::m_Instance
+  IL_0434: ldarg.0
+  IL_0435: ldfld UIStart::m_iTalent1ID
+  IL_043A: stfld PlayerStatus::m_iTalent1ID
+  IL_043F: ldsfld PlayerStatus::m_Instance
+  IL_0444: ldarg.0
+  IL_0445: ldfld UIStart::m_iTalent2ID
+  IL_044A: stfld PlayerStatus::m_iTalent2ID
+  IL_044F: ldsfld PlayerStatus::m_Instance
+  IL_0454: ldarg.0
+  IL_0455: ldfld UIStart::m_iTalent3ID
+  IL_045A: stfld PlayerStatus::m_iTalent3ID
+  IL_045F: ldsfld PlayerStatus::m_Instance
+  IL_0464: ldc.i4 12014
+  IL_0469: callvirt PlayerStatus::AddAbility
+  IL_046E: ldsfld PlayerStatus::m_Instance
+  IL_0473: ldc.i4 12015
+  IL_0478: callvirt PlayerStatus::AddAbility
+  IL_047D: ldsfld PlayerStatus::m_Instance
+  IL_0482: ldc.i4 12016
+  IL_0487: callvirt PlayerStatus::AddAbility
+  IL_048C: ldsfld PlayerStatus::m_Instance
+  IL_0491: ldc.i4 10001401
+  IL_0496: callvirt PlayerStatus::AddBattleTeamMember
+  IL_049B: ldsfld GameGlobal::m_strVersion
+  IL_04A0: stsfld GameGlobal::m_strSaveVersion
+  IL_04A5: ldsfld PlayerStatus::m_Instance
+  IL_04AA: ldarg.0
+  IL_04AB: ldfld UIStart::m_iDifficulty
+  IL_04B0: stfld PlayerStatus::m_iBattleDifficulty
+  IL_04B5: ldsfld PlayerStatus::m_Instance
+  IL_04BA: call Guid::NewGuid
+  IL_04BF: stfld PlayerStatus::m_gGuid
+  IL_04C4: ldsfld PlayerStatus::m_Instance
+  IL_04C9: callvirt PlayerStatus::LoadRoundGuidData
+  IL_04CE: ldsfld GameGlobal::m_strVersion
+  IL_04D3: ldsfld GameGlobal::m_strSaveVersion
+  IL_04D8: call IniFile::SetWindowTitleSaveData
+  IL_04DD: ldc.i4.0
+  IL_04DE: stloc.s 4
+  IL_04E0: br IL_050E
+  IL_04E5: newobj YearCourdeNode::.ctor
+  IL_04EA: stloc.s 5
+  IL_04EC: ldloc.s 5
+  IL_04EE: ldloc.s 4
+  IL_04F0: ldc.i4.1
+  IL_04F1: add
+  IL_04F2: stfld YearCourdeNode::m_iYear
+  IL_04F7: ldsfld PlayerStatus::m_Instance
+  IL_04FC: ldfld PlayerStatus::m_YearCourdeNodeList
+  IL_0501: ldloc.s 5
+  IL_0503: callvirt List`1::Add
+  IL_0508: ldloc.s 4
+  IL_050A: ldc.i4.1
+  IL_050B: add
+  IL_050C: stloc.s 4
+  IL_050E: ldloc.s 4
+  IL_0510: ldc.i4.6
+  IL_0511: blt IL_04E5
+  IL_0516: ldc.i4.0
+  IL_0517: stloc.s 6
+  IL_0519: ldnull
+  IL_051A: stloc.s 7
+  IL_051C: ldsfld PlayerStatus::m_Instance
+  IL_0521: ldc.i4.0
+  IL_0522: ldc.i4.5
+  IL_0523: callvirt PlayerStatus::GetPropertyNodw
+  IL_0528: stloc.s 7
+  IL_052A: ldsfld PlayerStatus::m_Instance
+  IL_052F: ldc.i4.s 43
+  IL_0531: callvirt PlayerStatus::GetTalentValue
+  IL_0536: stloc.s 6
+  IL_0538: ldloc.s 7
+  IL_053A: dup
+  IL_053B: ldfld PropertyNodw::m_iMax
+  IL_0540: ldloc.s 6
+  IL_0542: add
+  IL_0543: stfld PropertyNodw::m_iMax
+  IL_0548: ldsfld PlayerStatus::m_Instance
+  IL_054D: ldc.i4.0
+  IL_054E: ldc.i4.6
+  IL_054F: callvirt PlayerStatus::GetPropertyNodw
+  IL_0554: stloc.s 7
+  IL_0556: ldsfld PlayerStatus::m_Instance
+  IL_055B: ldc.i4.s 44
+  IL_055D: callvirt PlayerStatus::GetTalentValue
+  IL_0562: stloc.s 6
+  IL_0564: ldloc.s 7
+  IL_0566: dup
+  IL_0567: ldfld PropertyNodw::m_iMax
+  IL_056C: ldloc.s 6
+  IL_056E: add
+  IL_056F: stfld PropertyNodw::m_iMax
+  IL_0574: ldsfld PlayerStatus::m_Instance
+  IL_0579: ldc.i4.1
+  IL_057A: ldc.i4.3
+  IL_057B: callvirt PlayerStatus::GetPropertyNodw
+  IL_0580: stloc.s 7
+  IL_0582: ldsfld PlayerStatus::m_Instance
+  IL_0587: ldc.i4.s 57
+  IL_0589: callvirt PlayerStatus::GetTalentValue
+  IL_058E: stloc.s 6
+  IL_0590: ldloc.s 7
+  IL_0592: dup
+  IL_0593: ldfld PropertyNodw::m_iMax
+  IL_0598: ldloc.s 6
+  IL_059A: add
+  IL_059B: stfld PropertyNodw::m_iMax
+  IL_05A0: ldsfld PlayerStatus::m_Instance
+  IL_05A5: ldc.i4.1
+  IL_05A6: ldc.i4.2
+  IL_05A7: callvirt PlayerStatus::GetPropertyNodw
+  IL_05AC: stloc.s 7
+  IL_05AE: ldsfld PlayerStatus::m_Instance
+  IL_05B3: ldc.i4.s 58
+  IL_05B5: callvirt PlayerStatus::GetTalentValue
+  IL_05BA: stloc.s 6
+  IL_05BC: ldloc.s 7
+  IL_05BE: dup
+  IL_05BF: ldfld PropertyNodw::m_iMax
+  IL_05C4: ldloc.s 6
+  IL_05C6: add
+  IL_05C7: stfld PropertyNodw::m_iMax
+  IL_05CC: ldsfld PlayerStatus::m_Instance
+  IL_05D1: ldc.i4.2
+  IL_05D2: ldc.i4.0
+  IL_05D3: callvirt PlayerStatus::GetPropertyNodw
+  IL_05D8: stloc.s 7
+  IL_05DA: ldsfld PlayerStatus::m_Instance
+  IL_05DF: ldc.i4.s 60
+  IL_05E1: callvirt PlayerStatus::GetTalentValue
+  IL_05E6: stloc.s 6
+  IL_05E8: ldloc.s 7
+  IL_05EA: dup
+  IL_05EB: ldfld PropertyNodw::m_iMax
+  IL_05F0: ldloc.s 6
+  IL_05F2: add
+  IL_05F3: stfld PropertyNodw::m_iMax
+  IL_05F8: ldsfld PlayerStatus::m_Instance
+  IL_05FD: ldc.i4.2
+  IL_05FE: ldc.i4.1
+  IL_05FF: callvirt PlayerStatus::GetPropertyNodw
+  IL_0604: stloc.s 7
+  IL_0606: ldsfld PlayerStatus::m_Instance
+  IL_060B: ldc.i4.s 61
+  IL_060D: callvirt PlayerStatus::GetTalentValue
+  IL_0612: stloc.s 6
+  IL_0614: ldloc.s 7
+  IL_0616: dup
+  IL_0617: ldfld PropertyNodw::m_iMax
+  IL_061C: ldloc.s 6
+  IL_061E: add
+  IL_061F: stfld PropertyNodw::m_iMax
+  IL_0624: ldsfld PlayerStatus::m_Instance
+  IL_0629: ldc.i4.2
+  IL_062A: ldc.i4.2
+  IL_062B: callvirt PlayerStatus::GetPropertyNodw
+  IL_0630: stloc.s 7
+  IL_0632: ldsfld PlayerStatus::m_Instance
+  IL_0637: ldc.i4.s 62
+  IL_0639: callvirt PlayerStatus::GetTalentValue
+  IL_063E: stloc.s 6
+  IL_0640: ldloc.s 7
+  IL_0642: dup
+  IL_0643: ldfld PropertyNodw::m_iMax
+  IL_0648: ldloc.s 6
+  IL_064A: add
+  IL_064B: stfld PropertyNodw::m_iMax
+  IL_0650: ldsfld PlayerStatus::m_Instance
+  IL_0655: ldc.i4.2
+  IL_0656: ldc.i4.3
+  IL_0657: callvirt PlayerStatus::GetPropertyNodw
+  IL_065C: stloc.s 7
+  IL_065E: ldsfld PlayerStatus::m_Instance
+  IL_0663: ldc.i4.s 63
+  IL_0665: callvirt PlayerStatus::GetTalentValue
+  IL_066A: stloc.s 6
+  IL_066C: ldloc.s 7
+  IL_066E: dup
+  IL_066F: ldfld PropertyNodw::m_iMax
+  IL_0674: ldloc.s 6
+  IL_0676: add
+  IL_0677: stfld PropertyNodw::m_iMax
+  IL_067C: ldsfld PlayerStatus::m_Instance
+  IL_0681: ldc.i4.2
+  IL_0682: ldc.i4.4
+  IL_0683: callvirt PlayerStatus::GetPropertyNodw
+  IL_0688: stloc.s 7
+  IL_068A: ldsfld PlayerStatus::m_Instance
+  IL_068F: ldc.i4.s 64
+  IL_0691: callvirt PlayerStatus::GetTalentValue
+  IL_0696: stloc.s 6
+  IL_0698: ldloc.s 7
+  IL_069A: dup
+  IL_069B: ldfld PropertyNodw::m_iMax
+  IL_06A0: ldloc.s 6
+  IL_06A2: add
+  IL_06A3: stfld PropertyNodw::m_iMax
+  IL_06A8: ldsfld PlayerStatus::m_Instance
+  IL_06AD: ldc.i4.2
+  IL_06AE: ldc.i4.5
+  IL_06AF: callvirt PlayerStatus::GetPropertyNodw
+  IL_06B4: stloc.s 7
+  IL_06B6: ldsfld PlayerStatus::m_Instance
+  IL_06BB: ldc.i4.s 65
+  IL_06BD: callvirt PlayerStatus::GetTalentValue
+  IL_06C2: stloc.s 6
+  IL_06C4: ldloc.s 7
+  IL_06C6: dup
+  IL_06C7: ldfld PropertyNodw::m_iMax
+  IL_06CC: ldloc.s 6
+  IL_06CE: add
+  IL_06CF: stfld PropertyNodw::m_iMax
+  IL_06D4: ldsfld PlayerStatus::m_Instance
+  IL_06D9: ldc.i4.2
+  IL_06DA: ldc.i4.6
+  IL_06DB: callvirt PlayerStatus::GetPropertyNodw
+  IL_06E0: stloc.s 7
+  IL_06E2: ldsfld PlayerStatus::m_Instance
+  IL_06E7: ldc.i4.s 66
+  IL_06E9: callvirt PlayerStatus::GetTalentValue
+  IL_06EE: stloc.s 6
+  IL_06F0: ldloc.s 7
+  IL_06F2: dup
+  IL_06F3: ldfld PropertyNodw::m_iMax
+  IL_06F8: ldloc.s 6
+  IL_06FA: add
+  IL_06FB: stfld PropertyNodw::m_iMax
+  IL_0700: ldsfld PlayerStatus::m_Instance
+  IL_0705: ldc.i4.2
+  IL_0706: ldc.i4.7
+  IL_0707: callvirt PlayerStatus::GetPropertyNodw
+  IL_070C: stloc.s 7
+  IL_070E: ldsfld PlayerStatus::m_Instance
+  IL_0713: ldc.i4.s 67
+  IL_0715: callvirt PlayerStatus::GetTalentValue
+  IL_071A: stloc.s 6
+  IL_071C: ldloc.s 7
+  IL_071E: dup
+  IL_071F: ldfld PropertyNodw::m_iMax
+  IL_0724: ldloc.s 6
+  IL_0726: add
+  IL_0727: stfld PropertyNodw::m_iMax
+  IL_072C: ldsfld PlayerStatus::m_Instance
+  IL_0731: ldc.i4.2
+  IL_0732: ldc.i4.8
+  IL_0733: callvirt PlayerStatus::GetPropertyNodw
+  IL_0738: stloc.s 7
+  IL_073A: ldsfld PlayerStatus::m_Instance
+  IL_073F: ldc.i4.s 68
+  IL_0741: callvirt PlayerStatus::GetTalentValue
+  IL_0746: stloc.s 6
+  IL_0748: ldloc.s 7
+  IL_074A: dup
+  IL_074B: ldfld PropertyNodw::m_iMax
+  IL_0750: ldloc.s 6
+  IL_0752: add
+  IL_0753: stfld PropertyNodw::m_iMax
+  IL_0758: ldsfld PlayerStatus::m_Instance
+  IL_075D: ldc.i4.2
+  IL_075E: ldc.i4.s 9
+  IL_0760: callvirt PlayerStatus::GetPropertyNodw
+  IL_0765: stloc.s 7
+  IL_0767: ldsfld PlayerStatus::m_Instance
+  IL_076C: ldc.i4.s 99
+  IL_076E: callvirt PlayerStatus::GetTalentValue
+  IL_0773: stloc.s 6
+  IL_0775: ldloc.s 7
+  IL_0777: dup
+  IL_0778: ldfld PropertyNodw::m_iMax
+  IL_077D: ldloc.s 6
+  IL_077F: add
+  IL_0780: stfld PropertyNodw::m_iMax
+  IL_0785: ldsfld PlayerStatus::m_Instance
+  IL_078A: ldc.i4.1
+  IL_078B: ldc.i4.1
+  IL_078C: callvirt PlayerStatus::GetPropertyNodw
+  IL_0791: stloc.s 7
+  IL_0793: ldsfld PlayerStatus::m_Instance
+  IL_0798: ldc.i4.s 69
+  IL_079A: callvirt PlayerStatus::GetTalentValue
+  IL_079F: stloc.s 6
+  IL_07A1: ldloc.s 7
+  IL_07A3: dup
+  IL_07A4: ldfld PropertyNodw::m_iMax
+  IL_07A9: ldloc.s 6
+  IL_07AB: add
+  IL_07AC: stfld PropertyNodw::m_iMax
+  IL_07B1: ldsfld PlayerStatus::m_Instance
+  IL_07B6: ldc.i4.1
+  IL_07B7: ldc.i4.0
+  IL_07B8: callvirt PlayerStatus::GetPropertyNodw
+  IL_07BD: stloc.s 7
+  IL_07BF: ldsfld PlayerStatus::m_Instance
+  IL_07C4: ldc.i4.s 70
+  IL_07C6: callvirt PlayerStatus::GetTalentValue
+  IL_07CB: stloc.s 6
+  IL_07CD: ldloc.s 7
+  IL_07CF: dup
+  IL_07D0: ldfld PropertyNodw::m_iMax
+  IL_07D5: ldloc.s 6
+  IL_07D7: add
+  IL_07D8: stfld PropertyNodw::m_iMax
+  IL_07DD: ldsfld PlayerStatus::m_Instance
+  IL_07E2: ldc.i4.1
+  IL_07E3: ldc.i4.4
+  IL_07E4: callvirt PlayerStatus::GetPropertyNodw
+  IL_07E9: stloc.s 7
+  IL_07EB: ldsfld PlayerStatus::m_Instance
+  IL_07F0: ldc.i4.s 71
+  IL_07F2: callvirt PlayerStatus::GetTalentValue
+  IL_07F7: stloc.s 6
+  IL_07F9: ldloc.s 7
+  IL_07FB: dup
+  IL_07FC: ldfld PropertyNodw::m_iMax
+  IL_0801: ldloc.s 6
+  IL_0803: add
+  IL_0804: stfld PropertyNodw::m_iMax
+  IL_0809: ldsfld PlayerStatus::m_Instance
+  IL_080E: ldc.i4.s 72
+  IL_0810: callvirt PlayerStatus::GetTalentValue
+  IL_0815: stloc.s 6
+  IL_0817: ldsfld PlayerStatus::m_Instance
+  IL_081C: ldc.i4.3
+  IL_081D: ldloc.s 6
+  IL_081F: callvirt PlayerStatus::AddTalentMaxValue
+  IL_0824: ldsfld PlayerStatus::m_Instance
+  IL_0829: ldc.i4.s 73
+  IL_082B: callvirt PlayerStatus::GetTalentValue
+  IL_0830: stloc.s 6
+  IL_0832: ldsfld PlayerStatus::m_Instance
+  IL_0837: ldc.i4.4
+  IL_0838: ldloc.s 6
+  IL_083A: callvirt PlayerStatus::AddTalentMaxValue
+  IL_083F: ldsfld PlayerStatus::m_Instance
+  IL_0844: ldc.i4.s 40
+  IL_0846: callvirt PlayerStatus::GetTalentValue
+  IL_084B: stloc.s 6
+  IL_084D: ldsfld PlayerStatus::m_Instance
+  IL_0852: ldloc.s 6
+  IL_0854: stfld PlayerStatus::m_iMoney
+  IL_0859: ldc.i4.0
+  IL_085A: stsfld GameGlobal::m_bHouseInside
+  IL_085F: ldstr "M0026"
+  IL_0864: call Game::LoadScene
+  IL_0869: ldarg.0
+  IL_086A: ldc.i4.0
+  IL_086B: stfld UIStart::m_bClick
+  IL_0870: ret
+

@@ -1,0 +1,36 @@
+﻿# PlayerStatus.AddTalentMaxValue —— 属性组全员 m_iMax += iValue
+# 来源：活体 REPL ilall 转储（游戏 v1.0.3.1，pid 31568，2026-12-10，数据 Mod 全停用）
+# 原始文件：Mods\ModManager\logs\ilall-PlayerStatus.txt
+
+==== Heluo.Wulin.PlayerStatus.AddTalentMaxValue (Int32 iType, Int32 iValue) : Void
+  locals: 2
+  IL_0000: ldarg.0
+  IL_0001: ldarg.1
+  IL_0002: call PlayerStatus::GetPropertyGroupsNode
+  IL_0007: stloc.0
+  IL_0008: ldloc.0
+  IL_0009: brtrue IL_000F
+  IL_000E: ret
+  IL_000F: ldc.i4.0
+  IL_0010: stloc.1
+  IL_0011: br IL_0033
+  IL_0016: ldloc.0
+  IL_0017: ldfld PropertyGroupsNodw::m_GroupsNodwList
+  IL_001C: ldloc.1
+  IL_001D: callvirt List`1::get_Item
+  IL_0022: dup
+  IL_0023: ldfld PropertyNodw::m_iMax
+  IL_0028: ldarg.2
+  IL_0029: add
+  IL_002A: stfld PropertyNodw::m_iMax
+  IL_002F: ldloc.1
+  IL_0030: ldc.i4.1
+  IL_0031: add
+  IL_0032: stloc.1
+  IL_0033: ldloc.1
+  IL_0034: ldloc.0
+  IL_0035: ldfld PropertyGroupsNodw::m_GroupsNodwList
+  IL_003A: callvirt List`1::get_Count
+  IL_003F: blt IL_0016
+  IL_0044: ret
+

@@ -1,0 +1,7 @@
+﻿# 原版 TalentData.txt 第217行（转世神童）——活体 call Game ExtractTextFile TalentData 提取
+# 游戏 v1.0.3.1，数据 Mod 全停用，2026-12-10
+# 关键：iType=56 iBuffer=0 iValue=20 → GetTalentValue(57..71) 叠加20 → 基本功上限100+20=120
+# 天赋提示原文：所有经验+30%，武学、实战获得时+1，所有属性上限120
+
+ExtractTextFile() -> String[][26] {"#iTalenID	iTalenType	sOpenCondition	sTalenName	sTalenTip	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue	iType	iBuffer	iValue
+217	2	5,1	转世神童	百年难得一见的天才！从小天赋异禀，学习任何事物都有极高的效率，并且能精通于一般人所达不了的境界。【所有经验+30%，武学、实战获得时+1，所有属性上限120】	6	2	30	22	2	30	23	2	30	56	0	20	72	0	20	73	0	20	24	0	1	25	0	1																					
