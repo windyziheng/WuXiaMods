@@ -1,0 +1,276 @@
+// FpsOverlay.cs - 轻量水墨青玉圆角性能监控悬浮角标（FPS | ms | 32位VAS | 当前场景与档位）。
+//
+// 设计遵守 Mods\Common\docs\ui-build-playbook.md：
+//   * 宽/高/圆角半径全偶数（476x38, r=10），杜绝 1px 水平接缝；
+//   * 全部 UILabel 关闭 mEncoding（防止 NGUI 把 [F10] 当透明标签吞掉）；
+//   * 默认关闭（show_hud=0），F10（避开原版与全部已装 Mod 热键）或 F9 管理器实时切换；
+//   * 自动挂载 UI Root（战斗中自动切至 UI_NGUI/Camera），停用当帧彻底销毁零残留。
+using System;
+using System.Globalization;
+using UnityEngine;
+using WuxiaMod;
+
+namespace PerfBoost
+{
+    public static class FpsOverlay
+    {
+        public static bool IsVisible { get { return root != null && root.activeInHierarchy; } }
+        public static float CurrentFps { get; private set; }
+        public static float CurrentMs { get; private set; }
+
+        const int PillW = 540;
+        const int PillH = 38;
+        const int PillR = 10;
+
+        static GameObject root;
+        static Transform mountedParent;
+        static object fpsComp;
+        static object infoComp;
+        static RoundRef dotRef;
+        static object uiFont;
+        static float Wd = 1920f, Hd = 1080f;
+        static float builtW, builtH;
+
+        static int sampleFrames;
+        static float sampleStart;
+        static float nextUiRefresh;
+        static float nextParentProbe;
+
+        static readonly Color PillBg = new Color(0.024f, 0.056f, 0.072f, 0.86f);
+        static readonly Color PillBd = new Color(0.18f, 0.64f, 0.68f, 0.72f);
+        static readonly Color ColGood = new Color(0.32f, 0.92f, 0.62f, 1f);
+        static readonly Color ColMid = new Color(0.96f, 0.80f, 0.34f, 1f);
+        static readonly Color ColLow = new Color(0.98f, 0.42f, 0.34f, 1f);
+        static readonly Color ColMist = new Color(0.84f, 0.91f, 0.92f, 0.96f);
+
+        public static void SampleFrame()
+        {
+            float now = Time.realtimeSinceStartup;
+            if (sampleStart <= 0f) { sampleStart = now; sampleFrames = 0; }
+            sampleFrames++;
+            float dt = now - sampleStart;
+            if (dt >= 0.30f)
+            {
+                CurrentFps = sampleFrames / dt;
+                CurrentMs = CurrentFps > 0.01f ? (1000f / CurrentFps) : 0f;
+                sampleStart = now;
+                sampleFrames = 0;
+            }
+        }
+
+        public static void Tick(bool show)
+        {
+            // 打开 F9 Mod 管理器时自动暂隐角标，关闭即自动恢复，避免遮挡管理器顶部栏
+            if (show)
+            {
+                GameObject mgr = Util.FindUiChild("cFormModManager");
+                if (mgr != null && mgr.activeInHierarchy) show = false;
+            }
+
+            if (!show)
+            {
+                if (root != null) Destroy();
+                return;
+            }
+
+            float now = Time.realtimeSinceStartup;
+
+            // 检查挂载宿主（主世界 UI Root 或战斗 UI_NGUI/Camera）
+            if (root == null || mountedParent == null || !mountedParent.gameObject.activeInHierarchy)
+            {
+                if (now >= nextParentProbe)
+                {
+                    nextParentProbe = now + 0.35f;
+                    Transform host = FindActiveUiHost();
+                    if (host != null) Build(host);
+                }
+                return;
+            }
+
+            // 窗口缩放热适应
+            MeasureDesignSpace(mountedParent.root.gameObject);
+            if (Mathf.Abs(Wd - builtW) > 2f || Mathf.Abs(Hd - builtH) > 2f)
+            {
+                Transform host = mountedParent;
+                Build(host);
+                return;
+            }
+
+            if (now < nextUiRefresh) return;
+            nextUiRefresh = now + 0.30f;
+            UpdateText();
+        }
+
+        static Transform FindActiveUiHost()
+        {
+            Transform ur = Util.UiRootTransform();
+            if (ur != null && ur.gameObject != null && ur.gameObject.activeInHierarchy)
+                return ur;
+            // 战斗场景 UI Root 失活，回退到 UI_NGUI/Camera
+            try
+            {
+                GameObject ngui = GameObject.Find("UI_NGUI");
+                if (ngui != null && ngui.activeInHierarchy)
+                {
+                    Transform cam = ngui.transform.Find("Camera");
+                    return cam != null ? cam : ngui.transform;
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        static void MeasureDesignSpace(GameObject uiRootGo)
+        {
+            Wd = 1920f; Hd = 1080f;
+            if (uiRootGo == null) return;
+            try
+            {
+                Type rt = Ngui.T("UIRoot");
+                Component r = rt != null ? uiRootGo.GetComponent(rt) : null;
+                if (r != null)
+                {
+                    object mh = Ngui.Get(r, "manualHeight");
+                    int h = mh is int && (int)mh > 0 ? (int)mh : 1080;
+                    float aspect = Screen.height > 0 ? (Screen.width / (float)Screen.height) : (16f / 9f);
+                    Hd = (float)h;
+                    Wd = Mathf.Round(Hd * aspect);
+                }
+            }
+            catch { }
+        }
+
+        static void Build(Transform host)
+        {
+            Destroy();
+            if (host == null) return;
+            if (uiFont == null) uiFont = Ngui.FindUIFont("ChnieseFont");
+            if (uiFont == null) return;
+
+            MeasureDesignSpace(host.root.gameObject);
+            builtW = Wd;
+            builtH = Hd;
+            mountedParent = host;
+
+            int layer = host.gameObject.layer;
+            int prevOff = Ngui.DepthOffset;
+            Ngui.DepthOffset = 0;
+            try
+            {
+                // 保持 UIPanel 根节点在原点，子容器 Pill 负责定位（与 QuickBattle/ModManager 保持一致，避免 UIPanel 偏移影响 Label）
+                root = Ngui.Node("PerfBoostHud", host, Vector3.zero);
+                Ngui.Panel(root, 480);
+
+                float px = -Wd * 0.5f + 16f + PillW * 0.5f;
+                float py = Hd * 0.5f - 14f - PillH * 0.5f;
+                GameObject pill = Ngui.Node("Pill", root.transform, new Vector3(px, py, 0f));
+
+                UiKit.RoundSolid(pill.transform, "Bg", Vector3.zero, PillW, PillH, PillR, PillBg, 10);
+                UiKit.RoundFrame(pill.transform, "Bd", Vector3.zero, PillW, PillH, PillR, 2, PillBd, 12);
+
+                // 左侧状态圆点（10x10 r=4 全偶数）
+                dotRef = UiKit.RoundSolid(pill.transform, "Dot", new Vector3(-PillW * 0.5f + 18f, 0f, 0f), 10, 10, 4, ColGood, 14);
+
+                // FPS 主数值标签（保存 UILabel 组件句柄，不做 ResizeFreely 外的 width/height 强写）
+                GameObject fpsGo = Ngui.Node("FpsVal", pill.transform, new Vector3(-PillW * 0.5f + 34f, 0f, 0f));
+                fpsComp = Ngui.Label(fpsGo, uiFont, "-- FPS · --ms", 18, ColGood, 16, "Left", "Left", false, 0);
+                if (fpsComp != null)
+                {
+                    Ngui.Set(fpsComp, "mEncoding", false);
+                    ApplyCrispShadow(fpsComp);
+                }
+
+                // 详细信息（32位VAS | 场景与档位）
+                GameObject infoGo = Ngui.Node("Info", pill.transform, new Vector3(-PillW * 0.5f + 204f, 0f, 0f));
+                infoComp = Ngui.Label(infoGo, uiFont, "", 16, ColMist, 16, "Left", "Left", false, 0);
+                if (infoComp != null)
+                {
+                    Ngui.Set(infoComp, "mEncoding", false);
+                    ApplyCrispShadow(infoComp);
+                }
+
+                SetLayerRecursive(root, layer);
+            }
+            finally
+            {
+                Ngui.DepthOffset = prevOff;
+            }
+            UpdateText();
+        }
+
+        static void ApplyCrispShadow(object lbl)
+        {
+            if (lbl == null) return;
+            Type lt = Ngui.T("UILabel");
+            if (lt != null)
+            {
+                Type ef = lt.GetNestedType("Effect");
+                if (ef != null) { try { Ngui.Set(lbl, "mEffectStyle", Enum.Parse(ef, "Shadow")); } catch { } }
+            }
+            Ngui.Set(lbl, "mEffectColor", new Color(0f, 0f, 0f, 0.92f));
+            Ngui.Set(lbl, "mEffectDistance", new Vector2(1.5f, 1.5f));
+            Ngui.MarkChanged(lbl);
+        }
+
+        static void SetLayerRecursive(GameObject go, int layer)
+        {
+            if (go == null) return;
+            go.layer = layer;
+            Transform t = go.transform;
+            for (int i = 0; i < t.childCount; i++)
+                SetLayerRecursive(t.GetChild(i).gameObject, layer);
+        }
+
+        static void UpdateText()
+        {
+            if (fpsComp == null || infoComp == null) return;
+
+            float fps = CurrentFps;
+            float ms = CurrentMs;
+            Color c = fps >= 50f ? ColGood : (fps >= 30f ? ColMid : ColLow);
+
+            string fpsStr = fps > 0.1f
+                ? (fps.ToString("F0", CultureInfo.InvariantCulture) + " FPS · " + ms.ToString("F1", CultureInfo.InvariantCulture) + "ms")
+                : "-- FPS · --ms";
+            Ngui.SetText(fpsComp, fpsStr);
+            Ngui.SetColor(fpsComp, c);
+            if (dotRef != null) dotRef.SetColor(c);
+
+            float vasUsedG = HardwareProfile.UsedVasMB / 1024f;
+            float vasTotG = HardwareProfile.TotalVasMB / 1024f;
+            string sc = "";
+            try { sc = Application.loadedLevelName ?? ""; } catch { }
+            string scTag = ShortSceneLabel(sc);
+            string presetTag = Config.PresetDisplayName(Config.Preset);
+            string vasWarn = HardwareProfile.VasWarning ? "!" : "";
+
+            string infoStr = "| VAS " + vasUsedG.ToString("F1", CultureInfo.InvariantCulture) + "/" +
+                             vasTotG.ToString("F1", CultureInfo.InvariantCulture) + "G" + vasWarn +
+                             " | " + scTag + " · " + presetTag;
+            Ngui.SetText(infoComp, infoStr);
+            Ngui.SetColor(infoComp, HardwareProfile.VasWarning ? ColLow : ColMist);
+        }
+
+        static string ShortSceneLabel(string s)
+        {
+            if (s == "M0013") return "杭州";
+            if (s == "M0019") return "成都";
+            if (s == "M0001") return "洛阳";
+            if (s == "M0000") return "大地图";
+            if (s == "Develop") return "养成";
+            if (s == "GameStart") return "标题";
+            if (string.IsNullOrEmpty(s)) return "-";
+            return s;
+        }
+
+        public static void Destroy()
+        {
+            if (root != null) UnityEngine.Object.Destroy(root);
+            root = null;
+            mountedParent = null;
+            fpsComp = null;
+            infoComp = null;
+            dotRef = null;
+        }
+    }
+}

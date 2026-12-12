@@ -1,0 +1,37 @@
+# PerfBoost 配置契约（F9 管理器自动渲染，即时热重载，停用精确还原原版）
+# key|type|label|default|extra
+enabled|bool|性能优化总开关|1|
+preset|enum|优化预设（智能适配=按本机5维硬件）|智能适配|智能适配,纯无损,均衡流畅,极致帧率,老机救星,自定义
+
+# ---- 无损核心优化（画质零损失）----
+load_boost|bool|三阶段读条加载加速（无损）|1|
+fix_depth_leak|bool|修复SSAO深度缓冲泄漏（省整遍渲染）|1|
+cull_far_lights|bool|远距点光源裁剪与灯笼防2秒卡顿|1|
+light_cull_dist|int|  └ 点光源裁剪距离（米）|42|20,80,2
+cull_far_npcs|bool|远距非剧情NPC离屏裁剪|1|
+npc_cull_dist|int|  └ NPC裁剪距离（米）|50|25,100,5
+physics_guard|bool|弱CPU物理步长防雪崩保护|1|
+vas_guard|bool|32位虚拟地址空间(VAS)警戒保护|1|
+storage_mode|enum|磁盘流式策略（防机械盘进图卡顿）|自动|自动,SSD固态,HDD机械
+
+# ---- 分项画质与帧率微调（跟随预设=按预设/硬件决定）----
+water_quality|enum|水面画质（杭州提帧最显著）|跟随预设|跟随预设,原版,高,中,低,极速
+shadow_mode|enum|阴影级联模式|跟随预设|跟随预设,原版,2级联,1级联,关闭
+shadow_distance|enum|阴影渲染距离（米）|跟随预设|跟随预设,原版,60,45,35,25
+ssao_mode|enum|环境光遮蔽(SSAO)|跟随预设|跟随预设,原版,半分辨率,关闭
+bloom_mode|enum|泛光(Bloom)优化|跟随预设|跟随预设,原版,去HDR,轻量,关闭
+aa_mode|enum|抗锯齿(MSAA)|跟随预设|跟随预设,原版,开启,关闭
+pixel_lights|enum|每物体实时像素光源上限|跟随预设|跟随预设,原版,4,2,1,0
+skin_weights|enum|角色蒙皮骨骼数（省CPU）|跟随预设|跟随预设,原版,4骨骼,2骨骼,1骨骼
+lod_bias|enum|模型LOD细节倍率|跟随预设|跟随预设,原版,2.0,1.0,0.7
+texture_quality|enum|贴图分辨率（低内存/核显救星）|跟随预设|跟随预设,原版,高,半分辨率,四分之一
+highlight_mode|enum|交互描边渲染优化|跟随预设|跟随预设,原版,轻量,关闭
+terrain_lod|enum|大地图地形LOD优化（M0000）|跟随预设|跟随预设,原版,均衡,极速
+camera_cull|enum|等距相机分层远裁剪（保留天空盒）|跟随预设|跟随预设,原版,均衡,激进
+vsync_mode|enum|垂直同步（VSync）|跟随预设|跟随预设,原版,关闭,开启
+fps_cap|enum|帧率上限（0=不限，核显本建议60）|跟随预设|跟随预设,不限,60,90,120,144
+
+# ---- 性能监控悬浮角标（默认避开原版及所有已装Mod热键）----
+show_hud|bool|显示性能监控悬浮角标（FPS/ms/VAS）|0|
+hud_key|enum|性能监控角标切换快捷键|F10|None,F1,F4,F10,F11,Insert,Home,End,PageUp,PageDown
+log|bool|详细日志|1|

@@ -1,0 +1,105 @@
+// PerfDriver.cs - 常驻驱动器（自读 manager.txt 门控，停用当帧 100% 精确还原全部原版渲染/灯光/NPC/加载参数）。
+using System;
+using System.IO;
+using UnityEngine;
+using WuxiaMod;
+
+namespace PerfBoost
+{
+    public class PerfDriver : MonoBehaviour
+    {
+        float nextGateCheck;
+        bool gateEnabled = true;
+        bool wasEnabled = false;
+        string modsDir;
+
+        public static bool IsGateEnabled { get; private set; }
+
+        public static void Ensure()
+        {
+            if (GameObject.Find("PerfBoostDriver") != null) return;
+            GameObject go = new GameObject("PerfBoostDriver");
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            go.AddComponent<PerfDriver>();
+        }
+
+        void Awake()
+        {
+            IsGateEnabled = true;
+        }
+
+        void Update()
+        {
+            FpsOverlay.SampleFrame();
+
+            if (Time.realtimeSinceStartup >= nextGateCheck)
+            {
+                nextGateCheck = Time.realtimeSinceStartup + 0.5f;
+                try
+                {
+                    if (modsDir == null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                    gateEnabled = ManagerState.IsEnabled(modsDir, Mod.Name) && Config.Enabled;
+                    IsGateEnabled = gateEnabled;
+                }
+                catch
+                {
+                    gateEnabled = Config.Enabled;
+                    IsGateEnabled = gateEnabled;
+                }
+
+                if (gateEnabled && !wasEnabled)
+                {
+                    Log.Line("gate: ENABLED - applying PerfBoost (" + Config.Summary() + ")");
+                    LoadAccelerator.BumpGeneration();
+                    RenderOptimizer.MarkAllDirty();
+                }
+                else if (!gateEnabled && wasEnabled)
+                {
+                    Log.Line("gate: DISABLED - restoring all vanilla rendering/culling/loading states");
+                    LoadAccelerator.RestoreAll("mod disabled");
+                    SceneCuller.RestoreAll();
+                    RenderOptimizer.RestoreAll();
+                    FpsOverlay.Destroy();
+                }
+                wasEnabled = gateEnabled;
+            }
+
+            if (!gateEnabled) return;
+
+            try { LoadAccelerator.Tick(true); }
+            catch (Exception e) { Errors.Record("perf.load", e); Log.Line("load tick " + e.GetType().Name + ": " + e.Message); }
+
+            try { RenderOptimizer.Tick(true); }
+            catch (Exception e) { Errors.Record("perf.render", e); Log.Line("render tick " + e.GetType().Name + ": " + e.Message); }
+
+            try { SceneCuller.Tick(true); }
+            catch (Exception e) { Errors.Record("perf.cull", e); Log.Line("cull tick " + e.GetType().Name + ": " + e.Message); }
+
+            try { PollHudHotkey(); }
+            catch (Exception e) { Errors.Record("perf.key", e); }
+
+            try { FpsOverlay.Tick(Config.ShowHud && !LoadAccelerator.IsActive); }
+            catch (Exception e) { Errors.Record("perf.hud", e); Log.Line("hud tick " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        void LateUpdate()
+        {
+            if (!gateEnabled) return;
+            try { RenderOptimizer.LateTick(true); }
+            catch (Exception e) { Errors.Record("perf.late", e); }
+        }
+
+        static void PollHudHotkey()
+        {
+            if (Config.HudKey == KeyCode.None) return;
+            if (!Input.GetKeyDown(Config.HudKey)) return;
+            // F9 管理器开启时不响应，避免干扰配置界面
+            GameObject mgr = Util.FindUiChild("cFormModManager");
+            if (mgr != null && mgr.activeInHierarchy) return;
+
+            bool next = !Config.ShowHud;
+            Config.SetAndSave("show_hud", next ? "1" : "0");
+            if (Config.Verbose) Log.Line("hud toggled by " + Config.HudKey + " -> " + (next ? "ON" : "OFF"));
+        }
+    }
+}
