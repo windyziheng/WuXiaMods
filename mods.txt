@@ -14,3 +14,4 @@ QuickSave|QuickSave\payload\QuickSave.dll|QuickSave
 MapSpeed|MapSpeed\payload\MapSpeed.dll|MapSpeed
 WanderPicker|WanderPicker\payload\WanderPicker.dll|WanderPicker
 GiftAffinity|GiftAffinity\payload\GiftAffinity.dll|GiftAffinity
+QuickBattle|QuickBattle\payload\QuickBattle.dll|QuickBattle

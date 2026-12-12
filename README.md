@@ -23,6 +23,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 - **快速存档/读档**（`QuickSave`）：F5 一键存档、F8 一键读档（键位/槽位 F9 可改，即时生效），无头直调游戏存读档代码写入专用快速槽（默认第 20 槽），战斗/电影/对话/小游戏/加载中安全禁用，落盘校验+屏幕提示。
 - **闲逛事件自选**（`WanderPicker`）：沿用养成模式原版「闲逛」9 处地点按钮路径，点击任意可触发地点后弹出水墨圆角自选浮窗，展示 1~4 个关键人物 Q 版头像（一大为主、至多三小为辅）与 5 色分级的结局/路线多标签（全量 208 条事件标注），支持顶部快捷切地点、ESC/右键零消耗返回、F9 热重载配置与停用即时还原原版。
 - **送礼好感显示**（`GiftAffinity`）：在养成/大地图驿站挑选礼物时，直接在有好感度变化的礼物竹简下方标注精确好感增减数值（极喜鎏金 `≥+50` / 喜爱青玉 `+1~+49` / 厌恶朱红 `<0`，无变化不标注），严格复刻首匹配规则与性别系天赋缩放（风流倜傥/臭味相投/前世情缘/人见人爱/双手情人），悬停展示天赋明细与当前好感，主界面已选礼物同步刷新，自动隔离战斗选道具与寄信模式，停用零残留。
+- **快速战斗**（`QuickBattle`）：在战斗场景通过可修改快捷键（默认 `F6` 直接战胜、`F7` 直接战败，F9 管理器可随时切换或禁用）触发水墨圆角二次确认窗口（区分青玉战胜 / 朱红战败配色并显示回合与双方存活人数，支持 `Enter` 确认与 `ESC`/右键取消），严格沿用原版 `GameControlTB.BattleEnded` 结算链路，完整触发战后剧情、奖励与原场景返回，动作进行中自动安全顺延，非战斗/布阵/对话/F9 界面自动屏蔽。
 - **公共取证工具链**：REPL（反射 / IL 反汇编 / 场景 / UI 树 / 纹理导出）、日志分析、异常环缓冲、健康自检、安装校验。
 - **UI 风格分析文档**：三档立绘 / 材质隐喻 / 调色板 / 资源覆盖机制，全部结论带引用证据，服务后续 UI 调整类 Mod。
 
@@ -39,6 +40,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 | [`QuickSave/`](QuickSave/README.md) | 快捷键快速存档/读档（F5/F8 可改，专用快速槽，门控+落盘校验） | [README](QuickSave/README.md) |
 | [`WanderPicker/`](WanderPicker/README.md) | 养成模式闲逛事件自选（沿用原版入口、Q 版主副头像、结局/路线多标签、停用还原） | [README](WanderPicker/README.md) |
 | [`GiftAffinity/`](GiftAffinity/README.md) | 驿站送礼好感显示（竹简精准数值签牌、天赋倍率换算、悬停明细与主界面同步、停用零残留） | [README](GiftAffinity/README.md) |
+| [`QuickBattle/`](QuickBattle/README.md) | 快速战斗（快捷键直接战胜/战败、胜败双主题二次确认弹窗、F9 改键、原版完整结算） | [README](QuickBattle/README.md) |
 
 ## 目录结构
 
@@ -79,6 +81,7 @@ pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod QuickStart
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod WindowScale
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod WanderPicker
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod GiftAffinity
+pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod QuickBattle
 
 # 2) 构建并安装共用入口（已安装且未改动时可跳过）
 pwsh -NoProfile -File Mods\Common\build-entry.ps1
