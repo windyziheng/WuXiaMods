@@ -41,6 +41,77 @@ namespace WuxiaMod
         public static int DepthOffset;
 
         static readonly Dictionary<string, Type> cache = new Dictionary<string, Type>();
+        sealed class MemberSlot { public FieldInfo F; public PropertyInfo P; }
+        static readonly Dictionary<Type, Dictionary<string, MemberSlot>> memberCache =
+            new Dictionary<Type, Dictionary<string, MemberSlot>>();
+        static readonly Dictionary<Type, MethodInfo> markChangedCache = new Dictionary<Type, MethodInfo>();
+        static readonly Dictionary<string, UnityEngine.Object> assetCache = new Dictionary<string, UnityEngine.Object>();
+        static readonly Dictionary<string, object> enumCache = new Dictionary<string, object>();
+
+        static UnityEngine.Object cachedTexShader;
+        static Texture2D cachedSettingsTex;
+        static MethodInfo miProcessText;
+        static bool processTextLookedUp;
+
+        static bool eventApiReady;
+        static MethodInfo miListenerGet;
+        static FieldInfo fiOnClick, fiOnHover, fiOnScroll, fiOnDrag;
+        static Delegate delClick, delHover, delScroll, delDrag;
+
+        static MemberSlot ResolveMember(Type t, string name)
+        {
+            Dictionary<string, MemberSlot> map;
+            if (!memberCache.TryGetValue(t, out map))
+            {
+                map = new Dictionary<string, MemberSlot>(StringComparer.Ordinal);
+                memberCache[t] = map;
+            }
+            MemberSlot slot;
+            if (map.TryGetValue(name, out slot)) return slot;
+            slot = new MemberSlot();
+            slot.F = Util.FindField(t, name);
+            if (slot.F == null)
+                slot.P = t.GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            map[name] = slot;
+            return slot;
+        }
+
+        static object CachedEnum(Type enumType, string valueName)
+        {
+            if (enumType == null || string.IsNullOrEmpty(valueName)) return null;
+            string k = enumType.FullName + "|" + valueName;
+            object v;
+            if (enumCache.TryGetValue(k, out v)) return v;
+            try { v = Enum.Parse(enumType, valueName); }
+            catch { v = null; }
+            enumCache[k] = v;
+            return v;
+        }
+
+        static void EnsureEventApi()
+        {
+            if (eventApiReady) return;
+            eventApiReady = true;
+            Type lt = T("UIEventListener");
+            if (lt == null) return;
+            try
+            {
+                miListenerGet = lt.GetMethod("Get", BindingFlags.Public | BindingFlags.Static);
+                fiOnClick = lt.GetField("onClick");
+                fiOnHover = lt.GetField("onHover");
+                fiOnScroll = lt.GetField("onScroll");
+                fiOnDrag = lt.GetField("onDrag");
+                Type vd = lt.GetNestedType("VoidDelegate");
+                Type bd = lt.GetNestedType("BoolDelegate");
+                Type fd = lt.GetNestedType("FloatDelegate");
+                Type vecd = lt.GetNestedType("VectorDelegate");
+                if (vd != null) delClick = Delegate.CreateDelegate(vd, typeof(Ngui).GetMethod("ClickThunk", BindingFlags.NonPublic | BindingFlags.Static));
+                if (bd != null) delHover = Delegate.CreateDelegate(bd, typeof(Ngui).GetMethod("HoverThunk", BindingFlags.NonPublic | BindingFlags.Static));
+                if (fd != null) delScroll = Delegate.CreateDelegate(fd, typeof(Ngui).GetMethod("ScrollThunk", BindingFlags.NonPublic | BindingFlags.Static));
+                if (vecd != null) delDrag = Delegate.CreateDelegate(vecd, typeof(Ngui).GetMethod("DragThunk", BindingFlags.NonPublic | BindingFlags.Static));
+            }
+            catch (Exception e) { Log.Line("UIEventListener reflection init failed: " + e.Message); }
+        }
 
         public static Type T(string name)
         {
@@ -72,30 +143,50 @@ namespace WuxiaMod
         public static void Set(object o, string name, object value)
         {
             if (o == null) return;
-            Type t = o.GetType();
-            FieldInfo f = Util.FindField(t, name);
-            if (f != null) { try { f.SetValue(o, value); } catch { } return; }
-            PropertyInfo p = t.GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-            if (p != null && p.CanWrite) { try { p.SetValue(o, value, null); } catch { } }
+            MemberSlot slot = ResolveMember(o.GetType(), name);
+            if (slot.F != null) { try { slot.F.SetValue(o, value); } catch { } return; }
+            if (slot.P != null && slot.P.CanWrite) { try { slot.P.SetValue(o, value, null); } catch { } }
         }
 
         public static object Get(object o, string name)
         {
             if (o == null) return null;
-            Type t = o.GetType();
-            FieldInfo f = Util.FindField(t, name);
-            if (f != null) { try { return f.GetValue(o); } catch { return null; } }
-            PropertyInfo p = t.GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-            if (p != null && p.CanRead) { try { return p.GetValue(o, null); } catch { return null; } }
+            MemberSlot slot = ResolveMember(o.GetType(), name);
+            if (slot.F != null) { try { return slot.F.GetValue(o); } catch { return null; } }
+            if (slot.P != null && slot.P.CanRead) { try { return slot.P.GetValue(o, null); } catch { return null; } }
             return null;
         }
 
         public static void MarkChanged(object widget)
         {
             if (widget == null) return;
-            MethodInfo m = widget.GetType().GetMethod("MarkAsChanged",
-                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            Type t = widget.GetType();
+            MethodInfo m;
+            if (!markChangedCache.TryGetValue(t, out m))
+            {
+                m = t.GetMethod("MarkAsChanged", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                markChangedCache[t] = m;
+            }
             if (m != null) { try { m.Invoke(widget, null); } catch { } }
+        }
+
+        // 强制离屏计算多行 UILabel 的真实 mHeight（IL 已核实 activeInHierarchy=false 时同样精确），
+        // 彻底消除日志/数据 Mod 详情页首帧假高度 → 次帧跳排的中间态。
+        public static void ProcessLabel(object label)
+        {
+            if (label == null) return;
+            if (!processTextLookedUp)
+            {
+                processTextLookedUp = true;
+                Type lt = T("UILabel");
+                if (lt != null)
+                    miProcessText = lt.GetMethod("ProcessText", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance, null, Type.EmptyTypes, null);
+            }
+            if (miProcessText != null)
+            {
+                try { miProcessText.Invoke(label, null); }
+                catch { }
+            }
         }
 
         // ---------------------------------------------------------------- widgets
@@ -135,8 +226,8 @@ namespace WuxiaMod
                 }
                 if (et != null)
                 {
-                    try { Set(s, "mType", Enum.Parse(et, sliced ? "Sliced" : "Simple")); }
-                    catch { }
+                    object ev = CachedEnum(et, sliced ? "Sliced" : "Simple");
+                    if (ev != null) Set(s, "mType", ev);
                 }
             }
             MarkChanged(s);
@@ -166,6 +257,9 @@ namespace WuxiaMod
 
         static object LiveTextureShader()
         {
+            // 进程级缓存（校验 Unity fake-null）：彻底消灭每建 1 个 UITexture 就全内存扫描 ~17 万对象的瓶颈！
+            if (cachedTexShader != null) return cachedTexShader;
+
             Type tt = T("UITexture");
             if (tt == null) return null;
             try
@@ -176,17 +270,46 @@ namespace WuxiaMod
                     Component c = o as Component;
                     if (c == null) continue;
                     object sh = Get(c, "mShader");
-                    if (sh != null) return sh;
+                    if (sh != null)
+                    {
+                        cachedTexShader = sh as UnityEngine.Object;
+                        return sh;
+                    }
                     object mat = Get(c, "mMat");
                     if (mat != null)
                     {
                         object s2 = Get(mat, "shader");
-                        if (s2 != null) return s2;
+                        if (s2 != null)
+                        {
+                            cachedTexShader = s2 as UnityEngine.Object;
+                            return s2;
+                        }
                     }
                 }
             }
             catch { }
             return null;
+        }
+
+        // 设置 UITexture 为原生九宫格（mType=Sliced + mBorder），可选隐藏中心区域用于空心圆角边框。
+        public static void SetSlicedTexture(object uiTex, Vector4 border, bool hollowCenter)
+        {
+            if (uiTex == null) return;
+            Set(uiTex, "mBorder", border);
+            Type bt = T("UIBasicSprite");
+            if (bt != null)
+            {
+                Type et = bt.GetNestedType("Type");
+                object sliced = CachedEnum(et, "Sliced");
+                if (sliced != null) Set(uiTex, "mType", sliced);
+                if (hollowCenter)
+                {
+                    Type at = bt.GetNestedType("AdvancedType");
+                    object inv = CachedEnum(at, "Invisible");
+                    if (inv != null) Set(uiTex, "centerType", inv);
+                }
+            }
+            MarkChanged(uiTex);
         }
 
         // pivot/alignment are NGUI enum names ("Center","Left","Top",...).
@@ -212,16 +335,16 @@ namespace WuxiaMod
             Type wt = T("UIWidget");
             if (wt != null)
             {
-                Type pv = wt.GetNestedType("Pivot");
-                if (pv != null) { try { Set(l, "mPivot", Enum.Parse(pv, pivot)); } catch { } }
+                object pv = CachedEnum(wt.GetNestedType("Pivot"), pivot);
+                if (pv != null) Set(l, "mPivot", pv);
             }
             Type lt = T("UILabel");
             if (lt != null)
             {
-                Type al = lt.GetNestedType("Alignment");
-                if (al != null) { try { Set(l, "mAlignment", Enum.Parse(al, align)); } catch { } }
-                Type ov = lt.GetNestedType("Overflow");
-                if (ov != null) { try { Set(l, "mOverflow", Enum.Parse(ov, multiline ? "ResizeHeight" : "ResizeFreely")); } catch { } }
+                object al = CachedEnum(lt.GetNestedType("Alignment"), align);
+                if (al != null) Set(l, "mAlignment", al);
+                object ov = CachedEnum(lt.GetNestedType("Overflow"), multiline ? "ResizeHeight" : "ResizeFreely");
+                if (ov != null) Set(l, "mOverflow", ov);
             }
             MarkChanged(l);
             return l;
@@ -230,12 +353,24 @@ namespace WuxiaMod
         public static void SetText(object label, string text)
         {
             if (label == null) return;
-            Set(label, "mText", text ?? "");
+            string next = text ?? "";
+            object cur = Get(label, "mText");
+            if (cur is string && string.Equals((string)cur, next, StringComparison.Ordinal)) return;
+            Set(label, "mText", next);
             MarkChanged(label);
         }
 
         public static void SetColor(object widget, Color c)
         {
+            if (widget == null) return;
+            object cur = Get(widget, "mColor");
+            if (cur is Color)
+            {
+                Color old = (Color)cur;
+                if (Mathf.Abs(old.r - c.r) < 0.0005f && Mathf.Abs(old.g - c.g) < 0.0005f &&
+                    Mathf.Abs(old.b - c.b) < 0.0005f && Mathf.Abs(old.a - c.a) < 0.0005f)
+                    return;
+            }
             Set(widget, "mColor", c);
             MarkChanged(widget);
         }
@@ -299,20 +434,15 @@ namespace WuxiaMod
             }
         }
 
-        // Wire UIEventListener.onClick to a managed handler (delegate created by
-        // reflection over the nested VoidDelegate type).
+        // Wire UIEventListener.onClick to a managed handler (cached reflection & static delegate).
         public static void Click(GameObject go, Action<GameObject> handler)
         {
-            Type lt = T("UIEventListener");
-            if (lt == null) return;
+            EnsureEventApi();
+            if (miListenerGet == null || fiOnClick == null || delClick == null) return;
             try
             {
-                MethodInfo get = lt.GetMethod("Get", BindingFlags.Public | BindingFlags.Static);
-                object listener = get.Invoke(null, new object[] { go });
-                Type vd = lt.GetNestedType("VoidDelegate");
-                FieldInfo onc = lt.GetField("onClick");
-                MethodInfo thunk = typeof(Ngui).GetMethod("ClickThunk", BindingFlags.NonPublic | BindingFlags.Static);
-                onc.SetValue(listener, Delegate.CreateDelegate(vd, thunk));
+                object listener = miListenerGet.Invoke(null, new object[] { go });
+                fiOnClick.SetValue(listener, delClick);
                 handlers[go] = handler;
             }
             catch (Exception e) { Log.Line("Click wire failed: " + e.Message); }
@@ -348,15 +478,12 @@ namespace WuxiaMod
 
         public static void HoverWire(GameObject go, Action<GameObject, bool> handler)
         {
-            Type lt = T("UIEventListener");
-            if (lt == null) return;
+            EnsureEventApi();
+            if (miListenerGet == null || fiOnHover == null || delHover == null) return;
             try
             {
-                object listener = lt.GetMethod("Get", BindingFlags.Public | BindingFlags.Static).Invoke(null, new object[] { go });
-                FieldInfo f = lt.GetField("onHover");
-                Type vd = lt.GetNestedType("BoolDelegate");
-                MethodInfo thunk = typeof(Ngui).GetMethod("HoverThunk", BindingFlags.NonPublic | BindingFlags.Static);
-                f.SetValue(listener, Delegate.CreateDelegate(vd, thunk));
+                object listener = miListenerGet.Invoke(null, new object[] { go });
+                fiOnHover.SetValue(listener, delHover);
                 hoverHandlers[go] = handler;
             }
             catch (Exception e) { Log.Line("Hover wire failed: " + e.Message); }
@@ -384,15 +511,12 @@ namespace WuxiaMod
 
         public static void Scroll(GameObject go, Action<GameObject, float> handler)
         {
-            Type lt = T("UIEventListener");
-            if (lt == null) return;
+            EnsureEventApi();
+            if (miListenerGet == null || fiOnScroll == null || delScroll == null) return;
             try
             {
-                object listener = lt.GetMethod("Get", BindingFlags.Public | BindingFlags.Static).Invoke(null, new object[] { go });
-                FieldInfo f = lt.GetField("onScroll");
-                Type vd = lt.GetNestedType("FloatDelegate");
-                MethodInfo thunk = typeof(Ngui).GetMethod("ScrollThunk", BindingFlags.NonPublic | BindingFlags.Static);
-                f.SetValue(listener, Delegate.CreateDelegate(vd, thunk));
+                object listener = miListenerGet.Invoke(null, new object[] { go });
+                fiOnScroll.SetValue(listener, delScroll);
                 scrollHandlers[go] = handler;
             }
             catch (Exception e) { Log.Line("Scroll wire failed: " + e.Message); }
@@ -400,15 +524,12 @@ namespace WuxiaMod
 
         public static void DragWire(GameObject go, Action<GameObject, Vector2> handler)
         {
-            Type lt = T("UIEventListener");
-            if (lt == null) return;
+            EnsureEventApi();
+            if (miListenerGet == null || fiOnDrag == null || delDrag == null) return;
             try
             {
-                object listener = lt.GetMethod("Get", BindingFlags.Public | BindingFlags.Static).Invoke(null, new object[] { go });
-                FieldInfo f = lt.GetField("onDrag");
-                Type vd = lt.GetNestedType("VectorDelegate");
-                MethodInfo thunk = typeof(Ngui).GetMethod("DragThunk", BindingFlags.NonPublic | BindingFlags.Static);
-                f.SetValue(listener, Delegate.CreateDelegate(vd, thunk));
+                object listener = miListenerGet.Invoke(null, new object[] { go });
+                fiOnDrag.SetValue(listener, delDrag);
                 dragHandlers[go] = handler;
             }
             catch (Exception e) { Log.Line("Drag wire failed: " + e.Message); }
@@ -488,12 +609,21 @@ namespace WuxiaMod
 
         static object FindAsset(Type t, string name)
         {
-            if (t == null) return null;
+            if (t == null || string.IsNullOrEmpty(name)) return null;
+            string key = t.FullName + "|" + name.ToLowerInvariant();
+            UnityEngine.Object cached;
+            if (assetCache.TryGetValue(key, out cached) && cached != null) return cached;
             try
             {
                 UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
                 foreach (UnityEngine.Object o in all)
-                    if (o != null && string.Equals(o.name, name, StringComparison.OrdinalIgnoreCase)) return o;
+                {
+                    if (o != null && string.Equals(o.name, name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        assetCache[key] = o;
+                        return o;
+                    }
+                }
             }
             catch { }
             return null;
@@ -562,6 +692,7 @@ namespace WuxiaMod
         // found even while that panel is inactive.
         public static Texture2D FindSettingsTexture()
         {
+            if (cachedSettingsTex != null) return cachedSettingsTex;
             try
             {
                 Type tt = T("UITexture");
@@ -573,7 +704,11 @@ namespace WuxiaMod
                     if (c == null || c.gameObject.name != "BackGround") continue;
                     if (c.transform.parent == null || c.transform.parent.name != "GameSetting") continue;
                     Texture2D tex = Get(c, "mTexture") as Texture2D;
-                    if (tex != null) return tex;
+                    if (tex != null)
+                    {
+                        cachedSettingsTex = tex;
+                        return tex;
+                    }
                 }
             }
             catch { }

@@ -498,16 +498,56 @@ namespace WuxiaMod
             }
         }
 
-        // 某 Mod 的裁决统计：won=胜出文件数，overridden=被更高优先级覆盖数。
+        static string mergeInfoStamp;
+        static Dictionary<string, int[]> mergeInfoCache = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
+
+        static string ComputeMergeStamp(string modsDir, string gameVersion)
+        {
+            long t1 = 0, t2 = 0;
+            try
+            {
+                string p1 = MergeLedgerPath(modsDir);
+                if (File.Exists(p1)) { FileInfo fi = new FileInfo(p1); t1 = fi.LastWriteTimeUtc.Ticks ^ (fi.Length * 131L); }
+            }
+            catch { }
+            try
+            {
+                string p2 = Path.Combine(modsDir, "manager.txt");
+                if (File.Exists(p2)) { FileInfo fi = new FileInfo(p2); t2 = fi.LastWriteTimeUtc.Ticks ^ (fi.Length * 131L); }
+            }
+            catch { }
+            return (modsDir ?? "") + "|" + (gameVersion ?? "") + "|" + t1 + "|" + t2;
+        }
+
+        public static void InvalidateMergeCache()
+        {
+            mergeInfoStamp = null;
+            mergeInfoCache.Clear();
+        }
+
+        // 某 Mod 的裁决统计：won=胜出文件数，overridden=被更高优先级覆盖数（按账本/状态时间戳缓存，避免重复递归扫盘）。
         public static int[] MergeInfo(string modsDir, string id, string gameVersion)
         {
-            int won = 0, over = 0;
-            foreach (DataFilePlan p in CollectPlan(modsDir, gameVersion))
+            string stamp = ComputeMergeStamp(modsDir, gameVersion);
+            if (!string.Equals(stamp, mergeInfoStamp, StringComparison.Ordinal))
             {
-                if (!string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)) continue;
-                if (p.Won) won++; else over++;
+                mergeInfoCache.Clear();
+                foreach (DataFilePlan p in CollectPlan(modsDir, gameVersion))
+                {
+                    int[] arr;
+                    if (!mergeInfoCache.TryGetValue(p.Id, out arr))
+                    {
+                        arr = new int[2];
+                        mergeInfoCache[p.Id] = arr;
+                    }
+                    if (p.Won) arr[0]++; else arr[1]++;
+                }
+                mergeInfoStamp = stamp;
             }
-            return new int[] { won, over };
+            int[] hit;
+            if (!string.IsNullOrEmpty(id) && mergeInfoCache.TryGetValue(id, out hit))
+                return new int[] { hit[0], hit[1] };
+            return new int[] { 0, 0 };
         }
 
         // ── 合并账本 ────────────────────────────────────────────
@@ -690,6 +730,7 @@ namespace WuxiaMod
                 return "FAIL: 合并重建中断（账本已记已建部分）：" + ex.Message;
             }
             WriteMerge(modsDir, gameVersion, ledger);
+            InvalidateMergeCache();
             int enabledCount = 0;
             foreach (DataModRecord r in ListRecords(modsDir))
                 if (ManagerState.IsEnabled(modsDir, r.Id)) enabledCount++;

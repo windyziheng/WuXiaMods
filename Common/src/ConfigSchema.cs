@@ -28,16 +28,51 @@ namespace WuxiaMod
 
     public static class ConfigSchema
     {
+        sealed class CachedSchema
+        {
+            public DateTime WriteUtc;
+            public long Length;
+            public List<ConfigField> Fields;
+        }
+
+        static readonly Dictionary<string, CachedSchema> cache =
+            new Dictionary<string, CachedSchema>(StringComparer.OrdinalIgnoreCase);
+
         public static string SchemaPath(string modRoot)
         {
             return Path.Combine(modRoot, "config.schema.txt");
         }
 
+        public static long SchemaStamp(string modRoot)
+        {
+            string path = SchemaPath(modRoot);
+            if (!File.Exists(path)) return 0L;
+            try
+            {
+                FileInfo fi = new FileInfo(path);
+                return fi.LastWriteTimeUtc.Ticks ^ (fi.Length * 397L);
+            }
+            catch { return 0L; }
+        }
+
         public static List<ConfigField> Read(string modRoot)
         {
-            List<ConfigField> fields = new List<ConfigField>();
             string path = SchemaPath(modRoot);
-            if (!File.Exists(path)) return fields;
+            if (!File.Exists(path)) return new List<ConfigField>();
+            DateTime wt = DateTime.MinValue;
+            long len = -1;
+            try
+            {
+                FileInfo fi = new FileInfo(path);
+                wt = fi.LastWriteTimeUtc;
+                len = fi.Length;
+                CachedSchema cs;
+                if (cache.TryGetValue(path, out cs) && cs.WriteUtc == wt && cs.Length == len)
+                    return cs.Fields;
+            }
+            catch { }
+
+            List<ConfigField> fields = new List<ConfigField>();
             foreach (string raw in File.ReadAllLines(path))
             {
                 string line = raw.Trim();
@@ -75,6 +110,11 @@ namespace WuxiaMod
                 }
                 fields.Add(f);
             }
+            CachedSchema nc = new CachedSchema();
+            nc.WriteUtc = wt;
+            nc.Length = len;
+            nc.Fields = fields;
+            cache[path] = nc;
             return fields;
         }
 

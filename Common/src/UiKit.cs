@@ -93,7 +93,8 @@ namespace WuxiaMod
 
         static Texture2D whiteTex;
         static Texture2D circleTex;
-        static Texture2D roundFillTex;
+        static Texture2D spinnerTex;
+        static readonly Dictionary<int, Texture2D> roundFillCache = new Dictionary<int, Texture2D>();
         static readonly Dictionary<int, Texture2D> roundBorderCache = new Dictionary<int, Texture2D>();
         static Texture2D checkOffTex, checkOnTex, checkLockedTex;
         static object settingAtlas;
@@ -191,63 +192,118 @@ namespace WuxiaMod
             return minD;
         }
 
-        // 64x64 SDF filled white rounded square (corner R = 22px -> UV corner u = 22/64 = 0.34375).
-        const int RoundTexSize = 64;
-        const float RoundTexCorner = 22f;
-        const float RoundTexU = 22f / 64f;
-
-        static Texture2D RoundFillTex()
+        // 48x48 抗锯齿青玉渐变缺口圆环贴图（供 Loading 态平滑旋转，白色通道可经 mColor 自由着色）。
+        public static Texture2D SpinnerTex()
         {
-            if (roundFillTex != null) return roundFillTex;
-            Texture2D t = new Texture2D(RoundTexSize, RoundTexSize, TextureFormat.RGBA32, false);
+            if (spinnerTex != null) return spinnerTex;
+            const int S = 48;
+            Texture2D t = new Texture2D(S, S, TextureFormat.RGBA32, false);
             t.hideFlags = HideFlags.HideAndDontSave;
             t.filterMode = FilterMode.Bilinear;
             t.wrapMode = TextureWrapMode.Clamp;
-            Color[] px = new Color[RoundTexSize * RoundTexSize];
-            float c = (RoundTexSize - 1) * 0.5f;
-            float half = RoundTexSize * 0.5f - 1.0f;
-            for (int y = 0; y < RoundTexSize; y++)
+            Color[] px = new Color[S * S];
+            float c = (S - 1) * 0.5f;
+            float outerR = 20.5f;
+            float innerR = 15.0f;
+            float midR = (outerR + innerR) * 0.5f;
+            float halfW = (outerR - innerR) * 0.5f;
+            // 弧长 275 度（从 0 到 275° 渐变显影，头部带圆润端点）
+            float arcRad = 275f * Mathf.Deg2Rad;
+            float headX = midR * Mathf.Cos(arcRad);
+            float headY = midR * Mathf.Sin(arcRad);
+
+            for (int y = 0; y < S; y++)
             {
-                for (int x = 0; x < RoundTexSize; x++)
+                for (int x = 0; x < S; x++)
                 {
-                    float d = SdfRoundBox(x - c, y - c, half, half, RoundTexCorner);
-                    float a = Mathf.Clamp01(0.5f - d / 1.35f);
-                    px[y * RoundTexSize + x] = new Color(1f, 1f, 1f, a);
+                    float dx = x - c, dy = y - c;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ringSdf = Mathf.Abs(dist - midR) - halfW;
+                    float ringA = Mathf.Clamp01(0.5f - ringSdf / 1.35f);
+
+                    float ang = Mathf.Atan2(dy, dx);
+                    if (ang < 0f) ang += Mathf.PI * 2f;
+
+                    float a = 0f;
+                    if (ang <= arcRad)
+                    {
+                        float tGrad = ang / arcRad;
+                        a = ringA * (0.06f + 0.94f * tGrad * tGrad);
+                    }
+                    // 头部圆帽平滑收口
+                    float hdx = dx - headX, hdy = dy - headY;
+                    float capDist = Mathf.Sqrt(hdx * hdx + hdy * hdy) - halfW;
+                    float capA = Mathf.Clamp01(0.5f - capDist / 1.35f);
+                    if (capA > a) a = capA;
+
+                    px[y * S + x] = new Color(1f, 1f, 1f, a);
                 }
             }
             t.SetPixels(px);
             t.Apply();
-            roundFillTex = t;
-            return roundFillTex;
+            spinnerTex = t;
+            return spinnerTex;
         }
 
-        // 64x64 SDF hollow white rounded border with stroke width (in 64px texture units).
-        static Texture2D RoundBorderTex(int strokeTexPx)
+        // 原生 UITexture Sliced 九宫格专用 SDF 实心圆角贴图：尺寸 (2*b+6)x(2*b+6)，1:1 像素精准圆角且零双线性渗色。
+        static Texture2D RoundFillTexFor(int r, int b)
         {
-            int key = Mathf.Clamp(strokeTexPx, 2, 16);
+            int key = (r << 8) | b;
             Texture2D cached;
-            if (roundBorderCache.TryGetValue(key, out cached) && cached != null) return cached;
+            if (roundFillCache.TryGetValue(key, out cached) && cached != null) return cached;
 
-            Texture2D t = new Texture2D(RoundTexSize, RoundTexSize, TextureFormat.RGBA32, false);
+            int s = b * 2 + 6;
+            Texture2D t = new Texture2D(s, s, TextureFormat.RGBA32, false);
             t.hideFlags = HideFlags.HideAndDontSave;
             t.filterMode = FilterMode.Bilinear;
             t.wrapMode = TextureWrapMode.Clamp;
-            Color[] px = new Color[RoundTexSize * RoundTexSize];
-            float c = (RoundTexSize - 1) * 0.5f;
-            float half = RoundTexSize * 0.5f - 1.0f;
-            float innerHalf = half - key;
-            float innerR = Mathf.Max(0f, RoundTexCorner - key);
-            for (int y = 0; y < RoundTexSize; y++)
+            Color[] px = new Color[s * s];
+            float c = (s - 1) * 0.5f;
+            float half = s * 0.5f - 0.5f;
+            for (int y = 0; y < s; y++)
             {
-                for (int x = 0; x < RoundTexSize; x++)
+                for (int x = 0; x < s; x++)
+                {
+                    float d = SdfRoundBox(x - c, y - c, half, half, (float)r);
+                    float a = Mathf.Clamp01(0.5f - d / 1.15f);
+                    px[y * s + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            roundFillCache[key] = t;
+            return t;
+        }
+
+        // 原生 UITexture Sliced 九宫格专用 SDF 空心圆角边框贴图（中心全透明，配合 centerType=Invisible）。
+        static Texture2D RoundBorderTexFor(int r, int b, int thickness)
+        {
+            int th = Mathf.Clamp(thickness, 1, Math.Max(1, r - 1));
+            int key = (r << 12) | (b << 4) | th;
+            Texture2D cached;
+            if (roundBorderCache.TryGetValue(key, out cached) && cached != null) return cached;
+
+            int s = b * 2 + 6;
+            Texture2D t = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            t.hideFlags = HideFlags.HideAndDontSave;
+            t.filterMode = FilterMode.Bilinear;
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[s * s];
+            float c = (s - 1) * 0.5f;
+            float half = s * 0.5f - 0.5f;
+            float innerHalf = half - (float)th;
+            float innerR = Mathf.Max(0f, (float)r - (float)th);
+            for (int y = 0; y < s; y++)
+            {
+                for (int x = 0; x < s; x++)
                 {
                     float dx = x - c, dy = y - c;
-                    float dOut = SdfRoundBox(dx, dy, half, half, RoundTexCorner);
+                    float dOut = SdfRoundBox(dx, dy, half, half, (float)r);
                     float dIn = SdfRoundBox(dx, dy, innerHalf, innerHalf, innerR);
-                    float aOut = Mathf.Clamp01(0.5f - dOut / 1.35f);
-                    float aIn = Mathf.Clamp01(0.5f - dIn / 1.35f);
+                    float aOut = Mathf.Clamp01(0.5f - dOut / 1.15f);
+                    float aIn = Mathf.Clamp01(0.5f - dIn / 1.15f);
                     float a = Mathf.Clamp01(aOut * (1f - aIn));
-                    px[y * RoundTexSize + x] = new Color(1f, 1f, 1f, a);
+                    px[y * s + x] = new Color(1f, 1f, 1f, a);
                 }
             }
             t.SetPixels(px);
@@ -403,90 +459,48 @@ namespace WuxiaMod
             return widget;
         }
 
-        // 9-slice aspect-ratio-independent rounded filled box (even dimensions = zero seams).
+        // 单 GameObject 原生 UITexture Sliced 九宫格实心圆角框（9 倍减负、零接缝、精准等比圆角）。
         public static RoundRef RoundSolid(Transform parent, string name, Vector3 pos, int w, int h, int radius, Color color, int depth)
         {
             if ((w & 1) != 0) w++;
             if ((h & 1) != 0) h++;
             int r = Math.Min(radius, Math.Min(w / 2, h / 2));
             if (r < 2) r = 2;
+            int b = (w >= 2 * (r + 1) && h >= 2 * (r + 1)) ? (r + 1) : r;
 
             RoundRef rf = new RoundRef();
             rf.Root = Ngui.Node(name, parent, pos);
-            Texture2D tex = RoundFillTex();
-            BuildNineSlice(rf, tex, w, h, r, color, depth, true);
+            Texture2D tex = RoundFillTexFor(r, b);
+            object wt = Ngui.Texture(rf.Root, tex, w, h, depth);
+            if (wt != null)
+            {
+                Ngui.SetSlicedTexture(wt, new Vector4(b, b, b, b), false);
+                Ngui.SetColor(wt, color);
+                rf.Widgets.Add(wt);
+            }
             return rf;
         }
 
-        // 8-slice aspect-ratio-independent rounded hollow border.
+        // 单 GameObject 原生 UITexture Sliced 九宫格空心圆角边框（8 倍减负、centerType=Invisible）。
         public static RoundRef RoundFrame(Transform parent, string name, Vector3 pos, int w, int h, int radius, int thickness, Color color, int depth)
         {
             if ((w & 1) != 0) w++;
             if ((h & 1) != 0) h++;
             int r = Math.Min(radius, Math.Min(w / 2, h / 2));
             if (r < 3) r = 3;
-            int strokeTex = Mathf.RoundToInt(thickness * (RoundTexCorner / (float)r));
-            Texture2D tex = RoundBorderTex(strokeTex);
+            int b = (w >= 2 * (r + 1) && h >= 2 * (r + 1)) ? (r + 1) : r;
 
             RoundRef rf = new RoundRef();
             rf.Root = Ngui.Node(name, parent, pos);
-            BuildNineSlice(rf, tex, w, h, r, color, depth, false);
-            return rf;
-        }
-
-        static void BuildNineSlice(RoundRef rf, Texture2D tex, int w, int h, int r, Color color, int depth, bool includeCenter)
-        {
-            int mw = w - r * 2;
-            int mh = h - r * 2;
-            float u = RoundTexU;
-
-            // Pure circle / pill degenerate case
-            if (mw <= 0 && mh <= 0)
-            {
-                AddSlice(rf, tex, "Full", Vector3.zero, w, h, new Rect(0f, 0f, 1f, 1f), color, depth);
-                return;
-            }
-
-            float lx = -w * 0.5f + r * 0.5f;
-            float rx = w * 0.5f - r * 0.5f;
-            float ty = h * 0.5f - r * 0.5f;
-            float by = -h * 0.5f + r * 0.5f;
-
-            // 4 corners
-            AddSlice(rf, tex, "TL", new Vector3(lx, ty, 0f), r, r, new Rect(0f, 1f - u, u, u), color, depth);
-            AddSlice(rf, tex, "TR", new Vector3(rx, ty, 0f), r, r, new Rect(1f - u, 1f - u, u, u), color, depth);
-            AddSlice(rf, tex, "BL", new Vector3(lx, by, 0f), r, r, new Rect(0f, 0f, u, u), color, depth);
-            AddSlice(rf, tex, "BR", new Vector3(rx, by, 0f), r, r, new Rect(1f - u, 0f, u, u), color, depth);
-
-            // Top & Bottom edges
-            if (mw > 0)
-            {
-                AddSlice(rf, tex, "T", new Vector3(0f, ty, 0f), mw, r, new Rect(0.45f, 1f - u, 0.10f, u), color, depth);
-                AddSlice(rf, tex, "B", new Vector3(0f, by, 0f), mw, r, new Rect(0.45f, 0f, 0.10f, u), color, depth);
-            }
-            // Left & Right edges
-            if (mh > 0)
-            {
-                AddSlice(rf, tex, "L", new Vector3(lx, 0f, 0f), r, mh, new Rect(0f, 0.45f, u, 0.10f), color, depth);
-                AddSlice(rf, tex, "R", new Vector3(rx, 0f, 0f), r, mh, new Rect(1f - u, 0.45f, u, 0.10f), color, depth);
-            }
-            // Center fill
-            if (includeCenter && mw > 0 && mh > 0)
-            {
-                AddSlice(rf, tex, "C", Vector3.zero, mw, mh, new Rect(0.45f, 0.45f, 0.10f, 0.10f), color, depth);
-            }
-        }
-
-        static void AddSlice(RoundRef rf, Texture2D tex, string name, Vector3 pos, int w, int h, Rect uv, Color color, int depth)
-        {
-            GameObject g = Ngui.Node(name, rf.Root.transform, pos);
-            object wt = Ngui.Texture(g, tex, w, h, depth);
+            Texture2D tex = RoundBorderTexFor(r, b, thickness);
+            object wt = Ngui.Texture(rf.Root, tex, w, h, depth);
             if (wt != null)
             {
-                Ngui.Set(wt, "mRect", uv);
+                Ngui.SetSlicedTexture(wt, new Vector4(b, b, b, b), true);
                 Ngui.SetColor(wt, color);
                 rf.Widgets.Add(wt);
             }
+            return rf;
         }
 
         // Legacy rectangular helpers upgraded to rounded borders for soft aesthetics.
@@ -512,6 +526,8 @@ namespace WuxiaMod
             if (frame == null) return;
             Type tt = Ngui.T("UITexture");
             if (tt == null) return;
+            Component self = frame.GetComponent(tt);
+            if (self != null) Ngui.SetColor(self, color);
             foreach (Transform ch in frame.transform)
             {
                 Component w = ch.GetComponent(tt);
