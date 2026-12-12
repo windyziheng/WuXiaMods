@@ -2,3 +2,6 @@ name=快速战斗
 version=1.0.0
 author=WuxiaMod
 description=战斗场景快捷胜负控制：默认 F6 直接战胜、F7 直接战败（F9 管理器可随时修改快捷键），触发前弹出水墨圆角二次确认窗口（区分胜/败配色并显示回合与双方存活人数，支持 Enter 确认与 ESC/右键取消），严格沿用原版 GameControlTB.BattleEnded 结算链路，完整触发战后剧情、奖励与场景返回，非战斗状态自动安全屏蔽。
+default_enabled=0
+default_priority=20
+load_phase=scene

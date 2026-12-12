@@ -97,6 +97,7 @@ namespace WuxiaMod
         static readonly Dictionary<int, Texture2D> roundFillCache = new Dictionary<int, Texture2D>();
         static readonly Dictionary<int, Texture2D> roundBorderCache = new Dictionary<int, Texture2D>();
         static Texture2D checkOffTex, checkOnTex, checkLockedTex;
+        static Texture2D sliderFillTex, sliderThumbTex;
         static object settingAtlas;
 
         // ---------------------------------------------------------------- procedural SDF textures
@@ -627,22 +628,248 @@ namespace WuxiaMod
             return GreenButton(parent, name, pos, w, h, "確定", 24, click, fallbackFont, style);
         }
 
-        // Native brush-stroke slider track (UI_install_06) + glossy blue-jade fill (UI_fight_031).
+        // 水墨青玉鎏金圆角滑条引用（支持动态设置比例、悬停高亮与指针坐标精确映射）
+        public sealed class SliderRef
+        {
+            public GameObject Root;
+            public GameObject FillGo;
+            public object FillWidget;
+            public GameObject ThumbGo;
+            public object ThumbWidget;
+            public RoundRef FrameRef;
+            public float TrackWidth;
+            public float TravelPad;
+
+            public void SetRatio(float ratio)
+            {
+                ratio = Mathf.Clamp01(ratio);
+                float half = TrackWidth * 0.5f;
+                float leftX = -half + TravelPad;
+                float rightX = half - TravelPad;
+                float knobX = Mathf.Lerp(leftX, rightX, ratio);
+
+                if (ThumbGo != null)
+                    ThumbGo.transform.localPosition = new Vector3(knobX, 0f, 0f);
+
+                if (FillGo != null && FillWidget != null)
+                {
+                    float fillStart = -half + 1f;
+                    float fillW = knobX - fillStart;
+                    if (ratio <= 0.001f || fillW < 3f)
+                    {
+                        if (FillGo.activeSelf) FillGo.SetActive(false);
+                    }
+                    else
+                    {
+                        if (!FillGo.activeSelf) FillGo.SetActive(true);
+                        int w = Mathf.Max(4, Mathf.RoundToInt(fillW));
+                        Ngui.Set(FillWidget, "mWidth", w);
+                        FillGo.transform.localPosition = new Vector3(fillStart + w * 0.5f, 0f, 0f);
+                        Ngui.MarkChanged(FillWidget);
+                    }
+                }
+            }
+
+            public float RatioFromLocalX(float localX)
+            {
+                float half = TrackWidth * 0.5f;
+                float leftX = -half + TravelPad;
+                float rightX = half - TravelPad;
+                float span = rightX - leftX;
+                return span > 1f ? Mathf.Clamp01((localX - leftX) / span) : 0f;
+            }
+        }
+
+        static void EnsureSliderTextures()
+        {
+            if (sliderFillTex == null) sliderFillTex = BuildSliderFillTex();
+            if (sliderThumbTex == null) sliderThumbTex = BuildSliderThumbTex();
+        }
+
+        // 32x24 胶囊流光青玉进度填充纹理（Sliced 水平拉伸，左右两端恒为平滑半圆帽）
+        static Texture2D BuildSliderFillTex()
+        {
+            const int W = 32;
+            const int H = 24;
+            Texture2D t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            t.hideFlags = HideFlags.HideAndDontSave;
+            t.filterMode = FilterMode.Bilinear;
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[W * H];
+
+            float cx = (W - 1) * 0.5f;
+            float cy = (H - 1) * 0.5f;
+            float hx = cx - 1f;
+            float hy = cy - 1f;
+            float r = hy;
+
+            Color cTop = new Color(0.42f, 0.93f, 0.89f, 1f);
+            Color cMid = new Color(0.14f, 0.72f, 0.74f, 1f);
+            Color cBot = new Color(0.06f, 0.44f, 0.50f, 1f);
+
+            for (int y = 0; y < H; y++)
+            {
+                float v = (float)y / (H - 1);
+                Color grad = v >= 0.52f
+                    ? Color.Lerp(cMid, cTop, (v - 0.52f) / 0.48f)
+                    : Color.Lerp(cBot, cMid, v / 0.52f);
+                for (int x = 0; x < W; x++)
+                {
+                    float d = SdfRoundBox(x - cx, y - cy, hx, hy, r);
+                    float a = Mathf.Clamp01(0.5f - d / 1.2f);
+                    px[y * W + x] = new Color(grad.r, grad.g, grad.b, a);
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            return t;
+        }
+
+        // 96x96 超采样抗锯齿鎏金青玉圆形滑钮（含柔和投影、暖金外环、深墨内嵌槽、青玉球面高光）
+        static Texture2D BuildSliderThumbTex()
+        {
+            const int S = 96;
+            Texture2D t = new Texture2D(S, S, TextureFormat.RGBA32, false);
+            t.hideFlags = HideFlags.HideAndDontSave;
+            t.filterMode = FilterMode.Bilinear;
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[S * S];
+
+            float c = (S - 1) * 0.5f;
+            float rOuter = 36f;
+            float rGoldIn = 28.5f;
+            float rCore = 24.5f;
+
+            Color goldTop = new Color(0.95f, 0.85f, 0.56f, 1f);
+            Color goldBot = new Color(0.62f, 0.49f, 0.24f, 1f);
+            Color grooveCol = new Color(0.03f, 0.14f, 0.18f, 1f);
+            Color jadeTop = new Color(0.32f, 0.86f, 0.84f, 1f);
+            Color jadeBot = new Color(0.06f, 0.38f, 0.44f, 1f);
+            Color sheenCol = new Color(0.84f, 0.99f, 0.97f, 1f);
+
+            for (int y = 0; y < S; y++)
+            {
+                float grad = Mathf.Clamp01((y - (c - rOuter)) / (2f * rOuter));
+                Color gCol = Color.Lerp(goldBot, goldTop, grad);
+                Color jCol = Color.Lerp(jadeBot, jadeTop, grad);
+
+                for (int x = 0; x < S; x++)
+                {
+                    float dx = x - c;
+                    float dy = y - c;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    Color col = new Color(0f, 0f, 0f, 0f);
+
+                    // 1. 柔和下坠阴影
+                    float sdx = dx;
+                    float sdy = dy + 4.5f;
+                    float sDist = Mathf.Sqrt(sdx * sdx + sdy * sdy);
+                    float sA = Mathf.Clamp01(1f - Mathf.Max(0f, sDist - (rOuter - 4f)) / 10f);
+                    if (sA > 0f)
+                        col = AlphaOver(col, new Color(0f, 0f, 0f, 0.44f * sA * sA));
+
+                    // 2. 暖金外环
+                    float aOuter = Mathf.Clamp01(0.5f - (dist - rOuter) / 1.5f);
+                    if (aOuter > 0f)
+                        col = AlphaOver(col, new Color(gCol.r, gCol.g, gCol.b, aOuter));
+
+                    // 3. 深墨内嵌细沟（增强金边与青玉核对比度）
+                    float aGroove = Mathf.Clamp01(0.5f - (dist - rGoldIn) / 1.4f);
+                    if (aGroove > 0f)
+                        col = AlphaOver(col, new Color(grooveCol.r, grooveCol.g, grooveCol.b, aGroove));
+
+                    // 4. 青玉球心 + 上半月镜面高光 + 中心微光点
+                    float aCore = Mathf.Clamp01(0.5f - (dist - rCore) / 1.4f);
+                    if (aCore > 0f)
+                    {
+                        float hdx = dx + 4f;
+                        float hdy = dy - 7f;
+                        float hDist = Mathf.Sqrt(hdx * hdx + hdy * hdy);
+                        float spec = Mathf.Clamp01(1f - hDist / 17f);
+                        spec = spec * spec * 0.42f;
+
+                        float dot = Mathf.Clamp01(1f - dist / 7.5f);
+                        dot = dot * dot * 0.55f;
+
+                        Color coreC = Color.Lerp(jCol, sheenCol, Mathf.Clamp01(spec + dot));
+                        col = AlphaOver(col, new Color(coreC.r, coreC.g, coreC.b, aCore));
+                    }
+
+                    px[y * S + x] = col;
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            return t;
+        }
+
+        // 水墨圆润胶囊滑条（深墨圆角槽 + 青玉流光进度 + 鎏金青玉滑钮 + 悬停微放大高亮）
+        public static SliderRef InkSlider(Transform parent, string name, Vector3 pos, int w, int depth)
+        {
+            EnsureSliderTextures();
+            GameObject strip = Ngui.Node(name, parent, pos);
+
+            const int trackH = 10;
+            const int trackR = 5;
+            Color trackBg = new Color(0.02f, 0.08f, 0.11f, 0.90f);
+            Color frameNorm = new Color(0.11f, 0.48f, 0.54f, 0.78f);
+            Color frameHov = new Color(0.24f, 0.84f, 0.88f, 1.00f);
+
+            RoundSolid(strip.transform, "TrackBg", Vector3.zero, w, trackH, trackR, trackBg, depth);
+            RoundRef frameRef = RoundFrame(strip.transform, "TrackFrame", Vector3.zero, w, trackH, trackR, 1, frameNorm, depth + 1);
+
+            GameObject fillGo = Ngui.Node("Fill", strip.transform, Vector3.zero);
+            object fillW = Ngui.Texture(fillGo, sliderFillTex, 10, trackH - 2, depth + 2);
+            if (fillW != null)
+            {
+                try
+                {
+                    Type bt = fillW.GetType();
+                    PropertyInfo mp = bt.GetProperty("type", BindingFlags.Public | BindingFlags.Instance);
+                    FieldInfo mf = bt.GetField("mType", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    Type et = mp != null ? mp.PropertyType : (mf != null ? mf.FieldType : null);
+                    if (et != null)
+                    {
+                        object sliced = Enum.Parse(et, "Sliced");
+                        if (mp != null) mp.SetValue(fillW, sliced, null);
+                        else if (mf != null) mf.SetValue(fillW, sliced);
+                    }
+                    Ngui.Set(fillW, "mBorder", new Vector4(10f, 0f, 10f, 0f));
+                    Ngui.MarkChanged(fillW);
+                }
+                catch { }
+            }
+
+            GameObject thumbGo = Ngui.Node("Thumb", strip.transform, Vector3.zero);
+            object thumbW = Ngui.Texture(thumbGo, sliderThumbTex, 22, 22, depth + 3);
+
+            SliderRef sr = new SliderRef();
+            sr.Root = strip;
+            sr.FillGo = fillGo;
+            sr.FillWidget = fillW;
+            sr.ThumbGo = thumbGo;
+            sr.ThumbWidget = thumbW;
+            sr.FrameRef = frameRef;
+            sr.TrackWidth = w;
+            sr.TravelPad = 8.5f;
+
+            Ngui.HoverWire(strip, delegate(GameObject g, bool over)
+            {
+                if (frameRef != null) frameRef.SetColor(over ? frameHov : frameNorm);
+                if (fillW != null) Ngui.SetColor(fillW, over ? new Color(1.10f, 1.15f, 1.15f, 1f) : Color.white);
+                if (thumbW != null) Ngui.SetColor(thumbW, over ? new Color(1.14f, 1.14f, 1.08f, 1f) : Color.white);
+                if (thumbGo != null) thumbGo.transform.localScale = over ? new Vector3(1.12f, 1.12f, 1f) : Vector3.one;
+            });
+
+            return sr;
+        }
+
+        // Legacy wrapper kept for source compatibility.
         public static GameObject NativeSliderTrack(Transform parent, string name, Vector3 pos, int w, int h, int depth, out object fillWidget)
         {
-            GameObject strip = Ngui.Node(name, parent, pos);
-            object atlas = TrySettingAtlas();
-            if (atlas != null)
-            {
-                Ngui.Sprite(strip, atlas, "UI_install_06", w, h, depth);
-                GameObject fill = Ngui.Node("Fill", strip.transform, new Vector3(-w * 0.5f, 0f, 0f));
-                fillWidget = Ngui.Sprite(fill, atlas, "UI_fight_031", 1, Math.Max(10, h - 8), depth + 1);
-                return strip;
-            }
-            RoundSolid(strip.transform, "TrackBg", Vector3.zero, w, Math.Max(10, h - 4), 5, new Color(0.02f, 0.03f, 0.04f, 0.9f), depth);
-            GameObject fgo = Ngui.Node("Fill", strip.transform, new Vector3(-w * 0.5f, 0f, 0f));
-            fillWidget = Solid(fgo, Blue, 1, Math.Max(8, h - 6), depth + 1);
-            return strip;
+            SliderRef sr = InkSlider(parent, name, pos, w, depth);
+            fillWidget = sr.FillWidget;
+            return sr.Root;
         }
 
         // Rounded jade-green primary action button with shadowed label & smooth hover tint.

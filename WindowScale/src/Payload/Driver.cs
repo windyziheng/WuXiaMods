@@ -15,7 +15,7 @@ namespace WindowScale
     public class Driver : MonoBehaviour
     {
         float nextGateCheck;
-        bool gateEnabled = true;
+        bool gateEnabled;
         string modsDir;
 
         public static void Ensure()
@@ -24,6 +24,16 @@ namespace WindowScale
             GameObject go = new GameObject("WindowScaleDriver");
             UnityEngine.Object.DontDestroyOnLoad(go);
             go.AddComponent<Driver>();
+        }
+
+        void Awake()
+        {
+            try
+            {
+                if (modsDir == null && Mod.Root != null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                gateEnabled = modsDir != null ? ManagerState.IsEnabled(modsDir, Mod.Name) : true;
+            }
+            catch { gateEnabled = true; }
         }
 
         void Update()

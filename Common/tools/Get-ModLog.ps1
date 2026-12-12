@@ -33,7 +33,7 @@ $modsDir = Join-Path $GameRoot 'Mods'
 # ---- native.txt status meanings (shared entry contract) ----
 $StatusMeaning = @{
   0 = 'start'; 1 = 'hook loaded'; 2 = 'original hello called'; 3 = 'mono bound'
-  5 = 'domain ok'; 7 = 'payload found / mods listed'; 8 = 'SUCCESS'
+  5 = 'domain ok'; 7 = 'payload found / mods listed'; 8 = 'SUCCESS'; 9 = 'DISABLED (skipped at startup, F9 live-load ready)'
   21 = 'ModHook.dll load FAILED'; 23 = 'mono.dll load failed (normal outside the game)'
   25 = 'mono_domain_get returned null'; 26 = 'payload open / Bootstrap lookup FAILED'
   27 = 'bootstrap exception (see ERR note)'; 28 = 'no mods found (check mods.txt)'

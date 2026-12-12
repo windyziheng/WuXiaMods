@@ -60,17 +60,24 @@ if (-not (Test-Path $modDll)) { throw 'ilasm build failed' }
 "built: Shim.dll / Mod.dll (shared entry)"
 
 if ($Tools) {
-  "== tools  csc -> MiniDebugger.exe / TestDllHost.exe / GameTools.exe / TestManifest.exe / TestPayloads.exe =="
+  "== tools  csc -> MiniDebugger.exe / TestDllHost.exe / GameTools.exe / TestManifest.exe / TestPayloads.exe / TestManager.exe =="
   $dbg   = Join-Path $common 'build\MiniDebugger.exe'
   $host_ = Join-Path $common 'build\TestDllHost.exe'
   $gt    = Join-Path $common 'build\GameTools.exe'
   $tm    = Join-Path $common 'build\TestManifest.exe'
   $tp    = Join-Path $common 'build\TestPayloads.exe'
+  $tmgr  = Join-Path $common 'build\TestManager.exe'
   & $csc /nologo /platform:x86 "/out:$dbg"   (Join-Path $common 'builder\MiniDebugger.cs')
   & $csc /nologo /platform:x86 "/out:$host_" (Join-Path $common 'builder\TestDllHost.cs')
   & $csc /nologo /platform:x86 /r:System.Drawing.dll "/out:$gt" (Join-Path $common 'tools\gametools\GameTools.cs')
   & $csc /nologo "/out:$tm" "/r:$shim" (Join-Path $common 'builder\TestManifest.cs')
   & $csc /nologo "/out:$tp" (Join-Path $common 'builder\TestPayloads.cs')
+  & $csc /nologo "/out:$tmgr" `
+    (Join-Path $common 'src\ConfigFile.cs') `
+    (Join-Path $common 'src\ManagerState.cs') `
+    (Join-Path $common 'src\ModManifest.cs') `
+    (Join-Path $common 'src\ConfigSchema.cs') `
+    (Join-Path $common 'builder\TestManager.cs')
 }
 
 if ($NoInstall) { 'done (-NoInstall: artifacts built, not installed)'; return }

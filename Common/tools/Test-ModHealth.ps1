@@ -48,7 +48,8 @@ function Report($ok, $name, $detail, $warnOnly) {
 function Get-Sha256($p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() }
 
 $StatusMeaning = @{
-  8 = 'SUCCESS'; 21 = 'ModHook.dll load FAILED'; 23 = 'mono.dll load failed (normal outside game)'
+  8 = 'SUCCESS'; 9 = 'DISABLED (skipped at startup, F9 live-load ready)'
+  21 = 'ModHook.dll load FAILED'; 23 = 'mono.dll load failed (normal outside game)'
   25 = 'mono_domain_get null'; 26 = 'payload open / Bootstrap lookup FAILED'
   27 = 'bootstrap exception (see ERR note)'; 28 = 'no mods found (check mods.txt)'
 }
@@ -135,11 +136,13 @@ if ($chain) {
 } else {
   Report $false 'chain status' 'no native.txt yet - game not started since install?' $true
 }
+$disabledAtStartup = @{}
 foreach ($e in $entries) {
   $ni = Get-NativeInfo (Join-Path $modsDir "$($e[0])\logs\native.txt")
   if ($ni) {
     $meaning = 'unknown'; if ($StatusMeaning.ContainsKey($ni.Status)) { $meaning = $StatusMeaning[$ni.Status] }
-    Report ($ni.Status -eq 8) "mod status: $($e[0])" "status=$($ni.Status) ($meaning)$(if ($ni.Note) { " note=$($ni.Note)" })" $false
+    if ($ni.Status -eq 9) { $disabledAtStartup[$e[0]] = $true }
+    Report ($ni.Status -eq 8 -or $ni.Status -eq 9) "mod status: $($e[0])" "status=$($ni.Status) ($meaning)$(if ($ni.Note) { " note=$($ni.Note)" })" $false
   } else {
     Report $false "mod status: $($e[0])" 'no native.txt yet' $true
   }
@@ -192,6 +195,10 @@ $doLive = (-not $SkipLive) -and ($Live -or $detected)
 if ($doLive) {
   foreach ($e in $entries) {
     $name = $e[0]
+    if ($disabledAtStartup.ContainsKey($name)) {
+      Report $true "live REPL : $name" 'disabled at startup (skipped, F9 live-load ready)' $false
+      continue
+    }
     foreach ($cmd in @('health', 'selftest')) {
       $reply = & (Join-Path $common 'tools\Send-Cmd.ps1') -Mod $name -Command $cmd -TimeoutMs 20000 -GameRoot $GameRoot
       "  --- $name : $cmd ---"

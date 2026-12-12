@@ -19,10 +19,9 @@ namespace WanderPicker
                 Configure = delegate
                 {
                     Config.Load();
-                    EventCatalog.Load(false);
                     WanderDriver.Ensure();
                     if (PickerUI.IsOpen) PickerUI.Refresh();
-                    Log.Line("WanderPicker ready (" + Config.Summary() + ", catalog=" + EventCatalog.Count + ")");
+                    Log.Line("WanderPicker ready (" + Config.Summary() + ", catalog=lazy)");
                 },
                 Tick = null,
                 Command = Repl.Execute,

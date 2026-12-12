@@ -86,6 +86,7 @@ namespace WanderPicker
 
         static string Status()
         {
+            EventCatalog.Load(false);
             Component uid = WanderHook.FindActiveUIDevelop();
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("WanderPicker status:");

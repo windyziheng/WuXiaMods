@@ -76,6 +76,35 @@ static class TestManager
             ManagerState.Remove(dir, "C");
             Check("state remove", ManagerState.IsEnabled(dir, "C"), "C back to default");
 
+            // ---- modinfo.txt defaults + manager.txt override precedence ----
+            string modOffDir = Path.Combine(dir, "ModDefaultOff");
+            Directory.CreateDirectory(modOffDir);
+            File.WriteAllText(Path.Combine(modOffDir, "modinfo.txt"),
+                "name=测试停用Mod\r\ndefault_enabled=0\r\ndefault_priority=35\r\nload_phase=scene\r\n");
+            ModState defOff = ManagerState.Get(dir, "ModDefaultOff");
+            Check("modinfo default_enabled=0 & priority",
+                  !ManagerState.IsEnabled(dir, "ModDefaultOff") && !defOff.Enabled && defOff.Priority == 35,
+                  "en=" + defOff.Enabled + " prio=" + defOff.Priority);
+            ManagerState.Set(dir, "ModDefaultOff", true, 50);
+            ModState ovOn = ManagerState.Get(dir, "ModDefaultOff");
+            Check("manager.txt overrides modinfo",
+                  ManagerState.IsEnabled(dir, "ModDefaultOff") && ovOn.Enabled && ovOn.Priority == 50,
+                  "en=" + ovOn.Enabled + " prio=" + ovOn.Priority);
+            ManagerState.Remove(dir, "ModDefaultOff");
+            Check("remove falls back to modinfo",
+                  !ManagerState.IsEnabled(dir, "ModDefaultOff") && ManagerState.Get(dir, "ModDefaultOff").Priority == 35,
+                  "back to off/35");
+            ModState coreDef = ManagerState.Get(dir, "ModManager");
+            Check("ModManager core default",
+                  ManagerState.IsEnabled(dir, "ModManager") && coreDef.Enabled && coreDef.Priority == 100,
+                  "en=" + coreDef.Enabled + " prio=" + coreDef.Priority);
+            string libDataDir = Path.Combine(Path.Combine(dir, "Library"), "SampleDataMod");
+            Directory.CreateDirectory(libDataDir);
+            File.WriteAllText(Path.Combine(libDataDir, "datamod.txt"), "name=SampleData\r\n");
+            Check("library datamod default disabled",
+                  !ManagerState.IsEnabled(dir, "SampleDataMod") && !ManagerState.Get(dir, "SampleDataMod").Enabled,
+                  "en=" + ManagerState.Get(dir, "SampleDataMod").Enabled);
+
             // ---- ModManifest ----
             File.WriteAllText(Path.Combine(dir, "mods.txt"),
                 "# header 1\r\n# header 2\r\nA|A\\payload\\A.dll|A\r\nB|B\\payload\\B.dll|B\r\nC|C\\payload\\C.dll|C\r\n# tail comment\r\n");

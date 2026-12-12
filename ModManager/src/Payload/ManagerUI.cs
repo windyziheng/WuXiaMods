@@ -158,8 +158,7 @@ namespace ModManager
             public object ValueLabel;
             public GameObject Check;
             public object Input;
-            public object Fill;
-            public float TrackWidth;
+            public UiKit.SliderRef Slider;
             public RoundRef SwatchRef;
             public GameObject DirtyDot;
             public GameObject ResetBtn;
@@ -1503,7 +1502,8 @@ namespace ModManager
             {
                 case "running": return new Color(0.45f, 0.95f, 0.50f);
                 case "linked": return new Color(0.45f, 0.95f, 0.50f);
-                case "dormant": return new Color(0.60f, 0.62f, 0.60f);
+                case "dormant":
+                case "disabled":
                 case "unlinked": return new Color(0.60f, 0.62f, 0.60f);
                 case "unloaded": return new Color(0.95f, 0.80f, 0.30f);
                 case "version-mismatch": return new Color(0.95f, 0.80f, 0.30f);
@@ -1634,8 +1634,8 @@ namespace ModManager
             if (prioValObj != null) prioValObj.SetActive(!isSelf);
             if (prioLockedObj != null) prioLockedObj.SetActive(isSelf);
 
-            if (btnReloadObj != null) btnReloadObj.SetActive(!isData);
-            if (btnLoadObj != null) btnLoadObj.SetActive(!isData && !r.Loaded && r.HasPayload);
+            if (btnReloadObj != null) btnReloadObj.SetActive(!isData && r.Loaded);
+            if (btnLoadObj != null) btnLoadObj.SetActive(!isData && !r.Loaded && r.HasPayload && r.Enabled);
             if (btnManifestObj != null)
             {
                 btnManifestObj.SetActive(!isSelf);
@@ -2070,11 +2070,18 @@ namespace ModManager
             Ngui.Set(kll, "mHeight", 40);
             Ngui.MarkChanged(kll);
 
+            // 控件列统一左/右对齐基线（bool / int·float / enum / color / string 全部严格左齐于 ctrlLeft，
+            // 非 bool 控件右侧统一对齐至 ctrlRight，紧邻 [重置] 按钮左侧留 19px 呼吸间距）
+            float ctrlLeft = -28f * K;
+            float ctrlRight = 312f * K;
+            float ctrlSpan = ctrlRight - ctrlLeft;
+
             string type = f != null ? f.Type : "string";
             if (type == "bool")
             {
                 bool on = ConfigFile.IsOn(val);
-                row.Check = CheckBox(row.Node.transform, "Toggle", new Vector3(12f * K, 0f, 0f), on, 4,
+                // 40x40 复选框纹理内可见圆角方框半宽约 16px，中心置 ctrlLeft+16 使其左边框与其它控件严格齐平
+                row.Check = CheckBox(row.Node.transform, "Toggle", new Vector3(ctrlLeft + 16f, 0f, 0f), on, 4,
                     delegate
                     {
                         ModRecord x = ModRegistry.Find(folder);
@@ -2086,38 +2093,45 @@ namespace ModManager
                         RefreshSingleConfigRow(folder, key);
                     });
                 WireScroll(row.Check, false);
-                GameObject sl = Ngui.Node("StateLbl", row.Node.transform, new Vector3(58f * K, 0f, 0f));
+                GameObject sl = Ngui.Node("StateLbl", row.Node.transform, new Vector3(ctrlLeft + 46f, 0f, 0f));
                 row.ValueLabel = Ngui.Label(sl, uiFont, on ? "开" : "关", 22, on ? StateOn : StateOff, 5, "Left", "Left", false, 0);
             }
             else if (type == "int" || type == "float")
             {
-                GameObject mi = UiKit.GhostButton(row.Node.transform, "Minus", new Vector3(-12f * K, 0f, 0f), 34, 34, "−", 20,
+                const float btnW = 34f;
+                float valW = 72f * K;
+                float miCenter = ctrlLeft + btnW * 0.5f;
+                float valCenter = ctrlLeft + btnW + valW * 0.5f;
+                float piCenter = ctrlLeft + btnW + valW + btnW * 0.5f;
+
+                GameObject mi = UiKit.GhostButton(row.Node.transform, "Minus", new Vector3(miCenter, 0f, 0f), (int)btnW, 34, "−", 20,
                     Teal, Color.white, delegate { StepValue(folder, key, f, -1); }, uiFont, style);
                 WireScroll(mi, false);
 
-                GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3(48f * K, 0f, 0f));
+                GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3(valCenter, 0f, 0f));
                 row.ValueLabel = Ngui.Label(vn, uiFont, val, 22, Color.white, 5, "Center", "Center", false, 0);
-                Ngui.Set(row.ValueLabel, "mWidth", (int)(74f * K));
+                Ngui.Set(row.ValueLabel, "mWidth", (int)valW);
                 Ngui.Set(row.ValueLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
                 Ngui.MarkChanged(row.ValueLabel);
 
-                GameObject pi = UiKit.GhostButton(row.Node.transform, "Plus", new Vector3(108f * K, 0f, 0f), 34, 34, "+", 20,
+                GameObject pi = UiKit.GhostButton(row.Node.transform, "Plus", new Vector3(piCenter, 0f, 0f), (int)btnW, 34, "+", 20,
                     Teal, Color.white, delegate { StepValue(folder, key, f, 1); }, uiFont, style);
                 WireScroll(pi, false);
 
-                float trackW = 166f * K;
-                row.TrackWidth = trackW;
-                object fillW;
-                GameObject strip = UiKit.NativeSliderTrack(row.Node.transform, "Strip", new Vector3(222f * K, 0f, 0f),
-                    (int)trackW, 20, 4, out fillW);
-                row.Fill = fillW;
+                float sliderLeft = ctrlLeft + btnW * 2f + valW + 14f * K;
+                float trackW = Mathf.Max(80f, ctrlRight - sliderLeft);
+                float sliderCenter = (sliderLeft + ctrlRight) * 0.5f;
+                UiKit.SliderRef slider = UiKit.InkSlider(row.Node.transform, "Strip", new Vector3(sliderCenter, 0f, 0f),
+                    (int)trackW, 4);
+                row.Slider = slider;
                 SetFill(row, val, f);
 
-                Ngui.Box(strip, trackW + 10f, 34f, style != null && style.Trigger);
-                GameObject capturedStrip = strip;
+                GameObject strip = slider.Root;
+                Ngui.Box(strip, trackW + 14f, 34f, style != null && style.Trigger);
+                UiKit.SliderRef capturedSlider = slider;
                 Action applySlider = delegate
                 {
-                    ApplySliderFromPointer(folder, key, f, capturedStrip, trackW);
+                    ApplySliderFromPointer(folder, key, f, capturedSlider);
                 };
                 Ngui.Click(strip, delegate { applySlider(); });
                 Ngui.DragWire(strip, delegate { applySlider(); });
@@ -2125,12 +2139,14 @@ namespace ModManager
             }
             else if (type == "enum")
             {
-                GameObject prev = UiKit.GhostButton(row.Node.transform, "Prev", new Vector3(4f * K, 0f, 0f), 34, 36, "◀", 15,
+                const float btnW = 34f;
+                const float gap = 8f;
+                GameObject prev = UiKit.GhostButton(row.Node.transform, "Prev", new Vector3(ctrlLeft + btnW * 0.5f, 0f, 0f), (int)btnW, 36, "◀", 15,
                     Teal, Gold, delegate { CycleEnum(folder, key, f, -1); }, uiFont, style);
                 WireScroll(prev, false);
 
-                GameObject cy = Ngui.Node("Cycle", row.Node.transform, new Vector3(120f * K, 0f, 0f));
-                int cyW = (int)(184f * K);
+                int cyW = (int)Mathf.Max(120f, ctrlSpan - (btnW + gap) * 2f);
+                GameObject cy = Ngui.Node("Cycle", row.Node.transform, new Vector3((ctrlLeft + ctrlRight) * 0.5f, 0f, 0f));
                 Color cyBgNorm = new Color(0.03f, 0.08f, 0.11f, 0.72f);
                 Color cyBgHov = new Color(0.08f, 0.24f, 0.29f, 0.88f);
                 RoundRef cyBg = UiKit.RoundSolid(cy.transform, "Bg", Vector3.zero, cyW, 36, 8, cyBgNorm, 4);
@@ -2145,18 +2161,21 @@ namespace ModManager
                 Ngui.Set(row.ValueLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
                 Ngui.MarkChanged(row.ValueLabel);
 
-                GameObject next = UiKit.GhostButton(row.Node.transform, "Next", new Vector3(236f * K, 0f, 0f), 34, 36, "▶", 15,
+                GameObject next = UiKit.GhostButton(row.Node.transform, "Next", new Vector3(ctrlRight - btnW * 0.5f, 0f, 0f), (int)btnW, 36, "▶", 15,
                     Teal, Gold, delegate { CycleEnum(folder, key, f, 1); }, uiFont, style);
                 WireScroll(next, false);
             }
             else if (type == "color")
             {
-                GameObject sw = Ngui.Node("Swatch", row.Node.transform, new Vector3(6f * K, 0f, 0f));
+                const float swW = 36f;
+                const float gap = 10f;
+                GameObject sw = Ngui.Node("Swatch", row.Node.transform, new Vector3(ctrlLeft + swW * 0.5f, 0f, 0f));
                 row.SwatchRef = UiKit.RoundSolid(sw.transform, "SwatchBg", Vector3.zero, 32, 32, 8, ParseHexColor(val), 4);
-                UiKit.RoundFrame(sw.transform, "SwatchFrame", Vector3.zero, 36, 36, 8, 2, Teal, 5);
+                UiKit.RoundFrame(sw.transform, "SwatchFrame", Vector3.zero, (int)swW, 36, 8, 2, Teal, 5);
 
-                int inW = (int)(214f * K);
-                GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3(144f * K, 0f, 0f));
+                float inLeft = ctrlLeft + swW + gap;
+                int inW = (int)Mathf.Max(120f, ctrlRight - inLeft);
+                GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3((inLeft + ctrlRight) * 0.5f, 0f, 0f));
                 UiKit.RoundSolid(vn.transform, "ValBg", Vector3.zero, inW, 36, 8, new Color(0.02f, 0.04f, 0.05f, 0.92f), 4);
                 RoundRef vfr = UiKit.RoundFrame(vn.transform, "ValFrame", Vector3.zero, inW, 36, 8, 2, Teal, 5);
                 GameObject vl = Ngui.Node("ValLbl", vn.transform, Vector3.zero);
@@ -2168,8 +2187,8 @@ namespace ModManager
             }
             else
             {
-                int inW = (int)(264f * K);
-                GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3(120f * K, 0f, 0f));
+                int inW = (int)Mathf.Max(140f, ctrlSpan);
+                GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3((ctrlLeft + ctrlRight) * 0.5f, 0f, 0f));
                 UiKit.RoundSolid(vn.transform, "ValBg", Vector3.zero, inW, 36, 8, new Color(0.02f, 0.04f, 0.05f, 0.92f), 4);
                 RoundRef vfr = UiKit.RoundFrame(vn.transform, "ValFrame", Vector3.zero, inW, 36, 8, 2, Teal, 5);
                 GameObject vl = Ngui.Node("ValLbl", vn.transform, Vector3.zero);
@@ -2295,31 +2314,24 @@ namespace ModManager
 
         static void SetFill(CfgRow row, string val, ConfigField f)
         {
-            if (row.Fill == null) return;
+            if (row.Slider == null) return;
             float min = 0, max = 100, x;
             if (f != null && f.HasRange) { min = f.Min; max = f.Max; }
             if (!float.TryParse(val, NumberStyles.Float, CultureInfo.InvariantCulture, out x)) x = min;
             float ratio = max > min ? (x - min) / (max - min) : 0f;
-            if (ratio < 0f) ratio = 0f;
-            if (ratio > 1f) ratio = 1f;
-            float trackW = row.TrackWidth > 1f ? row.TrackWidth : 166f * K;
-            int w = Math.Max(2, (int)((trackW - 6f) * ratio));
-            Ngui.Set(row.Fill, "mWidth", w);
-            Component fc = row.Fill as Component;
-            if (fc != null) fc.transform.localPosition = new Vector3(-(trackW - 6f) * 0.5f + w * 0.5f, 0f, 0f);
-            Ngui.MarkChanged(row.Fill);
+            row.Slider.SetRatio(ratio);
         }
 
-        static void ApplySliderFromPointer(string folder, string key, ConfigField f, GameObject strip, float trackW)
+        static void ApplySliderFromPointer(string folder, string key, ConfigField f, UiKit.SliderRef slider)
         {
-            if (f == null || strip == null) return;
+            if (f == null || slider == null || slider.Root == null) return;
             Transform urTr = Util.UiRootTransform();
             GameObject uiRoot = urTr != null ? urTr.gameObject : GameObject.Find("UI Root");
             Camera cam = uiRoot != null ? uiRoot.GetComponentInChildren<Camera>() : null;
             if (cam == null) return;
             Vector3 wp = cam.ScreenToWorldPoint(Input.mousePosition);
-            Vector3 lp = strip.transform.InverseTransformPoint(wp);
-            float ratio = Mathf.Clamp01((lp.x + trackW * 0.5f) / trackW);
+            Vector3 lp = slider.Root.transform.InverseTransformPoint(wp);
+            float ratio = slider.RatioFromLocalX(lp.x);
 
             float min = f.HasRange ? f.Min : 0f;
             float max = f.HasRange ? f.Max : 100f;

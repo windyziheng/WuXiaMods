@@ -24,8 +24,20 @@ namespace WuxiaMod
         // every 0.5s so the ModManager can suspend/resume a mod live. The command
         // channel stays alive while gated (diagnostics + manager control).
         bool gated;
+        bool gateInitialized;
         float nextGateCheck;
         string modsDir;
+
+        void Awake()
+        {
+            try
+            {
+                if (modsDir == null && Mod.Root != null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                if (modsDir != null) gated = !ManagerState.IsEnabled(modsDir, Mod.Name);
+                gateInitialized = true;
+            }
+            catch { }
+        }
 
         void Update()
         {
@@ -39,7 +51,12 @@ namespace WuxiaMod
                 {
                     if (modsDir == null) modsDir = Directory.GetParent(Mod.Root).FullName;
                     bool newGated = !ManagerState.IsEnabled(modsDir, Mod.Name);
-                    if (newGated != gated)
+                    if (!gateInitialized)
+                    {
+                        gated = newGated;
+                        gateInitialized = true;
+                    }
+                    else if (newGated != gated)
                     {
                         gated = newGated;
                         Log.Line("manager gate: " + (gated ? "DISABLED (tick suspended)" : "ENABLED (tick resumed)"));

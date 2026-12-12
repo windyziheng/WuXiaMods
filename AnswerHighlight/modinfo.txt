@@ -2,3 +2,6 @@ name=问答答案高亮
 version=1.0.0
 author=WuxiaMod
 description=文考 275 题 + 对话 237 题正确答案绿色高亮，颜色可自定义。
+default_enabled=0
+default_priority=55
+load_phase=scene

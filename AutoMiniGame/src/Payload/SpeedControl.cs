@@ -509,8 +509,18 @@ namespace Payload
     {
         static SpeedGuard instance;
         float nextGateCheck;
-        bool gateEnabled = true;
+        bool gateEnabled;
         string modsDir;
+
+        void Awake()
+        {
+            try
+            {
+                if (modsDir == null && Mod.Root != null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                gateEnabled = modsDir != null ? ManagerState.IsEnabled(modsDir, Mod.Name) : true;
+            }
+            catch { gateEnabled = true; }
+        }
 
         public static void Ensure()
         {

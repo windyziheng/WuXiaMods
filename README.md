@@ -12,9 +12,12 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 
 ## 特性
 
-- **一条共用注入链**：`Mod.dll → Shim.dll → ModHook.dll(游戏原始 hook) → Mono 嵌入 API`，按清单把各 Mod 负载加载进游戏 Mono 域；入口分支、日志、REPL、反射/IL、诊断全部公共化。
+- **一条共用注入链**：`Mod.dll → Shim.dll → ModHook.dll(游戏原始 hook) → Mono 嵌入 API`，按清单优先级顺序只加载**已启用**的 Mod 负载（停用项启动期跳过、状态码 `9`，零内存/轮询占用；F9 勾选时当场即时热载，无需重启）；入口分支、日志、REPL、反射/IL、诊断全部公共化。
 - **Mod 相互独立**：独立程序集 / 配置 / 日志 / 开关；关掉或删除任意一个不影响其余。
-- **游戏内管理器**（`ModManager`）：设置菜单第 4 块木牌（系统设定之下）或 **F9** 进入；启停 / 加载顺序 / 优先级 / 配置热重载 / 日志查看 / 自检。
+- **游戏内管理器**（`ModManager`）：设置菜单第 4 块木牌（系统设定之下）或 **F9** 进入；启停 / 加载顺序 / 优先级 / 配置热重载 / 内存感知页缓存 / 日志查看 / 自检。
+- **窗口缩放**（`WindowScale`）：窗口化下支持像普通 Windows 窗口一样拖拽边框任意拉伸，画面严格保持原版 16:9 比例缩放居中并黑边填充；全屏模式零介入，停用自动还原窗口样式。
+- **性能优化**（`PerfBoost`）：跨硬件 5 维自适应引擎（CPU / GPU / 内存与 32 位 VAS / 硬盘 / 分辨率智能适配），涵盖三阶段无损读条加速、SSAO 深度缓冲泄漏修复、远距点光源与非剧情 NPC 裁剪及可选 F10 实时性能角标，停用即精确还原。
+- **快速开局**（`QuickStart`）：可选跳过启动开场动画直达主菜单、新游戏自动快进序章/杜康开场并打通仇霸教程战，及捏人圣堂之力临时覆盖（不写周目存档），停用即回原版。
 - **外部数据 Mod 导入**：其他作者的官方通道数据包（标准 `Mods\<版本>` 树、**纯 TextFiles 扁平包**、或 **rar/zip/7z 压缩包**；zip 内置零依赖解析，rar/7z 通用工具链自动发现）经 F9"导入数据Mod"（系统文件夹/文件选择器）或 `Import-DataMod.ps1` / `mgr datamod import` 导入自建库（源只读、不入库）；多 Mod 共存按优先级逐文件裁决（导入按数据量自动赋值，小者优先），F9 勾选即启停（硬链接合并视图 + 数据表热重载）；设计见 [datamods-plan](ModManager/docs/datamods-plan.md)。
 - **小游戏自动化**（`AutoMiniGame`）：挖矿 / 采药 / 打猎 / 钓鱼 / 宝箱 / 打铁炼丹 / 厨艺 / 花卉 / 拼图**九类**自动游玩，另含针灸提示（纯视觉、不代点击）与挖矿/打猎**整局加速**（原版 / 20 / 10 / 5 秒，局内 timeScale，默认关闭）。
 - **答案高亮**（`AnswerHighlight`）：文考与对话（含仙音乐曲问答）正确答案绿色高亮，悬停重着色对抗。
@@ -27,20 +30,25 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 - **公共取证工具链**：REPL（反射 / IL 反汇编 / 场景 / UI 树 / 纹理导出）、日志分析、异常环缓冲、健康自检、安装校验。
 - **UI 风格分析文档**：三档立绘 / 材质隐喻 / 调色板 / 资源覆盖机制，全部结论带引用证据，服务后续 UI 调整类 Mod。
 
-## Mod 一览
+## Mod 一览（按默认优先级与加载顺序排列）
 
-| 目录 | 说明 | 文档 |
-|---|---|---|
-| [`Common/`](Common/README.md) | 公共层：入口链源码与构建、Runner/REPL/反射/IL 脚手架、诊断与安装工具、通用文档、**游戏情报库** | [架构](Common/docs/architecture.md) · [排障](Common/docs/troubleshooting.md) · [REPL](Common/docs/repl.md) · [**情报库**](Common/docs/intel/README.md) |
-| [`ModManager/`](ModManager/README.md) | 内嵌 Mod 管理器（F9），门控其余 Mod 的启停与优先级 | [设计](ModManager/docs/design.md) |
-| [`AutoMiniGame/`](AutoMiniGame/README.md) | 九类小游戏自动化 + 针灸提示 + 挖矿/打猎加速 | [小游戏机制](Common/docs/intel/minigames.md) |
-| [`AnswerHighlight/`](AnswerHighlight/README.md) | 问答正确答案高亮 | [README](AnswerHighlight/README.md) |
-| [`PhysicalTune/`](PhysicalTune/README.md) | 养成体力消耗按大类调节（0..10，每类调整+重置，停用还原） | [设计](PhysicalTune/docs/design.md) |
-| [`MapSpeed/`](MapSpeed/README.md) | 步行移速调节（倍率 0.5x~3.0x 或上下限 1~15/5~30 二选一，保留轻功缩放，停用还原） | [设计](MapSpeed/docs/design.md) |
-| [`QuickSave/`](QuickSave/README.md) | 快捷键快速存档/读档（F5/F8 可改，专用快速槽，门控+落盘校验） | [README](QuickSave/README.md) |
-| [`WanderPicker/`](WanderPicker/README.md) | 养成模式闲逛事件自选（沿用原版入口、Q 版主副头像、结局/路线多标签、停用还原） | [README](WanderPicker/README.md) |
-| [`GiftAffinity/`](GiftAffinity/README.md) | 驿站送礼好感显示（竹简精准数值签牌、天赋倍率换算、悬停明细与主界面同步、停用零残留） | [README](GiftAffinity/README.md) |
-| [`QuickBattle/`](QuickBattle/README.md) | 快速战斗（快捷键直接战胜/战败、胜败双主题二次确认弹窗、F9 改键、原版完整结算） | [README](QuickBattle/README.md) |
+> **首次集成默认策略**：仅默认启用 **4 个零玩法侵入基础设施**（`ModManager` / `WindowScale` / `PerfBoost` / `QuickSave`）；凡涉及剧透、隐藏数值揭露、跳剧情或玩法/难度改造的 8 个 Mod 均**默认停用**（启动期跳过加载，零启动耗时与零内存占用），玩家随时按 **F9** 勾选即可**即时热载生效**，无需重启游戏。
+
+| 顺序 | 优先级 | 激活时机 | 首次默认 | 目录 | 说明 | 文档 |
+|---:|---:|---|---|---|---|---|
+| — | — | 公共层 | 必选 | [`Common/`](Common/README.md) | 公共层：入口链源码与构建、Runner/REPL/反射/IL 脚手架、诊断与安装工具、通用文档、**游戏情报库** | [架构](Common/docs/architecture.md) · [排障](Common/docs/troubleshooting.md) · [REPL](Common/docs/repl.md) · [**情报库**](Common/docs/intel/README.md) |
+| 1 | 100 | 启动首帧 | **启用（核心）** | [`ModManager/`](ModManager/README.md) | 内嵌 Mod 管理器（F9），核心总控、热启停与即时热载 | [设计](ModManager/docs/design.md) |
+| 2 | 90 | 启动首帧 | **启用** | [`WindowScale/`](WindowScale/README.md) | 窗口化鼠标拖拽缩放 + 16:9 居中黑边（全屏零介入） | [README](WindowScale/README.md) |
+| 3 | 85 | 启动首帧 | **启用** | [`PerfBoost/`](PerfBoost/README.md) | 5 维跨硬件自适应性能优化 + 三阶段无损读条加速 + F10 角标 | [README](PerfBoost/README.md) |
+| 4 | 75 | 主菜单就绪 | **启用** | [`QuickSave/`](QuickSave/README.md) | 快捷键快速存档/读档（F5/F8 可改，专用快速槽，不按键零影响） | [README](QuickSave/README.md) |
+| 5 | 70 | 启动首帧 | 停用 | [`QuickStart/`](QuickStart/README.md) | 跳过开场动画 + 快速开局直达杜康村与仇霸战 + 圣堂之力临时覆盖 | [README](QuickStart/README.md) |
+| 6 | 60 | 玩法懒激活 | 停用 | [`GiftAffinity/`](GiftAffinity/README.md) | 驿站送礼好感显示（竹简精准数值签牌、天赋换算、悬停明细，停用零残留） | [README](GiftAffinity/README.md) |
+| 7 | 55 | 玩法懒激活 | 停用 | [`AnswerHighlight/`](AnswerHighlight/README.md) | 文考与对话问答正确答案高亮 | [README](AnswerHighlight/README.md) |
+| 8 | 45 | 玩法懒激活 | 停用 | [`MapSpeed/`](MapSpeed/README.md) | 步行移速调节（倍率 0.5x~3.0x 或上下限 1~15/5~30 二选一，停用还原） | [设计](MapSpeed/docs/design.md) |
+| 9 | 40 | 玩法懒激活 | 停用 | [`PhysicalTune/`](PhysicalTune/README.md) | 养成体力消耗按大类调节（0..10，每类调整+重置，停用还原） | [设计](PhysicalTune/docs/design.md) |
+| 10 | 35 | 玩法懒激活 | 停用 | [`WanderPicker/`](WanderPicker/README.md) | 养成模式闲逛事件自选（沿用原版入口、Q 版主副头像、结局/路线多标签） | [README](WanderPicker/README.md) |
+| 11 | 25 | 玩法懒激活 | 停用 | [`AutoMiniGame/`](AutoMiniGame/README.md) | 九类小游戏自动化 + 针灸提示 + 挖矿/打猎加速 | [小游戏机制](Common/docs/intel/minigames.md) |
+| 12 | 20 | 玩法懒激活 | 停用 | [`QuickBattle/`](QuickBattle/README.md) | 快速战斗（快捷键直接战胜/战败、胜败双主题二次确认弹窗、原版完整结算） | [README](QuickBattle/README.md) |
 
 ## 目录结构
 
@@ -70,31 +78,21 @@ Mods/
 ## 快速开始
 
 ```powershell
-# 1) 构建各 Mod 负载
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod ModManager
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AutoMiniGame
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AnswerHighlight
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod PhysicalTune
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod MapSpeed
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod QuickSave
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod QuickStart
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod WindowScale
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod WanderPicker
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod GiftAffinity
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod QuickBattle
+# 1) 一键构建全部 Mod 负载 + 共用原生入口（首次集成推荐）
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\build-all.ps1 -Entry
 
-# 2) 构建并安装共用入口（已安装且未改动时可跳过）
-pwsh -NoProfile -File Mods\Common\build-entry.ps1
+# 如仅重编单个 Mod：
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\build-payload.ps1 -Mod PerfBoost
 
-# 3) 经 Steam 重启游戏（不要直接杀进程/拉起 exe，Steamworks 上下文会失效）
+# 2) 经 Steam 重启游戏（不要直接杀进程/拉起 exe，Steamworks 上下文会失效）
 
-# 4) 验证
-pwsh -NoProfile -File Mods\Common\build-entry.ps1 -Verify
-pwsh -NoProfile -File Mods\ModManager\tools\Send-Cmd.ps1 "mgr selftest"
-pwsh -NoProfile -File Mods\Common\tools\Test-ModHealth.ps1
+# 3) 验证
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\build-entry.ps1 -Verify
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\ModManager\tools\Send-Cmd.ps1 "mgr selftest"
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Test-ModHealth.ps1
 ```
 
-游戏内按 **F9** 打开管理器即可启停各 Mod、调顺序、热重载配置。
+首次启动仅自动载入 `ModManager`、`WindowScale`、`PerfBoost`、`QuickSave` 四个无侵入基础 Mod；游戏内按 **F9** 打开管理器即可按需一键启用其余玩法 Mod（即时热载生效，无需重启）。
 
 ## 运行时文件与仓库边界
 

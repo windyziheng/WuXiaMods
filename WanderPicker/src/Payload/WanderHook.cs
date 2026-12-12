@@ -43,8 +43,8 @@ namespace WanderPicker
     public class WanderDriver : MonoBehaviour
     {
         float nextGateCheck;
-        bool gateEnabled = true;
-        bool wasEnabled = true;
+        bool gateEnabled;
+        bool wasEnabled;
         string modsDir;
 
         public static bool IsGateEnabled { get; private set; }
@@ -59,7 +59,13 @@ namespace WanderPicker
 
         void Awake()
         {
-            IsGateEnabled = true;
+            try
+            {
+                if (modsDir == null && Mod.Root != null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                gateEnabled = (modsDir != null ? ManagerState.IsEnabled(modsDir, Mod.Name) : true) && Config.Enabled;
+            }
+            catch { gateEnabled = Config.Enabled; }
+            IsGateEnabled = gateEnabled;
         }
 
         void Update()

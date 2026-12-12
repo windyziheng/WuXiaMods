@@ -22,20 +22,39 @@ namespace AnswerHighlight
 {
     public static class Highlight
     {
-        static Type tUIQuestion, tAnswerBtnNode, tControl, tTextParser;
-        static FieldInfo fBtnAnswerList, fAnswerType, fBtnAnswer, fGroup;
+        static Type tUIQuestion, tAnswerBtnNode, tControl, tTextParser, tGameGlobal;
+        static FieldInfo fBtnAnswerList, fAnswerType, fBtnAnswer, fGroup, fUIStart;
         static MethodInfo mChangeColor;
         static PropertyInfo pText;
-        static bool inited, initFailed;
+        static bool inited, initFailed, uiStartChecked;
 
         public static int Applied;          // count of green re-assertions (status)
         public static string LastState = "idle";
 
         static string GreenCode { get { return "[" + Config.ColorHex + "]"; } }
 
+        internal static bool IsTitleOrLoading()
+        {
+            string sc = Application.loadedLevelName;
+            if (sc == "Loading" || sc == "GameStart") return true;
+            if (!uiStartChecked)
+            {
+                uiStartChecked = true;
+                tGameGlobal = Util.Find("GameGlobal");
+                if (tGameGlobal != null) fUIStart = Util.FindField(tGameGlobal, "m_bUIStart");
+            }
+            if (fUIStart != null)
+            {
+                try { if ((bool)fUIStart.GetValue(null)) return true; }
+                catch { }
+            }
+            return false;
+        }
+
         public static void Tick()
         {
             if (!Config.Enabled || !Config.Question) { LastState = "disabled"; return; }
+            if (IsTitleOrLoading()) { LastState = "idle(title/loading)"; return; }
             try { Apply(); }
             catch (Exception e)
             {

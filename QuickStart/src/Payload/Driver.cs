@@ -13,7 +13,8 @@ namespace QuickStart
     public class Driver : MonoBehaviour
     {
         float nextCheck;
-        bool gateEnabled = true;
+        bool gateEnabled;
+        bool wasEnabled;
         string modsDir;
 
         public static void Ensure()
@@ -24,24 +25,44 @@ namespace QuickStart
             go.AddComponent<Driver>();
         }
 
-        void Update()
+        void Awake()
         {
-            // 每帧跑（Engine.Tick 内部 0.15s 节流）；开场电影需要逐帧及时拦截
-            try { Engine.Tick(gateEnabled); }
-            catch (Exception e) { Errors.Record("qs-driver", e); }
+            RefreshGate(true);
+        }
 
-            // 圣堂之力覆盖独立驱动：停用时内部还原已覆盖字段（不提前 return）
-            try { Temple.Tick(gateEnabled); }
-            catch (Exception e) { Errors.Record("qs-temple-driver", e); }
-
-            if (Time.realtimeSinceStartup < nextCheck) return;
-            nextCheck = Time.realtimeSinceStartup + 0.5f;
+        void RefreshGate(bool initial)
+        {
             try
             {
-                if (modsDir == null) modsDir = Directory.GetParent(Mod.Root).FullName;
-                gateEnabled = ManagerState.IsEnabled(modsDir, Mod.Name);
+                if (modsDir == null && Mod.Root != null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                bool now = modsDir != null ? ManagerState.IsEnabled(modsDir, Mod.Name) : true;
+                if (!initial && now != gateEnabled)
+                    Log.Line("gate: " + (now ? "ENABLED" : "DISABLED - 停手还原"));
+                gateEnabled = now;
+                if (!initial) wasEnabled = gateEnabled;
             }
             catch { gateEnabled = true; }
+        }
+
+        void Update()
+        {
+            if (Time.realtimeSinceStartup >= nextCheck)
+            {
+                nextCheck = Time.realtimeSinceStartup + 0.5f;
+                RefreshGate(false);
+            }
+
+            // 每帧跑（Engine.Tick 内部 0.15s 节流）；开场电影需要逐帧及时拦截
+            if (gateEnabled || wasEnabled)
+            {
+                try { Engine.Tick(gateEnabled); }
+                catch (Exception e) { Errors.Record("qs-driver", e); }
+
+                // 圣堂之力覆盖独立驱动：停用时内部还原已覆盖字段
+                try { Temple.Tick(gateEnabled); }
+                catch (Exception e) { Errors.Record("qs-temple-driver", e); }
+                wasEnabled = gateEnabled;
+            }
         }
     }
 }

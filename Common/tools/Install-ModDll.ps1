@@ -114,7 +114,7 @@ function Do-Uninstall {
 function Show-NativeStatus($label, $path) {
   if (Test-Path -LiteralPath $path) {
     $b = [IO.File]::ReadAllBytes($path)
-    if ($b.Length -ge 8) { "  {0,-16} status={1} callCount={2}  (8 = ok)" -f $label, $b[0], [BitConverter]::ToInt32($b, 4) }
+    if ($b.Length -ge 8) { "  {0,-16} status={1} callCount={2}  (8 = ok, 9 = disabled/skipped)" -f $label, $b[0], [BitConverter]::ToInt32($b, 4) }
   } else {
     "  {0,-16} (no native.txt yet)" -f $label
   }

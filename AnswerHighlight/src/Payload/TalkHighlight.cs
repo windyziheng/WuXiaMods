@@ -53,6 +53,12 @@ namespace AnswerHighlight
         public static void Tick()
         {
             if (!Config.Enabled || !Config.Talk) { RestoreAll(); LastState = "disabled"; return; }
+            if (Highlight.IsTitleOrLoading())
+            {
+                if (saved.Count > 0) RestoreAll();
+                LastState = "idle(title/loading)";
+                return;
+            }
             try
             {
                 EnsureInit();

@@ -29,6 +29,7 @@ namespace ModManager
         public string Version = "";
         public string Author = "";
         public string Description = "";
+        public string LoadPhase = ""; // boot / title / scene（来自 modinfo.txt）
         public string Source;         // data：源包出处（仅展示）
         public string DataState;      // data：DataMod.Status 结果码
 
@@ -38,7 +39,7 @@ namespace ModManager
             {
                 if (Kind == "data") return DataState ?? "absent";
                 if (!HasPayload) return "missing";
-                if (!Loaded) return "unloaded";
+                if (!Loaded) return Enabled ? "unloaded" : "disabled";
                 return Enabled ? "running" : "dormant";
             }
         }
@@ -64,6 +65,7 @@ namespace ModManager
                     case "missing": return "缺失";
                     case "unloaded": return "未加载";
                     case "running": return "运行中";
+                    case "disabled": return "已停用";
                     default: return "已停用";
                 }
             }
@@ -212,6 +214,7 @@ namespace ModManager
                     r.DataState = DataMod.Status(ModsDir, d.Id, gv);
                     ModState s;
                     if (state.TryGetValue(d.Id, out s)) { r.Enabled = s.Enabled; r.Priority = s.Priority; }
+                    else { r.Enabled = false; r.Priority = 0; }
                     list.Add(r);
                     seen[d.Id] = true;
                 }
@@ -267,6 +270,12 @@ namespace ModManager
                 r.Enabled = s.Enabled;
                 r.Priority = s.Priority;
             }
+            else
+            {
+                ModState def = ManagerState.DefaultOf(ModsDir, r.Folder);
+                r.Enabled = def.Enabled;
+                r.Priority = def.Priority;
+            }
             if (r.HasPayload && r.Dll != null) r.Asm = FindAsm(r.Dll);
             r.Loaded = r.Asm != null;
             try
@@ -280,6 +289,7 @@ namespace ModManager
                     if (kv.TryGetValue("version", out v)) r.Version = v;
                     if (kv.TryGetValue("author", out v)) r.Author = v;
                     if (kv.TryGetValue("description", out v)) r.Description = v;
+                    if (kv.TryGetValue("load_phase", out v)) r.LoadPhase = v;
                 }
             }
             catch { }

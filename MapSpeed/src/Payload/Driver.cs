@@ -14,8 +14,8 @@ namespace MapSpeed
     public class Driver : MonoBehaviour
     {
         float nextCheck;
-        bool gateEnabled = true;
-        bool wasEnabled = true;
+        bool gateEnabled;
+        bool wasEnabled;
         string modsDir;
 
         public static void Ensure()
@@ -24,6 +24,16 @@ namespace MapSpeed
             GameObject go = new GameObject("MapSpeedDriver");
             UnityEngine.Object.DontDestroyOnLoad(go);
             go.AddComponent<Driver>();
+        }
+
+        void Awake()
+        {
+            try
+            {
+                if (modsDir == null && Mod.Root != null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                gateEnabled = modsDir != null ? ManagerState.IsEnabled(modsDir, Mod.Name) : true;
+            }
+            catch { gateEnabled = true; }
         }
 
         void Update()

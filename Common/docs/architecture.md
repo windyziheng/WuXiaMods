@@ -68,9 +68,10 @@ AutoMiniGame|AutoMiniGame\payload\Payload.dll|Payload
 AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 ```
 
-- 顺序 = 加载顺序；注释 `#` 开头；缺 DLL 的条目自动跳过（在链日志记 `SKIP`）。
+- 顺序 = 加载顺序（默认与各 Mod `modinfo.txt` 中的 `default_priority` 降序对齐）；注释 `#` 开头；缺 DLL 的条目自动跳过（在链日志记 `SKIP`）。
+- **三段式加载时机**：`Shim.dll` 启动时按 `manager.txt`（用户覆盖）→ `modinfo.txt`（`default_enabled`）→ 默认 `1` 裁决（`ModManager` 核心恒启用）；已停用 Mod 直接跳过 DLL 载入（`logs\native.txt` 记状态码 `9`，零启动耗时与零 32 位 VAS 占用），玩家在 F9 勾选时再由 `ModOps.LiveLoad()` 当场热载生效；已启用 Mod 业务层按 `boot`/`title`/`scene` 懒初始化。
 - 没有清单文件时，Shim 回退为扫描 `Mods\*\payload\*.dll`（命名空间 = DLL 文件名）。
-- `builder\TestManifest.cs`（`build\TestManifest.exe`）可在游戏外单测清单解析。
+- `builder\TestManifest.cs`（`build\TestManifest.exe`）可在游戏外单测清单解析与启动启停裁决。
 
 **为什么用 ilasm + csc 而不是手写 PE**（环境无 C/C++ 编译器，只有 csc/ilasm）：
 
@@ -162,7 +163,8 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 | `tools\Test-Manager.ps1` | 管理器文件契约测试（从中性目录运行，验证 manager.txt/mods.txt 编解码） |
 | `tools\Import-DataMod.ps1` / `Set-DataMod.ps1` / `Test-DataMod.ps1` | 外部数据 Mod 导入 / 游戏外启停 / 离线回归（夹具 + 真实包往返） |
 | `tools\intel\` | 情报取证脚本：`send.ps1`(REPL 客户端)、`dump-movies.ps1`、`analyze-movies.js`、`movielib.js`、`gen-develop-catalog.js`、`trace-heroines.js`、`trace-routes.js`、`audit-groups.js`、`check-graph.js`（证据落 `docs\intel\reverse\`，仅本地） |
-| `build-entry.ps1` | 构建+安装共用原生入口（`-Tools` 连带重建诊断 exe） |
+| `build-all.ps1` | 按 `mods.txt` 一键编译全部 Mod 负载（`-Entry` 连带构建并安装原生入口，`-Tools` 重建诊断 exe） |
+| `build-entry.ps1` | 构建+安装共用原生入口（`-Tools` 连带重建诊断与契约单测 exe） |
 | `build-payload.ps1` | 编译单个 Mod 负载（公共 src + Mod src） |
 
 > 已弃用的手写 PE 生成器、静态解密实验等归档在 `AutoMiniGame\legacy/`（仅存档，构建不依赖）。
@@ -173,7 +175,7 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 
 | 文件 | 职责 |
 |---|---|
-| `ManagerState.cs` | `Mods\manager.txt`（`folder\|enabled\|priority`）读写；缺省=启用/0；写保留注释 |
+| `ManagerState.cs` | `Mods\manager.txt`（`folder\|enabled\|priority`）读写；用户覆盖优先，缺省自动回落至 `Mods\<folder>\modinfo.txt` 的 `default_enabled`/`default_priority`（无则 `1/0`，`ModManager` 恒 `1/100`）；写保留注释 |
 | `ModManifest.cs` | `mods.txt` 托管侧解析/保注释重写/增删（行序=加载顺序；Shim 的原生解析器不变） |
 | `ConfigSchema.cs` | `config.schema.txt`（`key\|type\|label\|default\|extra`）解析 + `Normalize` 校验（钳制/enum/color） |
 | `ConfigFile.cs` | 从 Mod.cs 拆出的纯文件逻辑：`Read/Update/Bool/Int/IsOn`；`Update` 原位改值保留注释 |

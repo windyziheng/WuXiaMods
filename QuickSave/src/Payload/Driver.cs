@@ -13,7 +13,7 @@ namespace QuickSave
     public class Driver : MonoBehaviour
     {
         float nextCheck;
-        bool gateEnabled = true;
+        bool gateEnabled;
         string modsDir;
 
         public static void Ensure()
@@ -24,26 +24,38 @@ namespace QuickSave
             go.AddComponent<Driver>();
         }
 
+        void Awake()
+        {
+            try
+            {
+                if (modsDir == null && Mod.Root != null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                gateEnabled = modsDir != null ? ManagerState.IsEnabled(modsDir, Mod.Name) : true;
+            }
+            catch { gateEnabled = true; }
+        }
+
         void Update()
         {
+            if (Time.realtimeSinceStartup >= nextCheck)
+            {
+                nextCheck = Time.realtimeSinceStartup + 0.5f;
+                try
+                {
+                    if (modsDir == null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                    bool now = ManagerState.IsEnabled(modsDir, Mod.Name);
+                    if (now != gateEnabled)
+                        Log.Line("gate: " + (now ? "ENABLED" : "DISABLED - 快捷键停手"));
+                    gateEnabled = now;
+                }
+                catch { gateEnabled = true; }
+            }
+
             // 每帧：按键检测 + 读档状态机 + 提示过期（Engine 内部自带节流/冷却）
             try { Engine.Tick(gateEnabled); }
             catch (Exception e) { Errors.Record("qsl-driver", e); Log.Line("driver " + e.GetType().Name + ": " + e.Message); }
 
             try { Toast.Tick(); }
             catch (Exception e) { Errors.Record("qsl-toast", e); }
-
-            if (Time.realtimeSinceStartup < nextCheck) return;
-            nextCheck = Time.realtimeSinceStartup + 0.5f;
-            try
-            {
-                if (modsDir == null) modsDir = Directory.GetParent(Mod.Root).FullName;
-                bool now = ManagerState.IsEnabled(modsDir, Mod.Name);
-                if (now != gateEnabled)
-                    Log.Line("gate: " + (now ? "ENABLED" : "DISABLED - 快捷键停手"));
-                gateEnabled = now;
-            }
-            catch { gateEnabled = true; }
         }
     }
 }

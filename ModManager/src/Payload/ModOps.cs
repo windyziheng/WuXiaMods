@@ -253,7 +253,7 @@ namespace ModManager
             Dictionary<string, string> upd = new Dictionary<string, string>();
             upd[key] = norm;
             ConfigFile.Update(Path.Combine(r.Root, "config.txt"), upd);
-            string reload = r.Loaded ? ReloadConfigRecord(r) : "未加载，下次启动生效";
+            string reload = r.Loaded ? ReloadConfigRecord(r) : "已保存，启用或重启后生效";
             Log.Line("manager: config " + r.Folder + " " + key + "=" + norm);
             return r.Folder + " " + key + "=" + norm + " | " + reload;
         }
@@ -268,7 +268,7 @@ namespace ModManager
             key = (key ?? "").Trim().ToLowerInvariant();
             if (key.Length == 0) return "empty key";
             bool removed = ConfigFile.Remove(Path.Combine(r.Root, "config.txt"), key);
-            string reload = r.Loaded ? ReloadConfigRecord(r) : "未加载，下次启动生效";
+            string reload = r.Loaded ? ReloadConfigRecord(r) : "已保存，启用或重启后生效";
             Log.Line("manager: config reset " + r.Folder + " " + key + (removed ? " (removed)" : " (absent)"));
             return r.Folder + " " + key + " 已重置为默认" + (removed ? "" : "（本就未设置）") + " | " + reload;
         }

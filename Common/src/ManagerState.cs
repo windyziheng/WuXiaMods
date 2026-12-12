@@ -1,10 +1,14 @@
-// ManagerState.cs - shared mod-manager state file (Mods\manager.txt).
+// ManagerState.cs - 共享 Mod 管理器状态文件（Mods\manager.txt）与默认值解析。
 //
-// Part of the COMMON layer. The ModManager mod writes this file; every mod's
-// Runner polls it (gate) so enable/disable takes effect in-game without restart.
-// Format: one line per mod:  <folder>|<enabled 0/1>|<priority int>
-// '#' comments and blank lines are preserved on write. A missing entry means
-// enabled=1, priority=0. No mod-specific knowledge lives here.
+// 属于公共层（Mods\Common\src）。ModManager 写入 Mods\manager.txt，各 Mod 的
+// Runner/Driver 轮询该状态以支持游戏内热启停。
+// 行格式：<folder>|<enabled 0/1>|<priority int>（写入时完整保留 # 注释与空行）。
+//
+// 解析优先级（单一事实来源，与 Shim.cs 启动门控完全一致）：
+//   1. 核心模块 ModManager 永远强制启用（缺省优先级 100）
+//   2. Mods\manager.txt 中的显式用户记录（用户修改优先）
+//   3. Mods\<folder>\modinfo.txt 中的 default_enabled / default_priority（仓库默认策略）
+//   4. 缺省兜底：enabled=true, priority=0（向后兼容无 modinfo 的 Mod 与离线测试夹具）
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -30,6 +34,103 @@ namespace WuxiaMod
         static DateTime cachedMtimeUtc;
         static long cachedLen = -1;
         static Dictionary<string, ModState> cachedMap;
+
+        sealed class DefaultEntry
+        {
+            public bool Exists;
+            public DateTime MtimeUtc;
+            public long Len;
+            public bool Enabled;
+            public int Priority;
+        }
+
+        static readonly Dictionary<string, DefaultEntry> defaultCache =
+            new Dictionary<string, DefaultEntry>(StringComparer.OrdinalIgnoreCase);
+
+        static bool IsCoreManager(string folder)
+        {
+            return string.Equals(folder, "ModManager", StringComparison.OrdinalIgnoreCase);
+        }
+
+        static bool ParseBoolDefault(string raw, bool fallback)
+        {
+            if (raw == null) return fallback;
+            string s = raw.Trim().ToLowerInvariant();
+            if (s.Length == 0) return fallback;
+            if (s == "0" || s == "false" || s == "off" || s == "no") return false;
+            if (s == "1" || s == "true" || s == "on" || s == "yes") return true;
+            return fallback;
+        }
+
+        // 读取 Mods\<folder>\modinfo.txt 中的仓库默认配置（带文件 mtime/长度缓存）
+        public static ModState DefaultOf(string modsDir, string folder)
+        {
+            ModState def = new ModState();
+            def.Folder = folder;
+            bool core = IsCoreManager(folder);
+            def.Enabled = true;
+            def.Priority = core ? 100 : 0;
+
+            if (string.IsNullOrEmpty(modsDir) || string.IsNullOrEmpty(folder)) return def;
+
+            string infoPath = Path.Combine(Path.Combine(modsDir, folder), "modinfo.txt");
+            try
+            {
+                bool exists = File.Exists(infoPath);
+                DateTime mtime = DateTime.MinValue;
+                long len = -1;
+                if (exists)
+                {
+                    FileInfo fi = new FileInfo(infoPath);
+                    mtime = fi.LastWriteTimeUtc;
+                    len = fi.Length;
+                }
+
+                if (!exists)
+                {
+                    if (!core)
+                    {
+                        // 外部数据 Mod（存于 Mods\Library\<id>\datamod.txt）：无 manager.txt 记录时默认停用，
+                        // 避免误判为“已启用但未链接(broken)”。
+                        string dataMark = Path.Combine(Path.Combine(Path.Combine(modsDir, "Library"), folder), "datamod.txt");
+                        if (File.Exists(dataMark)) def.Enabled = false;
+                    }
+                    return def;
+                }
+
+                DefaultEntry ce;
+                if (defaultCache.TryGetValue(infoPath, out ce) &&
+                    ce.Exists == exists && ce.MtimeUtc == mtime && ce.Len == len)
+                {
+                    def.Enabled = core ? true : ce.Enabled;
+                    def.Priority = ce.Priority;
+                    return def;
+                }
+
+                bool en = true;
+                int pr = core ? 100 : 0;
+                Dictionary<string, string> kv = ConfigFile.Read(infoPath);
+                string v;
+                if (!core && kv.TryGetValue("default_enabled", out v))
+                    en = ParseBoolDefault(v, true);
+                int parsed;
+                if (kv.TryGetValue("default_priority", out v) && int.TryParse(v.Trim(), out parsed))
+                    pr = parsed;
+
+                DefaultEntry next = new DefaultEntry();
+                next.Exists = exists;
+                next.MtimeUtc = mtime;
+                next.Len = len;
+                next.Enabled = core ? true : en;
+                next.Priority = pr;
+                defaultCache[infoPath] = next;
+
+                def.Enabled = next.Enabled;
+                def.Priority = next.Priority;
+            }
+            catch { }
+            return def;
+        }
 
         static Dictionary<string, ModState> LoadCached(string modsDir)
         {
@@ -59,7 +160,7 @@ namespace WuxiaMod
                     ModState s = new ModState();
                     s.Folder = p[0].Trim();
                     if (s.Folder.Length == 0) continue;
-                    s.Enabled = p[1].Trim() != "0";
+                    s.Enabled = IsCoreManager(s.Folder) ? true : (p[1].Trim() != "0");
                     int pr;
                     if (p.Length > 2 && int.TryParse(p[2].Trim(), out pr)) s.Priority = pr;
                     map[s.Folder] = s;
@@ -104,20 +205,19 @@ namespace WuxiaMod
             {
                 ModState copy = new ModState();
                 copy.Folder = s.Folder;
-                copy.Enabled = s.Enabled;
+                copy.Enabled = IsCoreManager(folder) ? true : s.Enabled;
                 copy.Priority = s.Priority;
                 return copy;
             }
-            s = new ModState();
-            s.Folder = folder;
-            return s;
+            return DefaultOf(modsDir, folder);
         }
 
         public static bool IsEnabled(string modsDir, string folder)
         {
+            if (IsCoreManager(folder)) return true;
             ModState s;
             if (LoadCached(modsDir).TryGetValue(folder, out s)) return s.Enabled;
-            return true;
+            return DefaultOf(modsDir, folder).Enabled;
         }
 
         // Update (or append) one mod's line, preserving every other line verbatim.

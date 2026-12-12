@@ -2,3 +2,6 @@ name=窗口缩放
 version=1.2.0
 author=WuxiaMod
 description=窗口化时像普通Windows窗口一样用鼠标拖动边框拉伸到任意大小（不超出显示器/支持分辨率范围），实时缩放；画面按游戏自身16:9比例缩放居中、完整显示，其余区域置黑。无玩法配置项，在Mod管理器中启用/停用即可开关。
+default_enabled=1
+default_priority=90
+load_phase=boot

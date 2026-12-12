@@ -8,7 +8,7 @@
 
 | 能力 | 机制 | 生效时机 |
 |---|---|---|
-| 启用/停用 Mod | `Mods\manager.txt` 状态 + 公共 Runner 门控（0.5s 轮询） | **即时**（停用=休眠：程序集仍在，Tick 挂起；REPL 诊断仍可用） |
+| 启用/停用 Mod | `Mods\manager.txt` 状态 + `Shim.dll` 启动跳过（停用项不载入，状态码 `9`） + 公共 Runner/Driver 门控（0.5s 轮询） | **即时**（启动停用=零内存零耗时，F9 勾选当场 `LiveLoad`；运行中停用=休眠并还原原版，下次重启不再载入） |
 | 启用/停用**数据 Mod** | 优先级合并视图重建（`DataMod`，硬链接）+ 存活 `*DataManager.ReLoadFile()` 热重载 | **即时**（表格热切换实证；战斗/剧情一致性建议重启） |
 | 导入/移除数据 Mod | F9"导入数据Mod"→系统文件夹/压缩包选择器（独立 STA 进程）→`DataMod.Import`（目录或 rar/zip/7z；zip 内置零依赖解析，rar/7z 通用工具链；源只读拷贝进 `Mods\Library\<id>`，自动优先级=-MB）/ `Remove` | 即时；失败保留对话框并反馈原因 |
 | 数据 Mod 优先级 | 复用 manager.txt 整数优先级=重合裁决权（高者胜）；±/`mgr priority` 改后即时重建+热重载 | 即时 |
@@ -29,7 +29,7 @@ AutoMiniGame|1|0
 AnswerHighlight|1|0
 ModManager|1|100
 ```
-缺省（无条目）= 启用、优先级 0。公共层 `ManagerState` 读写，写入保留注释行。
+缺省（`manager.txt` 无条目）先读 `Mods\<folder>\modinfo.txt` 中的 `default_enabled` / `default_priority`，仍缺失则回落为启用、`0`（核心 `ModManager` 恒为启用、`100`）。公共层 `ManagerState` 读写，写入保留注释行。
 
 ### 2.2 `Mods\<Mod>\config.schema.txt`（新增，可选；无则按键=值原始编辑）
 ```
@@ -43,7 +43,8 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
 公共层 `ConfigSchema` 解析 + `Normalize` 校验（越界钳制、enum 必须命中、color 6 位 hex）。
 
 ### 2.3 `Mods\<Mod>\modinfo.txt`（新增，可选，key=value）
-`name / version / author / description` —— 界面展示元数据。
+- 展示元数据：`name / version / author / description`
+- 仓库默认策略（入库，用户 `manager.txt` 可覆盖）：`default_enabled`（`0`/`1`，首次集成默认启停）、`default_priority`（整数，默认优先级 20~100）、`load_phase`（`boot`/`title`/`scene`）
 
 ### 2.3b 数据 Mod 契约（`datamods-plan.md` §3.2）
 - `Mods\Library\<id>\datamod.txt`：标记+元数据（source/modversion/gameversion/name/author/description/imported/bytes），**集中存放**于库目录；v1 遗留 `Mods\<id>\datamod.txt` 自动迁移。
@@ -105,7 +106,7 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
   - **背景与分区**：原设置纹理 uvRect 裁剪重组 + 中缝 2px 淡青竖分隔线；标题栏底线位于文字与工具钮正下方（`y=398`），绝不穿字压钮。
   - **左列（Mod 列表）**：顶栏含动态启停计数 + 圆角 `[导入数据]` / `[按优先级排]`；下方表头条（名称/启用/状态/顺序/优先级）；圆角整行底衬（选中青金微光 + 左侧金色胶囊竖条，悬停提亮，整行可点）；代码 Mod 与数据 Mod 间插柔和分组线；独立胶囊徽章（`[核心]`/`[数据]`）不挤压长名；96×96 超采样平滑朱砂红勾复选框（核心 `ModManager` 为不可点金色锁定态，`首位固定`/`固定`）；内置圆头胶囊滚动条。
   - **右列（双 Tab + 概览卡片 + 内容区）**：顶栏 `[动态配置 / 运行日志]` 双 Tab（数据 Mod 自动切为「数据详情」并隐藏日志 Tab，日志态右上固定 `[刷新 / 回顶部 / 到底部]`）；下方圆角半透明深墨概览卡片（Mod 名+版本左对齐、作者右对齐、`TopLeft` 限 3 行简介防撞、宽优先级槽与按类型智能显隐的操作钮）；
-  - **动态配置与日志**：子选项 `└` 自动树状缩进配青色竖引导线；数值行采用可点击/拖拽的原生 `UISettingAtlas` 高光蓝玉滑条（`UI_install_06`+`UI_fight_031`）；枚举项 `[ ◀ 值 ▶ ]` 双向切；颜色项附圆角实时色块预览；圆形脏值金点 + 高/低对比重置钮；一切改值原地刷新零回顶；日志区按 ≤18 行/2200 字分块渲染避开 Unity 65k 顶点上限并默认滚至最新；数据 Mod 详情页动态行高不撞行。
+  - **动态配置与日志**：子选项 `└` 自动树状缩进配青色竖引导线；全 5 类控件（`bool`/`int·float`/`enum`/`color`/`string`）统一左/右基线对齐；数值行采用水墨圆润胶囊滑条（`UiKit.InkSlider`：深墨圆角槽 + 青玉流光胶囊进度 + 96×96 超采样鎏金青玉圆形滑钮，支持点击/拖拽与悬停高亮）；枚举项 `[ ◀ 值 ▶ ]` 双向切；颜色项附圆角实时色块预览；圆形脏值金点 + 高/低对比重置钮；一切改值原地刷新零回顶；日志区按 ≤18 行/2200 字分块渲染避开 Unity 65k 顶点上限并默认滚至最新；数据 Mod 详情页动态行高不撞行。
   - **精简底栏**：左区圆形状态色灯 + 单行 `ShrinkContent` 反馈栏，右中快捷提示，最右原生 `UISettingAtlas` 悬停发光「確定」按钮（`UI_install_04/05`）。
   - **导入弹窗**：大圆角面板（1400×440），标题留足顶边距与分隔线，无空格段首防 NGUI 折行，主绿次青双按钮。
 - 排序机制：游戏所有界面共用 UI Root 单一 UIPanel（widget depth 排序）；

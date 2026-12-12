@@ -14,8 +14,8 @@ namespace PhysicalTune
     public class Driver : MonoBehaviour
     {
         float nextCheck;
-        bool gateEnabled = true;
-        bool wasEnabled = true;
+        bool gateEnabled;
+        bool wasEnabled;
         string modsDir;
 
         public static void Ensure()
@@ -26,41 +26,54 @@ namespace PhysicalTune
             go.AddComponent<Driver>();
         }
 
-        void Update()
+        void Awake()
         {
-            // 驿站结算补偿需逐帧跟踪（结算帧签名：面板关闭+体力-4），不受 0.5s 节流限制
-            try { Engine.TickRelayWatch(gateEnabled); }
-            catch (Exception e) { Errors.Record("driver-watch", e); Log.Line("watch " + e.GetType().Name + ": " + e.Message); }
-
-            if (Time.realtimeSinceStartup < nextCheck) return;
-            nextCheck = Time.realtimeSinceStartup + 0.5f;
             try
             {
-                if (modsDir == null) modsDir = Directory.GetParent(Mod.Root).FullName;
-                gateEnabled = ManagerState.IsEnabled(modsDir, Mod.Name);
+                if (modsDir == null && Mod.Root != null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                gateEnabled = modsDir != null ? ManagerState.IsEnabled(modsDir, Mod.Name) : true;
             }
             catch { gateEnabled = true; }
+        }
 
-            try
+        void Update()
+        {
+            if (Time.realtimeSinceStartup >= nextCheck)
             {
-                if (gateEnabled)
+                nextCheck = Time.realtimeSinceStartup + 0.5f;
+                try
                 {
-                    if (!wasEnabled) { Log.Line("gate: ENABLED - re-apply"); Engine.ResetRelayWatch(); }
-                    Engine.ApplyAll();
+                    if (modsDir == null) modsDir = Directory.GetParent(Mod.Root).FullName;
+                    gateEnabled = ManagerState.IsEnabled(modsDir, Mod.Name);
                 }
-                else if (wasEnabled)
+                catch { gateEnabled = true; }
+
+                try
                 {
-                    Log.Line("gate: DISABLED - restore originals");
-                    Engine.RestoreAll();
-                    Engine.ResetRelayWatch();
+                    if (gateEnabled)
+                    {
+                        if (!wasEnabled) { Log.Line("gate: ENABLED - re-apply"); Engine.ResetRelayWatch(); }
+                        Engine.ApplyAll();
+                    }
+                    else if (wasEnabled)
+                    {
+                        Log.Line("gate: DISABLED - restore originals");
+                        Engine.RestoreAll();
+                        Engine.ResetRelayWatch();
+                    }
+                    wasEnabled = gateEnabled;
                 }
-                wasEnabled = gateEnabled;
+                catch (Exception e)
+                {
+                    Errors.Record("driver", e);
+                    Log.Line("driver " + e.GetType().Name + ": " + e.Message);
+                }
             }
-            catch (Exception e)
-            {
-                Errors.Record("driver", e);
-                Log.Line("driver " + e.GetType().Name + ": " + e.Message);
-            }
+
+            // 驿站结算补偿需逐帧跟踪（结算帧签名：面板关闭+体力-4），停用后直接跳过
+            if (!gateEnabled) return;
+            try { Engine.TickRelayWatch(true); }
+            catch (Exception e) { Errors.Record("driver-watch", e); Log.Line("watch " + e.GetType().Name + ": " + e.Message); }
         }
     }
 }

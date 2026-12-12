@@ -2,3 +2,6 @@ name=Mod 管理器
 version=1.0.0
 author=WuxiaMod
 description=内嵌游戏设置界面的 Mod 管理器：启停、加载顺序、优先级、动态配置热重载、日志与自检。
+default_enabled=1
+default_priority=100
+load_phase=boot

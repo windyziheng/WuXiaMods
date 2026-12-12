@@ -2,3 +2,6 @@ name=性能优化
 version=1.0.0
 author=WuxiaMod
 description=跨硬件自适应性能优化（CPU/GPU/内存/硬盘/分辨率 5 维智能适配）：三阶段无损读条加速、修复 SSAO 深度缓冲泄漏、远距灯笼与 NPC 裁剪、32 位 VAS 保护及 F10 性能角标，停用即还原。
+default_enabled=1
+default_priority=85
+load_phase=boot

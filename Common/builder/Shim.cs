@@ -16,7 +16,7 @@
 //
 // Status bytes:
 //   chain  -> Mods\Common\logs\native.txt   (8 = whole chain done)
-//   mods   -> Mods\<name>\logs\native.txt   (8 = that mod's Bootstrap ran)
+//   mods   -> Mods\<name>\logs\native.txt   (8 = Bootstrap ran; 9 = disabled at startup, deferred to F9 live-load)
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -50,6 +50,7 @@ namespace Shim
 
         static string Root;
         static string StatusPath;
+        static Dictionary<string, bool> ManagerOverrides;
 
         // Called by the native export _HelloWorld@0 (ilasm stub forwards here).
         public static void Run()
@@ -59,6 +60,7 @@ namespace Shim
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(StatusPath));
+                ResetStatus(StatusPath);
 
                 // 1. original hook (asset decryption). Keep its bytes untouched on disk.
                 string hook = Path.Combine(Root, "ModHook.dll");
@@ -83,7 +85,9 @@ namespace Shim
                 if (domain == IntPtr.Zero) { Status(25); return; }
                 Status(5);
 
-                // 4. load every manifest mod into the game's domain (guarded per mod)
+                // 4. load enabled manifest mods into the game's domain (guarded per mod;
+                //    disabled mods are skipped here and live-loaded on demand in F9 ModManager)
+                ManagerOverrides = LoadManagerOverrides(Root);
                 string[][] mods = ReadManifest(Root);
                 if (mods.Length == 0) { Status(28); return; }
                 Status(7);
@@ -95,6 +99,59 @@ namespace Shim
                 try { File.AppendAllText(StatusPath, "\nERR " + e.GetType().Name + ": " + e.Message); } catch { }
                 Status(27);
             }
+        }
+
+        // 读取 Mods\manager.txt 中的显式启停覆盖（纯 System.IO，无 Unity 依赖）。
+        public static Dictionary<string, bool> LoadManagerOverrides(string root)
+        {
+            Dictionary<string, bool> map = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                string path = Path.Combine(root, "Mods\\manager.txt");
+                if (!File.Exists(path)) return map;
+                foreach (string raw in File.ReadAllLines(path))
+                {
+                    string line = raw.Trim();
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    string[] p = line.Split('|');
+                    if (p.Length < 2) continue;
+                    string folder = p[0].Trim();
+                    if (folder.Length == 0) continue;
+                    map[folder] = p[1].Trim() != "0";
+                }
+            }
+            catch { }
+            return map;
+        }
+
+        // 启动启停裁决（与公共层 ManagerState.IsEnabled 严格同源）：
+        //   1. ModManager 核心模块永远强制启用
+        //   2. Mods\manager.txt 用户覆盖优先
+        //   3. Mods\<folder>\modinfo.txt 的 default_enabled（缺省为 true）
+        public static bool IsStartupEnabled(string root, string folder, Dictionary<string, bool> overrides)
+        {
+            if (string.Equals(folder, "ModManager", StringComparison.OrdinalIgnoreCase)) return true;
+            bool ov;
+            if (overrides != null && overrides.TryGetValue(folder, out ov)) return ov;
+            try
+            {
+                string info = Path.Combine(root, "Mods\\" + folder + "\\modinfo.txt");
+                if (!File.Exists(info)) return true;
+                foreach (string raw in File.ReadAllLines(info))
+                {
+                    string line = raw.Trim();
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0) continue;
+                    string k = line.Substring(0, eq).Trim();
+                    if (!string.Equals(k, "default_enabled", StringComparison.OrdinalIgnoreCase)) continue;
+                    string v = line.Substring(eq + 1).Trim().ToLowerInvariant();
+                    if (v == "0" || v == "false" || v == "off" || v == "no") return false;
+                    if (v == "1" || v == "true" || v == "on" || v == "yes") return true;
+                }
+            }
+            catch { }
+            return true;
         }
 
         // The mod list: { folder, payload path relative to Mods\, Bootstrap namespace }.
@@ -140,12 +197,25 @@ namespace Shim
 
         // Load one payload into the same Mono domain and run its <ns>.Bootstrap.Run().
         // Never throws back to the caller; writes the mod's own native status
-        // (8 = ok) into Mods\<folder>\logs so it is diagnosable.
+        // (8 = ok, 9 = disabled at startup) into Mods\<folder>\logs so it is diagnosable.
         static void LoadMod(string folder, string relDll, string ns)
         {
-            string statusPath = Path.Combine(Root, "Mods\\" + folder + "\\logs\\native.txt");
+            string modRoot = Path.Combine(Root, "Mods\\" + folder);
+            string statusPath = Path.Combine(modRoot, "logs\\native.txt");
             try
             {
+                if (!IsStartupEnabled(Root, folder, ManagerOverrides))
+                {
+                    ChainNote("SKIP " + folder + " (disabled)");
+                    if (Directory.Exists(modRoot))
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(statusPath));
+                        ResetStatus(statusPath);
+                        ModStatus(statusPath, 9);
+                    }
+                    return;
+                }
+
                 string dll = Path.Combine(Root, "Mods\\" + relDll);
                 if (!File.Exists(dll))
                 {
@@ -154,6 +224,7 @@ namespace Shim
                     return;
                 }
                 Directory.CreateDirectory(Path.GetDirectoryName(statusPath));
+                ResetStatus(statusPath);
 
                 IntPtr domain = mono_domain_get();
                 if (domain == IntPtr.Zero) { ModStatus(statusPath, 25); return; }
@@ -176,6 +247,11 @@ namespace Shim
                 try { File.AppendAllText(statusPath, "\nERR " + e.GetType().Name + ": " + e.Message); } catch { }
                 ModStatus(statusPath, 27);
             }
+        }
+
+        static void ResetStatus(string path)
+        {
+            try { if (File.Exists(path)) File.Delete(path); } catch { }
         }
 
         static void ChainNote(string text)
