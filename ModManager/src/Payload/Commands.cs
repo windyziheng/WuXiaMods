@@ -424,9 +424,13 @@ namespace ModManager
             Check(sb, ref pass, ref warn, ref fail, "panel built when open", !ManagerUI.IsOpen || GameObject.Find("cFormModManager") != null,
                   "open=" + ManagerUI.IsOpen, false);
 
-            // 9. self- protection
-            string refuse = ModOps.SetEnabled(Mod.Name, false);
-            Check(sb, ref pass, ref warn, ref fail, "self-disable refused", refuse.StartsWith("refused"), refuse, false);
+            // 9. self-protection (disable / priority / order all locked for core ModManager)
+            string refuseDis = ModOps.SetEnabled(Mod.Name, false);
+            Check(sb, ref pass, ref warn, ref fail, "self-disable refused", refuseDis.StartsWith("refused"), refuseDis, false);
+            string refusePrio = ModOps.SetPriority(Mod.Name, 0);
+            Check(sb, ref pass, ref warn, ref fail, "self-priority refused", refusePrio.StartsWith("refused"), refusePrio, false);
+            string refuseMove = ModOps.Move(Mod.Name, "down");
+            Check(sb, ref pass, ref warn, ref fail, "self-order refused", refuseMove.StartsWith("refused"), refuseMove, false);
 
             // 10. 数据 Mod：版本反射 + 记录/链接一致性
             string gv = ModRegistry.GameVersion();

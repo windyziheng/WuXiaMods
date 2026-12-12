@@ -1,20 +1,17 @@
-// ManagerUI.cs - the in-game manager, styled after the game's OWN settings page
-// (GameSetting), full window. v3 layout:
-//   * zoned header rows with real spacing (section titles / mod name+priority /
-//     wrapped description), no control overlaps
-//   * left mod list and right config/log are SCROLLABLE clipped sub-panels
-//     (drag + mouse wheel) so future mods/config keys just extend the content
-//   * aligned columns; bottom bar = feedback | sort | actions | game's 确定 close
+// ManagerUI.cs - 游戏内 Mod 管理器界面（水墨原生风格 v6）。
 //
-// Ordering: the game renders all forms through the single UIPanel on UI Root
-// (widget depth). Our root-level widgets sit at DepthBase (= max game depth+10);
-// the two scroll sub-panels sit at DepthBase+2/+3 and clip their own content.
-//
-// Settings entry: 7th plank inserted below 系统设定 (game planks 4-6 shift down),
-// same TweenPosition slide-in, copied pivot/anchors/label style; opening closes
-// the system menu via the game's own UISystem.FormClose.
+// 核心设计：
+//   * 顶部标题带与左右分栏清清爽爽：横线置于标题与工具按钮正下方，绝不穿字压钮；中缝细青竖线分区
+//   * 左列：Mod 计数 + [导入数据][按优先级排序] + 列头 + 整行悬停/选中卡片 + 代码/数据分组 + 独立徽章 + 可视滚动条
+//   * 右列：[动态配置 / 运行日志] 双 Tab + 半透明深墨概览卡片（TopLeft 防撞简介 + 宽优先级槽 + 上下文操作钮）
+//   * 配置区：子选项 └ 树状缩进与引导线、原生 UISettingAtlas 复选框与可点击/拖拽蓝玉滑条、枚举 ◀▶ 双向切、
+//     颜色实时色块预览、脏值感知重置、原地刷新零回顶 + 可视滚动条
+//   * 日志区：20 行分块渲染彻底规避 Unity 65k 顶点上限空白 Bug，打开自动滚至最新日志 + 刷新/顶/底按钮
+//   * 底栏：单行状态色反馈 + 精简快捷提示 + 原生 UISettingAtlas 悬停发光「確定」按钮
+//   * 完整保留多分辨率自适应、WindowScale letterbox 兼容、大地图世界暂停与 ESC 契约、系统菜单木牌滑入。
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -28,21 +25,17 @@ namespace ModManager
         public static bool IsOpen;
         public static GameObject PanelRoot { get { return root; } }
 
-        // Visible design space is measured at build time (UIRoot is Constrained
-        // 1920x1080 fit-both, so odd aspects expose more design units per axis).
-        static float Wd = 1920f, Hd = 1080f;   // visible design width/height
-        static float F = 1f, Hv = 1f, K = 1f;  // horizontal / vertical / column scale
+        // 可见设计空间（按 UI 相机实际 pixelRect 实测，兼容非 16:9 与 WindowScale letterbox）
+        static float Wd = 1920f, Hd = 1080f;
+        static float F = 1f, Hv = 1f, K = 1f;
         static float Half = 960f, ClipW = 920f;
-        static float LX = -500f, RX = 500f;
-        static float RowStepL = 72f, RowStepR = 64f;
-        static float LeftCY = 13f, LeftH = 786f;
-        static float RightCY = -57.5f, RightH = 645f;
-        static float builtW, builtH;   // design space at build time (not Screen.*)
+        static float LX = -480f, RX = 480f;
+        static float RowStepL = 62f, RowStepR = 58f;
+        static float LeftCY = -26f, LeftH = 768f;
+        static float RightCY = -97f, RightH = 626f;
+        static float builtW, builtH;
         static float Y(float v) { return v * Hv; }
 
-        // UIRoot is Constrained (1920x1080, fit both, minH 1080 maxH 1536): odd
-        // aspects expose MORE design units on one axis. Measure via the UI camera
-        // pixels-per-world-unit so the layout adapts to any resolution/aspect.
         static void MeasureDesignSpace(GameObject uiRoot)
         {
             Wd = 1920f; Hd = 1080f;
@@ -51,10 +44,6 @@ namespace ModManager
                 Camera cam = uiRoot.GetComponentInChildren<Camera>();
                 if (cam != null && cam.orthographic)
                 {
-                    // Use the camera's ACTUAL pixel rect, not Screen.*: under a letterbox
-                    // (WindowScale mod) the UI camera renders into a centered sub-rect, so
-                    // Screen.width/height would over-state the visible design space and push
-                    // bottom-bar buttons (e.g. the 确定/close at 0.425*Wd) into the black bars.
                     float ppu = cam.pixelHeight / (2f * cam.orthographicSize);
                     float dpp = 1f / (ppu * uiRoot.transform.lossyScale.x);
                     Wd = cam.pixelWidth * dpp;
@@ -70,12 +59,12 @@ namespace ModManager
             Hv = Hd / 1080f;
             K = ClipW / 920f;
             LX = -Half / 2f; RX = Half / 2f;
-            RowStepL = 72f * Hv; RowStepR = 64f * Hv;
-            LeftH = 786f * Hv; LeftCY = 13f * Hv;
-            RightH = 645f * Hv; RightCY = -57.5f * Hv;
+            RowStepL = 62f * Hv; RowStepR = 58f * Hv;
+            LeftH = 768f * Hv; LeftCY = -26f * Hv;
+            RightH = 626f * Hv; RightCY = -97f * Hv;
         }
 
-        // REPL probe: form-open contract state + world clock (big-map pause check)
+        // REPL 探针：表单打开契约状态 + 世界时钟
         public static string WorldInfo()
         {
             StringBuilder sb = new StringBuilder();
@@ -128,21 +117,38 @@ namespace ModManager
 
         static GameObject leftContent, rightContent;
         static float leftMaxY, rightMaxY;
+        static ScrollBarRef leftScrollBar, rightScrollBar;
 
+        // 调色板
         static readonly Color Teal = UiKit.Teal;
+        static readonly Color TealBright = UiKit.TealBright;
         static readonly Color Blue = UiKit.Blue;
         static readonly Color Gold = UiKit.Gold;
         static readonly Color Ink = UiKit.Ink;
-        static readonly Color GreenOuter = UiKit.GreenOuter;
-        static readonly Color GreenInner = UiKit.GreenInner;
+        static readonly Color RowEven = new Color(0.02f, 0.05f, 0.07f, 0.24f);
+        static readonly Color RowOdd = new Color(0.0f, 0.0f, 0.0f, 0.0f);
+        static readonly Color RowHover = new Color(0.10f, 0.30f, 0.35f, 0.34f);
+        static readonly Color RowSelected = new Color(0.12f, 0.36f, 0.40f, 0.50f);
+        static readonly Color DimBorder = new Color(0.24f, 0.28f, 0.28f, 0.55f);
+        static readonly Color DimText = new Color(0.50f, 0.54f, 0.52f, 0.80f);
+        static readonly Color DangerBorder = new Color(0.68f, 0.26f, 0.24f, 0.90f);
+        static readonly Color DangerText = new Color(0.98f, 0.72f, 0.70f, 1f);
+        static readonly Color StateOn = new Color(0.45f, 0.92f, 0.52f, 1f);
+        static readonly Color StateOff = new Color(0.60f, 0.62f, 0.60f, 1f);
 
         sealed class ModRow
         {
             public string Folder;
+            public bool IsCore;
             public GameObject Node;
+            public RoundRef BgRef;
+            public GameObject SelAccent;
+            public Color BaseBg;
+            public bool Hovered;
             public object Name, Status, Prio;
             public GameObject Check;
         }
+
         sealed class CfgRow
         {
             public string Key;
@@ -152,26 +158,43 @@ namespace ModManager
             public GameObject Check;
             public object Input;
             public object Fill;
+            public float TrackWidth;
+            public RoundRef SwatchRef;
+            public GameObject DirtyDot;
+            public GameObject ResetBtn;
+            public RoundRef ResetFrameRef;
+            public object ResetLabel;
             public bool WasSelected;
+        }
+
+        sealed class DataInfoRow
+        {
+            public GameObject Node;
+            public object ValLabel;
         }
 
         static readonly List<ModRow> modRows = new List<ModRow>();
         static readonly List<CfgRow> cfgRows = new List<CfgRow>();
         static readonly List<GameObject> modNodes = new List<GameObject>();
         static readonly List<GameObject> detailNodes = new List<GameObject>();
-        static object feedbackLabel, logLabel, selNameLabel, descLabel, authorLabel, prioValLabel;
+        static readonly List<object> logChunks = new List<object>();
+        static readonly List<DataInfoRow> dataInfoRows = new List<DataInfoRow>();
+        static bool pendingLogScrollBottom;
+
+        static object feedbackDot, feedbackLabel, leftCountLabel;
+        static object selNameLabel, descLabel, authorLabel, prioValLabel, prioLockedLabel;
+        static GameObject prioMinusObj, prioPlusObj, prioValObj, prioLockedObj;
+        static object tabCfgLabel, tabLogLabel;
+        static GameObject tabCfgBar, tabLogBar, btnLogObj, logToolsObj;
+        static GameObject btnReloadObj, btnLoadObj, btnManifestObj;
+        static object btnManifestLabel;
         static GameObject entryBtn;
         static Component entryTween;
         static bool pendingEscClose;
         static GameObject logoClone;
         static bool logosDone;
 
-        // ---------------------------------------------------------------- form-open contract
-        // The game pauses the world clock (TOD_Time.Update) and blocks map clicks
-        // (NpcCollider.ClickToMove) while GameGlobal.m_bCFormOpen is true; every
-        // native form also registers its name in PlayerStatus.m_strcFormName so ESC
-        // (PlayerStatus.EscCloseOneForm) pops it instead of opening the system menu.
-        // Mirror that contract exactly while the manager is open.
+        // ---------------------------------------------------------------- form-open 契约
         const string FormName = "cFormModManager";
 
         static System.Collections.IList FormNames()
@@ -210,7 +233,7 @@ namespace ModManager
             return v is bool && (bool)v;
         }
 
-        // ---------------------------------------------------------------- lifecycle
+        // ---------------------------------------------------------------- 生命周期
 
         public static void Tick()
         {
@@ -222,17 +245,10 @@ namespace ModManager
 
             if (built)
             {
-                // Rebuild only when the visible DESIGN space changes, not on every
-                // Screen-size change: under the WindowScale letterbox the design space
-                // stays 1920x1080 while the window is drag-resized, so rebuilding each
-                // frame would flicker. MeasureDesignSpace uses the camera pixel rect.
                 GameObject ur = GameObject.Find("UI Root");
                 if (ur != null) MeasureDesignSpace(ur);
                 if (Mathf.Abs(Wd - builtW) > 1f || Mathf.Abs(Hd - builtH) > 1f)
                 {
-                    // Design space changed: rebuild in place. Staying open matters: the
-                    // game restarts its title movie on resize when no form is open, and
-                    // that movie overlay then covers everything until a keypress.
                     bool wasOpen = IsOpen;
                     if (root != null) UnityEngine.Object.Destroy(root);
                     root = null;
@@ -242,9 +258,7 @@ namespace ModManager
                 }
             }
             if (!IsOpen) return;
-            // ESC closes the import dialog first, else the manager. Defer the close
-            // one frame so PlayerStatus.Update still sees our registered name this
-            // frame (EscCloseOneForm no-ops on it) and does not open the system menu.
+
             try
             {
                 if (Input.GetKeyDown(KeyCode.Escape))
@@ -260,14 +274,12 @@ namespace ModManager
                 Close();
                 return;
             }
-            // self-heal: native FormClose / scene loads may clear the flag or list
             if (!CFormOpen()) SetCFormOpen(true);
             System.Collections.IList hn = FormNames();
             if (hn != null && !hn.Contains(FormName)) hn.Add(FormName);
             if (!built) { TryBuild(); return; }
             if (root == null) { built = false; return; }
 
-            // 文件夹选择器结果（独立 STA 线程回调消费）+ 段落每帧重排
             if (importDialog != null)
             {
                 LayoutDialogParas();
@@ -282,8 +294,13 @@ namespace ModManager
                         if (importPathLabel != null) Ngui.SetText(importPathLabel, pr);
                         feedback = "已选择：" + pr;
                     }
+                    UpdateFeedbackUi();
                 }
             }
+
+            if (logView && logChunks.Count > 0) LayoutLogChunks();
+            if (!logView && dataInfoRows.Count > 0) LayoutDataInfoRows();
+            SyncScrollBars();
 
             CommitInputs();
             if (Time.realtimeSinceStartup >= nextRefresh)
@@ -297,9 +314,6 @@ namespace ModManager
         {
             try
             {
-                // the game's own close path keeps UISystem state consistent; only
-                // run it when the menu is actually open (a stray FormClose from the
-                // title screen triggers the game's portrait fade and blocks input)
                 GameObject sys = GameObject.Find("cFormSystem");
                 Transform grp = sys != null ? sys.transform.Find("Group") : null;
                 if (grp != null && grp.gameObject.activeSelf)
@@ -314,13 +328,9 @@ namespace ModManager
                 }
             }
             catch (Exception e) { Log.Line("FormClose failed: " + e.Message); }
-            // the cloned hover mark must not survive into the next menu open:
-            // UICamera sends no hover-leave when the Group deactivates, and
-            // SystemOpen only resets the game's own SelectLogo list.
+
             if (logoClone != null) logoClone.SetActive(false);
             IsOpen = true;
-            // always rebuild: close destroys the root so no stale NGUI draw-call
-            // geometry can survive between opens or across resolution changes
             if (root != null) UnityEngine.Object.Destroy(root);
             root = null;
             built = false;
@@ -333,14 +343,14 @@ namespace ModManager
         public static void Close()
         {
             IsOpen = false;
-            // NGUI-native teardown: destroying the active root runs OnDisable /
-            // OnDestroy on every widget & panel, removing them from draw calls.
             if (root != null) UnityEngine.Object.Destroy(root);
             root = null;
             built = false;
-            importDialog = null;      // 对话框随 root 销毁，清引用
+            importDialog = null;
             importPathLabel = null;
             importPath = null;
+            leftScrollBar = null;
+            rightScrollBar = null;
             RegisterForm(false);
             System.Collections.IList names = FormNames();
             SetCFormOpen(names != null && names.Count > 0);
@@ -391,7 +401,6 @@ namespace ModManager
             }
             catch { }
 
-            // measure the visible design space through the UI camera
             MeasureDesignSpace(uiRoot);
             builtW = Wd; builtH = Hd;
 
@@ -416,10 +425,8 @@ namespace ModManager
             catch (Exception e) { Log.Line("asset " + name + ": " + e.Message); return null; }
         }
 
-        // ---------------------------------------------------------------- primitives
+        // ---------------------------------------------------------------- 基础包装
 
-        // Primitives live in the shared Common layer (UiKit/Ngui) so other UI mods
-        // reuse the same proven recipes; these wrappers bind manager state.
         static object Solid(GameObject go, Color c, int w, int h, int depth)
         {
             return UiKit.Solid(go, c, w, h, depth);
@@ -474,34 +481,44 @@ namespace ModManager
         static void ScrollBy(GameObject content, float ds, float maxY)
         {
             UiKit.ScrollBy(content, ds, maxY);
+            SyncScrollBars();
         }
 
-        // forward drag/wheel from row colliders to their scroll area
+        static void SyncScrollBars()
+        {
+            if (leftScrollBar != null && leftContent != null)
+                leftScrollBar.Sync(leftContent.transform.localPosition.y, leftMaxY);
+            if (rightScrollBar != null && rightContent != null)
+                rightScrollBar.Sync(rightContent.transform.localPosition.y, rightMaxY);
+        }
+
         static void WireScroll(GameObject node, bool left)
         {
-            UiKit.WireScroll(node, left ? leftContent : rightContent,
-                delegate { return left ? leftMaxY : rightMaxY; });
+            Ngui.DragWire(node, delegate(GameObject g, Vector2 d)
+            {
+                ScrollBy(left ? leftContent : rightContent, d.y, left ? leftMaxY : rightMaxY);
+            });
+            Ngui.Scroll(node, delegate(GameObject g, float d)
+            {
+                ScrollBy(left ? leftContent : rightContent, -d * 300f, left ? leftMaxY : rightMaxY);
+            });
         }
 
-        // REPL verification hook for the scroll areas
         public static void ScrollTest(bool left, float dy)
         {
             if (left) ScrollBy(leftContent, dy, leftMaxY);
             else ScrollBy(rightContent, dy, rightMaxY);
         }
 
-        // ---------------------------------------------------------------- panel
+        // ---------------------------------------------------------------- 主面板骨架
 
         static void BuildPanel(Transform parent)
         {
             root = Ngui.Node("cFormModManager", parent, Vector3.zero);
             root.layer = uiLayer;
-            // Own UIPanel: root-level widgets must NOT join the game's shared UI Root
-            // panel (their geometry lingers in its draw-call batches after close /
-            // resolution rebuilds). Our panel's draw calls die with the root.
             Ngui.Panel(root, DepthBase);
 
-            // full-window background rebuilt from the settings texture
+            // 全屏原版水墨背景重组
             GameObject bg = Ngui.Node("Background", root.transform, Vector3.zero);
             Solid(bg, Ink, (int)Wd, (int)Hd, 0);
             Ngui.Box(bg, Wd, Hd, style != null && style.Trigger);
@@ -513,60 +530,169 @@ namespace ModManager
             Crop(bgTex, Ngui.Node("BandC1", root.transform, Vector3.zero), new Rect(0.3125f, 0.9352f, 0.1354f, 0.0556f), (int)(0.1875f * Wd), 60, 1, new Vector3(-0.09375f * Wd, Y(500), 0));
             Crop(bgTex, Ngui.Node("BandC2", root.transform, Vector3.zero), new Rect(0.5521f, 0.9352f, 0.1354f, 0.0556f), (int)(0.1875f * Wd), 60, 1, new Vector3(0.09375f * Wd, Y(500), 0));
             Crop(bgTex, Ngui.Node("BandR", root.transform, Vector3.zero), new Rect(0.6875f, 0.9352f, 0.3125f, 0.0556f), (int)(0.3125f * Wd), 60, 1, new Vector3(0.34375f * Wd, Y(500), 0));
+
             Rect line = new Rect(0f, 0.9278f, 1f, 0.0037f);
             Crop(bgTex, Ngui.Node("LineTop", root.transform, Vector3.zero), line, (int)Wd, 4, 1, new Vector3(0, Y(462), 0));
-            Crop(bgTex, Ngui.Node("LineMidL", root.transform, Vector3.zero), line, (int)ClipW, 3, 1, new Vector3(LX, Y(425), 0));
-            Crop(bgTex, Ngui.Node("LineMidR", root.transform, Vector3.zero), line, (int)ClipW, 3, 1, new Vector3(RX, Y(425), 0));
+            // 标题栏底线置于文字与按钮正下方（y=398），绝不穿字压按钮
+            Crop(bgTex, Ngui.Node("LineMidL", root.transform, Vector3.zero), line, (int)ClipW, 2, 1, new Vector3(LX, Y(398), 0));
+            Crop(bgTex, Ngui.Node("LineMidR", root.transform, Vector3.zero), line, (int)ClipW, 2, 1, new Vector3(RX, Y(398), 0));
             Crop(bgTex, Ngui.Node("LineBottom", root.transform, Vector3.zero), line, (int)Wd, 4, 1, new Vector3(0, Y(-415), 0));
+            // 左右中缝淡青竖线
+            Solid(Ngui.Node("LineCenter", root.transform, new Vector3(0f, Y(22), 0f)),
+                new Color(0.08f, 0.44f, 0.50f, 0.42f), 2, (int)(872f * Hv), 2);
 
             GameObject title = Ngui.Node("Title", root.transform, new Vector3(0, Y(500), 0));
             Shadow(Ngui.Label(title, uiFont, "Mod 管理器", 44, Gold, 4, "Center", "Center", false, 0));
 
-            // ---- header zone (half-row gap under the top rule; spaced rows) ----
-            GameObject lh = Ngui.Node("LeftHeader", root.transform, new Vector3(LX, Y(425), 0));
-            Shadow(Ngui.Label(lh, uiFont, "Mod 列表（加载顺序）", 32, Gold, 4, "Center", "Center", false, 0));
-            GreenButton(root.transform, "BtnImport", new Vector3(LX + 330f * K, Y(425), 0), (int)(150f * K), 40, "导入数据Mod", 18,
-                delegate { OpenImportDialog(); });
-            GameObject rh = Ngui.Node("RightHeader", root.transform, new Vector3(RX, Y(425), 0));
-            Shadow(Ngui.Label(rh, uiFont, "动态配置", 32, Gold, 4, "Center", "Center", false, 0));
+            // ---- 左列标题栏（y=428）----
+            GameObject lh = Ngui.Node("LeftHeader", root.transform, new Vector3(-Half + 34f, Y(428), 0));
+            Shadow(Ngui.Label(lh, uiFont, "Mod 列表", 30, Gold, 4, "Left", "Left", false, 0));
+            GameObject lc = Ngui.Node("LeftCount", root.transform, new Vector3(-Half + 186f * K, Y(426), 0));
+            leftCountLabel = Ngui.Label(lc, uiFont, "", 18, new Color(0.66f, 0.76f, 0.74f), 4, "Left", "Left", false, 0);
 
-            GameObject sn = Ngui.Node("SelName", root.transform, new Vector3(40, Y(370), 0));
-            selNameLabel = Ngui.Label(sn, uiFont, "", 26, Color.white, 4, "Left", "Left", false, 0);
+            GreenButton(root.transform, "BtnImport", new Vector3(-254f * K, Y(428), 0), (int)(134f * K), 38, "导入数据", 18,
+                delegate { OpenImportDialog(); });
+            UiKit.GhostButton(root.transform, "BtnSort", new Vector3(-104f * K, Y(428), 0), (int)(146f * K), 38, "按优先级排", 18,
+                Teal, Color.white, delegate { feedback = ModOps.SortByPriority(); RebuildModList(true); UpdateFeedbackUi(); }, uiFont, style);
+
+            // 左列表头行（y=378）+ 淡分隔线（y=362）
+            Color colHdr = new Color(0.62f, 0.73f, 0.73f, 0.90f);
+            Ngui.Label(Ngui.Node("ColName", root.transform, new Vector3(LX - 426f * K, Y(378), 0)), uiFont, "名称", 16, colHdr, 4, "Left", "Left", false, 0);
+            Ngui.Label(Ngui.Node("ColEn", root.transform, new Vector3(LX - 22f * K, Y(378), 0)), uiFont, "启用", 16, colHdr, 4, "Center", "Center", false, 0);
+            Ngui.Label(Ngui.Node("ColSt", root.transform, new Vector3(LX + 84f * K, Y(378), 0)), uiFont, "状态", 16, colHdr, 4, "Center", "Center", false, 0);
+            Ngui.Label(Ngui.Node("ColOrd", root.transform, new Vector3(LX + 215f * K, Y(378), 0)), uiFont, "顺序", 16, colHdr, 4, "Center", "Center", false, 0);
+            Ngui.Label(Ngui.Node("ColPrio", root.transform, new Vector3(LX + 344f * K, Y(378), 0)), uiFont, "优先级", 16, colHdr, 4, "Center", "Center", false, 0);
+            Solid(Ngui.Node("LeftSubLine", root.transform, new Vector3(LX, Y(362), 0)),
+                new Color(0.08f, 0.42f, 0.48f, 0.35f), (int)(ClipW - 24f), 1, 2);
+
+            // ---- 右列顶部双 Tab（动态配置 / 运行日志，y=428）----
+            // 注意：绝不能把 alpha=0 的 UITexture 挂在 Label 的父节点上，NGUI 会把父 alpha 乘给子节点！
+            GameObject tabCfg = Ngui.Node("TabConfig", root.transform, new Vector3(40f + 78f * K, Y(428), 0));
+            RoundRef tabCfgBg = UiKit.RoundSolid(tabCfg.transform, "Bg", Vector3.zero, (int)(152f * K), 40, 8, new Color(0, 0, 0, 0), 3);
+            tabCfgLabel = Ngui.Label(Ngui.Node("TabConfigLbl", tabCfg.transform, Vector3.zero), uiFont, "动态配置", 26, Gold, 5, "Center", "Center", false, 0);
+            Shadow(tabCfgLabel);
+            Ngui.Box(tabCfg, 152f * K, 40, style != null && style.Trigger);
+            Ngui.Click(tabCfg, delegate { if (logView) { logView = false; RebuildDetail(false); } });
+            UiKit.AddRoundHover(tabCfg, tabCfgBg, new Color(0, 0, 0, 0), new Color(0.10f, 0.30f, 0.34f, 0.32f), null, Color.clear, Color.clear);
+            tabCfgBar = UiKit.RoundSolid(root.transform, "TabConfigBar", new Vector3(40f + 78f * K, Y(401), 0), (int)(116f * K), 4, 2, Gold, 5).Root;
+
+            // 保留节点名 BtnLog 以兼容既有 REPL/测试脚本（mgr uiclick BtnLog）
+            btnLogObj = Ngui.Node("BtnLog", root.transform, new Vector3(40f + 244f * K, Y(428), 0));
+            RoundRef tabLogBg = UiKit.RoundSolid(btnLogObj.transform, "Bg", Vector3.zero, (int)(152f * K), 40, 8, new Color(0, 0, 0, 0), 3);
+            tabLogLabel = Ngui.Label(Ngui.Node("BtnLogLbl", btnLogObj.transform, Vector3.zero), uiFont, "运行日志", 26, new Color(0.68f, 0.72f, 0.70f), 5, "Center", "Center", false, 0);
+            Shadow(tabLogLabel);
+            Ngui.Box(btnLogObj, 152f * K, 40, style != null && style.Trigger);
+            Ngui.Click(btnLogObj, delegate
+            {
+                ModRecord x = ModRegistry.Find(selected);
+                if (x != null && x.Kind == "data") return;
+                logView = !logView;
+                RebuildDetail(false);
+            });
+            UiKit.AddRoundHover(btnLogObj, tabLogBg, new Color(0, 0, 0, 0), new Color(0.10f, 0.30f, 0.34f, 0.32f), null, Color.clear, Color.clear);
+            tabLogBar = UiKit.RoundSolid(root.transform, "TabLogBar", new Vector3(40f + 244f * K, Y(401), 0), (int)(116f * K), 4, 2, Gold, 5).Root;
+
+            // 日志视图固定工具栏（置于右列标题栏右侧，滚到底部也随时可点）
+            logToolsObj = Ngui.Node("LogTools", root.transform, new Vector3(Half - 44f, Y(428), 0));
+            UiKit.GhostButton(logToolsObj.transform, "BtnLogRefresh", new Vector3(-212f * K, 0f, 0f), (int)(74f * K), 32, "刷新", 16,
+                Teal, Color.white, delegate { RebuildDetail(false); }, uiFont, style);
+            UiKit.GhostButton(logToolsObj.transform, "BtnLogTop", new Vector3(-126f * K, 0f, 0f), (int)(78f * K), 32, "回顶部", 16,
+                Teal, Color.white, delegate { UiKit.SetScroll(rightContent, 0f, rightMaxY); SyncScrollBars(); }, uiFont, style);
+            UiKit.GhostButton(logToolsObj.transform, "BtnLogBottom", new Vector3(-39f * K, 0f, 0f), (int)(78f * K), 32, "到底部", 16,
+                Teal, Color.white, delegate { UiKit.SetScroll(rightContent, rightMaxY, rightMaxY); SyncScrollBars(); }, uiFont, style);
+            logToolsObj.SetActive(false);
+
+            // ---- 右列概览卡片（圆润半透明深墨底 + 1px 圆角淡青边，y=+388 .. +226）----
+            float cardW = ClipW - 16f;
+            int cardH = (int)(162f * Hv);
+            GameObject card = Ngui.Node("MetaCard", root.transform, new Vector3(RX, Y(307), 0));
+            UiKit.RoundSolid(card.transform, "CardBg", Vector3.zero, (int)cardW, cardH, 12, UiKit.CardBg, 2);
+            UiKit.RoundFrame(card.transform, "MetaFrame", Vector3.zero, (int)cardW, cardH, 12, 1,
+                new Color(0.08f, 0.48f, 0.54f, 0.52f), 3);
+
+            // 卡片第 1 行（y=366）：Mod 名+版本（左） | 作者（右对齐，绝不与简介相撞）
+            GameObject sn = Ngui.Node("SelName", root.transform, new Vector3(44f, Y(366), 0));
+            selNameLabel = Ngui.Label(sn, uiFont, "", 26, Gold, 5, "Left", "Left", false, 0);
             Shadow(selNameLabel);
-            Ngui.Set(selNameLabel, "mWidth", (int)(ClipW - 280f));
+            Ngui.Set(selNameLabel, "mWidth", (int)(ClipW - 280f * K));
+            Ngui.Set(selNameLabel, "mHeight", 34);
             Ngui.Set(selNameLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
             Ngui.MarkChanged(selNameLabel);
 
-            GameObject pl = Ngui.Node("PrioLbl", root.transform, new Vector3(Half - 200f * F, Y(370), 0));
-            Ngui.Label(pl, uiFont, "优先级", 20, new Color(0.8f, 0.85f, 0.95f), 4, "Center", "Center", false, 0);
-            GameObject pm = Frame(root.transform, "PrioMinus", new Vector3(Half - 148f * F, Y(370), 0), 32, 4);
-            Ngui.Box(pm, 32, 32, style != null && style.Trigger);
-            Ngui.Click(pm, delegate
-            {
-                ModRecord x = ModRegistry.Find(selected);
-                if (x != null) feedback = ModOps.SetPriority(selected, x.Priority - 1);
-                RefreshLabels();
-            });
-            Ngui.Label(Ngui.Node("PrioMinusLbl", pm.transform, Vector3.zero), uiFont, "−", 20, Color.white, 5, "Center", "Center", false, 0);
-            GameObject pv = Ngui.Node("PrioVal", root.transform, new Vector3(Half - 112f * F, Y(370), 0));
-            prioValLabel = Ngui.Label(pv, uiFont, "0", 20, Color.white, 4, "Center", "Center", false, 0);
-            GameObject pp = Frame(root.transform, "PrioPlus", new Vector3(Half - 76f * F, Y(370), 0), 32, 4);
-            Ngui.Box(pp, 32, 32, style != null && style.Trigger);
-            Ngui.Click(pp, delegate
-            {
-                ModRecord x = ModRegistry.Find(selected);
-                if (x != null) feedback = ModOps.SetPriority(selected, x.Priority + 1);
-                RefreshLabels();
-            });
-            Ngui.Label(Ngui.Node("PrioPlusLbl", pp.transform, Vector3.zero), uiFont, "+", 20, Color.white, 5, "Center", "Center", false, 0);
+            GameObject au = Ngui.Node("Author", root.transform, new Vector3(Half - 44f, Y(366), 0));
+            authorLabel = Ngui.Label(au, uiFont, "", 16, new Color(0.68f, 0.74f, 0.72f), 5, "Right", "Right", false, 0);
 
-            GameObject au = Ngui.Node("Author", root.transform, new Vector3(40, Y(340), 0));
-            authorLabel = Ngui.Label(au, uiFont, "", 16, new Color(0.7f, 0.72f, 0.68f), 4, "Left", "Left", false, 0);
-            GameObject ds = Ngui.Node("Desc", root.transform, new Vector3(40, Y(305), 0));
-            descLabel = Ngui.Label(ds, uiFont, "", 18, new Color(0.8f, 0.8f, 0.75f), 4, "Left", "Left", true, (int)(ClipW - 80f));
+            // 卡片第 2 行（y=340，TopLeft 枢轴向下换行，限 3 行，彻底杜绝上撞作者/下撞控制行）
+            GameObject ds = Ngui.Node("Desc", root.transform, new Vector3(44f, Y(340), 0));
+            descLabel = Ngui.Label(ds, uiFont, "", 17, new Color(0.82f, 0.84f, 0.79f), 5, "TopLeft", "Left", true, (int)(ClipW - 88f));
             Ngui.Set(descLabel, "mEncoding", false);
+            Ngui.Set(descLabel, "mMaxLineCount", 3);
+            Ngui.MarkChanged(descLabel);
 
-            // ---- scrollable content zones ----
+            // 卡片内细分隔线（y=276）
+            Solid(Ngui.Node("MetaDiv", root.transform, new Vector3(RX, Y(276), 0)),
+                new Color(0.08f, 0.42f, 0.48f, 0.30f), (int)(cardW - 36f), 1, 4);
+
+            // 卡片第 3 行（y=250）：左侧加宽优先级控制（核心模块自动切为只读锁定标签）+ 右侧上下文操作钮
+            Ngui.Label(Ngui.Node("PrioLbl", root.transform, new Vector3(44f, Y(250), 0)), uiFont, "优先级", 18,
+                new Color(0.76f, 0.84f, 0.90f), 5, "Left", "Left", false, 0);
+            prioMinusObj = UiKit.GhostButton(root.transform, "PrioMinus", new Vector3(128f * K, Y(250), 0), 32, 32, "−", 20,
+                Teal, Color.white, delegate
+                {
+                    ModRecord x = ModRegistry.Find(selected);
+                    if (x != null) feedback = ModOps.SetPriority(selected, x.Priority - 1);
+                    RefreshLabels();
+                }, uiFont, style);
+            prioValObj = Ngui.Node("PrioVal", root.transform, new Vector3(184f * K, Y(250), 0));
+            prioValLabel = Ngui.Label(prioValObj, uiFont, "0", 20, Color.white, 5, "Center", "Center", false, 0);
+            Ngui.Set(prioValLabel, "mWidth", 72);
+            Ngui.Set(prioValLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
+            Ngui.MarkChanged(prioValLabel);
+            prioPlusObj = UiKit.GhostButton(root.transform, "PrioPlus", new Vector3(240f * K, Y(250), 0), 32, 32, "+", 20,
+                Teal, Color.white, delegate
+                {
+                    ModRecord x = ModRegistry.Find(selected);
+                    if (x != null) feedback = ModOps.SetPriority(selected, x.Priority + 1);
+                    RefreshLabels();
+                }, uiFont, style);
+
+            prioLockedObj = Ngui.Node("PrioLocked", root.transform, new Vector3(114f * K, Y(250), 0));
+            prioLockedLabel = Ngui.Label(prioLockedObj, uiFont, "核心固定（常驻启用 · 首位加载）", 17,
+                new Color(0.88f, 0.78f, 0.48f, 0.92f), 5, "Left", "Left", false, 0);
+            prioLockedObj.SetActive(false);
+
+            // 卡片右侧单 Mod 操作钮（按代码/数据 Mod 智能显隐）
+            btnManifestObj = UiKit.GhostButton(root.transform, "BtnManifest", new Vector3(Half - 44f - 62f * K, Y(250), 0),
+                (int)(124f * K), 34, "移出清单", 17, Teal, Color.white, delegate
+                {
+                    ModRecord x = ModRegistry.Find(selected);
+                    if (x == null) return;
+                    if (x.Kind == "data") feedback = ModOps.DataRemove(selected);
+                    else feedback = x.InManifest ? ModOps.RemoveFromManifest(selected) : ModOps.AddToManifest(selected);
+                    RebuildModList(true);
+                    RebuildDetail(false);
+                    UpdateFeedbackUi();
+                }, uiFont, style);
+            Transform bml = btnManifestObj.transform.Find("BtnManifestLbl");
+            if (bml != null) btnManifestLabel = bml.GetComponent(Ngui.T("UILabel"));
+
+            btnReloadObj = UiKit.GhostButton(root.transform, "BtnReload", new Vector3(Half - 44f - 190f * K, Y(250), 0),
+                (int)(112f * K), 34, "重载配置", 17, Teal, Color.white, delegate
+                {
+                    feedback = ModOps.ReloadConfig(selected);
+                    RefreshLabels();
+                }, uiFont, style);
+
+            btnLoadObj = GreenButton(root.transform, "BtnLoad", new Vector3(Half - 44f - 310f * K, Y(250), 0),
+                (int)(112f * K), 34, "启动加载", 17, delegate
+                {
+                    feedback = ModOps.LiveLoad(selected);
+                    RebuildModList(true);
+                    RebuildDetail(true);
+                    UpdateFeedbackUi();
+                });
+
+            // ---- 可滚动内容区 + 内置可视滚动条 ----
             GameObject leftArea = ScrollArea(root.transform, "ModScroll", LX, LeftCY, LeftH, DepthBase + 2, out leftContent);
             GameObject rightArea = ScrollArea(root.transform, "CfgScroll", RX, RightCY, RightH, DepthBase + 3, out rightContent);
             Ngui.DragWire(leftArea, delegate(GameObject g, Vector2 d) { ScrollBy(leftContent, d.y, leftMaxY); });
@@ -574,69 +700,79 @@ namespace ModManager
             Ngui.DragWire(rightArea, delegate(GameObject g, Vector2 d) { ScrollBy(rightContent, d.y, rightMaxY); });
             Ngui.Scroll(rightArea, delegate(GameObject g, float d) { ScrollBy(rightContent, -d * 300f, rightMaxY); });
 
-            // ---- bottom bar (no overlaps; spreads with the visible width) ----
-            float fbW = Mathf.Max(200f, (-0.13f * Wd - 110f * F) - (-Half + 20f) - 20f);
-            GameObject fb = Ngui.Node("Feedback", root.transform, new Vector3(-Half + 20f, Y(-440), 0));
-            feedbackLabel = Ngui.Label(fb, uiFont, feedback, 16, new Color(0.95f, 0.9f, 0.6f), 4, "TopLeft", "Left", true, (int)fbW);
+            Ngui.DepthOffset = DepthBase;
+            leftScrollBar = UiKit.AttachScrollBar(leftArea, leftContent, ClipW, LeftH, style, delegate { return leftMaxY; });
+            rightScrollBar = UiKit.AttachScrollBar(rightArea, rightContent, ClipW, RightH, style, delegate { return rightMaxY; });
+
+            // ---- 精简底栏（y=-472）：左状态反馈 | 右中快捷提示 | 最右原生发光確定按钮 ----
+            GameObject fbd = Ngui.Node("FeedbackDot", root.transform, new Vector3(-Half + 34f, Y(-472), 0));
+            feedbackDot = UiKit.Circle(fbd, StateOn, 10, 4);
+
+            float fbW = Mathf.Max(260f, Wd * 0.56f);
+            GameObject fb = Ngui.Node("Feedback", root.transform, new Vector3(-Half + 54f, Y(-472), 0));
+            feedbackLabel = Ngui.Label(fb, uiFont, feedback, 18, new Color(0.92f, 0.90f, 0.72f), 4, "Left", "Left", false, 0);
             Ngui.Set(feedbackLabel, "mEncoding", false);
+            Ngui.Set(feedbackLabel, "mWidth", (int)fbW);
+            Ngui.Set(feedbackLabel, "mHeight", 32);
+            Ngui.Set(feedbackLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
+            Ngui.MarkChanged(feedbackLabel);
 
-            GreenButton(root.transform, "BtnSort", new Vector3(-0.13f * Wd, Y(-470), 0), (int)(220f * F), 52, "按优先级排序", 20,
-                delegate { feedback = ModOps.SortByPriority(); RebuildModList(); });
-            GreenButton(root.transform, "BtnReload", new Vector3(0.03125f * Wd, Y(-470), 0), (int)(170f * F), 52, "重载配置", 19,
-                delegate { feedback = ModOps.ReloadConfig(selected); RefreshLabels(); });
-            GreenButton(root.transform, "BtnLog", new Vector3(0.13f * Wd, Y(-470), 0), (int)(170f * F), 52, "查看日志", 19,
-                delegate { logView = !logView; RebuildDetail(); });
-            GreenButton(root.transform, "BtnLoad", new Vector3(0.229f * Wd, Y(-470), 0), (int)(170f * F), 52, "启动加载", 19,
-                delegate { feedback = ModOps.LiveLoad(selected); RebuildDetail(); RefreshLabels(); });
-            GreenButton(root.transform, "BtnManifest", new Vector3(0.328f * Wd, Y(-470), 0), (int)(170f * F), 52, "移出清单", 19,
-                delegate
-                {
-                    ModRecord x = ModRegistry.Find(selected);
-                    if (x == null) return;
-                    if (x.Kind == "data") feedback = ModOps.DataRemove(selected);
-                    else feedback = x.InManifest ? ModOps.RemoveFromManifest(selected) : ModOps.AddToManifest(selected);
-                    RebuildModList();
-                    RebuildDetail();
-                });
-            if (greenTex != null)
-            {
-                GameObject close = Ngui.Node("BtnClose", root.transform, new Vector3(0.425f * Wd, Y(-470), 0));
-                Ngui.Texture(close, greenTex, (int)(164f * F), 62, 4);
-                Ngui.Box(close, 164f * F, 62, style != null && style.Trigger);
-                Ngui.Click(close, delegate { Close(); });
-            }
-            else
-            {
-                GreenButton(root.transform, "BtnClose", new Vector3(0.425f * Wd, Y(-470), 0), (int)(164f * F), 62, "关闭", 24, delegate { Close(); });
-            }
-            GameObject hint = Ngui.Node("Hint", root.transform, new Vector3(0, Y(-435), 0));
-            Ngui.Label(hint, uiFont, "启用/停用/配置即时生效 · 数据Mod重合按优先级裁决(导入按数据量自动赋值) · 顺序下次重启生效 · 列表/配置区可滑动", 15,
-                new Color(0.65f, 0.65f, 0.6f), 4, "Center", "Center", false, (int)(Wd - 80f));
+            GameObject hint = Ngui.Node("Hint", root.transform, new Vector3(0.32f * Wd, Y(-472), 0));
+            Ngui.Label(hint, uiFont, "F9 / ESC 关闭 · 滚轮/拖拽滚动 · 修改即时生效", 16,
+                new Color(0.62f, 0.66f, 0.64f), 4, "Right", "Right", false, 0);
 
-            RebuildModList();
-            RebuildDetail();
+            UiKit.NativeConfirmButton(root.transform, "BtnClose", new Vector3(0.425f * Wd, Y(-472), 0),
+                (int)(172f * F), 58, delegate { Close(); }, style, greenTex, uiFont);
+
+            UpdateFeedbackUi();
+            RebuildModList(false);
+            RebuildDetail(false);
         }
 
-        // ---------------------------------------------------------------- import dialog
+        static void UpdateFeedbackUi()
+        {
+            if (feedbackLabel == null) return;
+            Ngui.SetText(feedbackLabel, feedback ?? "");
+            if (feedbackDot == null) return;
+            string s = feedback ?? "";
+            Color dotCol = new Color(0.45f, 0.90f, 0.55f);
+            Color txtCol = new Color(0.90f, 0.90f, 0.76f);
+            if (s.IndexOf("FAIL", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                s.IndexOf("失败", StringComparison.Ordinal) >= 0 ||
+                s.IndexOf("ERROR", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                s.IndexOf("invalid", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                s.IndexOf("refused", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                dotCol = new Color(0.95f, 0.38f, 0.35f);
+                txtCol = new Color(0.98f, 0.74f, 0.72f);
+            }
+            else if (s.IndexOf("取消", StringComparison.Ordinal) >= 0 ||
+                     s.IndexOf("已停用", StringComparison.Ordinal) >= 0 ||
+                     s.IndexOf("请先", StringComparison.Ordinal) >= 0)
+            {
+                dotCol = new Color(0.95f, 0.80f, 0.35f);
+                txtCol = new Color(0.95f, 0.88f, 0.65f);
+            }
+            Ngui.SetColor(feedbackDot, dotCol);
+            Ngui.SetColor(feedbackLabel, txtCol);
+        }
+
+        // ---------------------------------------------------------------- 导入数据 Mod 弹窗
 
         static GameObject importDialog;
         static string importPath;
         static object importPathLabel;
         static readonly List<object> dialogParas = new List<object>();
 
-        // 段落动态排布：按 UILabel 实际打印高度顺次下落，段间 16 设计单位留白。
-        // 段落排布：块高取 UILabel.mHeight（ResizeHeight 下的实际打印高度；
-        // 注意 processedText 不含换行符，不能用来数行）。段间留白 14 设计单位。
-        // 对话框打开期间每帧重排：动态字体二次换行会改变 mHeight，每帧重排自动收敛。
         static void LayoutDialogParas()
         {
-            float y = 40f;
+            float y = 62f;
             foreach (object p in dialogParas)
             {
                 if (p == null) continue;
                 object h = Ngui.Get(p, "mHeight");
                 int hh = h is int ? (int)h : 0;
-                if (hh <= 0) hh = 32;   // 尚未打印：先用保守值，下一帧收敛
+                if (hh <= 0) hh = 32;
                 Component c = p as Component;
                 if (c != null) c.transform.localPosition = new Vector3(-650f * F, y, 0);
                 y -= hh + 14f;
@@ -647,64 +783,73 @@ namespace ModManager
         {
             CloseImportDialog();
             if (root == null) return;
-            // 独立 UIPanel：滚动子面板(depth+2/+3)的 draw call 恒高于根面板 widget，
-            // 对话框必须自挂更高 depth 的面板才能盖住列表/配置区。
             importDialog = Ngui.Node("ImportDialog", root.transform, Vector3.zero);
             Ngui.Panel(importDialog, DepthBase + 30);
             Ngui.DepthOffset = DepthBase + 30;
             GameObject bg = Ngui.Node("DlgBg", importDialog.transform, Vector3.zero);
-            Solid(bg, new Color(0f, 0f, 0f, 0.65f), (int)Wd, (int)Hd, 0);
+            Solid(bg, new Color(0f, 0f, 0f, 0.70f), (int)Wd, (int)Hd, 0);
             Ngui.Box(bg, Wd, Hd, style != null && style.Trigger);
             Ngui.Click(bg, delegate { });
-            GameObject panel = FrameRect(importDialog.transform, "DlgPanel", new Vector3(0, Y(40), 0), (int)(1400f * F), 380, 2);
-            GameObject fill = Ngui.Node("DlgFill", panel.transform, Vector3.zero);
-            Solid(fill, Ink, (int)(1400f * F), 380, 1);
-            Ngui.Label(Ngui.Node("DlgTitle", panel.transform, new Vector3(0, 170, 0)), uiFont,
-                "导入数据 Mod（官方通道数据包）", 28, Gold, 2, "Center", "Center", false, 0);
-            Ngui.Label(Ngui.Node("PathLbl", panel.transform, new Vector3(-640f * F, 90, 0)), uiFont,
-                "包路径", 22, Color.white, 2, "Left", "Left", false, 0);
-            GameObject host = Ngui.Node("PathShow", panel.transform, new Vector3(-60f * F, 90, 0));
-            Solid(host, Color.black, (int)(760f * F), 44, 2);
-            FrameRect(host.transform, "PathFrame", Vector3.zero, (int)(760f * F), 44, 2);
-            // 路径文本左对齐：节点置于条内左缘+padding（TopLeft 枢轴），不再居中
-            GameObject pl = Ngui.Node("PathVal", host.transform, new Vector3(-370f * F, 18f, 0));
-            importPathLabel = Ngui.Label(pl, uiFont, "（未选择）", 18, new Color(0.8f, 0.85f, 0.8f), 3,
-                "TopLeft", "Left", true, (int)(740f * F));
+
+            int dlgW = (int)(1400f * F);
+            int dlgH = 440;
+            GameObject panel = Ngui.Node("DlgPanel", importDialog.transform, new Vector3(0, Y(20), 0));
+            UiKit.RoundSolid(panel.transform, "DlgFill", Vector3.zero, dlgW, dlgH, 14, Ink, 1);
+            UiKit.RoundFrame(panel.transform, "DlgFrame", Vector3.zero, dlgW, dlgH, 14, 2, TealBright, 3);
+
+            object dTitle = Ngui.Label(Ngui.Node("DlgTitle", panel.transform, new Vector3(0, 186, 0)), uiFont,
+                "导入数据 Mod（官方通道数据包）", 28, Gold, 4, "Center", "Center", false, 0);
+            Shadow(dTitle);
+            Solid(Ngui.Node("DlgDiv", panel.transform, new Vector3(0, 158, 0)),
+                new Color(0.08f, 0.45f, 0.50f, 0.55f), dlgW - 80, 2, 3);
+
+            Ngui.Label(Ngui.Node("PathLbl", panel.transform, new Vector3(-646f * F, 114, 0)), uiFont,
+                "包路径", 22, Color.white, 4, "Left", "Left", false, 0);
+            GameObject host = Ngui.Node("PathShow", panel.transform, new Vector3(-64f * F, 114, 0));
+            UiKit.RoundSolid(host.transform, "PathBg", Vector3.zero, (int)(756f * F), 44, 9, new Color(0.02f, 0.03f, 0.04f, 0.95f), 2);
+            UiKit.RoundFrame(host.transform, "PathFrame", Vector3.zero, (int)(756f * F), 44, 9, 2, Teal, 3);
+            GameObject pl = Ngui.Node("PathVal", host.transform, new Vector3(-366f * F, 10f, 0));
+            importPathLabel = Ngui.Label(pl, uiFont, "（未选择）", 18, new Color(0.82f, 0.86f, 0.82f), 4,
+                "TopLeft", "Left", true, (int)(732f * F));
             Ngui.Set(importPathLabel, "mEncoding", false);
             importPath = null;
-            GreenButton(panel.transform, "DlgPick", new Vector3(400f * F, 90, 0), (int)(150f * F), 44, "选择文件夹…", 19,
-                delegate
+
+            UiKit.GhostButton(panel.transform, "DlgPick", new Vector3(398f * F, 114, 0), (int)(150f * F), 44, "选择文件夹…", 18,
+                Teal, Color.white, delegate
                 {
-                    if (FolderPicker.Pending) { feedback = "选择器已打开"; return; }
+                    if (FolderPicker.Pending) { feedback = "选择器已打开"; UpdateFeedbackUi(); return; }
                     FolderPicker.BeginPick("选择数据 Mod 包根目录（含 Mods 或 Image 文件夹）",
-                        System.IO.Path.Combine(Mod.Root, "logs"));
+                        Path.Combine(Mod.Root, "logs"));
                     feedback = "已打开文件夹选择器…";
-                });
-            GreenButton(panel.transform, "DlgPickFile", new Vector3(565f * F, 90, 0), (int)(150f * F), 44, "选择压缩包…", 19,
-                delegate
+                    UpdateFeedbackUi();
+                }, uiFont, style);
+            UiKit.GhostButton(panel.transform, "DlgPickFile", new Vector3(564f * F, 114, 0), (int)(150f * F), 44, "选择压缩包…", 18,
+                Teal, Color.white, delegate
                 {
-                    if (FolderPicker.Pending) { feedback = "选择器已打开"; return; }
+                    if (FolderPicker.Pending) { feedback = "选择器已打开"; UpdateFeedbackUi(); return; }
                     FolderPicker.BeginPickFile("选择数据 Mod 压缩包（rar/zip/7z）",
                         "Mod 压缩包 (*.rar;*.zip;*.7z)|*.rar;*.zip;*.7z|所有文件 (*.*)|*.*",
-                        System.IO.Path.Combine(Mod.Root, "logs"));
+                        Path.Combine(Mod.Root, "logs"));
                     feedback = "已打开压缩包选择器…";
-                });
-            // 描述分三段独立标签：段间留白，下一帧按实际打印高度动态排布（防固定槽位溢出）
+                    UpdateFeedbackUi();
+                }, uiFont, style);
+
             dialogParas.Clear();
             string[] paraTexts = new string[] {
-                "支持格式：目录或 rar/zip/7z 压缩包。包内为 Mods\\<版本>\\Config\\TextFiles\\*.txt（UTF-16LE、Tab 分隔）与/或 Image\\<子目录>\\…png；或根目录直接放表 txt（纯 TextFiles 包）。",
-                "导入与启停：只读拷贝进 Mods\\Library\\<id>（源不动）；按数据量自动赋优先级（越大越低），重合文件优先级高者胜；F9 勾选即启停（硬链接合并 + 数据表热重载）；战斗/剧情一致性建议重启。",
-                "手动安装（不走本导入）：将包内 Mods\\<版本>\\Config\\TextFiles 下 txt 复制到 游戏根\\Mods\\<游戏版本>\\Config\\TextFiles\\（目录不存在则新建）；Image 下各子目录合并复制到 游戏根\\Image\\ 同名子目录；重启游戏生效。卸载=删除这些新增文件/目录（勿动原版 .pk 与 exe）。手动文件不受本管理器接管。",
+                "【支持格式】目录或 rar/zip/7z 压缩包。包内为 Mods\\<版本>\\Config\\TextFiles\\*.txt（UTF-16LE、Tab 分隔）与/或 Image\\<子目录>\\…png；或根目录直接放表 txt（纯 TextFiles 包）。",
+                "【导入与启停】只读拷贝进 Mods\\Library\\<id>（源不动）；按数据量自动赋优先级（越大越低），重合文件高优先级胜；F9 勾选即启停（硬链接合并 + 数据表热重载）；战斗/剧情一致性建议重启。",
+                "【手动安装】将 TextFiles 复制到 游戏根\\Mods\\<版本>\\Config\\TextFiles\\，Image 子目录合并到 游戏根\\Image\\ 并重启；手动文件不受本管理器接管。",
             };
             for (int i = 0; i < paraTexts.Length; i++)
             {
-                GameObject pn = Ngui.Node("DlgP" + (i + 1), panel.transform, new Vector3(-650f * F, 40f - i * 60f, 0));
-                object plbl = Ngui.Label(pn, uiFont, paraTexts[i], 16, new Color(0.78f, 0.8f, 0.76f), 2,
+                GameObject pn = Ngui.Node("DlgP" + (i + 1), panel.transform, new Vector3(-650f * F, 62f - i * 64f, 0));
+                object plbl = Ngui.Label(pn, uiFont, paraTexts[i], 16, new Color(0.78f, 0.82f, 0.78f), 4,
                     "TopLeft", "Left", true, (int)(1300f * F));
                 Ngui.Set(plbl, "mEncoding", false);
                 dialogParas.Add(plbl);
             }
-            GreenButton(panel.transform, "DlgOk", new Vector3(-100f * F, -150, 0), 160, 52, "导入", 22,
+
+            GreenButton(panel.transform, "DlgOk", new Vector3(-100f * F, -172, 0), 160, 48, "导入", 21,
                 delegate
                 {
                     if (string.IsNullOrEmpty(importPath)) feedback = "请先选择数据 Mod 包文件夹";
@@ -712,13 +857,13 @@ namespace ModManager
                     if (feedback.StartsWith("OK", StringComparison.Ordinal))
                     {
                         CloseImportDialog();
-                        RebuildModList();
-                        RebuildDetail();
+                        RebuildModList(true);
+                        RebuildDetail(false);
                     }
-                    // 失败保留对话框：反馈行显示原因，可重选/重试
+                    UpdateFeedbackUi();
                 });
-            GreenButton(panel.transform, "DlgCancel", new Vector3(100f * F, -150, 0), 160, 52, "取消", 22,
-                delegate { CloseImportDialog(); });
+            UiKit.GhostButton(panel.transform, "DlgCancel", new Vector3(100f * F, -172, 0), 160, 48, "取消", 21,
+                Teal, Color.white, delegate { CloseImportDialog(); }, uiFont, style);
             Ngui.CleanHandlers();
         }
 
@@ -730,7 +875,6 @@ namespace ModManager
             dialogParas.Clear();
         }
 
-        // UI 调试/无头通道：直接设定待导入路径（配合 mgr uiclick ImportDialog/DlgPanel/DlgOk）。
         public static string SetImportPath(string text)
         {
             if (importDialog == null) return "import dialog not open";
@@ -739,106 +883,211 @@ namespace ModManager
             return "import path set";
         }
 
-        // ---------------------------------------------------------------- mod list
+        // ---------------------------------------------------------------- 左侧 Mod 列表
 
-        static void RebuildModList()
+        static void RebuildModList(bool preserveScroll)
         {
-            Ngui.DepthOffset = DepthBase;   // rows must outrank the root background collider
+            float savedY = (preserveScroll && leftContent != null) ? leftContent.transform.localPosition.y : 0f;
+
+            Ngui.DepthOffset = DepthBase;
             DestroyAll(modNodes);
             modRows.Clear();
             List<ModRecord> all = ModRegistry.Scan();
             lastModCount = all.Count;
 
+            int enabledCount = 0;
+            for (int i = 0; i < all.Count; i++) if (all[i].Enabled) enabledCount++;
+            if (leftCountLabel != null) Ngui.SetText(leftCountLabel, "（已启 " + enabledCount + " / 共 " + all.Count + "）");
+
+            float cursorY = LeftH / 2f - 34f * Hv;
+            bool dataGroupShown = false;
+
             for (int i = 0; i < all.Count; i++)
             {
                 ModRecord r = all[i];
                 string folder = r.Folder;
-                float y = LeftH / 2f - 36f * Hv - i * RowStepL;
+                bool isSelf = string.Equals(folder, Mod.Name, StringComparison.OrdinalIgnoreCase);
+
+                // 代码 Mod 与数据 Mod 之间插入柔和分组条
+                if (r.Kind == "data" && !dataGroupShown)
+                {
+                    dataGroupShown = true;
+                    cursorY -= 4f * Hv;
+                    GameObject sep = Ngui.Node("DataGroupSep", leftContent.transform, new Vector3(0f, cursorY + 8f * Hv, 0f));
+                    modNodes.Add(sep);
+                    Solid(Ngui.Node("SepLineL", sep.transform, new Vector3(-310f * K, 0f, 0f)),
+                        new Color(0.10f, 0.48f, 0.54f, 0.45f), (int)(220f * K), 1, 3);
+                    Ngui.Label(Ngui.Node("SepLbl", sep.transform, new Vector3(-10f * K, 0f, 0f)), uiFont,
+                        "数据 Mod（重合时高优先级胜）", 15, new Color(0.60f, 0.80f, 0.78f), 4, "Center", "Center", false, 0);
+                    Solid(Ngui.Node("SepLineR", sep.transform, new Vector3(290f * K, 0f, 0f)),
+                        new Color(0.10f, 0.48f, 0.54f, 0.45f), (int)(220f * K), 1, 3);
+                    cursorY -= 40f * Hv;
+                }
+
                 ModRow row = new ModRow();
                 row.Folder = folder;
-                row.Node = Ngui.Node("ModRow" + i, leftContent.transform, new Vector3(0, y, 0));
+                row.IsCore = isSelf;
+                row.BaseBg = (i % 2 == 0) ? RowEven : RowOdd;
+                row.Node = Ngui.Node("ModRow" + i, leftContent.transform, new Vector3(0f, cursorY, 0f));
                 modNodes.Add(row.Node);
 
-                GameObject nm = Ngui.Node("Name", row.Node.transform, new Vector3(-Half + 40f - LX, 0, 0));
-                row.Name = Ngui.Label(nm, uiFont, r.Kind == "data" ? r.Name + "〔数据〕" : r.Name, 26, Color.white, 5, "Left", "Left", false, 0);
+                // 圆角整行交互底衬（点击任意空白选中 + Hover 提亮）
+                GameObject rowBg = Ngui.Node("RowBg", row.Node.transform, new Vector3(-10f, 0f, 0f));
+                row.BgRef = UiKit.RoundSolid(rowBg.transform, "Bg", Vector3.zero, (int)(ClipW - 44f), (int)(54f * Hv), 9, row.BaseBg, 2);
+                Ngui.Box(rowBg, ClipW - 44f, 54f * Hv, style != null && style.Trigger);
+                Ngui.Click(rowBg, delegate { SelectMod(folder); });
+                WireScroll(rowBg, true);
+                ModRow capturedRow = row;
+                Ngui.HoverWire(rowBg, delegate(GameObject g, bool over)
+                {
+                    capturedRow.Hovered = over;
+                    ApplyRowVisual(capturedRow);
+                });
+
+                // 选中态左侧金色圆润胶囊竖条
+                row.SelAccent = UiKit.RoundSolid(row.Node.transform, "SelAccent", new Vector3(-ClipW * 0.5f + 22f, 0f, 0f), 6, (int)(38f * Hv), 3, Gold, 4).Root;
+                row.SelAccent.SetActive(false);
+
+                // 名称 + 胶囊徽章（不再拼〔数据〕压扁长名字）
+                bool hasBadge = r.Kind == "data" || isSelf;
+                float nameW = hasBadge ? 270f * K : 334f * K;
+                GameObject nm = Ngui.Node("Name", row.Node.transform, new Vector3(-426f * K, 0f, 0f));
+                row.Name = Ngui.Label(nm, uiFont, r.Name, 23, Color.white, 5, "Left", "Left", false, 0);
                 Shadow(row.Name);
                 Ngui.Set(row.Name, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
-                Ngui.Set(row.Name, "mWidth", (int)(260f * K));
-                Ngui.Set(row.Name, "mHeight", 44);
+                Ngui.Set(row.Name, "mWidth", (int)nameW);
+                Ngui.Set(row.Name, "mHeight", 40);
                 Ngui.MarkChanged(row.Name);
-                Ngui.Box(nm, 260f * K, 48, style != null && style.Trigger);
-                Ngui.Click(nm, delegate { selected = folder; logView = false; RebuildDetail(); RefreshSelection(); });
+                Ngui.Box(nm, nameW, 44f, style != null && style.Trigger);
+                BoxCollider nbc = nm.GetComponent<BoxCollider>();
+                if (nbc != null) nbc.center = new Vector3(nameW * 0.5f, 0f, 0f);
+                Ngui.Click(nm, delegate { SelectMod(folder); });
                 WireScroll(nm, true);
-
-                row.Check = CheckBox(row.Node.transform, "Toggle", new Vector3(-60f * K, 0, 0), r.Enabled, 4,
-                    delegate
-                    {
-                        ModRecord x = ModRegistry.Find(folder);
-                        if (x != null) feedback = ModOps.SetEnabled(folder, !x.Enabled);
-                        RefreshLabels();
-                    });
-                WireScroll(row.Check, true);
-
-                GameObject st = Ngui.Node("Status", row.Node.transform, new Vector3(30f * K, 0, 0));
-                row.Status = Ngui.Label(st, uiFont, r.StatusCn, 22, StatusColor(r), 5, "Left", "Left", false, 0);
-
-                if (r.Kind != "data")
+                Ngui.HoverWire(nm, delegate(GameObject g, bool over)
                 {
-                    GameObject up = Frame(row.Node.transform, "Up", new Vector3(150f * K, 0, 0), 36, 4);
-                    Ngui.Box(up, 36, 36, style != null && style.Trigger);
-                    Ngui.Click(up, delegate { feedback = ModOps.Move(folder, "up"); RebuildModList(); });
-                    Ngui.Label(Ngui.Node("UpLbl", up.transform, Vector3.zero), uiFont, "▲", 18, Gold, 5, "Center", "Center", false, 0);
+                    capturedRow.Hovered = over;
+                    ApplyRowVisual(capturedRow);
+                });
+
+                if (hasBadge)
+                {
+                    bool isData = r.Kind == "data";
+                    Color badgeBg = isData ? new Color(0.05f, 0.30f, 0.36f, 0.88f) : new Color(0.36f, 0.28f, 0.08f, 0.88f);
+                    Color badgeBorder = isData ? TealBright : Gold;
+                    Color badgeTxt = isData ? new Color(0.78f, 0.97f, 0.97f) : new Color(1f, 0.92f, 0.64f);
+                    GameObject bd = Ngui.Node("Badge", row.Node.transform, new Vector3(-118f * K, 0f, 0f));
+                    UiKit.RoundSolid(bd.transform, "BdBg", Vector3.zero, (int)(56f * K), 24, 12, badgeBg, 4);
+                    UiKit.RoundFrame(bd.transform, "BdFrame", Vector3.zero, (int)(56f * K), 24, 12, 1, badgeBorder, 5);
+                    Ngui.Label(Ngui.Node("BdLbl", bd.transform, Vector3.zero), uiFont, isData ? "数据" : "核心", 14, badgeTxt, 6, "Center", "Center", false, 0);
+                }
+
+                // 启用复选框：核心模块使用不可点击的金色锁定勾选，禁止停用
+                if (isSelf)
+                {
+                    UiKit.LockedCheckBox(row.Node.transform, "ToggleLocked", new Vector3(-22f * K, 0f, 0f), 4);
+                    row.Check = null;
+                }
+                else
+                {
+                    row.Check = CheckBox(row.Node.transform, "Toggle", new Vector3(-22f * K, 0f, 0f), r.Enabled, 4,
+                        delegate
+                        {
+                            ModRecord x = ModRegistry.Find(folder);
+                            if (x != null) feedback = ModOps.SetEnabled(folder, !x.Enabled);
+                            RefreshLabels();
+                        });
+                    WireScroll(row.Check, true);
+                }
+
+                // 运行/链接状态
+                GameObject st = Ngui.Node("Status", row.Node.transform, new Vector3(84f * K, 0f, 0f));
+                row.Status = Ngui.Label(st, uiFont, r.StatusCn, 20, StatusColor(r), 5, "Center", "Center", false, 0);
+
+                // 代码 Mod 加载顺序 ▲▼（核心模块固定首位，不显示顺序按钮）
+                if (isSelf)
+                {
+                    Ngui.Label(Ngui.Node("OrderFixed", row.Node.transform, new Vector3(215f * K, 0f, 0f)), uiFont,
+                        "首位固定", 15, new Color(0.82f, 0.74f, 0.48f, 0.85f), 5, "Center", "Center", false, 0);
+                }
+                else if (r.Kind != "data")
+                {
+                    GameObject up = UiKit.GhostButton(row.Node.transform, "Up", new Vector3(194f * K, 0f, 0f), 32, 32, "▲", 15,
+                        Teal, Gold, delegate { feedback = ModOps.Move(folder, "up"); RebuildModList(true); UpdateFeedbackUi(); }, uiFont, style);
                     WireScroll(up, true);
-                    GameObject dn = Frame(row.Node.transform, "Down", new Vector3(200f * K, 0, 0), 36, 4);
-                    Ngui.Box(dn, 36, 36, style != null && style.Trigger);
-                    Ngui.Click(dn, delegate { feedback = ModOps.Move(folder, "down"); RebuildModList(); });
-                    Ngui.Label(Ngui.Node("DownLbl", dn.transform, Vector3.zero), uiFont, "▼", 18, Gold, 5, "Center", "Center", false, 0);
+                    GameObject dn = UiKit.GhostButton(row.Node.transform, "Down", new Vector3(236f * K, 0f, 0f), 32, 32, "▼", 15,
+                        Teal, Gold, delegate { feedback = ModOps.Move(folder, "down"); RebuildModList(true); UpdateFeedbackUi(); }, uiFont, style);
                     WireScroll(dn, true);
                 }
 
-                // 优先级对数据 Mod 有意义（重合裁决权），照常显示
-                GameObject pr = Ngui.Node("Prio", row.Node.transform, new Vector3(260f * K, 0, 0));
-                row.Prio = Ngui.Label(pr, uiFont, "P:" + r.Priority, 22, Color.white, 5, "Left", "Left", false, 0);
+                // 优先级（核心模块锁定显示“固定”）
+                GameObject pr = Ngui.Node("Prio", row.Node.transform, new Vector3(344f * K, 0f, 0f));
+                row.Prio = Ngui.Label(pr, uiFont, isSelf ? "固定" : r.Priority.ToString(), isSelf ? 16 : 20,
+                    isSelf ? new Color(0.82f, 0.74f, 0.48f, 0.85f) : new Color(0.88f, 0.90f, 0.88f), 5, "Center", "Center", false, 0);
 
                 modRows.Add(row);
+                cursorY -= RowStepL;
             }
-            leftMaxY = Mathf.Max(0f, all.Count * RowStepL + 20f * Hv - LeftH);
-            if (leftContent != null) leftContent.transform.localPosition = Vector3.zero;
+
+            float contentH = (LeftH / 2f - cursorY) + 12f * Hv;
+            leftMaxY = Mathf.Max(0f, contentH - LeftH);
+            UiKit.SetScroll(leftContent, savedY, leftMaxY);
             RefreshSelection();
+            SyncScrollBars();
             Ngui.CleanHandlers();
+        }
+
+        static void SelectMod(string folder)
+        {
+            if (string.Equals(selected, folder, StringComparison.OrdinalIgnoreCase) && !logView) return;
+            selected = folder;
+            logView = false;
+            RebuildDetail(false);
+            RefreshSelection();
+        }
+
+        static void ApplyRowVisual(ModRow row)
+        {
+            bool sel = string.Equals(row.Folder, selected, StringComparison.OrdinalIgnoreCase);
+            Ngui.SetColor(row.Name, sel ? Gold : Color.white);
+            if (row.SelAccent != null) row.SelAccent.SetActive(sel);
+            if (row.BgRef != null)
+            {
+                Color c = sel ? RowSelected : (row.Hovered ? RowHover : row.BaseBg);
+                row.BgRef.SetColor(c);
+            }
         }
 
         static void RefreshSelection()
         {
-            foreach (ModRow row in modRows)
-            {
-                bool sel = string.Equals(row.Folder, selected, StringComparison.OrdinalIgnoreCase);
-                Ngui.SetColor(row.Name, sel ? Gold : Color.white);
-            }
+            foreach (ModRow row in modRows) ApplyRowVisual(row);
         }
 
         static Color StatusColor(ModRecord r)
         {
             switch (r.Status)
             {
-                case "running": return new Color(0.45f, 0.95f, 0.45f);
-                case "linked": return new Color(0.45f, 0.95f, 0.45f);
-                case "dormant": return new Color(0.62f, 0.62f, 0.62f);
-                case "unlinked": return new Color(0.62f, 0.62f, 0.62f);
-                case "unloaded": return new Color(0.95f, 0.8f, 0.3f);
-                case "version-mismatch": return new Color(0.95f, 0.8f, 0.3f);
-                default: return new Color(0.95f, 0.35f, 0.3f);
+                case "running": return new Color(0.45f, 0.95f, 0.50f);
+                case "linked": return new Color(0.45f, 0.95f, 0.50f);
+                case "dormant": return new Color(0.60f, 0.62f, 0.60f);
+                case "unlinked": return new Color(0.60f, 0.62f, 0.60f);
+                case "unloaded": return new Color(0.95f, 0.80f, 0.30f);
+                case "version-mismatch": return new Color(0.95f, 0.80f, 0.30f);
+                default: return new Color(0.95f, 0.38f, 0.35f);
             }
         }
 
-        // ---------------------------------------------------------------- detail
+        // ---------------------------------------------------------------- 右侧详情 / 配置 / 日志
 
-        static void RebuildDetail()
+        static void RebuildDetail(bool preserveScroll)
         {
+            float savedY = (preserveScroll && rightContent != null) ? rightContent.transform.localPosition.y : 0f;
+
             Ngui.DepthOffset = DepthBase;
             DestroyAll(detailNodes);
             cfgRows.Clear();
-            logLabel = null;
+            logChunks.Clear();
+            dataInfoRows.Clear();
+            pendingLogScrollBottom = false;
             if (root == null) return;
 
             List<ModRecord> all = ModRegistry.Scan();
@@ -849,49 +1098,140 @@ namespace ModManager
             if (r == null)
             {
                 Ngui.SetText(selNameLabel, "（没有发现任何 Mod）");
+                Ngui.SetText(authorLabel, "");
                 Ngui.SetText(descLabel, "");
                 return;
             }
-            string folder = r.Folder;
+
+            bool isData = r.Kind == "data";
+            bool isSelf = string.Equals(r.Folder, Mod.Name, StringComparison.OrdinalIgnoreCase);
+            if (isData) logView = false;
+
+            // 更新双 Tab 样式 + 固定日志工具栏显隐
+            Ngui.SetText(tabCfgLabel, isData ? "数据详情" : "动态配置");
+            Ngui.SetColor(tabCfgLabel, !logView ? Gold : new Color(0.66f, 0.70f, 0.68f));
+            if (tabCfgBar != null) tabCfgBar.SetActive(!logView);
+            if (btnLogObj != null) btnLogObj.SetActive(!isData);
+            if (tabLogLabel != null) Ngui.SetColor(tabLogLabel, logView ? Gold : new Color(0.66f, 0.70f, 0.68f));
+            if (tabLogBar != null) tabLogBar.SetActive(!isData && logView);
+            if (logToolsObj != null) logToolsObj.SetActive(!isData && logView);
+
+            // 更新概览卡片内容（核心模块隐藏优先级加减按钮，显示锁定说明）
             Ngui.SetText(selNameLabel, r.Name + (r.Version.Length > 0 ? "  v" + r.Version : ""));
-            Ngui.SetText(authorLabel, r.Author);
-            Ngui.SetText(descLabel, r.Description);
+            Ngui.SetText(authorLabel, r.Author.Length > 0 ? "作者：" + r.Author : "");
+            Ngui.SetText(descLabel, r.Description.Length > 0 ? r.Description : (isData ? "外部官方通道数据包（按优先级合并视图，源包只读）。" : "暂无简介"));
             Ngui.SetText(prioValLabel, r.Priority.ToString());
-            GameObject bm = GameObject.Find("BtnManifest");
-            if (bm != null)
+            if (prioMinusObj != null) prioMinusObj.SetActive(!isSelf);
+            if (prioPlusObj != null) prioPlusObj.SetActive(!isSelf);
+            if (prioValObj != null) prioValObj.SetActive(!isSelf);
+            if (prioLockedObj != null) prioLockedObj.SetActive(isSelf);
+
+            // 按 Mod 类型与状态智能显隐卡片操作按钮
+            if (btnReloadObj != null) btnReloadObj.SetActive(!isData);
+            if (btnLoadObj != null) btnLoadObj.SetActive(!isData && !r.Loaded && r.HasPayload);
+            if (btnManifestObj != null)
             {
-                Transform bl = bm.transform.Find("BtnManifestLbl");
-                if (bl != null)
+                btnManifestObj.SetActive(!isSelf);
+                if (btnManifestLabel != null)
                 {
-                    Component lc = bl.GetComponent(Ngui.T("UILabel"));
-                    Ngui.SetText(lc, r.Kind == "data" ? "移除数据Mod" : (r.InManifest ? "移出清单" : "加入清单"));
+                    Ngui.SetText(btnManifestLabel, isData ? "移除数据Mod" : (r.InManifest ? "移出清单" : "加入清单"));
+                    Ngui.SetColor(btnManifestLabel, isData ? DangerText : Color.white);
                 }
-            }
-            GameObject blog = GameObject.Find("BtnLog");
-            if (blog != null)
-            {
-                Transform bl2 = blog.transform.Find("BtnLogLbl");
-                if (bl2 != null) Ngui.SetText(bl2.GetComponent(Ngui.T("UILabel")), logView ? "返回配置" : "查看日志");
+                Transform fr = btnManifestObj.transform.Find("Frame");
+                if (fr != null) UiKit.TintFrame(fr.gameObject, isData ? DangerBorder : Teal);
             }
 
             float contentH;
             if (logView)
             {
-                GameObject lg = Ngui.Node("LogView", rightContent.transform, new Vector3(40f - RX, RightH / 2f - 20f * Hv, 0));
-                logLabel = Ngui.Label(lg, uiFont, ModOps.LogTail(folder, ManagerConfig.LogLines), 16,
-                    new Color(0.85f, 0.85f, 0.8f), 5, "TopLeft", "Left", true, (int)(ClipW - 80f));
-                Ngui.Set(logLabel, "mEncoding", false);
-                detailNodes.Add(lg);
-                contentH = 4000f;   // provisional; RefreshLabels re-clamps from printed height
+                contentH = BuildLogChunks(r.Folder);
+                pendingLogScrollBottom = !preserveScroll;
             }
             else
             {
                 contentH = BuildConfigRows(r);
             }
             rightMaxY = Mathf.Max(0f, contentH - RightH);
-            if (rightContent != null) rightContent.transform.localPosition = Vector3.zero;
+            UiKit.SetScroll(rightContent, savedY, rightMaxY);
+            SyncScrollBars();
             Ngui.CleanHandlers();
         }
+
+        // ---------------------------------------------------------------- 分块日志视图（修复 65k 顶点空白 Bug）
+
+        static float BuildLogChunks(string folder)
+        {
+            string raw = ModOps.LogTail(folder, ManagerConfig.LogLines) ?? "";
+            string[] lines = raw.Replace("\r\n", "\n").Split('\n');
+
+            // 每块最多 18 行且不超过 2200 字符，彻底避开 Unity 65,535 顶点 Mesh 硬上限
+            const int MaxLinesPerChunk = 18;
+            const int MaxCharsPerChunk = 2200;
+            StringBuilder buf = new StringBuilder();
+            int chunkLines = 0;
+            int chunkIndex = 0;
+            float y = RightH * 0.5f - 20f * Hv;
+            int textW = (int)(ClipW - 86f);
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string ln = lines[i];
+                if (chunkLines > 0 && (chunkLines >= MaxLinesPerChunk || buf.Length + ln.Length > MaxCharsPerChunk))
+                {
+                    AddLogChunk(buf.ToString(), chunkIndex++, ref y, textW);
+                    buf.Length = 0;
+                    chunkLines = 0;
+                }
+                if (chunkLines > 0) buf.Append('\n');
+                buf.Append(ln);
+                chunkLines++;
+            }
+            if (buf.Length > 0 || chunkIndex == 0)
+            {
+                AddLogChunk(buf.Length > 0 ? buf.ToString() : "（日志为空）", chunkIndex++, ref y, textW);
+            }
+            return (RightH * 0.5f - y) + 30f * Hv;
+        }
+
+        static void AddLogChunk(string text, int idx, ref float y, int width)
+        {
+            GameObject node = Ngui.Node("LogChunk" + idx, rightContent.transform, new Vector3(-426f * K, y, 0f));
+            object lbl = Ngui.Label(node, uiFont, text, 16, new Color(0.84f, 0.87f, 0.82f), 5, "TopLeft", "Left", true, width);
+            Ngui.Set(lbl, "mEncoding", false);
+            detailNodes.Add(node);
+            logChunks.Add(lbl);
+            y -= 240f; // 初始预估高度，下一帧 LayoutLogChunks 按真实 mHeight 精确收敛
+        }
+
+        static void LayoutLogChunks()
+        {
+            float y = RightH * 0.5f - 20f * Hv;
+            bool allMeasured = true;
+            for (int i = 0; i < logChunks.Count; i++)
+            {
+                object lbl = logChunks[i];
+                if (lbl == null) continue;
+                object h = Ngui.Get(lbl, "mHeight");
+                int hh = h is int ? (int)h : 0;
+                if (hh <= 0) { hh = 24; allMeasured = false; }
+                Component c = lbl as Component;
+                if (c != null) c.transform.localPosition = new Vector3(-426f * K, y, 0f);
+                y -= hh + 6f;
+            }
+            float totalH = (RightH * 0.5f - y) + 28f * Hv;
+            rightMaxY = Mathf.Max(0f, totalH - RightH);
+            if (pendingLogScrollBottom && allMeasured)
+            {
+                pendingLogScrollBottom = false;
+                UiKit.SetScroll(rightContent, rightMaxY, rightMaxY);
+            }
+            else
+            {
+                ScrollBy(rightContent, 0f, rightMaxY);
+            }
+        }
+
+        // ---------------------------------------------------------------- 配置编辑行
 
         static float BuildConfigRows(ModRecord r)
         {
@@ -904,113 +1244,249 @@ namespace ModManager
             foreach (KeyValuePair<string, string> pair in kv)
                 if (!keys.Contains(pair.Key)) keys.Add(pair.Key);
 
+            if (keys.Count == 0)
+            {
+                GameObject empty = Ngui.Node("EmptyCfg", rightContent.transform, new Vector3(0f, RightH * 0.5f - 80f * Hv, 0f));
+                Ngui.Label(empty, uiFont, "此 Mod 暂无可调配置项", 22, new Color(0.65f, 0.70f, 0.68f), 5, "Center", "Center", false, 0);
+                detailNodes.Add(empty);
+                return RightH;
+            }
+
             for (int j = 0; j < keys.Count; j++)
             {
                 string key = keys[j];
                 ConfigField f = ConfigSchema.Find(schema, key);
                 string val;
                 if (!kv.TryGetValue(key, out val)) val = f != null ? f.Default : "";
-                float y = RightH / 2f - 32f * Hv - j * RowStepR;
+                float y = RightH * 0.5f - 32f * Hv - j * RowStepR;
 
                 CfgRow row = new CfgRow();
                 row.Key = key;
                 row.Field = f;
-                row.Node = Ngui.Node("CfgRow" + j, rightContent.transform, new Vector3(0, y, 0));
+                row.Node = Ngui.Node("CfgRow" + j, rightContent.transform, new Vector3(0f, y, 0f));
                 detailNodes.Add(row.Node);
 
-                // all left-aligned text in the right column shares one left edge
-                // (region left + 20), same as the meta rows and the log view
-                GameObject kl = Ngui.Node("Key", row.Node.transform, new Vector3(40f - RX, 0, 0));
-                object kll = Ngui.Label(kl, uiFont, f != null ? f.Label : key, 24, Color.white, 5, "Left", "Left", false, 0);
+                // 圆角交替淡底衬 + Hover 提亮
+                Color baseRowCol = (j % 2 == 0) ? RowEven : RowOdd;
+                GameObject rbg = Ngui.Node("RowBg", row.Node.transform, new Vector3(-10f, 0f, 0f));
+                RoundRef rbgRef = UiKit.RoundSolid(rbg.transform, "Bg", Vector3.zero, (int)(ClipW - 44f), (int)(50f * Hv), 8, baseRowCol, 2);
+                Ngui.Box(rbg, ClipW - 44f, 50f * Hv, style != null && style.Trigger);
+                UiKit.AddRoundHover(rbg, rbgRef, baseRowCol, RowHover, null, Color.clear, Color.clear);
+                WireScroll(rbg, false);
+
+                // 圆形脏值小金点（偏离默认值时点亮）
+                row.DirtyDot = Ngui.Node("DirtyDot", row.Node.transform, new Vector3(-438f * K, 0f, 0f));
+                UiKit.Circle(row.DirtyDot, Gold, 8, 6);
+
+                // 识别子选项前缀 └ / ├：树状缩进 + 左侧青色竖引导线 + 柔和字色
+                string rawLabel = f != null ? f.Label : key;
+                bool isSub = rawLabel.StartsWith("└") || rawLabel.StartsWith("├");
+                float labelX = isSub ? -404f * K : -426f * K;
+                int labelW = isSub ? (int)(342f * K) : (int)(364f * K);
+                int labelSize = isSub ? 20 : 23;
+                Color labelCol = isSub ? new Color(0.82f, 0.90f, 0.88f) : Color.white;
+
+                if (isSub)
+                {
+                    Solid(Ngui.Node("SubGuide", row.Node.transform, new Vector3(-418f * K, 0f, 0f)),
+                        new Color(0.08f, 0.52f, 0.58f, 0.55f), 2, (int)(54f * Hv), 4);
+                }
+
+                GameObject kl = Ngui.Node("Key", row.Node.transform, new Vector3(labelX, 0f, 0f));
+                object kll = Ngui.Label(kl, uiFont, rawLabel, labelSize, labelCol, 5, "Left", "Left", false, 0);
                 Shadow(kll);
                 Ngui.Set(kll, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
-                Ngui.Set(kll, "mWidth", (int)(360f * K));
-                Ngui.Set(kll, "mHeight", 44);
+                Ngui.Set(kll, "mWidth", labelW);
+                Ngui.Set(kll, "mHeight", 40);
                 Ngui.MarkChanged(kll);
 
                 string type = f != null ? f.Type : "string";
                 if (type == "bool")
                 {
-                    row.Check = CheckBox(row.Node.transform, "Toggle", new Vector3(60f * K, 0, 0), ConfigFile.IsOn(val), 4,
+                    bool on = ConfigFile.IsOn(val);
+                    row.Check = CheckBox(row.Node.transform, "Toggle", new Vector3(12f * K, 0f, 0f), on, 4,
                         delegate
                         {
                             ModRecord x = ModRegistry.Find(folder);
                             if (x == null) return;
                             Dictionary<string, string> cur = ReadKv(x);
                             string v;
-                            bool now = cur.TryGetValue(key, out v) && ConfigFile.IsOn(v);
+                            bool now = cur.TryGetValue(key, out v) ? ConfigFile.IsOn(v) : (f != null && ConfigFile.IsOn(f.Default));
                             feedback = ModOps.SetConfig(folder, key, now ? "0" : "1");
-                            RebuildDetail();
+                            RefreshLabels(); // 原地刷新，不跳回顶部！
                         });
                     WireScroll(row.Check, false);
-                    GameObject sl = Ngui.Node("StateLbl", row.Node.transform, new Vector3(140f * K, 0, 0));
-                    row.ValueLabel = Ngui.Label(sl, uiFont, ConfigFile.IsOn(val) ? "开" : "关", 24, Color.white, 5, "Left", "Left", false, 0);
+                    GameObject sl = Ngui.Node("StateLbl", row.Node.transform, new Vector3(58f * K, 0f, 0f));
+                    row.ValueLabel = Ngui.Label(sl, uiFont, on ? "开" : "关", 22, on ? StateOn : StateOff, 5, "Left", "Left", false, 0);
                 }
                 else if (type == "int" || type == "float")
                 {
-                    GameObject mi = Frame(row.Node.transform, "Minus", new Vector3(20f * K, 0, 0), 36, 4);
-                    Ngui.Box(mi, 36, 36, style != null && style.Trigger);
-                    Ngui.Click(mi, delegate { StepValue(folder, key, f, -1); });
-                    Ngui.Label(Ngui.Node("MinusLbl", mi.transform, Vector3.zero), uiFont, "−", 20, Color.white, 5, "Center", "Center", false, 0);
+                    GameObject mi = UiKit.GhostButton(row.Node.transform, "Minus", new Vector3(-12f * K, 0f, 0f), 34, 34, "−", 20,
+                        Teal, Color.white, delegate { StepValue(folder, key, f, -1); }, uiFont, style);
                     WireScroll(mi, false);
-                    GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3(100f * K, 0, 0));
-                    row.ValueLabel = Ngui.Label(vn, uiFont, val, 24, Color.white, 5, "Center", "Center", false, 0);
-                    GameObject pi = Frame(row.Node.transform, "Plus", new Vector3(180f * K, 0, 0), 36, 4);
-                    Ngui.Box(pi, 36, 36, style != null && style.Trigger);
-                    Ngui.Click(pi, delegate { StepValue(folder, key, f, 1); });
-                    Ngui.Label(Ngui.Node("PlusLbl", pi.transform, Vector3.zero), uiFont, "+", 20, Color.white, 5, "Center", "Center", false, 0);
+
+                    GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3(48f * K, 0f, 0f));
+                    row.ValueLabel = Ngui.Label(vn, uiFont, val, 22, Color.white, 5, "Center", "Center", false, 0);
+                    Ngui.Set(row.ValueLabel, "mWidth", (int)(74f * K));
+                    Ngui.Set(row.ValueLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
+                    Ngui.MarkChanged(row.ValueLabel);
+
+                    GameObject pi = UiKit.GhostButton(row.Node.transform, "Plus", new Vector3(108f * K, 0f, 0f), 34, 34, "+", 20,
+                        Teal, Color.white, delegate { StepValue(folder, key, f, 1); }, uiFont, style);
                     WireScroll(pi, false);
-                    GameObject strip = Ngui.Node("Strip", row.Node.transform, new Vector3(280f * K, 0, 0));
-                    Solid(strip, Color.black, (int)(120f * K), 10, 4);
-                    GameObject fill = Ngui.Node("Fill", strip.transform, new Vector3(-60f * K, 0, 0));
-                    row.Fill = Solid(fill, Blue, 1, 10, 5);
+
+                    // 原生墨迹滑条（支持直接点击 & 拖拽定位）
+                    float trackW = 166f * K;
+                    row.TrackWidth = trackW;
+                    object fillW;
+                    GameObject strip = UiKit.NativeSliderTrack(row.Node.transform, "Strip", new Vector3(222f * K, 0f, 0f),
+                        (int)trackW, 20, 4, out fillW);
+                    row.Fill = fillW;
                     SetFill(row, val, f);
+
+                    Ngui.Box(strip, trackW + 10f, 34f, style != null && style.Trigger);
+                    GameObject capturedStrip = strip;
+                    Action applySlider = delegate
+                    {
+                        ApplySliderFromPointer(folder, key, f, capturedStrip, trackW);
+                    };
+                    Ngui.Click(strip, delegate { applySlider(); });
+                    Ngui.DragWire(strip, delegate { applySlider(); });
+                    Ngui.Scroll(strip, delegate(GameObject g, float d) { ScrollBy(rightContent, -d * 300f, rightMaxY); });
                 }
                 else if (type == "enum")
                 {
-                    GameObject cy = FrameRect(row.Node.transform, "Cycle", new Vector3(140f * K, 0, 0), (int)(200f * K), 40, 4);
-                    Ngui.Box(cy, 200f * K, 40, style != null && style.Trigger);
-                    Ngui.Click(cy, delegate
-                    {
-                        ModRecord x = ModRegistry.Find(folder);
-                        if (x == null) return;
-                        Dictionary<string, string> cur = ReadKv(x);
-                        string v;
-                        cur.TryGetValue(key, out v);
-                        feedback = ModOps.SetConfig(folder, key, NextOption(f, v));
-                        RebuildDetail();
-                    });
+                    GameObject prev = UiKit.GhostButton(row.Node.transform, "Prev", new Vector3(4f * K, 0f, 0f), 34, 36, "◀", 15,
+                        Teal, Gold, delegate { CycleEnum(folder, key, f, -1); }, uiFont, style);
+                    WireScroll(prev, false);
+
+                    GameObject cy = Ngui.Node("Cycle", row.Node.transform, new Vector3(120f * K, 0f, 0f));
+                    int cyW = (int)(184f * K);
+                    Color cyBgNorm = new Color(0.03f, 0.08f, 0.11f, 0.72f);
+                    Color cyBgHov = new Color(0.08f, 0.24f, 0.29f, 0.88f);
+                    RoundRef cyBg = UiKit.RoundSolid(cy.transform, "Bg", Vector3.zero, cyW, 36, 8, cyBgNorm, 4);
+                    RoundRef cyFr = UiKit.RoundFrame(cy.transform, "CycleFrame", Vector3.zero, cyW, 36, 8, 2, Teal, 5);
+                    Ngui.Box(cy, cyW, 36, style != null && style.Trigger);
+                    Ngui.Click(cy, delegate { CycleEnum(folder, key, f, 1); });
+                    UiKit.AddRoundHover(cy, cyBg, cyBgNorm, cyBgHov, cyFr, Teal, TealBright);
                     WireScroll(cy, false);
                     GameObject cyl = Ngui.Node("CycleLbl", cy.transform, Vector3.zero);
-                    row.ValueLabel = Ngui.Label(cyl, uiFont, val, 20, Color.white, 5, "Center", "Center", false, 0);
+                    row.ValueLabel = Ngui.Label(cyl, uiFont, val, 20, Color.white, 6, "Center", "Center", false, 0);
+                    Ngui.Set(row.ValueLabel, "mWidth", cyW - 14);
+                    Ngui.Set(row.ValueLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
+                    Ngui.MarkChanged(row.ValueLabel);
+
+                    GameObject next = UiKit.GhostButton(row.Node.transform, "Next", new Vector3(236f * K, 0f, 0f), 34, 36, "▶", 15,
+                        Teal, Gold, delegate { CycleEnum(folder, key, f, 1); }, uiFont, style);
+                    WireScroll(next, false);
+                }
+                else if (type == "color")
+                {
+                    // 圆角实时色块预览 + 圆角 hex 输入框
+                    GameObject sw = Ngui.Node("Swatch", row.Node.transform, new Vector3(6f * K, 0f, 0f));
+                    row.SwatchRef = UiKit.RoundSolid(sw.transform, "SwatchBg", Vector3.zero, 32, 32, 8, ParseHexColor(val), 4);
+                    UiKit.RoundFrame(sw.transform, "SwatchFrame", Vector3.zero, 36, 36, 8, 2, Teal, 5);
+
+                    int inW = (int)(214f * K);
+                    GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3(144f * K, 0f, 0f));
+                    UiKit.RoundSolid(vn.transform, "ValBg", Vector3.zero, inW, 36, 8, new Color(0.02f, 0.04f, 0.05f, 0.92f), 4);
+                    RoundRef vfr = UiKit.RoundFrame(vn.transform, "ValFrame", Vector3.zero, inW, 36, 8, 2, Teal, 5);
+                    GameObject vl = Ngui.Node("ValLbl", vn.transform, Vector3.zero);
+                    row.ValueLabel = Ngui.Label(vl, uiFont, val, 21, Color.white, 6, "Center", "Center", false, 0);
+                    row.Input = Ngui.Input(vn, row.ValueLabel, "None", 16);
+                    Ngui.Box(vn, inW, 36, style != null && style.Trigger);
+                    UiKit.AddRoundHover(vn, null, Color.clear, Color.clear, vfr, Teal, TealBright);
+                    WireScroll(vn, false);
                 }
                 else
                 {
-                    GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3(140f * K, 0, 0));
-                    Solid(vn, Color.black, (int)(260f * K), 40, 4);
-                    FrameRect(vn.transform, "ValFrame", Vector3.zero, (int)(260f * K), 40, 4);
+                    int inW = (int)(264f * K);
+                    GameObject vn = Ngui.Node("Val", row.Node.transform, new Vector3(120f * K, 0f, 0f));
+                    UiKit.RoundSolid(vn.transform, "ValBg", Vector3.zero, inW, 36, 8, new Color(0.02f, 0.04f, 0.05f, 0.92f), 4);
+                    RoundRef vfr = UiKit.RoundFrame(vn.transform, "ValFrame", Vector3.zero, inW, 36, 8, 2, Teal, 5);
                     GameObject vl = Ngui.Node("ValLbl", vn.transform, Vector3.zero);
-                    row.ValueLabel = Ngui.Label(vl, uiFont, val, 22, Color.white, 5, "Center", "Center", false, 0);
+                    row.ValueLabel = Ngui.Label(vl, uiFont, val, 21, Color.white, 6, "Center", "Center", false, 0);
                     row.Input = Ngui.Input(vn, row.ValueLabel, "None", 64);
-                    Ngui.Box(vn, 260f * K, 40, style != null && style.Trigger);
+                    Ngui.Box(vn, inW, 36, style != null && style.Trigger);
+                    UiKit.AddRoundHover(vn, null, Color.clear, Color.clear, vfr, Teal, TealBright);
                     WireScroll(vn, false);
                 }
-                // 单项重置按钮（数值/枚举/文本行；bool 开关自身即两态直切，不需要重置）：
-                // 删除该键 → 回到 schema 默认/隐式默认 + 热重载
+
+                // 单项圆角重置按钮（带脏值态视觉区分）
                 if (type != "bool")
                 {
-                    GameObject rb = FrameRect(row.Node.transform, "Reset", new Vector3(400f * K, 0, 0), (int)(100f * K), 40, 4);
-                    Ngui.Box(rb, 100f * K, 40, style != null && style.Trigger);
-                    Ngui.Click(rb, delegate { feedback = ModOps.ResetConfig(folder, key); RebuildDetail(); });
-                    Ngui.Label(Ngui.Node("ResetLbl", rb.transform, Vector3.zero), uiFont, "重置", 20, Color.white, 5, "Center", "Center", false, 0);
+                    int rw = (int)(82f * K);
+                    GameObject rb = Ngui.Node("Reset", row.Node.transform, new Vector3(372f * K, 0f, 0f));
+                    Color rBgNorm = new Color(0.03f, 0.08f, 0.11f, 0.62f);
+                    Color rBgHov = new Color(0.08f, 0.24f, 0.29f, 0.88f);
+                    RoundRef rBg = UiKit.RoundSolid(rb.transform, "Bg", Vector3.zero, rw, 34, 8, rBgNorm, 4);
+                    RoundRef rFr = UiKit.RoundFrame(rb.transform, "ResetFrame", Vector3.zero, rw, 34, 8, 2, Teal, 5);
+                    object rLbl = Ngui.Label(Ngui.Node("ResetLbl", rb.transform, Vector3.zero), uiFont, "重置", 18, Color.white, 6, "Center", "Center", false, 0);
+                    Ngui.Box(rb, rw, 34, style != null && style.Trigger);
+                    Ngui.Click(rb, delegate { feedback = ModOps.ResetConfig(folder, key); RefreshLabels(); });
                     WireScroll(rb, false);
+
+                    row.ResetBtn = rb;
+                    row.ResetFrameRef = rFr;
+                    row.ResetLabel = rLbl;
+
+                    CfgRow capturedCfg = row;
+                    Ngui.HoverWire(rb, delegate(GameObject g, bool over)
+                    {
+                        bool dirty = capturedCfg.DirtyDot != null && capturedCfg.DirtyDot.activeSelf;
+                        rBg.SetColor(over ? rBgHov : rBgNorm);
+                        rFr.SetColor(over ? (dirty ? Gold : TealBright) : (dirty ? Teal : DimBorder));
+                    });
                 }
+
+                UpdateDirtyVisual(row, val);
                 cfgRows.Add(row);
             }
-            return keys.Count * RowStepR + 20f * Hv;
+            return keys.Count * RowStepR + 24f * Hv;
         }
 
-        // 数据 Mod 详情页：只读信息行（无动态配置；启停=联接建撤）
+        static bool IsDirty(ConfigField f, string val)
+        {
+            if (f == null || string.IsNullOrEmpty(f.Default)) return false;
+            string a = (val ?? "").Trim();
+            string b = f.Default.Trim();
+            if (f.Type == "bool") return ConfigFile.IsOn(a) != ConfigFile.IsOn(b);
+            if (f.Type == "int" || f.Type == "float")
+            {
+                float xa, xb;
+                if (float.TryParse(a, NumberStyles.Float, CultureInfo.InvariantCulture, out xa) &&
+                    float.TryParse(b, NumberStyles.Float, CultureInfo.InvariantCulture, out xb))
+                    return Mathf.Abs(xa - xb) > 0.0001f;
+            }
+            return !string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        }
+
+        static void UpdateDirtyVisual(CfgRow row, string val)
+        {
+            bool dirty = IsDirty(row.Field, val);
+            if (row.DirtyDot != null) row.DirtyDot.SetActive(dirty);
+            if (row.ResetFrameRef != null) row.ResetFrameRef.SetColor(dirty ? Teal : DimBorder);
+            if (row.ResetLabel != null) Ngui.SetColor(row.ResetLabel, dirty ? Color.white : DimText);
+        }
+
+        static Color ParseHexColor(string hex)
+        {
+            try
+            {
+                string c = (hex ?? "").Trim().TrimStart('#').TrimStart('[').TrimEnd(']');
+                if (c.Length == 6)
+                {
+                    int r = Convert.ToInt32(c.Substring(0, 2), 16);
+                    int g = Convert.ToInt32(c.Substring(2, 2), 16);
+                    int b = Convert.ToInt32(c.Substring(4, 2), 16);
+                    return new Color(r / 255f, g / 255f, b / 255f, 1f);
+                }
+            }
+            catch { }
+            return Color.white;
+        }
+
+        // 数据 Mod 详情页（动态行高排布，长路径绝不压行）
         static float BuildDataInfoRows(ModRecord r)
         {
             DataModRecord d = DataMod.ReadRecord(ModRegistry.ModsDir, r.Folder);
@@ -1027,24 +1503,45 @@ namespace ModManager
             rows.Add(new string[] { "源包", d != null && d.Source != null ? d.Source : "?" });
             rows.Add(new string[] { "库副本", "Mods\\Library\\" + r.Folder });
             rows.Add(new string[] { "生效", "启停/改优先级即时重建合并视图并热重载数据表；散图下次场景加载" });
-            rows.Add(new string[] { "手动法", "不走本导入：txt 复制到 游戏根\\Mods\\<游戏版本>\\Config\\TextFiles\\，Image 子目录合并到 游戏根\\Image\\，重启生效；卸载删新增文件（详见文档）" });
+            rows.Add(new string[] { "手动法", "不走本导入：txt 复制到 游戏根\\Mods\\<版本>\\Config\\TextFiles\\，Image 合并到 游戏根\\Image\\，重启生效" });
             rows.Add(new string[] { "注意", "战斗/剧情一致性建议重启；停用后读 Mod 期存档可能异常；移除=清视图+删库副本" });
+
+            float y = RightH * 0.5f - 24f * Hv;
             for (int j = 0; j < rows.Count; j++)
             {
-                float y = RightH / 2f - 32f * Hv - j * RowStepR;
-                GameObject node = Ngui.Node("DataInfo" + j, rightContent.transform, new Vector3(0, y, 0));
+                GameObject node = Ngui.Node("DataInfo" + j, rightContent.transform, new Vector3(0f, y, 0f));
                 detailNodes.Add(node);
-                GameObject kl = Ngui.Node("Key", node.transform, new Vector3(40f - RX, 0, 0));
-                object kll = Ngui.Label(kl, uiFont, rows[j][0], 24, Color.white, 5, "Left", "Left", false, 0);
+                GameObject kl = Ngui.Node("Key", node.transform, new Vector3(-426f * K, 0f, 0f));
+                object kll = Ngui.Label(kl, uiFont, rows[j][0], 21, Gold, 5, "TopLeft", "Left", false, 0);
                 Shadow(kll);
-                Ngui.Set(kll, "mWidth", 150);
-                Ngui.Set(kll, "mHeight", 44);
-                Ngui.MarkChanged(kll);
-                GameObject vl = Ngui.Node("Val", node.transform, new Vector3(200f - RX, 0, 0));
-                object vll = Ngui.Label(vl, uiFont, rows[j][1], 20, new Color(0.85f, 0.87f, 0.8f), 5, "TopLeft", "Left", true, (int)(ClipW - 240f));
+                GameObject vl = Ngui.Node("Val", node.transform, new Vector3(-280f * K, 0f, 0f));
+                object vll = Ngui.Label(vl, uiFont, rows[j][1], 19, new Color(0.86f, 0.88f, 0.82f), 5, "TopLeft", "Left", true, (int)(ClipW - 220f * K));
                 Ngui.Set(vll, "mEncoding", false);
+                DataInfoRow dr = new DataInfoRow();
+                dr.Node = node;
+                dr.ValLabel = vll;
+                dataInfoRows.Add(dr);
+                y -= 48f * Hv;
             }
-            return rows.Count * RowStepR + 20f * Hv;
+            return (RightH * 0.5f - y) + 24f * Hv;
+        }
+
+        static void LayoutDataInfoRows()
+        {
+            float y = RightH * 0.5f - 22f * Hv;
+            for (int i = 0; i < dataInfoRows.Count; i++)
+            {
+                DataInfoRow dr = dataInfoRows[i];
+                if (dr.Node == null) continue;
+                dr.Node.transform.localPosition = new Vector3(0f, y, 0f);
+                object h = dr.ValLabel != null ? Ngui.Get(dr.ValLabel, "mHeight") : null;
+                int hh = h is int ? (int)h : 0;
+                if (hh < 28) hh = 28;
+                y -= hh + 18f * Hv;
+            }
+            float totalH = (RightH * 0.5f - y) + 24f * Hv;
+            rightMaxY = Mathf.Max(0f, totalH - RightH);
+            ScrollBy(rightContent, 0f, rightMaxY);
         }
 
         static void SetFill(CfgRow row, string val, ConfigField f)
@@ -1052,15 +1549,50 @@ namespace ModManager
             if (row.Fill == null) return;
             float min = 0, max = 100, x;
             if (f != null && f.HasRange) { min = f.Min; max = f.Max; }
-            if (!float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) x = min;
-            float ratio = max > min ? (x - min) / (max - min) : 0;
-            if (ratio < 0) ratio = 0;
-            if (ratio > 1) ratio = 1;
-            int w = Math.Max(1, (int)(120f * K * ratio));
+            if (!float.TryParse(val, NumberStyles.Float, CultureInfo.InvariantCulture, out x)) x = min;
+            float ratio = max > min ? (x - min) / (max - min) : 0f;
+            if (ratio < 0f) ratio = 0f;
+            if (ratio > 1f) ratio = 1f;
+            float trackW = row.TrackWidth > 1f ? row.TrackWidth : 166f * K;
+            int w = Math.Max(2, (int)((trackW - 6f) * ratio));
             Ngui.Set(row.Fill, "mWidth", w);
             Component fc = row.Fill as Component;
-            if (fc != null) fc.transform.localPosition = new Vector3(-60f * K + w / 2f, 0, 0);
+            if (fc != null) fc.transform.localPosition = new Vector3(-(trackW - 6f) * 0.5f + w * 0.5f, 0f, 0f);
             Ngui.MarkChanged(row.Fill);
+        }
+
+        static void ApplySliderFromPointer(string folder, string key, ConfigField f, GameObject strip, float trackW)
+        {
+            if (f == null || strip == null) return;
+            GameObject uiRoot = GameObject.Find("UI Root");
+            Camera cam = uiRoot != null ? uiRoot.GetComponentInChildren<Camera>() : null;
+            if (cam == null) return;
+            Vector3 wp = cam.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 lp = strip.transform.InverseTransformPoint(wp);
+            float ratio = Mathf.Clamp01((lp.x + trackW * 0.5f) / trackW);
+
+            float min = f.HasRange ? f.Min : 0f;
+            float max = f.HasRange ? f.Max : 100f;
+            float step = f.Step > 0f ? f.Step : 1f;
+            float raw = min + ratio * (max - min);
+            float snapped = min + Mathf.Round((raw - min) / step) * step;
+            snapped = Mathf.Clamp(snapped, min, max);
+
+            string text = f.Type == "int"
+                ? ((int)Mathf.Round(snapped)).ToString(CultureInfo.InvariantCulture)
+                : snapped.ToString("0.###", CultureInfo.InvariantCulture);
+
+            // 若值与当前已存值一致则跳过重复写盘（拖拽丝滑零卡顿）
+            ModRecord r = ModRegistry.Find(folder);
+            if (r != null)
+            {
+                Dictionary<string, string> cur = ReadKv(r);
+                string oldV;
+                if (!cur.TryGetValue(key, out oldV)) oldV = f.Default;
+                if (string.Equals(oldV, text, StringComparison.OrdinalIgnoreCase)) return;
+            }
+            feedback = ModOps.SetConfig(folder, key, text);
+            RefreshLabels();
         }
 
         static Dictionary<string, string> ReadKv(ModRecord r)
@@ -1084,31 +1616,41 @@ namespace ModManager
             if (!kv.TryGetValue(key, out v)) v = f != null ? f.Default : "0";
             float step = f != null ? f.Step : 1;
             float x;
-            if (!float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) x = 0;
+            if (!float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out x)) x = 0;
             x += dir * step;
             string text = f != null && f.Type == "int"
-                ? ((int)x).ToString(System.Globalization.CultureInfo.InvariantCulture)
-                : x.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                ? ((int)Mathf.Round(x)).ToString(CultureInfo.InvariantCulture)
+                : x.ToString("0.###", CultureInfo.InvariantCulture);
             feedback = ModOps.SetConfig(folder, key, text);
-            RebuildDetail();
+            RefreshLabels(); // 原地刷新，不回顶
         }
 
-        static string NextOption(ConfigField f, string current)
+        static void CycleEnum(string folder, string key, ConfigField f, int dir)
         {
-            if (f == null || f.Options == null || f.Options.Length == 0) return current;
+            ModRecord x = ModRegistry.Find(folder);
+            if (x == null || f == null || f.Options == null || f.Options.Length == 0) return;
+            Dictionary<string, string> cur = ReadKv(x);
+            string v;
+            if (!cur.TryGetValue(key, out v)) v = f.Default;
+            int idx = 0;
             for (int i = 0; i < f.Options.Length; i++)
-                if (string.Equals(f.Options[i], current, StringComparison.OrdinalIgnoreCase))
-                    return f.Options[(i + 1) % f.Options.Length];
-            return f.Options[0];
+                if (string.Equals(f.Options[i], v, StringComparison.OrdinalIgnoreCase)) { idx = i; break; }
+            int next = (idx + dir + f.Options.Length) % f.Options.Length;
+            feedback = ModOps.SetConfig(folder, key, f.Options[next]);
+            RefreshLabels(); // 原地刷新，不回顶
         }
 
-        // ---------------------------------------------------------------- refresh
+        // ---------------------------------------------------------------- 原地刷新
 
         static void RefreshLabels()
         {
             if (root == null) return;
             List<ModRecord> all = ModRegistry.Scan();
-            if (all.Count != lastModCount) { RebuildModList(); RebuildDetail(); return; }
+            if (all.Count != lastModCount) { RebuildModList(true); RebuildDetail(true); return; }
+
+            int enabledCount = 0;
+            for (int i = 0; i < all.Count; i++) if (all[i].Enabled) enabledCount++;
+            if (leftCountLabel != null) Ngui.SetText(leftCountLabel, "（已启 " + enabledCount + " / 共 " + all.Count + "）");
 
             foreach (ModRow row in modRows)
             {
@@ -1118,26 +1660,20 @@ namespace ModManager
                 if (r == null) continue;
                 Ngui.SetText(row.Status, r.StatusCn);
                 Ngui.SetColor(row.Status, StatusColor(r));
-                SetCheck(row.Check, r.Enabled);
-                if (row.Prio != null) Ngui.SetText(row.Prio, "P:" + r.Priority);
+                if (!row.IsCore)
+                {
+                    SetCheck(row.Check, r.Enabled);
+                    if (row.Prio != null) Ngui.SetText(row.Prio, r.Priority.ToString());
+                }
             }
 
             ModRecord sel = null;
             foreach (ModRecord x in all)
                 if (string.Equals(x.Folder, selected, StringComparison.OrdinalIgnoreCase)) { sel = x; break; }
-            if (logView && logLabel != null)
-            {
-                object lh = Ngui.Get(logLabel, "mHeight");
-                if (lh is int)
-                {
-                    rightMaxY = Mathf.Max(0f, (int)lh + 40f * Hv - RightH);
-                    ScrollBy(rightContent, 0f, rightMaxY);   // re-clamp after bounds change
-                }
-            }
             if (sel != null)
             {
                 Ngui.SetText(prioValLabel, sel.Priority.ToString());
-                if (!logView)
+                if (!logView && sel.Kind != "data")
                 {
                     Dictionary<string, string> kv = ReadKv(sel);
                     foreach (CfgRow row in cfgRows)
@@ -1151,18 +1687,22 @@ namespace ModManager
                         if (!kv.TryGetValue(row.Key, out v)) v = row.Field != null ? row.Field.Default : "";
                         if (row.Field != null && row.Field.Type == "bool")
                         {
-                            SetCheck(row.Check, ConfigFile.IsOn(v));
-                            Ngui.SetText(row.ValueLabel, ConfigFile.IsOn(v) ? "开" : "关");
+                            bool on = ConfigFile.IsOn(v);
+                            SetCheck(row.Check, on);
+                            Ngui.SetText(row.ValueLabel, on ? "开" : "关");
+                            Ngui.SetColor(row.ValueLabel, on ? StateOn : StateOff);
                         }
                         else
                         {
                             Ngui.SetText(row.ValueLabel, v);
                             SetFill(row, v, row.Field);
+                            if (row.SwatchRef != null) row.SwatchRef.SetColor(ParseHexColor(v));
                         }
+                        UpdateDirtyVisual(row, v);
                     }
                 }
             }
-            Ngui.SetText(feedbackLabel, feedback);
+            UpdateFeedbackUi();
         }
 
         static void CommitInputs()
@@ -1176,14 +1716,14 @@ namespace ModManager
                 {
                     string val = Ngui.Get(row.Input, "value") as string;
                     feedback = ModOps.SetConfig(selected, row.Key, val ?? "");
-                    RebuildDetail();
+                    RefreshLabels();
                     return;
                 }
                 row.WasSelected = sel;
             }
         }
 
-        // ---------------------------------------------------------------- settings entry
+        // ---------------------------------------------------------------- 系统菜单木牌入口（保持原版契约）
 
         static void EnsureEntry()
         {
@@ -1204,7 +1744,7 @@ namespace ModManager
             Type tp = Ngui.T("TweenPosition");
             List<Transform> sorted = new List<Transform>(btns);
             sorted.Sort(delegate(Transform a, Transform b) { return ToY(tp, b).CompareTo(ToY(tp, a)); });
-            Vector3 anchor = ToPos(tp, sorted[2]);           // 系统设定
+            Vector3 anchor = ToPos(tp, sorted[2]);
             float insertY = anchor.y - 72f;
 
             foreach (Transform b in btns)
@@ -1295,11 +1835,6 @@ namespace ModManager
             ShiftSelectLogos(group, btns, local, tp);
         }
 
-        // The game's hover marks (m_SelectLogoList) are matched by each logo's OWN
-        // SelectBtn.m_iIndex and sit at fixed slots; shifting planks down without
-        // shifting the marks makes hover circles land one row off. Shift every mark
-        // with index>=3 down one slot and give our plank a cloned mark on onHover
-        // (with the game's +5x hover nudge for parity).
         static void ShiftSelectLogos(Transform group, List<Transform> btns, Vector3 entryLocal, Type tp)
         {
             if (logosDone) return;
@@ -1321,7 +1856,7 @@ namespace ModManager
                     if (g == null) continue;
                     int idx = SelectIndex(g, sbt);
                     if (idx >= 3) g.transform.localPosition += new Vector3(0, -72f, 0);
-                    if (idx == 3) l3 = g;   // clone the slot-3 mark: same pivot/anchors
+                    if (idx == 3) l3 = g;
                 }
                 foreach (Transform b in btns)
                     if (SelectIndex(b.gameObject, sbt) == 3) btn3To = ToPos(tp, b);
@@ -1394,7 +1929,6 @@ namespace ModManager
             }
             if (active && !lastGroupActive)
             {
-                // mirror SystemOpen: reset hover marks on every menu open
                 if (logoClone != null) logoClone.SetActive(false);
             }
             if (active && !lastGroupActive && entryTween != null)

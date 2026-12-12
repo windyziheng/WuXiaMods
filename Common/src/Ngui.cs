@@ -240,6 +240,41 @@ namespace WuxiaMod
             MarkChanged(widget);
         }
 
+        // Switch an existing UISprite's spriteName via property setter so NGUI clears
+        // its cached UISpriteData (mSprite) and redraws immediately.
+        public static void SetSprite(object sprite, string spriteName)
+        {
+            if (sprite == null) return;
+            PropertyInfo p = sprite.GetType().GetProperty("spriteName",
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            if (p != null && p.CanWrite)
+            {
+                try { p.SetValue(sprite, spriteName, null); MarkChanged(sprite); return; }
+                catch { }
+            }
+            Set(sprite, "mSprite", null);
+            Set(sprite, "mSpriteName", spriteName);
+            MarkChanged(sprite);
+        }
+
+        // Switch an existing UITexture's Texture via mainTexture property setter so
+        // NGUI detaches from the old UIDrawCall (RemoveFromPanel) and re-batches with
+        // the new texture instead of staying stuck on the old draw call.
+        public static void SetTexture(object uiTexture, Texture tex)
+        {
+            if (uiTexture == null) return;
+            if (object.ReferenceEquals(Get(uiTexture, "mTexture"), tex)) return;
+            PropertyInfo p = uiTexture.GetType().GetProperty("mainTexture",
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            if (p != null && p.CanWrite)
+            {
+                try { p.SetValue(uiTexture, tex, null); MarkChanged(uiTexture); return; }
+                catch { }
+            }
+            Set(uiTexture, "mTexture", tex);
+            MarkChanged(uiTexture);
+        }
+
         // ---------------------------------------------------------------- input
 
         public static void Box(GameObject go, float w, float h, bool trigger)

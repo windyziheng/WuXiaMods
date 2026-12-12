@@ -266,6 +266,8 @@ namespace ModManager
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
+            if (string.Equals(r.Folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
+                return "refused: ModManager 为核心模块，优先级锁定不可修改";
             ManagerState.Set(ModRegistry.ModsDir, r.Folder, r.Enabled, n);
             Log.Line("manager: priority " + r.Folder + "=" + n);
             if (r.Kind == "data")
@@ -282,21 +284,25 @@ namespace ModManager
         {
             ModRecord rr = ModRegistry.Find(folder);
             string g = DataGuard(rr, "加载顺序"); if (g != null) return g;
+            if (string.Equals(folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
+                return "refused: ModManager 固定在加载首位，不可调整顺序";
             List<ManifestEntry> order = ModManifest.Read(ModRegistry.ModsDir);
             int idx = -1;
             for (int i = 0; i < order.Count; i++)
                 if (string.Equals(order[i].Folder, folder, StringComparison.OrdinalIgnoreCase)) { idx = i; break; }
             if (idx < 0) return folder + " not in manifest (加入清单 first)";
+            int minIdx = (order.Count > 0 && string.Equals(order[0].Folder, Mod.Name, StringComparison.OrdinalIgnoreCase)) ? 1 : 0;
             int to = idx;
             switch ((how ?? "").ToLowerInvariant())
             {
                 case "up": to = idx - 1; break;
                 case "down": to = idx + 1; break;
-                case "top": to = 0; break;
+                case "top": to = minIdx; break;
                 case "bottom": to = order.Count - 1; break;
                 default: return "usage: move <folder> up|down|top|bottom";
             }
-            if (to < 0 || to >= order.Count || to == idx) return "no move";
+            if (to < minIdx) to = minIdx;
+            if (to >= order.Count || to == idx) return idx == minIdx ? "已位于核心模块之后首位" : "no move";
             ManifestEntry e = order[idx];
             order.RemoveAt(idx);
             order.Insert(to, e);
@@ -309,22 +315,34 @@ namespace ModManager
         {
             List<ModRecord> all = ModRegistry.Scan();
             List<ManifestEntry> order = ModManifest.Read(ModRegistry.ModsDir);
-            // stable insertion sort, priority descending
-            for (int i = 1; i < order.Count; i++)
+            // 核心 ModManager 始终锁定在第 1 位，其余 Mod 按优先级稳定降序排列
+            ManifestEntry core = null;
+            List<ManifestEntry> rest = new List<ManifestEntry>();
+            for (int i = 0; i < order.Count; i++)
             {
-                ManifestEntry cur = order[i];
+                if (core == null && string.Equals(order[i].Folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
+                    core = order[i];
+                else
+                    rest.Add(order[i]);
+            }
+            for (int i = 1; i < rest.Count; i++)
+            {
+                ManifestEntry cur = rest[i];
                 int pi = PriorityOf(all, cur.Folder);
                 int j = i - 1;
-                while (j >= 0 && PriorityOf(all, order[j].Folder) < pi)
+                while (j >= 0 && PriorityOf(all, rest[j].Folder) < pi)
                 {
-                    order[j + 1] = order[j];
+                    rest[j + 1] = rest[j];
                     j--;
                 }
-                order[j + 1] = cur;
+                rest[j + 1] = cur;
             }
-            ModManifest.WriteOrder(ModRegistry.ModsDir, order);
-            Log.Line("manager: manifest sorted by priority");
-            return "已按优先级降序重排加载顺序（下次重启生效）";
+            List<ManifestEntry> sorted = new List<ManifestEntry>();
+            if (core != null) sorted.Add(core);
+            sorted.AddRange(rest);
+            ModManifest.WriteOrder(ModRegistry.ModsDir, sorted);
+            Log.Line("manager: manifest sorted by priority (ModManager pinned first)");
+            return "已按优先级降序重排加载顺序（核心保持首位，下次重启生效）";
         }
 
         static int PriorityOf(List<ModRecord> all, string folder)

@@ -1,7 +1,7 @@
 # UI 构建 playbook：用户验收清单 + NGUI 踩坑手册（Common 共享）
 
-> 来源：ModManager 内嵌管理器四轮 UI 迭代（2026-12）的用户反馈与排查实证。
-> 配套共享代码：`Common\src\Ngui.cs`（反射 widget 工厂）、`Common\src\UiKit.cs`（通用构件）。
+> 来源：ModManager 内嵌管理器多轮 UI 迭代（2026-12，含 v6 圆润水墨化与交互重构）的用户反馈与实机排查实证。
+> 配套共享代码：`Common\src\Ngui.cs`（反射 widget 工厂）、`Common\src\UiKit.cs`（通用圆角/原生/交互构件）。
 > 风格基线见 `intel\ui-style.md`；管理器具体布局见 `Mods\ModManager\docs\design.md` §4。
 > 证据截图：`Mods\ModManager\analysis\`（ui* / res* / f* / align2* / kit-* 系列；**本地-only 不入库**，见 §5）。
 
@@ -11,12 +11,14 @@
 
 - `Ngui.cs` / `UiKit.cs` 位于 `Common\src`，**随每个 Mod 的 payload 一起编译**（命名空间 `WuxiaMod`），
   任何 UI Mod 直接 `using WuxiaMod;` 后调用，无需复制代码。
-- `Ngui`：Type 缓存、Node/Sprite/Label/Texture/Box/Click/Press/Input、样式提取
+- `Ngui`：Type 缓存、Node/Sprite/Label/Texture/Box/Click/Press/Input、动态切图（`SetSprite`）、样式提取
   （`ReadButtonStyle`/`FindAtlas`/`FindUIFont`/`FindSettingsTexture`）、深度偏移 `DepthOffset`、
   事件 wiring（Click/Hover/Drag/Scroll）、`FindUnder`/`Forget`/`CleanHandlers`。
-- `UiKit`：调色板（Teal/Blue/Gold/Ink/GreenOuter/GreenInner，像素采样自原设置页）、
-  `Solid`/`Frame`/`FrameRect`/`CheckBox`/`SetCheck`/`GreenButton`/`Shadow`/`Crop`/
-  `ScrollArea`/`ScrollBy`/`WireScroll`/`LoadPng`。
+- `UiKit`：调色板（Teal/TealBright/Blue/Gold/Ink/CardBg/GreenOuter/GreenInner，像素采样自原设置页）、
+  单白图缓存 `Solid`、`Circle`、无失真 9 宫格 SDF 圆角 `RoundSolid`/`RoundFrame`/`RoundRef`、
+  96×96 超采样平滑朱砂红勾 `CheckBox`/`LockedCheckBox`/`SetCheck`、原生 `UISettingAtlas` 滑条与发光确定钮
+  （`NativeSliderTrack`/`NativeConfirmButton`）、圆角 `GreenButton`/`GhostButton`、悬停辅助
+  （`AddHoverTint`/`AddRoundHover`）、`Shadow`/`Crop`/`ScrollArea`/`AttachScrollBar`/`ScrollBy`/`SetScroll`/`WireScroll`/`LoadPng`。
 - 新 Mod 做设置页风格界面时的最小骨架：
   1. `TryBuild` 里测设计空间（§3 P12）→ `DepthBase = 游戏最大 widget depth + 10`；
   2. 根节点挂**自己的 UIPanel**(depth=DepthBase)；背景用 `UiKit.Crop` 重组原设置纹理；
@@ -37,7 +39,11 @@
 9. **多分辨率正常**：16:9 各档 + 5:4 / 16:10 / 4:3 / 21:9 均满屏、控件可达、无出屏。
 10. **左对齐文本共用一条左缘**（元数据/键名/日志），不出现竖直空条；首字不被裁剪淡出。
 11. **初入默认选中首项**并加载对应内容页（含高亮）。
-12. **日志左对齐**、整段可滚动。
+12. **日志左对齐**、整段可滚动（超长日志必须分块防 65k 顶点空白，且打开自动滚至最新行，操作钮固定在滚动区外）。
+13. **圆润柔和、告别生硬直角与锯齿位图**：卡片、按钮、行高亮、徽章、输入框、弹窗统一用 `UiKit.RoundSolid`/`RoundFrame` 圆角体系，状态/脏值点用 `UiKit.Circle`；小图标（如复选框红勾）用 2.4x 超采样 SDF 绘制，兼顾水墨朱砂质感与抗锯齿清晰度。
+14. **清晰的信息层级与上下文显隐**：分隔横线置于标题与工具钮下方（绝不穿字压钮）；左右双栏用中缝细竖线区分；多视图用顶部 Tab 切换；按对象类型隐藏无意义按钮；受保护核心项前后端同步锁定，UI 明确呈锁定不可点态（不留假按钮再弹报错）。
+15. **完整交互反馈与滚动连续性**：一切可点控件均有 Hover 提亮，列表支持整行点击与强选中指示（底衬 + 左侧金色胶囊竖条）；可滚动区必带可视可拖拽滚动条；改配置/调顺序优先**原地刷新**或保位重建，绝不每次点击弹回顶部；偏离默认值的配置用脏值圆点与重置按钮高/低对比态一眼区分。
+16. **控件自解释与树状层级**：子选项（`└` 前缀）渲染层自动缩进并配细竖引导线；枚举项带 `◀ ▶` 双向切；数值滑条支持直接点击与拖拽定位；颜色项旁附实时色块预览。
 
 ## 3. 踩坑手册（现象 → 根因 → 正解）
 
@@ -123,6 +129,45 @@ ClickToMove IL_0015）。原生表单打开时置 true 并把自身名字注册�
 实证：大地图读档后 open 期间 hour 冻结（8.612856→8.612856）、close 后恢复走动；
 截图 `ModManager\analysis\pause-02/03-bigmap-panel.png`。
 
+**P18 父节点 `alpha=0` 透传致子文本隐身**：给按钮/Tab 父节点直接挂 `Color(0,0,0,0)` 的 `UITexture`
+做透明 Hover 底时，子 `UILabel` 会完全隐身。根因：NGUI 按层级累乘 `finalAlpha = parent.finalAlpha * mColor.a`。
+正解：透明/可变色底衬必须挂在**同级独立子节点 `Bg`** 上，绝不挂在文字的父节点上。
+
+**P19 单 `UILabel` 超 Unity 65,535 顶点硬上限导致整页空白**：200 行长日志（~3 万字）塞进一个
+`UILabel` 时，右侧整页渲染空白且无任何 C# 异常。根因：每字 4 顶点，Unity 4.6 单 `Mesh` 上限 65,535 顶点
+（约 1.6 万字符），超限后 `UIDrawCall` 网格被静默丢弃。正解：长文本按**每块 ≤ 18~20 行且 ≤ 2200 字符**
+拆为多个 `UILabel`，每帧由 `mHeight` 顺次动态排布并更新 `maxY`。
+
+**P20 `UISprite` / `UITexture` 动态切图必须走属性 setter**：
+- `UISprite` 直接 `Ngui.Set(spr, "mSpriteName", ...)` 只写私有字段，不清空 `mSprite` 缓存，画面不更新；须走 **`Ngui.SetSprite(spr, name)`**（`spriteName` 属性 setter）。
+- `UITexture` 直接 `Ngui.Set(tex, "mTexture", ...)` + `MarkChanged` 同样只写私有字段，不会触发 `RemoveFromPanel()` 从原 `UIDrawCall` 拆批，已合批控件（如复选框）会一直停留在旧纹理！须走 **`Ngui.SetTexture(tex, newTex)`**（先判 `ReferenceEquals` 防轮询空转，再走 `mainTexture` 属性 setter 触发拆批重绘）。
+
+**P21 原生 `UISettingAtlas` 图元辨识**：运行时 `Ngui.FindAtlas("UISettingAtlas")` 可直接复用游戏自带
+美术资产（零资产分发风险）：`UI_install_04`（確定常态）、`UI_install_05`（確定青玉悬停发光）、
+`UI_install_06`（墨迹黑底槽）、**`UI_fight_031`**（高光蓝玉进度填充条，拉伸高度至 10~12px；注意
+`UI_fight_027` 是暗灰底帽，不是蓝条！）。
+
+**P22 无失真圆角与超采样抗锯齿**：
+- 任意尺寸圆角框禁止直接拉伸单张圆角图（四角会变椭圆）；使用 `UiKit.RoundSolid`/`RoundFrame`
+  单张 64×64 SDF 纹理切 9/8 宫格 `uvRect`，四角恒为正圆且全部合批为 1 个 Draw Call；
+- 内部自动将 `w/h` 偶对齐（`w & ~1`），彻底消除奇数尺寸半像素导致的 1px 接缝；
+- 小尺寸图形（如 40×40 复选框红勾）用 **96×96（2.4x 超采样）SDF + `FilterMode.Bilinear`** 预生成并缓存，
+  边沿丝滑无锯齿。
+
+**P23 纹理缓存防泄漏、指针反算与滚动条宿主**：
+- `UiKit.Solid` 必须复用单张 `HideAndDontSave` 2×2 纯白纹理 + `mColor` 着色，禁止每次 `new Texture2D`；
+- 滑条与滚动条的点击/拖拽定位统一走 `uiCam.ScreenToWorldPoint(Input.mousePosition)` →
+  `track.InverseTransformPoint(wp)`，天然兼容所有分辨率、滚动偏移与 `WindowScale` letterbox；
+- 滚动条直接挂在 `ScrollArea`（非 `content`）下、`x = ClipW/2 - 18`（避开 SoftClip 12px 软边）、
+  `depth = 10/11`（高于行控件），零额外 `UIPanel`、随区自动销毁。
+
+**P24 `UILabel` 多行枢轴、中文断行与子项缩进**：
+- 多行简介必用 **`TopLeft` 枢轴** + `mMaxLineCount`（`Left` 枢轴会向上下双向扩张撞上标题/作者行）；
+- 中文列表段首避免 `"• "`（符号+空格），否则 NGUI 英文分词换行器遇到后方无空格长中文串会在空格后提前折行，
+  改用 `"【标题】"` 等无空格前缀；
+- `ConfigSchema.Read` 会 `.Trim()` 掉标签前导空格，树状子选项应在 UI 渲染层识别 `└`/`├` 前缀主动缩进并画竖引导线。
+- 实机验收铁律：**不要依据旧截图下结论**，UI 改动前后必须抓当期实机截图逐像素核对（能直接抓出如 P18/P19/P21 这类静态代码看不出的问题）。
+
 ## 4. 配方速查
 
 ```csharp
@@ -137,11 +182,21 @@ UiKit.Solid(bg, UiKit.Ink, (int)Wd, (int)Hd, 0);
 UiKit.Crop(bgTex, body, new Rect(0f, 0.1204f, 1f, 0.5463f), (int)Wd, (int)Hd, 0, Vector3.zero);
 // 标题带四段连续裁剪避开烘焙字：uv x 0/.3125/.5521/.6875，宽 .3125/.1875/.1875/.3125 * Wd
 
-// 滚动内容区 + 行转发
+// 圆角卡片 + 圆角悬停按钮 + 平滑红勾复选框 + 原生蓝玉滑条
+RoundRef cardBg = UiKit.RoundSolid(root.transform, "CardBg", pos, w, h, 12, UiKit.CardBg, 2);
+RoundRef cardFr = UiKit.RoundFrame(root.transform, "CardFr", pos, w, h, 12, 1, UiKit.Teal, 3);
+UiKit.GreenButton(parent, "BtnOk", pos, 140, 38, "确定", 18, onClick, uiFont, style);
+UiKit.GhostButton(parent, "BtnSub", pos, 120, 34, "重置", 17, UiKit.Teal, Color.white, onClick, uiFont, style);
+GameObject ck = UiKit.CheckBox(parent, "Toggle", pos, isOn, 4, onToggle, style, null);
+object fillW;
+GameObject slider = UiKit.NativeSliderTrack(parent, "Strip", pos, 166, 20, 4, out fillW);
+
+// 滚动内容区 + 胶囊滚动条 + 行转发（操作后保位用 UiKit.SetScroll）
 GameObject content;
 GameObject area = UiKit.ScrollArea(root.transform, "ModScroll", LX, CY, ClipW, H, DepthBase + 2, style, out content);
+ScrollBarRef sb = UiKit.AttachScrollBar(area, content, ClipW, H, style, delegate { return maxY; });
 UiKit.WireScroll(rowColliderNode, content, delegate { return maxY; });
-// maxY = Max(0, rows*step + pad - H)；行 y = H/2 - pad*Hv - i*step*Hv
+// 每帧同步滚动条：sb.Sync(content.transform.localPosition.y, maxY);
 ```
 
 ## 5. 证据索引

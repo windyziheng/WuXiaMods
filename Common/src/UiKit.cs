@@ -1,104 +1,674 @@
 // UiKit.cs - shared NGUI widget builders for UI mods (Common layer).
 //
 // Encodes the layout/interaction recipes proven by ModManager's in-game
-// settings-style panel: solid quads, teal frames, red-check checkboxes,
-// green confirm buttons, game-style label shadow/gradient, uvRect texture
-// crops, and clipped drag/wheel scroll areas.
-//
-// Read Common\docs\ui-build-playbook.md BEFORE using: depth ordering, anchor /
-// pivot copying, clip softness vs left padding, scroll sign/clamp and teardown
-// rules are all load-bearing and were learned the hard way.
+// settings-style panel:
+//   * cached solid white texture (zero Texture2D leaks)
+//   * procedural SDF 9-slice rounded rectangles & borders (aspect-ratio-independent,
+//     uniform circular corners at any width/height, runtime tintable via RoundRef)
+//   * supersampled 96x96 rounded checkbox with smooth calligraphic cinnabar checkmark
+//     (+ core-locked gold variant)
+//   * native UISettingAtlas sliders & hover-glow confirm buttons (with safe fallbacks)
+//   * game-style label shadow/gradient, uvRect texture crops, hover tinting, and
+//     clipped drag/wheel scroll areas with rounded capsule scrollbars.
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
 namespace WuxiaMod
 {
+    // Handle for a 9-slice rounded solid or 8-slice rounded frame so colors can be
+    // dynamically updated (hover, selected, dirty/default state) with zero rebuilds.
+    public sealed class RoundRef
+    {
+        public GameObject Root;
+        public readonly List<object> Widgets = new List<object>();
+
+        public void SetColor(Color c)
+        {
+            for (int i = 0; i < Widgets.Count; i++)
+                if (Widgets[i] != null) Ngui.SetColor(Widgets[i], c);
+        }
+    }
+
+    public sealed class ScrollBarRef
+    {
+        public GameObject Root;
+        public GameObject Track;
+        public GameObject Thumb;
+        public GameObject ThumbTop, ThumbMid, ThumbBot;
+        public object ThumbTopW, ThumbMidW, ThumbBotW;
+        public float TrackHeight;
+        public float ViewHeight;
+        public float MinThumbHeight = 36f;
+
+        public void SetThumbColor(Color c)
+        {
+            if (ThumbTopW != null) Ngui.SetColor(ThumbTopW, c);
+            if (ThumbMidW != null) Ngui.SetColor(ThumbMidW, c);
+            if (ThumbBotW != null) Ngui.SetColor(ThumbBotW, c);
+        }
+
+        public void Sync(float scrollY, float maxY)
+        {
+            if (Root == null) return;
+            bool show = maxY > 1f;
+            if (Root.activeSelf != show) Root.SetActive(show);
+            if (!show || Thumb == null || ThumbMidW == null) return;
+
+            float total = ViewHeight + maxY;
+            float ratio = total > 0f ? Mathf.Clamp01(ViewHeight / total) : 1f;
+            float thumbH = Mathf.Max(MinThumbHeight, TrackHeight * ratio);
+            if (thumbH > TrackHeight) thumbH = TrackHeight;
+            int ih = ((int)thumbH) & ~1;
+            if (ih < 12) ih = 12;
+
+            float travel = Mathf.Max(0f, TrackHeight - ih);
+            float t = maxY > 0f ? Mathf.Clamp01(scrollY / maxY) : 0f;
+            float cy = (TrackHeight - ih) * 0.5f - t * travel;
+            Thumb.transform.localPosition = new Vector3(0f, cy, 0f);
+
+            int cap = 4;
+            int midH = Math.Max(2, ih - cap * 2);
+            Ngui.Set(ThumbMidW, "mHeight", midH);
+            Ngui.MarkChanged(ThumbMidW);
+            if (ThumbTop != null) ThumbTop.transform.localPosition = new Vector3(0f, midH * 0.5f + cap * 0.5f, 0f);
+            if (ThumbBot != null) ThumbBot.transform.localPosition = new Vector3(0f, -(midH * 0.5f + cap * 0.5f), 0f);
+        }
+    }
+
     public static class UiKit
     {
         // Palette sampled from the game's GameSetting page (see ui-style.md §3).
-        public static readonly Color Teal = new Color(0.027f, 0.373f, 0.427f, 1f);
+        public static readonly Color Teal = new Color(0.055f, 0.430f, 0.485f, 1f);
+        public static readonly Color TealBright = new Color(0.14f, 0.64f, 0.70f, 1f);
         public static readonly Color Blue = new Color(0.396f, 0.557f, 0.906f, 1f);
-        public static readonly Color Gold = new Color(0.85f, 0.75f, 0.45f, 1f);
+        public static readonly Color Gold = new Color(0.88f, 0.78f, 0.48f, 1f);
         public static readonly Color Ink = new Color(0.04f, 0.07f, 0.09f, 1f);
-        public static readonly Color GreenOuter = new Color(0.137f, 0.333f, 0.224f, 1f);
-        public static readonly Color GreenInner = new Color(0.08f, 0.22f, 0.14f, 1f);
+        public static readonly Color CardBg = new Color(0.025f, 0.055f, 0.075f, 0.64f);
+        public static readonly Color GreenOuter = new Color(0.15f, 0.37f, 0.25f, 1f);
+        public static readonly Color GreenInner = new Color(0.09f, 0.24f, 0.16f, 1f);
+        public static readonly Color GreenHoverOuter = new Color(0.22f, 0.52f, 0.35f, 1f);
+        public static readonly Color GreenHoverInner = new Color(0.14f, 0.36f, 0.24f, 1f);
 
-        // Opaque (or alpha-0) quad. Alpha-0 quads are useful as invisible raycast
-        // surfaces between background and row colliders.
-        public static object Solid(GameObject go, Color c, int w, int h, int depth)
+        static Texture2D whiteTex;
+        static Texture2D circleTex;
+        static Texture2D roundFillTex;
+        static readonly Dictionary<int, Texture2D> roundBorderCache = new Dictionary<int, Texture2D>();
+        static Texture2D checkOffTex, checkOnTex, checkLockedTex;
+        static object settingAtlas;
+
+        // ---------------------------------------------------------------- procedural SDF textures
+
+        static Texture2D WhiteTex()
         {
-            Texture2D t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            Color[] px = new Color[4];
-            for (int i = 0; i < 4; i++) px[i] = c;
-            t.SetPixels(px);
-            t.Apply();
-            return Ngui.Texture(go, t, w, h, depth);
+            if (whiteTex == null)
+            {
+                whiteTex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                whiteTex.hideFlags = HideFlags.HideAndDontSave;
+                Color[] px = new Color[] { Color.white, Color.white, Color.white, Color.white };
+                whiteTex.SetPixels(px);
+                whiteTex.Apply();
+            }
+            return whiteTex;
         }
 
+        // Smooth 32x32 anti-aliased white circle (tinted via mColor for dots/badges).
+        public static Texture2D CircleTex()
+        {
+            if (circleTex != null) return circleTex;
+            const int S = 32;
+            Texture2D t = new Texture2D(S, S, TextureFormat.RGBA32, false);
+            t.hideFlags = HideFlags.HideAndDontSave;
+            t.filterMode = FilterMode.Bilinear;
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[S * S];
+            float c = (S - 1) * 0.5f;
+            float r = S * 0.5f - 1.5f;
+            for (int y = 0; y < S; y++)
+            {
+                for (int x = 0; x < S; x++)
+                {
+                    float dx = x - c, dy = y - c;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy) - r;
+                    float a = Mathf.Clamp01(0.5f - dist / 1.4f);
+                    px[y * S + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            circleTex = t;
+            return circleTex;
+        }
+
+        // Signed distance to axis-aligned rounded box centered at origin with half-extents (hx, hy) and radius r.
+        static float SdfRoundBox(float px, float py, float hx, float hy, float r)
+        {
+            float qx = Mathf.Abs(px) - (hx - r);
+            float qy = Mathf.Abs(py) - (hy - r);
+            float ox = qx > 0f ? qx : 0f;
+            float oy = qy > 0f ? qy : 0f;
+            float outside = Mathf.Sqrt(ox * ox + oy * oy);
+            float inside = Mathf.Min(Mathf.Max(qx, qy), 0f);
+            return outside + inside - r;
+        }
+
+        // Distance from point P to segment AB, plus parameter t in [0, 1] along AB.
+        static float DistSegment(float px, float py, float ax, float ay, float bx, float by, out float t)
+        {
+            float abx = bx - ax, aby = by - ay;
+            float lenSq = abx * abx + aby * aby;
+            t = lenSq > 1e-6f ? Mathf.Clamp01(((px - ax) * abx + (py - ay) * aby) / lenSq) : 0f;
+            float cx = ax + t * abx;
+            float cy = ay + t * aby;
+            float dx = px - cx, dy = py - cy;
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        // Distance from point P to quadratic Bezier (A, B, C) via 12-segment polyline + parameter t.
+        static float DistQuadBezier(float px, float py, float ax, float ay, float bx, float by, float cx, float cy, out float bestT)
+        {
+            const int Steps = 14;
+            float minD = 1e9f;
+            bestT = 0f;
+            float prevX = ax, prevY = ay;
+            for (int i = 1; i <= Steps; i++)
+            {
+                float u1 = (float)i / Steps;
+                float inv = 1f - u1;
+                float curX = inv * inv * ax + 2f * inv * u1 * bx + u1 * u1 * cx;
+                float curY = inv * inv * ay + 2f * inv * u1 * by + u1 * u1 * cy;
+                float segT;
+                float d = DistSegment(px, py, prevX, prevY, curX, curY, out segT);
+                if (d < minD)
+                {
+                    minD = d;
+                    bestT = ((i - 1) + segT) / Steps;
+                }
+                prevX = curX;
+                prevY = curY;
+            }
+            return minD;
+        }
+
+        // 64x64 SDF filled white rounded square (corner R = 22px -> UV corner u = 22/64 = 0.34375).
+        const int RoundTexSize = 64;
+        const float RoundTexCorner = 22f;
+        const float RoundTexU = 22f / 64f;
+
+        static Texture2D RoundFillTex()
+        {
+            if (roundFillTex != null) return roundFillTex;
+            Texture2D t = new Texture2D(RoundTexSize, RoundTexSize, TextureFormat.RGBA32, false);
+            t.hideFlags = HideFlags.HideAndDontSave;
+            t.filterMode = FilterMode.Bilinear;
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[RoundTexSize * RoundTexSize];
+            float c = (RoundTexSize - 1) * 0.5f;
+            float half = RoundTexSize * 0.5f - 1.0f;
+            for (int y = 0; y < RoundTexSize; y++)
+            {
+                for (int x = 0; x < RoundTexSize; x++)
+                {
+                    float d = SdfRoundBox(x - c, y - c, half, half, RoundTexCorner);
+                    float a = Mathf.Clamp01(0.5f - d / 1.35f);
+                    px[y * RoundTexSize + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            roundFillTex = t;
+            return roundFillTex;
+        }
+
+        // 64x64 SDF hollow white rounded border with stroke width (in 64px texture units).
+        static Texture2D RoundBorderTex(int strokeTexPx)
+        {
+            int key = Mathf.Clamp(strokeTexPx, 2, 16);
+            Texture2D cached;
+            if (roundBorderCache.TryGetValue(key, out cached) && cached != null) return cached;
+
+            Texture2D t = new Texture2D(RoundTexSize, RoundTexSize, TextureFormat.RGBA32, false);
+            t.hideFlags = HideFlags.HideAndDontSave;
+            t.filterMode = FilterMode.Bilinear;
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[RoundTexSize * RoundTexSize];
+            float c = (RoundTexSize - 1) * 0.5f;
+            float half = RoundTexSize * 0.5f - 1.0f;
+            float innerHalf = half - key;
+            float innerR = Mathf.Max(0f, RoundTexCorner - key);
+            for (int y = 0; y < RoundTexSize; y++)
+            {
+                for (int x = 0; x < RoundTexSize; x++)
+                {
+                    float dx = x - c, dy = y - c;
+                    float dOut = SdfRoundBox(dx, dy, half, half, RoundTexCorner);
+                    float dIn = SdfRoundBox(dx, dy, innerHalf, innerHalf, innerR);
+                    float aOut = Mathf.Clamp01(0.5f - dOut / 1.35f);
+                    float aIn = Mathf.Clamp01(0.5f - dIn / 1.35f);
+                    float a = Mathf.Clamp01(aOut * (1f - aIn));
+                    px[y * RoundTexSize + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            roundBorderCache[key] = t;
+            return t;
+        }
+
+        // Supersampled 96x96 rounded checkbox textures (unchecked / checked vermilion / locked core gold).
+        static void EnsureCheckTextures()
+        {
+            if (checkOffTex != null && checkOnTex != null && checkLockedTex != null) return;
+            checkOffTex = BuildCheckTex(false, false);
+            checkOnTex = BuildCheckTex(true, false);
+            checkLockedTex = BuildCheckTex(true, true);
+        }
+
+        static Color AlphaOver(Color dst, Color src)
+        {
+            float outA = src.a + dst.a * (1f - src.a);
+            if (outA <= 1e-5f) return new Color(0f, 0f, 0f, 0f);
+            float r = (src.r * src.a + dst.r * dst.a * (1f - src.a)) / outA;
+            float g = (src.g * src.a + dst.g * dst.a * (1f - src.a)) / outA;
+            float b = (src.b * src.a + dst.b * dst.a * (1f - src.a)) / outA;
+            return new Color(r, g, b, outA);
+        }
+
+        static float CheckStrokeAlpha(float x, float y, out float sheen)
+        {
+            // Left downward stroke (25, 50) -> (42, 31) with smooth brush weight
+            float t1;
+            float d1 = DistSegment(x, y, 25f, 51f, 42f, 30f, out t1);
+            float r1 = Mathf.Lerp(4.6f, 5.8f, t1);
+            float sdf1 = d1 - r1;
+
+            // Right sweeping upward calligraphic curve (42, 30) -> control (56, 48) -> tip (74, 69)
+            float t2;
+            float d2 = DistQuadBezier(x, y, 42f, 30f, 55f, 47f, 74f, 69f, out t2);
+            float r2 = Mathf.Lerp(5.8f, 3.3f, t2 * t2);
+            float sdf2 = d2 - r2;
+
+            float sdf = Mathf.Min(sdf1, sdf2);
+            sheen = Mathf.Clamp01((-sdf) / 4.2f);
+            return Mathf.Clamp01(0.5f - sdf / 1.45f);
+        }
+
+        static Texture2D BuildCheckTex(bool isChecked, bool isLocked)
+        {
+            const int S = 96;
+            Texture2D t = new Texture2D(S, S, TextureFormat.RGBA32, false);
+            t.hideFlags = HideFlags.HideAndDontSave;
+            t.filterMode = FilterMode.Bilinear;
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[S * S];
+
+            float c = (S - 1) * 0.5f;
+            float boxHalf = 38f;
+            float boxR = 14f;
+            float borderW = 4.6f;
+
+            // Box palette
+            Color bgTop = isLocked
+                ? new Color(0.11f, 0.12f, 0.10f, 0.80f)
+                : (isChecked ? new Color(0.06f, 0.21f, 0.24f, 0.88f) : new Color(0.03f, 0.09f, 0.12f, 0.74f));
+            Color bgBot = isLocked
+                ? new Color(0.07f, 0.08f, 0.07f, 0.84f)
+                : (isChecked ? new Color(0.03f, 0.13f, 0.16f, 0.92f) : new Color(0.02f, 0.06f, 0.08f, 0.80f));
+            Color bdTop = isLocked
+                ? new Color(0.68f, 0.58f, 0.34f, 0.85f)
+                : (isChecked ? new Color(0.16f, 0.66f, 0.72f, 1f) : new Color(0.10f, 0.50f, 0.56f, 0.92f));
+            Color bdBot = isLocked
+                ? new Color(0.46f, 0.39f, 0.23f, 0.85f)
+                : (isChecked ? new Color(0.08f, 0.44f, 0.50f, 1f) : new Color(0.05f, 0.33f, 0.39f, 0.92f));
+
+            // Checkmark palette: refined Chinese cinnabar vermilion (or muted gold when core-locked)
+            Color ckCore = isLocked ? new Color(0.84f, 0.73f, 0.44f, 1f) : new Color(0.90f, 0.28f, 0.23f, 1f);
+            Color ckHi = isLocked ? new Color(0.95f, 0.86f, 0.58f, 1f) : new Color(0.99f, 0.48f, 0.38f, 1f);
+
+            for (int y = 0; y < S; y++)
+            {
+                float grad = Mathf.Clamp01((float)y / (S - 1));
+                Color bgCol = Color.Lerp(bgBot, bgTop, grad);
+                Color bdCol = Color.Lerp(bdBot, bdTop, grad);
+                for (int x = 0; x < S; x++)
+                {
+                    float dx = x - c, dy = y - c;
+                    float dOut = SdfRoundBox(dx, dy, boxHalf, boxHalf, boxR);
+                    float dIn = SdfRoundBox(dx, dy, boxHalf - borderW, boxHalf - borderW, Mathf.Max(2f, boxR - borderW));
+
+                    float aOut = Mathf.Clamp01(0.5f - dOut / 1.5f);
+                    float aIn = Mathf.Clamp01(0.5f - dIn / 1.5f);
+
+                    Color col = new Color(0f, 0f, 0f, 0f);
+                    // Fill interior
+                    if (aIn > 0f)
+                        col = AlphaOver(col, new Color(bgCol.r, bgCol.g, bgCol.b, bgCol.a * aIn));
+                    // Rounded border rim
+                    float aBd = Mathf.Clamp01(aOut * (1f - aIn * 0.92f));
+                    if (aBd > 0f)
+                        col = AlphaOver(col, new Color(bdCol.r, bdCol.g, bdCol.b, bdCol.a * aBd));
+
+                    // Smooth calligraphic checkmark + soft drop shadow
+                    if (isChecked)
+                    {
+                        float dummySheen;
+                        float shA = CheckStrokeAlpha(x, y + 3.2f, out dummySheen);
+                        if (shA > 0f)
+                            col = AlphaOver(col, new Color(0f, 0f, 0f, 0.42f * shA));
+
+                        float sheen;
+                        float ckA = CheckStrokeAlpha(x, y, out sheen);
+                        if (ckA > 0f)
+                        {
+                            Color stroke = Color.Lerp(ckCore, ckHi, sheen * 0.55f * (0.4f + 0.6f * grad));
+                            col = AlphaOver(col, new Color(stroke.r, stroke.g, stroke.b, ckA));
+                        }
+                    }
+
+                    px[y * S + x] = col;
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            return t;
+        }
+
+        // Runtime lookup for the game's own settings UIAtlas (no game art redistributed).
+        public static object TrySettingAtlas()
+        {
+            if (settingAtlas != null)
+            {
+                UnityEngine.Object uo = settingAtlas as UnityEngine.Object;
+                if (uo != null) return settingAtlas;
+                settingAtlas = null;
+            }
+            settingAtlas = Ngui.FindAtlas("UISettingAtlas");
+            return settingAtlas;
+        }
+
+        // ---------------------------------------------------------------- basic & rounded primitives
+
+        public static object Solid(GameObject go, Color c, int w, int h, int depth)
+        {
+            object widget = Ngui.Texture(go, WhiteTex(), w, h, depth);
+            if (widget != null) Ngui.SetColor(widget, c);
+            return widget;
+        }
+
+        public static object Circle(GameObject go, Color c, int size, int depth)
+        {
+            object widget = Ngui.Texture(go, CircleTex(), size, size, depth);
+            if (widget != null) Ngui.SetColor(widget, c);
+            return widget;
+        }
+
+        // 9-slice aspect-ratio-independent rounded filled box (even dimensions = zero seams).
+        public static RoundRef RoundSolid(Transform parent, string name, Vector3 pos, int w, int h, int radius, Color color, int depth)
+        {
+            if ((w & 1) != 0) w++;
+            if ((h & 1) != 0) h++;
+            int r = Math.Min(radius, Math.Min(w / 2, h / 2));
+            if (r < 2) r = 2;
+
+            RoundRef rf = new RoundRef();
+            rf.Root = Ngui.Node(name, parent, pos);
+            Texture2D tex = RoundFillTex();
+            BuildNineSlice(rf, tex, w, h, r, color, depth, true);
+            return rf;
+        }
+
+        // 8-slice aspect-ratio-independent rounded hollow border.
+        public static RoundRef RoundFrame(Transform parent, string name, Vector3 pos, int w, int h, int radius, int thickness, Color color, int depth)
+        {
+            if ((w & 1) != 0) w++;
+            if ((h & 1) != 0) h++;
+            int r = Math.Min(radius, Math.Min(w / 2, h / 2));
+            if (r < 3) r = 3;
+            int strokeTex = Mathf.RoundToInt(thickness * (RoundTexCorner / (float)r));
+            Texture2D tex = RoundBorderTex(strokeTex);
+
+            RoundRef rf = new RoundRef();
+            rf.Root = Ngui.Node(name, parent, pos);
+            BuildNineSlice(rf, tex, w, h, r, color, depth, false);
+            return rf;
+        }
+
+        static void BuildNineSlice(RoundRef rf, Texture2D tex, int w, int h, int r, Color color, int depth, bool includeCenter)
+        {
+            int mw = w - r * 2;
+            int mh = h - r * 2;
+            float u = RoundTexU;
+
+            // Pure circle / pill degenerate case
+            if (mw <= 0 && mh <= 0)
+            {
+                AddSlice(rf, tex, "Full", Vector3.zero, w, h, new Rect(0f, 0f, 1f, 1f), color, depth);
+                return;
+            }
+
+            float lx = -w * 0.5f + r * 0.5f;
+            float rx = w * 0.5f - r * 0.5f;
+            float ty = h * 0.5f - r * 0.5f;
+            float by = -h * 0.5f + r * 0.5f;
+
+            // 4 corners
+            AddSlice(rf, tex, "TL", new Vector3(lx, ty, 0f), r, r, new Rect(0f, 1f - u, u, u), color, depth);
+            AddSlice(rf, tex, "TR", new Vector3(rx, ty, 0f), r, r, new Rect(1f - u, 1f - u, u, u), color, depth);
+            AddSlice(rf, tex, "BL", new Vector3(lx, by, 0f), r, r, new Rect(0f, 0f, u, u), color, depth);
+            AddSlice(rf, tex, "BR", new Vector3(rx, by, 0f), r, r, new Rect(1f - u, 0f, u, u), color, depth);
+
+            // Top & Bottom edges
+            if (mw > 0)
+            {
+                AddSlice(rf, tex, "T", new Vector3(0f, ty, 0f), mw, r, new Rect(0.45f, 1f - u, 0.10f, u), color, depth);
+                AddSlice(rf, tex, "B", new Vector3(0f, by, 0f), mw, r, new Rect(0.45f, 0f, 0.10f, u), color, depth);
+            }
+            // Left & Right edges
+            if (mh > 0)
+            {
+                AddSlice(rf, tex, "L", new Vector3(lx, 0f, 0f), r, mh, new Rect(0f, 0.45f, u, 0.10f), color, depth);
+                AddSlice(rf, tex, "R", new Vector3(rx, 0f, 0f), r, mh, new Rect(1f - u, 0.45f, u, 0.10f), color, depth);
+            }
+            // Center fill
+            if (includeCenter && mw > 0 && mh > 0)
+            {
+                AddSlice(rf, tex, "C", Vector3.zero, mw, mh, new Rect(0.45f, 0.45f, 0.10f, 0.10f), color, depth);
+            }
+        }
+
+        static void AddSlice(RoundRef rf, Texture2D tex, string name, Vector3 pos, int w, int h, Rect uv, Color color, int depth)
+        {
+            GameObject g = Ngui.Node(name, rf.Root.transform, pos);
+            object wt = Ngui.Texture(g, tex, w, h, depth);
+            if (wt != null)
+            {
+                Ngui.Set(wt, "mRect", uv);
+                Ngui.SetColor(wt, color);
+                rf.Widgets.Add(wt);
+            }
+        }
+
+        // Legacy rectangular helpers upgraded to rounded borders for soft aesthetics.
         public static GameObject Frame(Transform parent, string name, Vector3 pos, int size, int depth)
         {
             return FrameRect(parent, name, pos, size, size, depth);
         }
 
-        // Rectangular teal outline (input strips / stepper frames).
         public static GameObject FrameRect(Transform parent, string name, Vector3 pos, int w, int h, int depth)
         {
-            GameObject go = Ngui.Node(name, parent, pos);
-            int t = 3;
-            GameObject a = Ngui.Node("T", go.transform, new Vector3(0, h / 2f - t / 2f, 0));
-            Solid(a, Teal, w, t, depth);
-            GameObject b = Ngui.Node("B", go.transform, new Vector3(0, -h / 2f + t / 2f, 0));
-            Solid(b, Teal, w, t, depth);
-            GameObject c = Ngui.Node("L", go.transform, new Vector3(-w / 2f + t / 2f, 0, 0));
-            Solid(c, Teal, t, h, depth);
-            GameObject d = Ngui.Node("R", go.transform, new Vector3(w / 2f - t / 2f, 0, 0));
-            Solid(d, Teal, t, h, depth);
-            return go;
+            return FrameRectColored(parent, name, pos, w, h, depth, Teal, 2);
         }
 
-        // Checkbox = teal frame + the game's red check (toggled active).
-        // checkTex: extracted from the settings page (ModManager\assets\check.png).
+        public static GameObject FrameRectColored(Transform parent, string name, Vector3 pos, int w, int h, int depth, Color color, int thickness)
+        {
+            int r = Math.Min(8, Math.Min(w, h) / 3);
+            if (r < 4) r = 4;
+            return RoundFrame(parent, name, pos, w, h, r, thickness, color, depth).Root;
+        }
+
+        public static void TintFrame(GameObject frame, Color color)
+        {
+            if (frame == null) return;
+            Type tt = Ngui.T("UITexture");
+            if (tt == null) return;
+            foreach (Transform ch in frame.transform)
+            {
+                Component w = ch.GetComponent(tt);
+                if (w != null) Ngui.SetColor(w, color);
+            }
+        }
+
+        public static void AddHoverTint(GameObject colliderNode, object targetWidget, Color normal, Color hover)
+        {
+            if (colliderNode == null || targetWidget == null) return;
+            Ngui.HoverWire(colliderNode, delegate(GameObject g, bool over)
+            {
+                Ngui.SetColor(targetWidget, over ? hover : normal);
+            });
+        }
+
+        public static void AddRoundHover(GameObject colliderNode, RoundRef bgRef, Color bgNorm, Color bgHover,
+            RoundRef frameRef, Color frameNorm, Color frameHover)
+        {
+            if (colliderNode == null) return;
+            Ngui.HoverWire(colliderNode, delegate(GameObject g, bool over)
+            {
+                if (bgRef != null) bgRef.SetColor(over ? bgHover : bgNorm);
+                if (frameRef != null) frameRef.SetColor(over ? frameHover : frameNorm);
+            });
+        }
+
+        // ---------------------------------------------------------------- controls
+
+        // Supersampled 96x96 rounded checkbox with smooth calligraphic cinnabar checkmark.
         public static GameObject CheckBox(Transform parent, string name, Vector3 pos, bool on, int depth,
             Action<GameObject> click, WidgetStyle style, Texture2D checkTex)
         {
-            GameObject go = Frame(parent, name, pos, 44, depth);
-            if (checkTex != null)
-            {
-                GameObject ck = Ngui.Node("Check", go.transform, new Vector3(2, -2, 0));
-                Ngui.Texture(ck, checkTex, 46, 34, depth + 1);
-                ck.SetActive(on);
-            }
-            Ngui.Box(go, 48, 48, style != null && style.Trigger);
-            Ngui.Click(go, click);
+            EnsureCheckTextures();
+            GameObject go = Ngui.Node(name, parent, pos);
+            object tex = Ngui.Texture(go, on ? checkOnTex : checkOffTex, 40, 40, depth);
+            Ngui.Box(go, 46, 44, style != null && style.Trigger);
+            if (click != null) Ngui.Click(go, click);
+            if (tex != null) AddHoverTint(go, tex, Color.white, new Color(1.14f, 1.14f, 1.14f, 1f));
+            return go;
+        }
+
+        // Core-locked checkbox (non-interactive muted-gold rounded checkmark).
+        public static GameObject LockedCheckBox(Transform parent, string name, Vector3 pos, int depth)
+        {
+            EnsureCheckTextures();
+            GameObject go = Ngui.Node(name, parent, pos);
+            Ngui.Texture(go, checkLockedTex, 40, 40, depth);
             return go;
         }
 
         public static void SetCheck(GameObject box, bool on)
         {
             if (box == null) return;
-            Transform ck = box.transform.Find("Check");
-            if (ck != null) ck.gameObject.SetActive(on);
+            EnsureCheckTextures();
+            Type tt = Ngui.T("UITexture");
+            Component tex = tt != null ? box.GetComponent(tt) : null;
+            if (tex != null)
+            {
+                Ngui.SetTexture(tex, on ? checkOnTex : checkOffTex);
+                return;
+            }
+            Type st = Ngui.T("UISprite");
+            Component spr = st != null ? box.GetComponent(st) : null;
+            if (spr != null) Ngui.SetSprite(spr, on ? "UI_install_02" : "UI_install_03");
         }
 
-        // Game-style green confirm/action button (outer+inner quad, shadowed label).
+        // Native jade-green "確定" button with hover glow (UI_install_04 -> UI_install_05).
+        public static GameObject NativeConfirmButton(Transform parent, string name, Vector3 pos, int w, int h,
+            Action<GameObject> click, WidgetStyle style, Texture2D fallbackTex, object fallbackFont)
+        {
+            object atlas = TrySettingAtlas();
+            if (atlas != null)
+            {
+                GameObject go = Ngui.Node(name, parent, pos);
+                object spr = Ngui.Sprite(go, atlas, "UI_install_04", w, h, 4);
+                Ngui.Box(go, w, h, style != null && style.Trigger);
+                Ngui.Click(go, click);
+                if (spr != null)
+                {
+                    Ngui.HoverWire(go, delegate(GameObject g, bool over)
+                    {
+                        Ngui.SetSprite(spr, over ? "UI_install_05" : "UI_install_04");
+                    });
+                }
+                return go;
+            }
+            if (fallbackTex != null)
+            {
+                GameObject go = Ngui.Node(name, parent, pos);
+                object tex = Ngui.Texture(go, fallbackTex, w, h, 4);
+                Ngui.Box(go, w, h, style != null && style.Trigger);
+                Ngui.Click(go, click);
+                if (tex != null) AddHoverTint(go, tex, Color.white, new Color(1.15f, 1.2f, 1.15f, 1f));
+                return go;
+            }
+            return GreenButton(parent, name, pos, w, h, "確定", 24, click, fallbackFont, style);
+        }
+
+        // Native brush-stroke slider track (UI_install_06) + glossy blue-jade fill (UI_fight_031).
+        public static GameObject NativeSliderTrack(Transform parent, string name, Vector3 pos, int w, int h, int depth, out object fillWidget)
+        {
+            GameObject strip = Ngui.Node(name, parent, pos);
+            object atlas = TrySettingAtlas();
+            if (atlas != null)
+            {
+                Ngui.Sprite(strip, atlas, "UI_install_06", w, h, depth);
+                GameObject fill = Ngui.Node("Fill", strip.transform, new Vector3(-w * 0.5f, 0f, 0f));
+                fillWidget = Ngui.Sprite(fill, atlas, "UI_fight_031", 1, Math.Max(10, h - 8), depth + 1);
+                return strip;
+            }
+            RoundSolid(strip.transform, "TrackBg", Vector3.zero, w, Math.Max(10, h - 4), 5, new Color(0.02f, 0.03f, 0.04f, 0.9f), depth);
+            GameObject fgo = Ngui.Node("Fill", strip.transform, new Vector3(-w * 0.5f, 0f, 0f));
+            fillWidget = Solid(fgo, Blue, 1, Math.Max(8, h - 6), depth + 1);
+            return strip;
+        }
+
+        // Rounded jade-green primary action button with shadowed label & smooth hover tint.
         public static GameObject GreenButton(Transform parent, string name, Vector3 pos, int w, int h,
             string text, int fontSize, Action<GameObject> click, object font, WidgetStyle style)
         {
             GameObject go = Ngui.Node(name, parent, pos);
-            Solid(go, GreenOuter, w, h, 4);
-            GameObject inner = Ngui.Node("Inner", go.transform, Vector3.zero);
-            Solid(inner, GreenInner, w - 8, h - 8, 4);
+            int r = Math.Min(9, h / 3);
+            RoundRef bgRef = RoundSolid(go.transform, "Bg", Vector3.zero, w, h, r, GreenInner, 4);
+            RoundRef frRef = RoundFrame(go.transform, "Frame", Vector3.zero, w, h, r, 2, GreenOuter, 5);
             GameObject lbl = Ngui.Node(name + "Lbl", go.transform, Vector3.zero);
-            Ngui.Label(lbl, font, text, fontSize, Color.white, 5, "Center", "Center", false, 0);
-            Shadow(lbl);
+            object ll = Ngui.Label(lbl, font, text, fontSize, Color.white, 6, "Center", "Center", false, 0);
+            Shadow(ll);
             Ngui.Box(go, w, h, style != null && style.Trigger);
             Ngui.Click(go, click);
+            AddRoundHover(go, bgRef, GreenInner, GreenHoverInner, frRef, GreenOuter, GreenHoverOuter);
             return go;
         }
 
-        // The game's label treatment: black shadow (2,3) + white->parchment gradient.
-        // Copy this onto any label that must look native (menu planks, titles).
+        // Rounded bordered secondary action button with translucent ink fill & hover highlight.
+        public static GameObject GhostButton(Transform parent, string name, Vector3 pos, int w, int h,
+            string text, int fontSize, Color borderColor, Color textColor, Action<GameObject> click, object font, WidgetStyle style)
+        {
+            GameObject go = Ngui.Node(name, parent, pos);
+            int r = Math.Min(9, Math.Min(w, h) / 3);
+            if (r < 6) r = 6;
+            Color bgNorm = new Color(0.03f, 0.08f, 0.11f, 0.68f);
+            Color bgHov = new Color(0.08f, 0.24f, 0.29f, 0.88f);
+            RoundRef bgRef = RoundSolid(go.transform, "Bg", Vector3.zero, w, h, r, bgNorm, 4);
+            RoundRef frRef = RoundFrame(go.transform, "Frame", Vector3.zero, w, h, r, 2, borderColor, 5);
+            GameObject lbl = Ngui.Node(name + "Lbl", go.transform, Vector3.zero);
+            Ngui.Label(lbl, font, text, fontSize, textColor, 6, "Center", "Center", false, 0);
+            Ngui.Box(go, w, h, style != null && style.Trigger);
+            Ngui.Click(go, click);
+            Color hovBorder = new Color(
+                Mathf.Min(1f, borderColor.r + 0.16f),
+                Mathf.Min(1f, borderColor.g + 0.20f),
+                Mathf.Min(1f, borderColor.b + 0.20f), 1f);
+            AddRoundHover(go, bgRef, bgNorm, bgHov, frRef, borderColor, hovBorder);
+            return go;
+        }
+
         public static void Shadow(object label)
         {
             Type lt = Ngui.T("UILabel");
@@ -113,8 +683,6 @@ namespace WuxiaMod
             Ngui.MarkChanged(label);
         }
 
-        // Reuse a slice of a game texture (uvRect crop) instead of new art:
-        // backgrounds, title bands, rule lines, wood frames.
         public static object Crop(Texture2D tex, GameObject go, Rect uv, int w, int h, int depth, Vector3 pos)
         {
             object t = Ngui.Texture(go, tex, w, h, depth);
@@ -124,9 +692,8 @@ namespace WuxiaMod
             return t;
         }
 
-        // Clipped, drag/wheel-scrollable content area (own UIPanel so its draw
-        // calls die with the root). Softness 12: keep text >= ~40 units inside the
-        // clip edge or the first glyphs fade out (see playbook).
+        // ---------------------------------------------------------------- scroll area & capsule scrollbar
+
         public static GameObject ScrollArea(Transform parent, string name, float cx, float cy, float w, float h,
             int panelDepth, WidgetStyle style, out GameObject content)
         {
@@ -135,8 +702,6 @@ namespace WuxiaMod
             Type pt = Ngui.T("UIPanel");
             if (pt != null)
             {
-                // Clipping enum lives on UIDrawCall in this NGUI build, NOT UIPanel:
-                // resolve it from the field's own type.
                 FieldInfo mf = pt.GetField("mClipping", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
                 Type cl = mf != null ? mf.FieldType : pt.GetNestedType("Clipping");
                 if (cl != null)
@@ -150,14 +715,74 @@ namespace WuxiaMod
             Ngui.Set(panel, "mClipRange", new Vector4(0, 0, w, h));
             Ngui.Set(panel, "mClipSoftness", new Vector2(12, 12));
             content = Ngui.Node(name + "Content", area.transform, Vector3.zero);
-            // invisible widget: raycast depth between background and rows
             Solid(area, new Color(0, 0, 0, 0), (int)w, (int)h, 1);
             Ngui.Box(area, w, h, style != null && style.Trigger);
             return area;
         }
 
-        // Scroll offset s in [0, maxY]: POSITIVE = scrolled down (content moves up).
-        // Getting this sign/clamp wrong is the classic "cannot scroll to bottom" bug.
+        // Rounded capsule scrollbar hosted inside ScrollArea.
+        public static ScrollBarRef AttachScrollBar(GameObject scrollArea, GameObject content, float clipW, float clipH,
+            WidgetStyle style, Func<float> getMaxY)
+        {
+            ScrollBarRef sb = new ScrollBarRef();
+            int trackH = ((int)Mathf.Max(40f, clipH - 32f)) & ~1;
+            sb.TrackHeight = trackH;
+            sb.ViewHeight = clipH;
+
+            sb.Root = Ngui.Node("ScrollBar", scrollArea.transform, new Vector3(clipW * 0.5f - 18f, 0f, 0f));
+            sb.Track = Ngui.Node("Track", sb.Root.transform, Vector3.zero);
+            RoundSolid(sb.Track.transform, "TrackBg", Vector3.zero, 8, trackH, 4, new Color(0.03f, 0.14f, 0.17f, 0.50f), 10);
+            Ngui.Box(sb.Track, 22f, trackH, style != null && style.Trigger);
+
+            // 3-piece vertical rounded capsule thumb (top semicircle + stretch mid + bottom semicircle)
+            sb.Thumb = Ngui.Node("Thumb", sb.Root.transform, Vector3.zero);
+            Color thumbNorm = new Color(0.28f, 0.64f, 0.66f, 0.85f);
+            Color thumbHov = new Color(0.88f, 0.78f, 0.48f, 0.95f);
+            Texture2D ctex = CircleTex();
+
+            sb.ThumbTop = Ngui.Node("CapT", sb.Thumb.transform, Vector3.zero);
+            sb.ThumbTopW = Ngui.Texture(sb.ThumbTop, ctex, 8, 4, 11);
+            Ngui.Set(sb.ThumbTopW, "mRect", new Rect(0f, 0.5f, 1f, 0.5f));
+            Ngui.SetColor(sb.ThumbTopW, thumbNorm);
+
+            sb.ThumbMid = Ngui.Node("Mid", sb.Thumb.transform, Vector3.zero);
+            sb.ThumbMidW = Solid(sb.ThumbMid, thumbNorm, 8, 40, 11);
+
+            sb.ThumbBot = Ngui.Node("CapB", sb.Thumb.transform, Vector3.zero);
+            sb.ThumbBotW = Ngui.Texture(sb.ThumbBot, ctex, 8, 4, 11);
+            Ngui.Set(sb.ThumbBotW, "mRect", new Rect(0f, 0f, 1f, 0.5f));
+            Ngui.SetColor(sb.ThumbBotW, thumbNorm);
+
+            Ngui.HoverWire(sb.Track, delegate(GameObject g, bool over)
+            {
+                sb.SetThumbColor(over ? thumbHov : thumbNorm);
+            });
+
+            Action jumpToPointer = delegate
+            {
+                float maxY = getMaxY();
+                if (maxY <= 0f || content == null) return;
+                GameObject uiRoot = GameObject.Find("UI Root");
+                Camera cam = uiRoot != null ? uiRoot.GetComponentInChildren<Camera>() : null;
+                if (cam == null) return;
+                Vector3 wp = cam.ScreenToWorldPoint(Input.mousePosition);
+                Vector3 lp = sb.Track.transform.InverseTransformPoint(wp);
+                float t = Mathf.Clamp01((trackH * 0.5f - lp.y) / trackH);
+                SetScroll(content, t * maxY, maxY);
+                sb.Sync(content.transform.localPosition.y, maxY);
+            };
+            Ngui.Click(sb.Track, delegate { jumpToPointer(); });
+            Ngui.DragWire(sb.Track, delegate { jumpToPointer(); });
+            Ngui.Scroll(sb.Track, delegate(GameObject g, float d)
+            {
+                float maxY = getMaxY();
+                ScrollBy(content, -d * 300f, maxY);
+                if (content != null) sb.Sync(content.transform.localPosition.y, maxY);
+            });
+            sb.Root.SetActive(false);
+            return sb;
+        }
+
         public static void ScrollBy(GameObject content, float ds, float maxY)
         {
             if (content == null) return;
@@ -166,16 +791,20 @@ namespace WuxiaMod
             content.transform.localPosition = p;
         }
 
-        // Forward drag/wheel from row colliders to their scroll area: UICamera
-        // delivers drag/scroll to the collider under the pointer, so rows must
-        // forward or scrolling "does nothing" when the pointer is over a control.
+        public static void SetScroll(GameObject content, float y, float maxY)
+        {
+            if (content == null) return;
+            Vector3 p = content.transform.localPosition;
+            p.y = Mathf.Clamp(y, 0f, maxY);
+            content.transform.localPosition = p;
+        }
+
         public static void WireScroll(GameObject node, GameObject content, Func<float> maxY)
         {
             Ngui.DragWire(node, delegate(GameObject g, Vector2 d) { ScrollBy(content, d.y, maxY()); });
             Ngui.Scroll(node, delegate(GameObject g, float d) { ScrollBy(content, -d * 300f, maxY()); });
         }
 
-        // Load a PNG asset (extracted game art) into a Texture2D.
         public static Texture2D LoadPng(string path)
         {
             try
