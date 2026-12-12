@@ -72,13 +72,86 @@ namespace ModManager
 
     public static class ModRegistry
     {
+        static List<ModRecord> cachedList;
+        static long cachedStamp = -1L;
+        static Dictionary<string, Assembly> asmByPath;
+        static Dictionary<string, Assembly> asmByName;
+        static int asmCountSnapshot = -1;
+
         public static string ModsDir
         {
             get { return Directory.GetParent(Mod.Root).FullName; }
         }
 
+        public static void Invalidate()
+        {
+            cachedList = null;
+            cachedStamp = -1L;
+        }
+
+        public static void InvalidateAssemblies()
+        {
+            asmByPath = null;
+            asmByName = null;
+            asmCountSnapshot = -1;
+            Invalidate();
+        }
+
+        static long FileStamp(string path)
+        {
+            if (!File.Exists(path)) return 0L;
+            try
+            {
+                FileInfo fi = new FileInfo(path);
+                return fi.LastWriteTimeUtc.Ticks ^ (fi.Length * 397L);
+            }
+            catch { return 0L; }
+        }
+
+        // 轻量状态指纹（仅 stat 3 个核心索引文件 + 当前已加载程序集数量，< 0.05ms）
+        public static long ExternalStamp()
+        {
+            string dir = ModsDir;
+            long h = 17L;
+            h = h * 31L + FileStamp(Path.Combine(dir, "mods.txt"));
+            h = h * 31L + FileStamp(Path.Combine(dir, "manager.txt"));
+            h = h * 31L + FileStamp(Path.Combine(dir, "datamerge.txt"));
+            try { h = h * 31L + AppDomain.CurrentDomain.GetAssemblies().Length; } catch { }
+            return h;
+        }
+
+        static void EnsureAsmIndex()
+        {
+            Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
+            if (asmByPath != null && asmCountSnapshot == all.Length) return;
+            asmCountSnapshot = all.Length;
+            asmByPath = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
+            asmByName = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < all.Length; i++)
+            {
+                Assembly a = all[i];
+                try
+                {
+                    string loc = a.Location;
+                    if (!string.IsNullOrEmpty(loc)) asmByPath[Path.GetFullPath(loc)] = a;
+                }
+                catch { }
+                try
+                {
+                    string n = a.GetName().Name;
+                    if (!string.IsNullOrEmpty(n) && !asmByName.ContainsKey(n)) asmByName[n] = a;
+                }
+                catch { }
+            }
+        }
+
         public static List<ModRecord> Scan()
         {
+            long stamp = ExternalStamp();
+            if (cachedList != null && stamp == cachedStamp)
+                return cachedList;
+
+            EnsureAsmIndex();
             List<ModRecord> list = new List<ModRecord>();
             Dictionary<string, ModState> state = ManagerState.Load(ModsDir);
             List<ManifestEntry> manifest = ModManifest.Read(ModsDir);
@@ -144,6 +217,8 @@ namespace ModManager
                 }
             }
             catch { }
+            cachedList = list;
+            cachedStamp = stamp;
             return list;
         }
 
@@ -210,31 +285,15 @@ namespace ModManager
             catch { }
         }
 
-        // Match by file location first (exact), then by simple assembly name.
+        // Match by cached file location first (O(1)), then by simple assembly name (O(1)).
         static Assembly FindAsm(string dllRel)
         {
+            EnsureAsmIndex();
             string full = Path.GetFullPath(Path.Combine(ModsDir, dllRel));
-            Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
-            foreach (Assembly a in all)
-            {
-                try
-                {
-                    string loc = a.Location;
-                    if (!string.IsNullOrEmpty(loc) &&
-                        string.Equals(Path.GetFullPath(loc), full, StringComparison.OrdinalIgnoreCase))
-                        return a;
-                }
-                catch { }
-            }
+            Assembly hit;
+            if (asmByPath != null && asmByPath.TryGetValue(full, out hit)) return hit;
             string name = Path.GetFileNameWithoutExtension(dllRel);
-            foreach (Assembly a in all)
-            {
-                try
-                {
-                    if (string.Equals(a.GetName().Name, name, StringComparison.OrdinalIgnoreCase)) return a;
-                }
-                catch { }
-            }
+            if (asmByName != null && asmByName.TryGetValue(name, out hit)) return hit;
             return null;
         }
     }

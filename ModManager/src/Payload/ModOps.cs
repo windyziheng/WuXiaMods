@@ -30,12 +30,14 @@ namespace ModManager
                 string result = on
                     ? DataMod.Enable(ModRegistry.ModsDir, r.Folder, ModRegistry.GameVersion())
                     : DataMod.Disable(ModRegistry.ModsDir, r.Folder, ModRegistry.GameVersion());
+                ModRegistry.Invalidate();
                 Log.Line("manager: data " + r.Folder + " -> " + (on ? "enable" : "disable") + " | " + result);
                 if (result.StartsWith("OK", StringComparison.Ordinal))
                     result += " | " + ReloadDataManagers();
                 return result;
             }
             ManagerState.Set(ModRegistry.ModsDir, r.Folder, on, r.Priority);
+            ModRegistry.Invalidate();
             string note = "";
             if (on && !r.Loaded && r.HasPayload) note = " | " + LiveLoad(r.Folder);
             Log.Line("manager: " + r.Folder + " -> " + (on ? "enabled" : "disabled") + note);
@@ -47,6 +49,7 @@ namespace ModManager
         {
             if (string.IsNullOrEmpty(source)) return "usage: mgr datamod import <源包路径> [id] [name] [author] [desc]";
             string result = DataMod.Import(ModRegistry.ModsDir, source, id, ModRegistry.GameVersion(), name, author, description);
+            ModRegistry.Invalidate();
             Log.Line("manager: data import " + source + " | " + result);
             return result;
         }
@@ -57,6 +60,7 @@ namespace ModManager
             if (r == null) return "no such mod: " + folder;
             if (r.Kind != "data") return folder + " 不是数据 Mod（代码 Mod 请用移出清单）";
             string result = DataMod.Remove(ModRegistry.ModsDir, r.Folder);
+            ModRegistry.Invalidate();
             Log.Line("manager: data remove " + r.Folder + " | " + result);
             if (result.StartsWith("OK", StringComparison.Ordinal))
             {
@@ -69,6 +73,7 @@ namespace ModManager
         public static string DataRebuild()
         {
             string rb = DataMod.Rebuild(ModRegistry.ModsDir, ModRegistry.GameVersion());
+            ModRegistry.Invalidate();
             Log.Line("manager: data merge rebuild | " + rb);
             return rb;
         }
@@ -175,6 +180,7 @@ namespace ModManager
                 MethodInfo run = boot.GetMethod("Run", Type.EmptyTypes);
                 if (run == null) return "Bootstrap.Run not found in " + r.Dll;
                 run.Invoke(null, null);
+                ModRegistry.InvalidateAssemblies();
                 Log.Line("manager: live-loaded " + r.Folder);
                 return r.Folder + " 已即时加载";
             }
@@ -190,6 +196,11 @@ namespace ModManager
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
+            return ReloadConfigRecord(r);
+        }
+
+        static string ReloadConfigRecord(ModRecord r)
+        {
             string g = DataGuard(r, "动态配置"); if (g != null) return g;
             if (!r.Loaded) return r.Folder + " 未加载（先启动加载或重启游戏）";
             try
@@ -215,7 +226,7 @@ namespace ModManager
             catch (Exception e)
             {
                 Exception inner = e.InnerException ?? e;
-                Errors.Record("reload " + folder, inner);
+                Errors.Record("reload " + r.Folder, inner);
                 return "reload failed: " + inner.GetType().Name + ": " + inner.Message;
             }
             // fallback: the target's REPL channel (old payloads without Hooks)
@@ -242,7 +253,7 @@ namespace ModManager
             Dictionary<string, string> upd = new Dictionary<string, string>();
             upd[key] = norm;
             ConfigFile.Update(Path.Combine(r.Root, "config.txt"), upd);
-            string reload = r.Loaded ? ReloadConfig(r.Folder) : "未加载，下次启动生效";
+            string reload = r.Loaded ? ReloadConfigRecord(r) : "未加载，下次启动生效";
             Log.Line("manager: config " + r.Folder + " " + key + "=" + norm);
             return r.Folder + " " + key + "=" + norm + " | " + reload;
         }
@@ -257,7 +268,7 @@ namespace ModManager
             key = (key ?? "").Trim().ToLowerInvariant();
             if (key.Length == 0) return "empty key";
             bool removed = ConfigFile.Remove(Path.Combine(r.Root, "config.txt"), key);
-            string reload = r.Loaded ? ReloadConfig(r.Folder) : "未加载，下次启动生效";
+            string reload = r.Loaded ? ReloadConfigRecord(r) : "未加载，下次启动生效";
             Log.Line("manager: config reset " + r.Folder + " " + key + (removed ? " (removed)" : " (absent)"));
             return r.Folder + " " + key + " 已重置为默认" + (removed ? "" : "（本就未设置）") + " | " + reload;
         }
@@ -269,11 +280,13 @@ namespace ModManager
             if (string.Equals(r.Folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
                 return "refused: ModManager 为核心模块，优先级锁定不可修改";
             ManagerState.Set(ModRegistry.ModsDir, r.Folder, r.Enabled, n);
+            ModRegistry.Invalidate();
             Log.Line("manager: priority " + r.Folder + "=" + n);
             if (r.Kind == "data")
             {
                 // 数据 Mod 优先级=重合裁决权：改后立即重建合并视图 + 热重载表格
                 string rb = DataMod.Rebuild(ModRegistry.ModsDir, ModRegistry.GameVersion());
+                ModRegistry.Invalidate();
                 if (rb.StartsWith("OK", StringComparison.Ordinal)) rb += " | " + ReloadDataManagers();
                 return r.Folder + " priority=" + n + " | " + rb;
             }
@@ -307,6 +320,7 @@ namespace ModManager
             order.RemoveAt(idx);
             order.Insert(to, e);
             ModManifest.WriteOrder(ModRegistry.ModsDir, order);
+            ModRegistry.Invalidate();
             Log.Line("manager: order " + folder + " " + (idx + 1) + " -> " + (to + 1));
             return folder + " -> 第 " + (to + 1) + " 位（下次重启生效）";
         }
@@ -341,6 +355,7 @@ namespace ModManager
             if (core != null) sorted.Add(core);
             sorted.AddRange(rest);
             ModManifest.WriteOrder(ModRegistry.ModsDir, sorted);
+            ModRegistry.Invalidate();
             Log.Line("manager: manifest sorted by priority (ModManager pinned first)");
             return "已按优先级降序重排加载顺序（核心保持首位，下次重启生效）";
         }
@@ -364,6 +379,7 @@ namespace ModManager
             e.Dll = r.Dll;
             e.Namespace = r.Ns;
             ModManifest.Add(ModRegistry.ModsDir, e);
+            ModRegistry.Invalidate();
             Log.Line("manager: manifest += " + folder);
             return folder + " 已加入清单（下次重启自动加载；现在可点启动加载）";
         }
@@ -376,6 +392,7 @@ namespace ModManager
                 return "refused: cannot remove the ModManager itself";
             if (!r.InManifest) return folder + " not in manifest";
             ModManifest.Remove(ModRegistry.ModsDir, r.Folder);
+            ModRegistry.Invalidate();
             Log.Line("manager: manifest -= " + folder);
             return folder + " 已移出清单（下次重启不再加载）";
         }

@@ -28,6 +28,20 @@ namespace ModManager
                 case "open": ManagerUI.Open(); return "panel open";
                 case "close": ManagerUI.Close(); return "panel closed";
                 case "toggle": ManagerUI.Toggle(); return "panel toggled";
+                case "flush": ManagerUI.FlushPendingBuild(); return "flushed (" + ManagerUI.CacheStatus() + ")";
+                case "cache": return ManagerUI.CacheStatus();
+                case "cacheclear": ManagerUI.ClearPageCache(); return "page cache cleared (" + ManagerUI.CacheStatus() + ")";
+                case "loadingdemo":
+                    if (p.Length < 3) return "usage: mgr loadingdemo on|off [text]";
+                    if (p[2].Equals("on", StringComparison.OrdinalIgnoreCase))
+                    {
+                        StringBuilder t = new StringBuilder();
+                        for (int i = 3; i < p.Length; i++) { if (t.Length > 0) t.Append(' '); t.Append(p[i]); }
+                        ManagerUI.DemoLoadingState(true, t.Length > 0 ? t.ToString() : "正在加载「性能优化」配置…");
+                        return "loading demo ON";
+                    }
+                    ManagerUI.DemoLoadingState(false, null);
+                    return "loading demo OFF";
                 case "enable": return p.Length > 2 ? ModOps.SetEnabled(p[2], true) : "usage: mgr enable <folder>";
                 case "disable": return p.Length > 2 ? ModOps.SetEnabled(p[2], false) : "usage: mgr disable <folder>";
                 case "load": return p.Length > 2 ? ModOps.LiveLoad(p[2]) : "usage: mgr load <folder>";
@@ -303,6 +317,11 @@ namespace ModManager
                         GameObject go = p[2] == "entry"
                             ? GameObject.Find("ModManagerEntry")
                             : Ngui.FindUnder(ManagerUI.PanelRoot != null ? ManagerUI.PanelRoot.transform : null, p[2]);
+                        if (go == null && p[2].StartsWith("CfgScroll/CfgScrollContent/", StringComparison.Ordinal))
+                        {
+                            string tail = p[2].Substring("CfgScroll/CfgScrollContent/".Length);
+                            go = ManagerUI.FindInActiveDetail(tail);
+                        }
                         if (go == null) return "no node: " + p[2];
                         Ngui.Press(go);
                         return "clicked " + p[2];
@@ -317,6 +336,7 @@ namespace ModManager
                 "-- ModManager --",
                 "mgr list                  - all mods: status/enabled/priority/order",
                 "mgr open|close|toggle     - the in-game panel (hotkey F9)",
+                "mgr cache|cacheclear|flush - 页缓存/内存余量状态、清缓存或同步完成分帧构建",
                 "mgr enable|disable <mod>  - live gate (manager.txt; tick suspended)",
                 "mgr load <mod>            - live-load an unloaded payload",
                 "mgr reload <mod>          - hot-reload its config.txt",
