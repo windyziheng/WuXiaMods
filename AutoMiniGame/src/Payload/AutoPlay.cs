@@ -74,9 +74,23 @@ namespace Payload
                 AutoFish.AutoClose = close;
                 AutoTreasure.AutoClose = close;
                 AutoPuzzle.AutoClose = close;
+                // 加速配置使用固定默认值（关闭 / 原版），确保 F9 管理器点“重置”删键时精确恢复原版
+                SpeedControl.MiningSpeedEnabled = ConfigFile.Bool(kv, "mining_speed_enabled", false);
+                string mDur;
+                SpeedControl.MiningTargetSeconds = kv.TryGetValue("mining_duration", out mDur)
+                    ? SpeedControl.ParseDuration(mDur) : 0;
+                SpeedControl.HuntSpeedEnabled = ConfigFile.Bool(kv, "hunt_speed_enabled", false);
+                string hDur;
+                SpeedControl.HuntTargetSeconds = kv.TryGetValue("hunt_duration", out hDur)
+                    ? SpeedControl.ParseDuration(hDur) : 0;
+                SpeedControl.OnConfigChanged();
                 Log.Line("config: master=" + Master + " mining=" + Mining + " herbs=" + Herbs +
                          " hunt=" + Hunt + " fish=" + Fish + " treasure=" + Treasure +
-                         " alchemy=" + Alchemy + " cooking=" + Cooking + " flower=" + Flower + " acupuncture=" + Acupuncture + " puzzle=" + Puzzle + " verbose=" + Verbose + " fishAmount=" + AutoFish.AmountPerRound + " huntCap=" + AutoHunt.PointCap);
+                         " alchemy=" + Alchemy + " cooking=" + Cooking + " flower=" + Flower +
+                         " acupuncture=" + Acupuncture + " puzzle=" + Puzzle +
+                         " speed=(mining:" + SpeedControl.MiningSpeedEnabled + "/" + SpeedControl.FormatDuration(SpeedControl.MiningTargetSeconds) +
+                         ", hunt:" + SpeedControl.HuntSpeedEnabled + "/" + SpeedControl.FormatDuration(SpeedControl.HuntTargetSeconds) + ")" +
+                         " verbose=" + Verbose + " fishAmount=" + AutoFish.AmountPerRound + " huntCap=" + AutoHunt.PointCap);
             }
             catch (Exception e)
             {

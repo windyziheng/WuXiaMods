@@ -38,7 +38,7 @@ namespace Payload
         static Type type;
         static FieldInfo fStart, fWaitNext, fCheck, fAnswer, fEnd, fIcons, fBtnStart, fBtnClose, fGet, fAllGet, fOverTime, fEndBg;
         static Type tweenType;
-        static FieldInfo fTweenAmount;
+        static FieldInfo fTweenAmount, fTweenDuration;
         static FieldInfo fBtnId;
         static MethodInfo mPress, mStart, mClose;
         static Type btnDataType;
@@ -87,6 +87,7 @@ namespace Payload
                 // NGUI keeps the animation progress in mFactor (exposed as tweenFactor);
                 // there is no "amount" member on UITweener
                 fTweenAmount = Field(tweenType, "mFactor");
+                fTweenDuration = Field(tweenType, "duration");
             }
             btnDataType = FindType("Heluo.Wulin.UI.BtnData");
             if (btnDataType != null) fBtnId = Field(btnDataType, "m_iBtnID");
@@ -216,19 +217,19 @@ namespace Payload
                 // a round is waiting for input
                 if ((waitNext || !started) && !check)
                 {
-                    if (!roundPending) { roundPending = true; riseSince = Time.realtimeSinceStartup; }
+                    if (!roundPending) { roundPending = true; riseSince = Time.time; }
 
                     int answer = (int)fAnswer.GetValue(layer);
                     if (answer < 0) return;
                     GameObject icon = FindIcon(layer, answer);
                     if (icon == null) return;
 
-                    // the mole rises with a UITweener; hit it only once the tween has
-                    // reached the top (amount >= 0.98), with a timeout so a missing
-                    // tween never stalls the round
-                    if (!Risen(icon) && Time.realtimeSinceStartup - riseSince < 1.2f) return;
+                    // the mole rises with a UITweener; hit it once the tween reaches
+                    // the top (mFactor >= 0.48), with a game-time timeout so a missing
+                    // tween never stalls the round even under timeScale speedup
+                    if (!Risen(icon) && Time.time - riseSince < 1.2f) return;
                     if (presses < 10) Log.Line("mining: hit at factor=" + TweenFactor(icon).ToString("F2") +
-                                               " t=" + (Time.realtimeSinceStartup - riseSince).ToString("F2") + "s");
+                                               " t=" + (Time.time - riseSince).ToString("F2") + "s");
 
                     roundPending = false;
                     mPress.Invoke(layer, new object[] { icon, true });
@@ -274,7 +275,21 @@ namespace Payload
             if (tw == null) return true;
             object v = fTweenAmount.GetValue(tw);
             if (!(v is float)) return true;
-            return (float)v >= 0.48f;
+            float factor = (float)v;
+            if (factor >= 0.48f) return true;
+            // 加速模式下按当前帧步长提前保护，避免低帧率时一帧跨过 [0.48, 1.0) 缩回断连击
+            if (SpeedControl.IsActive && fTweenDuration != null)
+            {
+                object dv = fTweenDuration.GetValue(tw);
+                if (dv is float && (float)dv > 0.01f)
+                {
+                    float step = Time.deltaTime / (float)dv;
+                    float safeThreshold = 0.85f - step * 1.5f;
+                    if (safeThreshold < 0.15f) safeThreshold = 0.15f;
+                    if (factor >= safeThreshold) return true;
+                }
+            }
+            return false;
         }
 
         static float TweenFactor(GameObject icon)

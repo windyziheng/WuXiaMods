@@ -30,6 +30,7 @@ namespace Payload
             switch (p[0].ToLowerInvariant())
             {
                 case "auto": return AutoCommand(p);
+                case "speed": return SpeedCommand(p);
                 case "bag": return BagCommand(p.Length > 1 ? int.Parse(p[1]) : 30);
                 case "books": return BooksCommand(p.Length > 1 ? int.Parse(p[1]) : 40, p.Length > 2 ? p[2] : "");
                 case "mock": return MockCommand(p);
@@ -42,6 +43,7 @@ namespace Payload
             return string.Join("\n", new string[] {
                 "-- AutoMiniGame --",
                 "auto mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|acupuncture|puzzle|all on|off|status",
+                "speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>]",
                 "acupuncture (针灸) is a VISUAL-ONLY hint: recolors the correct point green, never clicks",
                 "mock hunt|flower|alchemy [index]|cooking|herbs|mining - test only: simulate the player's prerequisite choice",
                 "bag [limit]               - dump the player's backpack",
@@ -129,6 +131,52 @@ namespace Payload
                        AcupunctureHint.Status() + "\n" + AutoPuzzle.Status();
             }
             return "usage: auto mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|acupuncture|puzzle|all on|off|status";
+        }
+
+        // ---------------------------------------------------------------- speedup control
+
+        static string SpeedCommand(string[] p)
+        {
+            string sub = p.Length > 1 ? p[1].ToLowerInvariant() : "status";
+            if (sub == "status") return SpeedControl.Status();
+            if (sub == "on")
+            {
+                SpeedControl.MiningSpeedEnabled = true;
+                SpeedControl.HuntSpeedEnabled = true;
+                SpeedControl.OnConfigChanged();
+                return SpeedControl.Status();
+            }
+            if (sub == "off")
+            {
+                SpeedControl.MiningSpeedEnabled = false;
+                SpeedControl.HuntSpeedEnabled = false;
+                SpeedControl.OnConfigChanged();
+                return SpeedControl.Status();
+            }
+            if (sub == "reset")
+            {
+                SpeedControl.Restore("repl reset");
+                return SpeedControl.Status();
+            }
+            if (sub == "mining" && p.Length > 2)
+            {
+                string val = p[2].ToLowerInvariant();
+                if (val == "on") SpeedControl.MiningSpeedEnabled = true;
+                else if (val == "off") SpeedControl.MiningSpeedEnabled = false;
+                else SpeedControl.MiningTargetSeconds = SpeedControl.ParseDuration(p[2]);
+                SpeedControl.OnConfigChanged();
+                return SpeedControl.Status();
+            }
+            if (sub == "hunt" && p.Length > 2)
+            {
+                string val = p[2].ToLowerInvariant();
+                if (val == "on") SpeedControl.HuntSpeedEnabled = true;
+                else if (val == "off") SpeedControl.HuntSpeedEnabled = false;
+                else SpeedControl.HuntTargetSeconds = SpeedControl.ParseDuration(p[2]);
+                SpeedControl.OnConfigChanged();
+                return SpeedControl.Status();
+            }
+            return "usage: speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>]";
         }
 
         // ---------------------------------------------------------------- game data dumps

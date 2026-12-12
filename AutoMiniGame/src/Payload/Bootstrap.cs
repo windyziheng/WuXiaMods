@@ -20,7 +20,11 @@ namespace Payload
 
             ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\AutoMiniGame", new ModHooks
             {
-                Configure = AutoPlay.LoadConfig,
+                Configure = delegate
+                {
+                    AutoPlay.LoadConfig();
+                    SpeedGuard.Ensure();
+                },
                 Tick = AutoPlay.Tick,
                 Command = Commands.Execute,
             });

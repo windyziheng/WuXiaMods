@@ -63,20 +63,31 @@ pwsh -NoProfile -File "Mods\AutoMiniGame\build-all.ps1" -Verify
 
 ```ini
 enabled=1        # 总开关
-mining=1         # 挖矿
+
+# ---- 有子选项的小游戏（子选项紧随其后）----
+mining=1                # 挖矿
+mining_speed_enabled=0  # 挖矿加速开关（0=关闭，1=开启；仅 mining=1 时生效）
+mining_duration=原版    # 挖矿加速时长（原版 / 20秒 / 10秒 / 5秒；原版约 60~72 秒）
+hunt=1                  # 打猎
+hunt_speed_enabled=0    # 打猎加速开关（0=关闭，1=开启；仅 hunt=1 时生效）
+hunt_duration=原版      # 打猎加速时长（原版 / 20秒 / 10秒 / 5秒；原版 90 秒）
+hunt_point_cap=4000     # 打猎分数封顶（未到顶则由游戏自身计时结束）
+fish=1                  # 钓鱼
+fish_amount=10          # 钓鱼每局结算条数（每条消耗 1 个鱼饵）
+acupuncture=1           # 针灸正确穴位绿色提示（纯视觉、不代点击）
+acupuncture_color=00FF00  # 针灸提示颜色
+
+# ---- 其它小游戏（无子选项）----
 herbs=1          # 采药
-hunt=1           # 打猎
-fish=1           # 钓鱼
 treasure=1       # 开宝箱
 alchemy=1        # 打铁 / 炼丹（同一个 UIAlchemy）
 cooking=1        # 厨艺
 flower=1         # 花卉
-acupuncture=1    # 针灸正确穴位绿色提示（纯视觉、不代点击）
-acupuncture_color=00FF00  # 针灸提示颜色
+puzzle=1         # 拼图（忘忧谷-丹青）
+
+# ---- 通用 ----
 autoclose=1      # 结算面板出现后 3 秒自动关闭
 log=1            # 详细日志
-hunt_point_cap=4000   # 打猎分数封顶（未到顶则由游戏自身计时结束）
-fish_amount=10        # 钓鱼每局结算条数（每条消耗 1 个鱼饵）
 ```
 
 另支持公共 `mode.txt` 入口分支（log/types/runner，见 Common 文档）。
@@ -96,6 +107,7 @@ fish_amount=10        # 钓鱼每局结算条数（每条消耗 1 个鱼饵）
 | 命令 | 作用 |
 |---|---|
 | `auto mining\|herbs\|hunt\|fish\|treasure\|alchemy\|cooking\|flower\|acupuncture\|all on\|off\|status` | 手动开关 |
+| `speed [status\|on\|off\|reset\|mining <on\|off\|原版\|20\|10\|5>\|hunt <on\|off\|原版\|20\|10\|5>]` | 挖矿/打猎各自加速开关与即时切档 |
 | `mock hunt\|flower\|alchemy [配方序号]\|cooking\|herbs\|mining` | 仅测试：模拟玩家前置选择，触发对应驱动（正常游玩仍等玩家） |
 | `bag [limit]` / `books [limit] [filter]` | 背包 / 能力书列表 |
 | `call Game LoadScene Mining` | 直接打开小游戏（仅测试；正式游玩请走游戏内入口） |
@@ -111,7 +123,7 @@ Mods\AutoMiniGame\
   config.txt / mode.txt   运行配置 / 入口分支
   build-all.ps1           包装 Common 构建管线（负载+共用入口）
   payload\Payload.dll     托管负载（公共 src + 本 Mod src 编译产物）
-  src\Payload\            Bootstrap(薄壳)/AutoPlay/8 类驱动/AcupunctureHint(针灸提示)/CloseGate/Commands(专属命令)
+  src\Payload\            Bootstrap(薄壳)/AutoPlay/SpeedControl(挖矿打猎加速+常驻还原守卫)/8 类驱动/AcupunctureHint(针灸提示)/AutoPuzzle(拼图)/CloseGate/Commands(专属命令)
                           （MiniGameUtil 助手类在 AutoHerbs.cs 内）
   tools\Send-Cmd.ps1      包装公共 REPL 客户端
   ..\Common\docs\intel\minigames.md   小游戏机制资料（公共情报库）

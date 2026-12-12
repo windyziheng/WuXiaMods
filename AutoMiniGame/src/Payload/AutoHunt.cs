@@ -187,7 +187,7 @@ namespace Payload
                 int used = fUseArrow != null ? (int)fUseArrow.GetValue(layer) : 0;
                 int total = fArrow != null ? (int)fArrow.GetValue(layer) : 0;
                 bool noArrows = total > 0 && used >= total;
-                bool outOfTime = Time.realtimeSinceStartup - roundStart > MaxRoundSeconds;
+                bool outOfTime = Time.time - roundStart > MaxRoundSeconds;
 
                 if ((PointCap > 0 && point >= PointCap) || outOfTime || (noArrows && total > 0))
                 {
@@ -197,8 +197,9 @@ namespace Payload
                 }
 
                 // the round keeps its own 90 s clock: if the cap is not reached the
-                // game ends the round by itself
-                if (Time.realtimeSinceStartup < nextShot) return;
+                // game ends the round by itself; shot cadence uses game Time.time so
+                // SpeedControl accelerates shooting in lockstep with the round clock
+                if (Time.time < nextShot) return;
                 Shoot(layer);
             }
             catch (Exception e)
@@ -240,8 +241,8 @@ namespace Payload
             arrowsAtStart = fArrow != null ? (int)fArrow.GetValue(layer) : 0;
             if (arrowsAtStart <= 0) { lastError = "no arrows (item 100051)"; started = false; retryAt = Time.realtimeSinceStartup + 3f; return; }
 
-            roundStart = Time.realtimeSinceStartup;
-            nextShot = Time.realtimeSinceStartup;
+            roundStart = Time.time;
+            nextShot = Time.time;
             capped = false;
             kills = 0;
             Log.Line("hunt: bow atk=" + bBowAtk.GetValue(bow) + " damage=" + damage +
@@ -256,8 +257,8 @@ namespace Payload
 
             damage = (int)bBowAtk.GetValue(bow) + (int)(HuntSkill() * 0.1);
             arrowsAtStart = fArrow != null ? (int)fArrow.GetValue(layer) : 0;
-            roundStart = Time.realtimeSinceStartup;
-            nextShot = Time.realtimeSinceStartup;
+            roundStart = Time.time;
+            nextShot = Time.time;
             capped = false;
             kills = 0;
             lastError = "";
@@ -445,7 +446,7 @@ namespace Payload
 
             object bow = fBowNode.GetValue(layer);
             float reload = bow != null && bBowReload != null ? (float)bBowReload.GetValue(bow) : 0.5f;
-            nextShot = Time.realtimeSinceStartup + Math.Max(MinShotInterval, reload);
+            nextShot = Time.time + Math.Max(MinShotInterval, reload);
 
             int hp = (int)aHp.GetValue(target) - damage;
             aHp.SetValue(target, hp);
