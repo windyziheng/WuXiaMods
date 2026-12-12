@@ -114,7 +114,7 @@ Mods\AutoMiniGame\
   src\Payload\            Bootstrap(薄壳)/AutoPlay/8 类驱动/AcupunctureHint(针灸提示)/CloseGate/Commands(专属命令)
                           （MiniGameUtil 助手类在 AutoHerbs.cs 内）
   tools\Send-Cmd.ps1      包装公共 REPL 客户端
-  docs\minigames.md       小游戏逆向资料（本 Mod 专属文档）
+  ..\Common\docs\intel\minigames.md   小游戏机制资料（公共情报库）
   legacy\                 已弃用的手写 PE/解密实验（仅存档）
   logs\ shots\ analysis\  运行日志、截图与分析导出
 ```
@@ -125,4 +125,4 @@ Mods\AutoMiniGame\
 
 - 公共架构与排查：`Mods\Common\docs\architecture.md`、`Mods\Common\docs\troubleshooting.md`。
 - 安装纪律与官方数据通道范式：`ALI213-Tales.of.Wuxia.jylzz.v3.0.mod`（纯数据覆盖、只增不毁、版本对应）。
-- 本 Mod 的逆向资料与已验证事实：`docs\minigames.md`。
+- 本 Mod 的逆向资料与已验证事实：`Common\docs\intel\minigames.md`。

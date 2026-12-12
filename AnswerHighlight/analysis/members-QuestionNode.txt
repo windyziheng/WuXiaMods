@@ -1,6 +1,0 @@
-﻿type Heluo.Wulin.QuestionNode : System.Object
--- fields --
-  String m_strQuestionMsg
-  List`1 m_QuestionBtnList
--- properties --
--- methods --

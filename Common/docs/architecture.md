@@ -1,8 +1,8 @@
 # 架构与实现说明（公共层）
 
 > 本文档属于 `Mods\Common`，描述**所有 Mod 共用**的注入链、托管脚手架与运行期事实。
-> 各 Mod 自己的玩法逻辑见其目录内的文档（如 `AutoMiniGame\docs\minigames.md`、
-> `AnswerHighlight\docs\qanda.md`）。
+> 各 Mod 自己的玩法逻辑见其目录内的文档（如 `Common\docs\intel\minigames.md`、
+> `Common\docs\intel\qanda.md`）。
 
 ## 1. 这个游戏为什么难改
 
@@ -42,7 +42,7 @@ F9"导入数据Mod"（系统文件夹选择器，独立 STA 进程）或 `Common
 落入 `Mods\<游戏版本>\` 与 `Image\<子目录>\` 真实目录树；全局账本 `Mods\datamerge.txt`
 记录创建路径，撤除只按账本（账本外内容拒绝触碰）。启停/改优先级即时重建并调用存活
 `*DataManager.ReLoadFile()` 热重载表格（实证双向即时）；战斗/剧情一致性建议重启。
-散图通道见 `ui-style.md` §6.2（每次 Load 重查 File.Exists）。设计与实证：
+散图通道见 `intel\ui-style.md` §6.2（每次 Load 重查 File.Exists）。设计与实证：
 `ModManager\docs\datamods-plan.md`；离线工具 `tools\{Import-DataMod,Set-DataMod,Test-DataMod}.ps1`。
 
 ## 3. 注入链（编译器产出，无手写机器码；一份入口服务所有 Mod）

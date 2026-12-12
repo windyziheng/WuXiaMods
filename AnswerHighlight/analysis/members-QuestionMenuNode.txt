@@ -1,9 +1,0 @@
-﻿type Heluo.Wulin.QuestionMenuNode : System.Object
--- fields --
-  Int32 m_iQuestionGroupID
-  List`1 m_QuestionRewardNodeList
-  Int32 m_iType
-  String m_strID
-  Int32 m_iQuestionAmount
--- properties --
--- methods --

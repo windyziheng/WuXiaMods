@@ -10,7 +10,7 @@
 ## 1. 可行性结论：可行（高置信度）
 
 该 Mod 用的正是游戏**自带的两条官方数据覆盖通道**，本仓库已有反汇编 + 活体实证
-（`Common\docs\architecture.md` §2 明确以 jylzz v3.0 为参照；`Common\docs\ui-style.md` §6.2/6.3）：
+（`Common\docs\architecture.md` §2 明确以 jylzz v3.0 为参照；`Common\docs\intel\ui-style.md` §6.2/6.3）：
 
 | 通道 | 游戏机制（已实证） | 该 Mod 的对应内容 | 本轮核验 |
 |---|---|---|---|

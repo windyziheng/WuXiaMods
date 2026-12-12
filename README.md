@@ -28,9 +28,9 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 
 | 目录 | 说明 | 文档 |
 |---|---|---|
-| [`Common/`](Common/README.md) | 公共层：入口链源码与构建、Runner/REPL/反射/IL 脚手架、诊断与安装工具、通用文档 | [架构](Common/docs/architecture.md) · [排障](Common/docs/troubleshooting.md) · [REPL](Common/docs/repl.md) · [UI 风格](Common/docs/ui-style.md) |
+| [`Common/`](Common/README.md) | 公共层：入口链源码与构建、Runner/REPL/反射/IL 脚手架、诊断与安装工具、通用文档、**游戏情报库** | [架构](Common/docs/architecture.md) · [排障](Common/docs/troubleshooting.md) · [REPL](Common/docs/repl.md) · [**情报库**](Common/docs/intel/README.md) |
 | [`ModManager/`](ModManager/README.md) | 内嵌 Mod 管理器（F9），门控其余 Mod 的启停与优先级 | [设计](ModManager/docs/design.md) |
-| [`AutoMiniGame/`](AutoMiniGame/README.md) | 八类小游戏自动化 | [小游戏机制](AutoMiniGame/docs/minigames.md) |
+| [`AutoMiniGame/`](AutoMiniGame/README.md) | 八类小游戏自动化 | [小游戏机制](Common/docs/intel/minigames.md) |
 | [`AnswerHighlight/`](AnswerHighlight/README.md) | 问答正确答案高亮 | [README](AnswerHighlight/README.md) |
 | [`PhysicalTune/`](PhysicalTune/README.md) | 养成体力消耗按大类调节（0..10，每类调整+重置，停用还原） | [设计](PhysicalTune/docs/design.md) |
 | [`MapSpeed/`](MapSpeed/README.md) | 步行移速调节（倍率 0.5x~3.0x 或上下限 1~15/5~30 二选一，保留轻功缩放，停用还原） | [设计](MapSpeed/docs/design.md) |
@@ -95,10 +95,13 @@ pwsh -NoProfile -File Mods\Common\tools\Test-ModHealth.ps1
 | 运行时状态/日志 | `logs/`、`shots/`、`cmd.txt`、`mode.txt`、`manager.txt`、`config.txt` | 运行期再生；`config.txt` 为用户本地配置 |
 | 构建产物 | `payload/*.dll`、`Common/build/`、`*.exe` | 构建脚本可再生 |
 | 游戏原二进制 | `Common/backup/`、`ModHook.dll` | 游戏侧文件，不重新分发 |
-| 游戏衍生内容 | 截图、解包纹理/立绘 PNG、对话/题库数据 dump | 版权归原作；仅本地留证 |
+| 游戏衍生内容 | 截图、解包纹理/立绘 PNG、对话/题库数据 dump、IL 反汇编全文、电影节点转储 | 版权归原作/逆向产物；仅本地留证（`Common/docs/intel/reverse/`） |
 | 机器本地产物 | `Common/acl-recovery/` | 与本机 ACL 绑定 |
 
-文档中引用的截图/像素证据为**本地-only**；文本证据与 IL 笔记在库内，复现命令见各文档（如 [UI 风格 §9](Common/docs/ui-style.md)）。题库扫描可用 `AnswerHighlight` 的 `scanqa` 命令再生。
+**入库的是"整理后的机制描述"**（[情报库](Common/docs/intel/README.md) 的文档、[取证工具](Common/tools/intel)），
+**原始证据仅本地**：截图/像素证据、IL 反汇编全文、电影节点转储、原版数据表 dump、REPL 回执——全部在 `.gitignore` 内，
+用 `Common/tools/intel/` 的脚本可再生（命令见 [情报库 README](Common/docs/intel/README.md#证据与复现)）。
+题库扫描可用 `AnswerHighlight` 的 `scanqa` 命令再生。
 
 ## 公共工具
 

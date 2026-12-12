@@ -252,6 +252,17 @@ Cooking / Flower / Liquor / PuzzleGame` 这些名字会走 `PrefabSmallGame` 直
 
 ---
 
+## 11. 挖矿与打猎整体加速（`SpeedControl.cs`）
+
+不修改游戏原版倒计时公式、刷怪规则或结算逻辑，仅在局内按 `初始剩余时长 / 目标时长` 推进 Unity `Time.timeScale`，将整局真实耗时等比压缩至 `20秒` / `10秒` / `5秒`（默认 `speed_enabled=0`、两项均为 `原版`），单位游戏时间收益保持一致：
+
+- **生效前提**：总开关 `enabled=1` + `speed_enabled=1` + 对应玩法自动化开启（`mining=1` / `hunt=1`）+ 对应时长非 `原版`。
+- **挖矿同步**：`UIMining` 总时长 `60 + 挖矿技能×0.1`（60~72 秒），地鼠与锤子动画使用 NGUI `UITweener`（默认 `ignoreTimeScale=true`）。开局时将 `UIMining`（排除结算面板 `m_EndBackground`）下 `UITweener` 暂置 `ignoreTimeScale=false` 与 `Time.timeScale` 同步加速；`AutoMining` 兜底超时改用 `Time.time` 并按单帧步长保护防跳帧断连击；倒计时归零后的收尾段维持加速最多 2 现实秒直至 `SetEnd()`。
+- **打猎同步**：`UIHunt` 固定 90 秒，选弓前保持 `1.0x`，玩家选弓开局（`m_bStart=true`）后生效；`AutoHunt` 的射箭冷却 `nextShot` 与超时改用 `Time.time` 与游戏时钟同源加速。
+- **零残留还原**：独立常驻组件 `SpeedGuard`（`DontDestroyOnLoad`，不受 `Runner` 门控挂起影响）每帧核验状态并在结算弹出、离开界面、F9 打开、Mod 停用、外部 `timeScale==0` 或退出时立即精确还原 `Time.timeScale = 1.0f` 与全部被修改的 `UITweener.ignoreTimeScale`。结算后 3 秒自动关闭（`CloseGate`）始终按现实原速计时。
+
+---
+
 ## 统一行为：结算面板关闭（CloseGate）
 
 关闭逻辑集中在 `CloseGate`（`src\Payload\CloseGate.cs`），**每个驱动各持一个实例**

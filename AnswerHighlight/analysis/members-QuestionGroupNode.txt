@@ -1,6 +1,0 @@
-﻿type Heluo.Wulin.QuestionGroupNode : System.Object
--- fields --
-  Int32 m_iQuestionGroupID
-  List`1 m_QuestionNodeList
--- properties --
--- methods --

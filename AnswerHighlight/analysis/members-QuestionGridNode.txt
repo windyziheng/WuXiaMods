@@ -1,7 +1,0 @@
-﻿type Heluo.Wulin.UI.QuestionGridNode : System.Object
--- fields --
-  Control m_QuestionGrid
-  TweenPosition QuestionGrid_Tween_Position
-  TweenScale QuestionGrid_Tween_Scale
--- properties --
--- methods --

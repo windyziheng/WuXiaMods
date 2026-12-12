@@ -2,7 +2,7 @@
 
 > 来源：ModManager 内嵌管理器四轮 UI 迭代（2026-12）的用户反馈与排查实证。
 > 配套共享代码：`Common\src\Ngui.cs`（反射 widget 工厂）、`Common\src\UiKit.cs`（通用构件）。
-> 风格基线见 `docs\ui-style.md`；管理器具体布局见 `Mods\ModManager\docs\design.md` §4。
+> 风格基线见 `intel\ui-style.md`；管理器具体布局见 `Mods\ModManager\docs\design.md` §4。
 > 证据截图：`Mods\ModManager\analysis\`（ui* / res* / f* / align2* / kit-* 系列；**本地-only 不入库**，见 §5）。
 
 ---

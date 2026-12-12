@@ -32,9 +32,17 @@ Mods\
       MiniDebugger.cs / TestDllHost.cs / TestManifest.cs / TestPayloads.cs / TestManager.cs
     tools\                 Send-Cmd.ps1(-Mod) / Get-ModLog.ps1(日志分析) / Test-ModHealth.ps1(体检)
                            Test-Manager.ps1(管理器文件契约测试) / Install-ModDll.ps1 / PE/程序集/模块检查 / gametools
+      intel\              取证脚本（send.ps1 REPL 客户端 / dump-movies.ps1 / analyze-movies.js
+                           / gen-develop-catalog.js / trace-heroines.js）：可再生本地证据
     docs\                  architecture.md / troubleshooting.md / repl.md（公共文档）
-                           ui-style.md（UI/立绘设计风格分析 + 引用证据，供 UI Mod 参考）
                            ui-build-playbook.md（UI 验收清单 + NGUI 踩坑手册 + 配方，供 UI Mod 复用）
+      intel\              游戏情报库（原版机制/数值/条件整理，见 intel\README.md）
+        README.md         索引 + 入库政策 + 速查
+        overview.md       六项调查整合总览
+        endings.md / heroines.md / gifts.md / talents.md / achievements.md
+        develop-mechanics.md / events-catalog.md
+        minigames.md / qanda.md / ui-style.md
+        reverse\          ⚠ 原始逆向证据（IL/电影转储/表 dump/REPL），仅本地、已 gitignore
     build\                 构建产物（Mod.dll / Shim.dll / 诊断 exe）
     backup\                原版 Mod.dll + sha256（安装校验用）
     build-entry.ps1        构建+安装共用入口（-NoInstall / -Uninstall / -Verify / -Tools）

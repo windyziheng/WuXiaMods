@@ -1,7 +1,0 @@
-﻿type Heluo.Wulin.UI.SelectBtnNode : System.Object
--- fields --
-  Control m_SelectBtn
-  String m_strType
-  String m_strSelectID
--- properties --
--- methods --

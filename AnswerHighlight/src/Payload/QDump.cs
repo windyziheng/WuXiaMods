@@ -273,6 +273,18 @@ namespace AnswerHighlight
             return "wrote catalog.txt + catalog.tsv : " + totalQ + " questions, " + totalCorrect + " correct options";
         }
 
+        // Scalar formatter: primitives/enums show real values, collections show counts.
+        static string FmtScalar(object v)
+        {
+            if (v == null) return "null";
+            if (v is string) return "\"" + v + "\"";
+            UnityEngine.Object uo = v as UnityEngine.Object;
+            if (uo != null) return (uo == null) ? "null" : uo.name;
+            System.Collections.ICollection col = v as System.Collections.ICollection;
+            if (col != null) return v.GetType().Name + "[" + col.Count + "]";
+            return Util.Format(v, 1);
+        }
+
         // Dump the full movie-event graph (groups -> nodes), focusing on option
         // nodes (iOption1..4) so the music-quiz / talk Q&A branches can be analysed.
         public static string DumpMovie()
@@ -299,7 +311,7 @@ namespace AnswerHighlight
                 {
                     object v = null; try { v = f.GetValue(g); } catch { }
                     if (v is IList) { sb.AppendLine("  " + f.Name + " : List[" + ((IList)v).Count + "]"); }
-                    else sb.AppendLine("  " + f.Name + " = " + Util.Format(v, 0));
+                    else sb.AppendLine("  " + f.Name + " = " + FmtScalar(v));
                 }
                 // expand any node list
                 foreach (FieldInfo f in g.GetType().GetFields(Util.Decl))
@@ -315,10 +327,10 @@ namespace AnswerHighlight
                         if (nt.Name != "MovieEventNode") { ni++; continue; }
                         StringBuilder line = new StringBuilder();
                         line.Append("  node[").Append(ni).Append("] ");
-                        foreach (string k in nodeKeys)
+                        foreach (FieldInfo nf in nt.GetFields(Util.Decl))
                         {
-                            object nv = FV(node, k);
-                            line.Append(k).Append('=').Append(Util.Format(nv, 0)).Append("  ");
+                            object nv = null; try { nv = nf.GetValue(node); } catch { }
+                            line.Append(nf.Name).Append('=').Append(FmtScalar(nv)).Append("  ");
                         }
                         sb.AppendLine(line.ToString());
                         ni++;

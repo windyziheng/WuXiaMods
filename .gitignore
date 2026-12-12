@@ -32,9 +32,16 @@ Common/backup/
 Common/acl-recovery/
 
 # ── 游戏衍生内容（版权；仅本地留证，不公开传播） ──
-# 截图、解包导出的纹理/立绘 PNG、含完整游戏对话/题库文本的数据 dump。
-# 文本证据与 IL 反汇编笔记入库；像素证据本地保留，复现命令见各文档。
+# 截图、解包导出的纹理/立绘 PNG、含完整游戏对话/题库文本的数据 dump、
+# IL 反汇编全文与电影节点全量转储。
+# 入库：整理后的机制/数值文档（Common/docs/intel/*.md）与取证工具（Common/tools/intel/）。
+# 仅本地：原始证据（reverse/、IL dump、表全量 dump）；复现命令见 Common/docs/intel/README.md。
+Common/docs/intel/reverse/
 **/analysis/**/*.png
+AnswerHighlight/analysis/il-*.txt
+AnswerHighlight/analysis/members-*.txt
+AnswerHighlight/analysis/movie-events.txt
+AnswerHighlight/analysis/talk-live.txt
 AnswerHighlight/analysis/data-*.txt
 AnswerHighlight/analysis/textfile-*.txt
 AnswerHighlight/analysis/qa-scan.txt

@@ -22,7 +22,7 @@
 | **对话问答** `UIDevelop`/`UITalk` | 对话气泡选项（237 题：大地图对对子、忘忧谷七贤、节日问答、灯谜、赌奇偶、仙音乐曲等） | 两条判据：①**唯一分支**——错误项共用失败分支、正确项独占成功分支；②**肯定/纠正回应**——正确项回应表扬、错误项纠正（须恰好一肯定+至少一纠正，排除导航对话） | 直接给 `UILabel.color` 染绿（对话选项不吃文字颜色码），保存/恢复原色 |
 
 合计 **512 题**（275 文考 + 237 对话）。全量扫描 `TalkManager` 2022 组 + `MapTalkManager` 4875 组（1266 个多选项节点），
-237 个判为问答并全部给出正确答案；导航/送礼/角色扮演对话（无明确对错）不高亮。详见 `docs\qanda.md`。
+237 个判为问答并全部给出正确答案；导航/送礼/角色扮演对话（无明确对错）不高亮。详见 `Common\docs\intel\qanda.md`。
 
 ### 为什么仙音乐曲问答能自动标对
 
@@ -138,10 +138,10 @@ Mods\AnswerHighlight\
   src\Payload\            Bootstrap(薄壳)/Config/Highlight/TalkHighlight/Repl(专属命令)/QDump
   tools\Send-Cmd.ps1      包装公共 REPL 客户端
   analysis\               逆向导出：catalog.txt/tsv（275题）、talk-live、movie-events、各类 IL
-  docs\qanda.md           问答系统说明与题库（本 Mod 专属文档）
+  ..\Common\docs\intel\qanda.md   问答系统说明与题库（公共情报库）
   logs\                   native.txt / mod.log / repl.txt
 ```
 
 ## 参考
 - 公共入口链、安装纪律、排查：`Mods\Common\README.md`、`Mods\Common\docs\`。
-- 全部判据来自游戏内 IL 反汇编与运行时观测，见 `analysis\` 与 `docs\qanda.md`。
+- 全部判据来自游戏内 IL 反汇编与运行时观测，见 `analysis\`（本地）与 `Common\docs\intel\qanda.md`。
