@@ -1,0 +1,7 @@
+# GiftAffinity 配置契约（F9 管理器自动渲染）
+# key|type|label|default|extra
+enabled|bool|送礼好感显示总开关|1|
+apply_talent|bool|按主角天赋换算实际结算好感值|1|
+show_detail|bool|悬停礼物时显示好感明细与当前好感|1|
+show_selected|bool|主界面已选礼物下方同步显示好感变化|1|
+log|bool|详细日志|1|
