@@ -1,0 +1,8 @@
+# WanderPicker 配置契约（F9 管理器自动渲染）
+# key|type|label|default|extra
+enabled|bool|闲逛事件自选总开关|1|
+ending_first|bool|结局/路线关键事件优先排序|1|
+skip_single|bool|仅剩 1 条事件时跳过弹窗直接触发|0|
+quick_loc_tabs|bool|顶部显示快捷切换地点标签|1|
+show_subtitle|bool|卡片显示事件简述与关键提示|1|
+log|bool|详细日志|1|

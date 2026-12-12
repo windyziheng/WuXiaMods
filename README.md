@@ -21,6 +21,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 - **体力调节**（`PhysicalTune`）：养成模式体力消耗按大类统一调整（打杂/基本功/闲逛/生产/技艺/内功/武艺/驿站，固定 0..10），F9 每类独立调整+重置按钮，即时生效，停用自动还原；商店保持 0 消耗不参与。
 - **移速调节**（`MapSpeed`）：大地图/城镇等全部步行场景的主角移速，**倍率**（0.5x~3.0x 六档）或**上下限**（步行 1~15 / 冲刺 5~30，步进 1）二选一互斥；保留轻功缩放（轻功 120 达冲刺上限，支持转世神童天赋），默认=原版，即时生效，停用还原；养成/战斗/小游戏不受影响。
 - **快速存档/读档**（`QuickSave`）：F5 一键存档、F8 一键读档（键位/槽位 F9 可改，即时生效），无头直调游戏存读档代码写入专用快速槽（默认第 20 槽），战斗/电影/对话/小游戏/加载中安全禁用，落盘校验+屏幕提示。
+- **闲逛事件自选**（`WanderPicker`）：沿用养成模式原版「闲逛」9 处地点按钮路径，点击任意可触发地点后弹出水墨圆角自选浮窗，展示 1~4 个关键人物 Q 版头像（一大为主、至多三小为辅）与 5 色分级的结局/路线多标签（全量 208 条事件标注），支持顶部快捷切地点、ESC/右键零消耗返回、F9 热重载配置与停用即时还原原版。
 - **公共取证工具链**：REPL（反射 / IL 反汇编 / 场景 / UI 树 / 纹理导出）、日志分析、异常环缓冲、健康自检、安装校验。
 - **UI 风格分析文档**：三档立绘 / 材质隐喻 / 调色板 / 资源覆盖机制，全部结论带引用证据，服务后续 UI 调整类 Mod。
 
@@ -35,6 +36,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 | [`PhysicalTune/`](PhysicalTune/README.md) | 养成体力消耗按大类调节（0..10，每类调整+重置，停用还原） | [设计](PhysicalTune/docs/design.md) |
 | [`MapSpeed/`](MapSpeed/README.md) | 步行移速调节（倍率 0.5x~3.0x 或上下限 1~15/5~30 二选一，保留轻功缩放，停用还原） | [设计](MapSpeed/docs/design.md) |
 | [`QuickSave/`](QuickSave/README.md) | 快捷键快速存档/读档（F5/F8 可改，专用快速槽，门控+落盘校验） | [README](QuickSave/README.md) |
+| [`WanderPicker/`](WanderPicker/README.md) | 养成模式闲逛事件自选（沿用原版入口、Q 版主副头像、结局/路线多标签、停用还原） | [README](WanderPicker/README.md) |
 
 ## 目录结构
 
@@ -73,6 +75,7 @@ pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod MapSpeed
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod QuickSave
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod QuickStart
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod WindowScale
+pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod WanderPicker
 
 # 2) 构建并安装共用入口（已安装且未改动时可跳过）
 pwsh -NoProfile -File Mods\Common\build-entry.ps1
