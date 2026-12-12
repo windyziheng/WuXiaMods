@@ -1,6 +1,6 @@
 # Mods\Common · 公共层（所有 Mod 共用的通用能力）
 
-三个 Mod（`ModManager` 内嵌管理器、`AutoMiniGame` 小游戏自动化、`AnswerHighlight` 问答高亮）的**公共部分**都摘在这里：
+**所有 Mod**（ModManager / AutoMiniGame / AnswerHighlight / PhysicalTune / MapSpeed / QuickSave / QuickStart / WindowScale）的公共部分都摘在这里：
 公共文档、原生入口链（含入口分支）、托管脚手架、构建管线与诊断工具。
 **Mod 目录里只剩自己的玩法逻辑**，构建时把本层源码编译进各自负载。
 
@@ -32,15 +32,16 @@ Mods\
       MiniDebugger.cs / TestDllHost.cs / TestManifest.cs / TestPayloads.cs / TestManager.cs
     tools\                 Send-Cmd.ps1(-Mod) / Get-ModLog.ps1(日志分析) / Test-ModHealth.ps1(体检)
                            Test-Manager.ps1(管理器文件契约测试) / Install-ModDll.ps1 / PE/程序集/模块检查 / gametools
-      intel\              取证脚本（send.ps1 REPL 客户端 / dump-movies.ps1 / analyze-movies.js
-                           / gen-develop-catalog.js / trace-heroines.js）：可再生本地证据
+      intel\              取证脚本（send.ps1 / dump-movies.ps1 / analyze-movies.js / movielib.js
+                           / gen-develop-catalog.js / trace-heroines.js / trace-routes.js
+                           / audit-groups.js / check-graph.js）：可再生本地证据
     docs\                  architecture.md / troubleshooting.md / repl.md（公共文档）
                            ui-build-playbook.md（UI 验收清单 + NGUI 踩坑手册 + 配方，供 UI Mod 复用）
       intel\              游戏情报库（原版机制/数值/条件整理，见 intel\README.md）
         README.md         索引 + 入库政策 + 速查
         overview.md       六项调查整合总览
         endings.md / heroines.md / gifts.md / talents.md / achievements.md
-        develop-mechanics.md / events-catalog.md
+        develop-mechanics.md / events-catalog.md / routes-and-quests.md
         minigames.md / qanda.md / ui-style.md
         reverse\          ⚠ 原始逆向证据（IL/电影转储/表 dump/REPL），仅本地、已 gitignore
     build\                 构建产物（Mod.dll / Shim.dll / 诊断 exe）
@@ -107,6 +108,6 @@ pwsh -NoProfile -File Mods\Common\tools\Send-Cmd.ps1 -Mod AutoMiniGame "selftest
 ## 新增一个 Mod（三步）
 
 1. 建 `Mods\<新Mod>\src\Payload\`，写薄壳 `Bootstrap.cs`（填 `ModHooks`：Configure/Tick/Command）与玩法逻辑；
-   反射/REPL/日志直接用 `WuxiaMod` 公共类。
+   反射/REPL/日志直接用命名空间 `WuxiaMod` 下的公共类（`Mod` / `Log` / `ReplCore` / `Util` 等，见 `src\`）。
 2. `Mods\mods.txt` 加一行：`<新Mod>|<新Mod>\payload\<dll名>|<命名空间>`。
 3. `build-payload.ps1 -Mod <新Mod>` 编译；入口无需改动（清单驱动）。

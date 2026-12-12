@@ -16,7 +16,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 - **Mod 相互独立**：独立程序集 / 配置 / 日志 / 开关；关掉或删除任意一个不影响其余。
 - **游戏内管理器**（`ModManager`）：设置菜单第 4 块木牌（系统设定之下）或 **F9** 进入；启停 / 加载顺序 / 优先级 / 配置热重载 / 日志查看 / 自检。
 - **外部数据 Mod 导入**：其他作者的官方通道数据包（标准 `Mods\<版本>` 树、**纯 TextFiles 扁平包**、或 **rar/zip/7z 压缩包**；zip 内置零依赖解析，rar/7z 通用工具链自动发现）经 F9"导入数据Mod"（系统文件夹/文件选择器）或 `Import-DataMod.ps1` / `mgr datamod import` 导入自建库（源只读、不入库）；多 Mod 共存按优先级逐文件裁决（导入按数据量自动赋值，小者优先），F9 勾选即启停（硬链接合并视图 + 数据表热重载）；设计见 [datamods-plan](ModManager/docs/datamods-plan.md)。
-- **小游戏自动化**（`AutoMiniGame`）：挖矿 / 采药 / 打猎 / 钓鱼 / 宝箱 / 打铁炼丹 / 厨艺 / 花卉八类自动游玩。
+- **小游戏自动化**（`AutoMiniGame`）：挖矿 / 采药 / 打猎 / 钓鱼 / 宝箱 / 打铁炼丹 / 厨艺 / 花卉 / 拼图**九类**自动游玩，另含针灸提示（纯视觉、不代点击）与挖矿/打猎**整局加速**（原版 / 20 / 10 / 5 秒，局内 timeScale，默认关闭）。
 - **答案高亮**（`AnswerHighlight`）：文考与对话（含仙音乐曲问答）正确答案绿色高亮，悬停重着色对抗。
 - **体力调节**（`PhysicalTune`）：养成模式体力消耗按大类统一调整（打杂/基本功/闲逛/生产/技艺/内功/武艺/驿站，固定 0..10），F9 每类独立调整+重置按钮，即时生效，停用自动还原；商店保持 0 消耗不参与。
 - **移速调节**（`MapSpeed`）：大地图/城镇等全部步行场景的主角移速，**倍率**（0.5x~3.0x 六档）或**上下限**（步行 1~15 / 冲刺 5~30，步进 1）二选一互斥；保留轻功缩放（轻功 120 达冲刺上限，支持转世神童天赋），默认=原版，即时生效，停用还原；养成/战斗/小游戏不受影响。
@@ -30,7 +30,7 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 |---|---|---|
 | [`Common/`](Common/README.md) | 公共层：入口链源码与构建、Runner/REPL/反射/IL 脚手架、诊断与安装工具、通用文档、**游戏情报库** | [架构](Common/docs/architecture.md) · [排障](Common/docs/troubleshooting.md) · [REPL](Common/docs/repl.md) · [**情报库**](Common/docs/intel/README.md) |
 | [`ModManager/`](ModManager/README.md) | 内嵌 Mod 管理器（F9），门控其余 Mod 的启停与优先级 | [设计](ModManager/docs/design.md) |
-| [`AutoMiniGame/`](AutoMiniGame/README.md) | 八类小游戏自动化 | [小游戏机制](Common/docs/intel/minigames.md) |
+| [`AutoMiniGame/`](AutoMiniGame/README.md) | 九类小游戏自动化 + 针灸提示 + 挖矿/打猎加速 | [小游戏机制](Common/docs/intel/minigames.md) |
 | [`AnswerHighlight/`](AnswerHighlight/README.md) | 问答正确答案高亮 | [README](AnswerHighlight/README.md) |
 | [`PhysicalTune/`](PhysicalTune/README.md) | 养成体力消耗按大类调节（0..10，每类调整+重置，停用还原） | [设计](PhysicalTune/docs/design.md) |
 | [`MapSpeed/`](MapSpeed/README.md) | 步行移速调节（倍率 0.5x~3.0x 或上下限 1~15/5~30 二选一，保留轻功缩放，停用还原） | [设计](MapSpeed/docs/design.md) |
@@ -43,9 +43,9 @@ Mods/
 ├─ Common/               # 公共层
 │  ├─ src/               #   公共托管源码（Mod/Log/Config/Runner/ReplCore/Util/IlDump/…）
 │  ├─ builder/           #   入口链源码（Mod.il / Shim.cs / 测试宿主）
-│  ├─ tools/             #   PowerShell 工具 + GameTools 源码
-│  ├─ docs/              #   架构 / 排障 / REPL / UI 风格分析
-│  └─ analysis/          #   取证证据（文本与 IL 入库；像素证据仅本地）
+│  ├─ tools/             #   PowerShell 工具 + GameTools + intel/ 情报取证脚本
+│  ├─ docs/              #   架构 / 排障 / REPL / UI 验收手册 + intel/ 游戏情报库
+│  └─ analysis/          #   UI 风格取证（文本/IL 入库；像素仅本地）
 ├─ ModManager/           # 管理器 Mod（src / docs / assets）
 ├─ AutoMiniGame/         # 自动化 Mod（src / docs / legacy 历史探针源码）
 ├─ AnswerHighlight/      # 高亮 Mod（src / docs）
@@ -70,6 +70,9 @@ pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AutoMiniGame
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AnswerHighlight
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod PhysicalTune
 pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod MapSpeed
+pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod QuickSave
+pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod QuickStart
+pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod WindowScale
 
 # 2) 构建并安装共用入口（已安装且未改动时可跳过）
 pwsh -NoProfile -File Mods\Common\build-entry.ps1
@@ -86,7 +89,7 @@ pwsh -NoProfile -File Mods\Common\tools\Test-ModHealth.ps1
 
 ## 运行时文件与仓库边界
 
-**入库**：源码、构建脚本、工具、文档、文本/IL 证据、`mods.txt` 清单、`config.schema.txt` 配置模板、管理器自制小资产（`ModManager/assets/`）。
+**入库**：源码、构建脚本、工具、文档、整理后的游戏情报文档、UI 风格取证文本/IL（`Common/analysis/ui-style/`）、`mods.txt` 清单、`config.schema.txt` 配置模板、管理器自制小资产（`ModManager/assets/`）。
 
 **不入库**（见 [.gitignore](.gitignore)，本地保留或可再生）：
 
@@ -95,7 +98,7 @@ pwsh -NoProfile -File Mods\Common\tools\Test-ModHealth.ps1
 | 运行时状态/日志 | `logs/`、`shots/`、`cmd.txt`、`mode.txt`、`manager.txt`、`config.txt` | 运行期再生；`config.txt` 为用户本地配置 |
 | 构建产物 | `payload/*.dll`、`Common/build/`、`*.exe` | 构建脚本可再生 |
 | 游戏原二进制 | `Common/backup/`、`ModHook.dll` | 游戏侧文件，不重新分发 |
-| 游戏衍生内容 | 截图、解包纹理/立绘 PNG、对话/题库数据 dump、IL 反汇编全文、电影节点转储 | 版权归原作/逆向产物；仅本地留证（`Common/docs/intel/reverse/`） |
+| 游戏衍生内容 | 截图、解包纹理/立绘 PNG、对话/题库数据 dump、`AnswerHighlight` 的 IL/数据表/电影转储、`Common/docs/intel/reverse/` | 版权归原作/逆向产物；仅本地留证 |
 | 机器本地产物 | `Common/acl-recovery/` | 与本机 ACL 绑定 |
 
 **入库的是"整理后的机制描述"**（[情报库](Common/docs/intel/README.md) 的文档、[取证工具](Common/tools/intel)），

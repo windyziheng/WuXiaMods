@@ -162,7 +162,7 @@ QuestOpenCheck 失败            → 该 NPC 不提供此任务（返回 false�
 
 ## 五、成就界面：页签与回放（原为"推断"）
 
-`UIAchievement`（本机 `analysis/il-UIAchievement.txt`）：
+`UIAchievement`（本机 `AnswerHighlight\analysis\il-UIAchievement.txt`（本地））：
 
 - **页签标题按 `m_iType` 绑定**（`IL_005C–00C8`）：
   `0 → 911143 武林通鉴`、`1 → 911144 侠客风云`、`2 → 911145 江湖历练`。

@@ -14,6 +14,8 @@
 
 ## 用法
 
+命令行经 `Mods\QuickSave\tools\Send-Cmd.ps1 "qsl status"`（包装公共 REPL 客户端，通道 `Mods\QuickSave\cmd.txt` → `logs\repl.txt`）；下表为等价操作：
+
 | 操作 | 方式 |
 |---|---|
 | 快速存档 | 游戏内按 **F5**（默认） |

@@ -56,6 +56,8 @@
 | 逆向工具（可再生成证据的脚本） | `Common/tools/intel/` | ✅ 入库 |
 | IL 反汇编全文、电影节点全量转储、原版数据表 dump、REPL 回执、截图 | `Common/docs/intel/reverse/`、`AnswerHighlight/analysis/` | ❌ **仅本地**（`.gitignore`） |
 
+> 例外：`Common/analysis/ui-style/`（UI 风格取证的文本/IL 笔记，47 个文件）仍在库内，供 `ui-style.md` 逐条引用。
+
 理由：后一类是**游戏内容的复制**（完整对白、数值表）与**逆向分析产物**，涉及版权，不入公开仓库；
 前一类是本项目自己的机制描述与事实整理。若需复核某条结论，用下列命令在本地重新生成证据。
 

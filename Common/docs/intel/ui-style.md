@@ -3,7 +3,7 @@
 > 目的：为后续 **UI 调整类 Mod** 提供风格基线与机制依据。
 > 证据目录：`Mods\Common\analysis\ui-style\`（下文简称 `ev\`）；所有结论均标注出处。
 > 取证四通道：① 磁盘资源勘察 ② 游戏内反射/IL（公共 REPL）③ 截图目视 ④ 像素采样。
-> 注：截图与纹理像素证据**仅本地保留**（公开仓库按 `.gitignore` 排除游戏衍生内容）；文本证据与 IL 笔记在库内，复现命令见 §9。
+> 注：本目录引用的文本/IL 证据在 `Common\analysis\ui-style\`（入库）；截图与纹理像素证据**仅本地保留**（公开仓库按 `.gitignore` 排除游戏衍生内容），复现命令见 §9。
 > 调查时游戏版本 **1.0.3.1**（窗口标题，`ev\shot-01-main-menu.png` / `ev\shot-07-original.png`）。
 
 ---
@@ -16,7 +16,7 @@
 | UI 框架 | **NGUI 3.x**（UILabel:UIWidget、UISprite/UITexture:UIBasicSprite、UIPanel:UIRect、UIAtlas/UIFont/UITextList） | `ev\members-UILabel.txt`、`members-UISprite.txt`、`members-UITexture.txt`、`members-UIPanel.txt`、`members-UIAtlas.txt`、`members-UIFont.txt`、`members-UITextList.txt` |
 | 设计分辨率 | **1920×1080**，`scalingStyle=Constrained`，`minimumHeight=1080`、`maximumHeight=1536`、`fitWidth/fitHeight=True` | `ev\fields-UIRoot.txt`（运行时 UIRoot 实例字段） |
 | UI 根 | 单一 `UI Root`（含 Camera + 14 个 cForm 子对象） | `ev\tree-UIRoot.txt` |
-| 界面注册表 | `UIManager` = `Dictionary<Type, UILayer>`，14 层（UIForm/UITime/UIMovie/UIStart/UIAchievement/UITalk/UIWordImage/UISystem/UIStatus/UIMapMessage/UILoad/UISaveLoad/UIStore/UIQuestion） | `ev\ui-layers.txt`；架构见 `docs\architecture.md` §5 |
+| 界面注册表 | `UIManager` = `Dictionary<Type, UILayer>`，14 层（UIForm/UITime/UIMovie/UIStart/UIAchievement/UITalk/UIWordImage/UISystem/UIStatus/UIMapMessage/UILoad/UISaveLoad/UIStore/UIQuestion） | `ev\ui-layers.txt`；架构见 `Common\docs\architecture.md` §5 |
 | 界面预制体来源 | `Config\cForm.pk`（411MB）+ 语言补丁 `cFormPatch_ch.pk` / `cFormPatch_en.pk` | `ev\il-Game-Awake.txt` IL_03FB–0423、IL_04D7；磁盘目录勘察 |
 
 **对 Mod 的含义**：所有坐标/尺寸都在 1920×1080 设计空间；NGUI 的 `UIRect` 锚定 + `UIPanel.depth` 决定布局与遮挡；改布局优先动 `transform.localPosition/localScale` 与锚定，而不是改分辨率。
@@ -76,7 +76,7 @@
 - **动态 TTF 四族**（运行时 `fonts` 实测，`ev\fonts.txt`，13 个 Font 资产）：`wuxiaText`（正文）、`wuxiaName`（名字）、`wuxiaTextFont`、`wuxiaYoungFont`，全部 `dynamic=True`、资产默认 `fontSize=16`，各自挂独立动态 `Font Texture` 图集；另有 `Arial`/`arial effecttool`/`arial effecttool msg` 辅助字体。`UIFont "ChnieseFont"`（游戏自身拼写）按 `mFontUsage` 分发 wuxiaText（56 处引用）/wuxiaName（6 处）——`ev\fields-UILabel.txt`。
 - 字号实例：灯笼竖排标签 `mFontSize=23`、`mColor=RGBA(1,1,1,1)`（同上）——实际渲染字号由 UILabel 实例覆盖，资产 16 仅为默认。
 - 排版特征：标题/名牌用**楷体/笔楷风格**，正文/数据用**黑体**；时间、状态栏属性名、回合数用**竖排**（`ev\shot-01-current.png`、`ev\shot-bigmap-couplet.png` 目视）。
-- 字体资产在内存中解密后可用公共命令 `fonts` 列出（dynamic/size/图集），`atlas` 列图集 sprite 矩形——见 §8 与 `docs\repl.md`。
+- 字体资产在内存中解密后可用公共命令 `fonts` 列出（dynamic/size/图集），`atlas` 列图集 sprite 矩形——见 §8 与 `Common\docs\repl.md`。
 
 ## 5. UI 结构与命名约定（改 UI 的寻址地图）
 
@@ -95,7 +95,7 @@
 `g_MapHeadBundle/g_BigHeadBundle/g_DevelopBackground/g_DevelopTalkEvent/g_DevelopQHead/g_AbilityBook/g_Routin/g_Item/g_NeigongBundle/g_FlowerImage/g_UIEnd/g_LoadBackground/g_Achievement/g_cForm`（类型 **PatchAssetBundle**）；补丁包 `g_ImagePatch(Image/Patch.pk)`、`g_ImageFirstPatch(Image/Patch01.pk)`、`g_cFormPatch(ch/en)`；普通包 `g_TextFiles/g_SmallGame/g_Movie/g_EffectText`。
 
 - 立绘/头像分包：`BigHead.pk`(66MB 大头)、`MapHead.pk`(289MB 大地图头像)、`DevelopQHead.pk`(498MB Q 版头)、`DevelopTalkEvent.pk`(254MB 对话事件图)、`DevelopBackground.pk`(184MB 养成背景)、`UIEnd.pk`(268MB 结局图)。
-- 磁盘包**加密**：所有 Image pk 前 16 字节同为 `B7 58 AF 21 C8 93 99 01 5D 96 F6 3D D0 52 DC 6D`（本次勘察；另见 `docs\architecture.md` §1）→ **不能直接改包**，只能走覆盖通道或运行时替换。
+- 磁盘包**加密**：所有 Image pk 前 16 字节同为 `B7 58 AF 21 C8 93 99 01 5D 96 F6 3D D0 52 DC 6D`（本次勘察；另见 `Common\docs\architecture.md` §1）→ **不能直接改包**，只能走覆盖通道或运行时替换。
 
 ### 6.2 三级加载顺序与散文件 PNG 覆盖通道（IL 实证）
 
@@ -118,7 +118,7 @@
 
 ### 6.3 文本覆盖通道
 
-`Game.ExtractTextFile(name)` 优先读 `Mods\<版本>\Config\TextFiles\<name>.txt`（UTF-16LE、Tab 分隔）——`docs\architecture.md` §2（已反汇编确认）。改文案/题库走这里，无需碰包。
+`Game.ExtractTextFile(name)` 优先读 `Mods\<版本>\Config\TextFiles\<name>.txt`（UTF-16LE、Tab 分隔）——`Common\docs\architecture.md` §2（已反汇编确认）。改文案/题库走这里，无需碰包。
 
 ### 6.4 养成场景机制与无点击导航（REPL 配方）
 

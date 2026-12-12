@@ -265,7 +265,7 @@ Cooking / Flower / Liquor / PuzzleGame` 这些名字会走 `PrefabSmallGame` 直
 
 ## 统一行为：结算面板关闭（CloseGate）
 
-关闭逻辑集中在 `CloseGate`（`src\Payload\CloseGate.cs`），**每个驱动各持一个实例**
+关闭逻辑集中在 `CloseGate`（`AutoMiniGame\src\Payload\CloseGate.cs`），**每个驱动各持一个实例**
 （同时可能有两个小游戏界面挂着，共用静态闸门会互相冲掉"已结束"标记导致重复关闭）。
 **延时严格绑定到单次小游戏实例**：
 

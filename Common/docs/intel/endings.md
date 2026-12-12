@@ -1,7 +1,7 @@
 # 《侠客风云传》v1.0.3.1 原版主线结局达成条件报告
 
 > 数据范围：主线结局 ID 1–18、32、33、86–95、97、98、99，共 33 个。
-> 依据：`reverse/reverse\ending-analysis.md`（电影图自动分析，已按更正后判定方向重生成）、`reverse/movies/<场景>.txt`（33 场景电影组全量转储）、`Mods/AnswerHighlight/analysis/textfile-*.txt`（MainEndData / AchievementData / BattleAreaData / RewardData / MapTalkManager / TalkManager / QuestDataManager / DevelopQuestData / PlotData / NpcData）。
+> 依据：`reverse/ending-analysis.md`（电影图自动分析，已按更正后判定方向重生成）、`reverse/movies/<场景>.txt`（33 场景电影组全量转储）、`Mods/AnswerHighlight/analysis/textfile-*.txt`（MainEndData / AchievementData / BattleAreaData / RewardData / MapTalkManager / TalkManager / QuestDataManager / DevelopQuestData / PlotData / NpcData）。
 > 方法：只读分析。电影节点链接一律以 **NodeID 字段**为准（部分组 NodeID≠数组下标）；已剔除不可达的孤儿节点。
 
 ---

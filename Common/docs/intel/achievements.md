@@ -78,7 +78,7 @@
 
 - `AchievementData` 恰好三个 iType 分组：iType0=31 条（主结局）、iType1=101 条（子结局+养成事件收集）、iType2=32 条（特殊成就）。
 - `AchievementManager.LoadFile` 按 iType 建 `AchievementKindNode`（AM 行 39–45、211–247），每类维护 `m_iFinishCount`（已完成数，AM 行 177–186）。
-- 成就界面入口：`UIStart.OnGameAchievementClick`（`analysis\il-UIStart.txt` 行 3263–3293）找到 tag=cForm 下名为 `cFormAchievement` 的对象 → `UIAchievement::Show`（行 3282）→ `CalculateAchi`（repl\il_UIAchievement_Show.txt 行 8–10）。
+- 成就界面入口：`UIStart.OnGameAchievementClick`（`analysis\il-UIStart.txt` 行 3263–3293）找到 tag=cForm 下名为 `cFormAchievement` 的对象 → `UIAchievement::Show`（行 3282）→ `CalculateAchi`（reverse\repl\il_UIAchievement_Show.txt 行 8–10）。
 
 **已证实部分**：CalculateAchi 无条件置 m_LabelTitle=911143「武林通鉴」（行 5–8），并按 `m_iType` 取对应分类节点展示（行 9–31）——911143 与成就界面/分类体系的绑定成立。**已证实（UIAchievement 全量 IL）**：`m_iType` 0/1/2 分别绑定 911143 武林通鉴 / 911144 侠客风云 / **911145 江湖历练**（`il-UIAchievement.txt` IL_005C–00C8）。即"江湖历练"确为 iType2 分类。
 
@@ -168,7 +168,7 @@ else
   - `WanderBtnMaskCheck`（行 3958–4182，调用 4099）、`BtnWanderOnClick`（5070–5300，调用 5198）、`CheckConnectionQuest`（6566–6720，调用 6614/6689/6716）、`SetTalkScene`（6722–6913，调用 6746）、`NextTalkMsg`（8515–8840，调用 8745）。
 - **按钮（checkType5）**：`UIDevelop.SetBtnEventReward()` 开头即 `SetDevelopBtn(m_DevelopBtnDataNode.m_iBtnID)`（`il-UIDevelop.txt` 行 5605–5611）——每结算一次养成按钮奖励计一次，无去重。
 - **称号（checkType11）**：`PlayerStatus.AddTitle` → `SetTitle`（PS 行 2316–2319）。
-- **奖励驱动（补充触发源）**：`RewardDataManager.DoRewardID`（`reverse\repl\il_RewardDataManager_DoRewardID.txt`）：奖励类型 **7 → AddItem**（行 295–302）；**13 → AddTitle**（行 303–309）；**20 → PlayerStatus.CheckMovieAndPlay**（行 352–358；PS 行 2584–2614：m_EventList 去重后 → `MovieEventTrigger.PlayMovie`）；**21 → 养成战斗结算事件**：对应 DevelopQuestNode.m_iEventType==2 且未入 m_DevelopQuestList 时 Add + `QuestCheckAchievement(eventID,1)`（行 359–397）——checkType10 的又一触发源。电影节点 `SetRewardIndex` 直接调 `DoRewardID(iTextOrder)`（`repl\il_MovieEventMap_SetRewardIndex.txt` 行 3–6）。
+- **奖励驱动（补充触发源）**：`RewardDataManager.DoRewardID`（`reverse\repl\il_RewardDataManager_DoRewardID.txt`）：奖励类型 **7 → AddItem**（行 295–302）；**13 → AddTitle**（行 303–309）；**20 → PlayerStatus.CheckMovieAndPlay**（行 352–358；PS 行 2584–2614：m_EventList 去重后 → `MovieEventTrigger.PlayMovie`）；**21 → 养成战斗结算事件**：对应 DevelopQuestNode.m_iEventType==2 且未入 m_DevelopQuestList 时 Add + `QuestCheckAchievement(eventID,1)`（行 359–397）——checkType10 的又一触发源。电影节点 `SetRewardIndex` 直接调 `DoRewardID(iTextOrder)`（`reverse\repl\il_MovieEventMap_SetRewardIndex.txt` 行 3–6）。
 - **电影分支节点 CheckAchievement（只读，非触发）**：`GetAchievementOpen(iOption1)>0` → 播 iOption3 节点，否则播 iOption4（`il-MovieEventMap+_CheckAchievement_c__Iterator3E-MoveNext.txt` 行 48–87）。实例：金饭碗发放（§6）。
 - **挖矿（checkType7）**：`UIMining.SetEnd`（`il-UIMining.txt` 行 1489 起）：单局挖矿集齐 **100001–100009 共 9 种不同矿石**（行 1514–1556）→ `SetMinningAllGet`（行 1557–1558）。因数据未引用，实际无成就效果。
 - **宝箱（checkType6）调用方（已闭环）**：`TreasureBox.GameEnd`（`reverse\repl\il_TreasureBox_GameEnd.txt` 行 6–24）：`m_iGameResult==1`（解谜成功，由 `UITreasureBox.SetEnd(bWin)` 置位：胜→1，`Mods\AutoMiniGame\logs\il-UITreasureBox-SetEnd.txt` 行 23–25；败→0，行 178–179）→ `OpenBoxAndGetReward` 协程；**否则 → `SetTresureOpen(1, m_strBoxID)`**（行 16–20，`ldc.i4.1`）并置 m_OpenOK=false。成功协程 `Iterator45.MoveNext` 第一状态**开头即 `SetTresureOpen(0, m_strBoxID)`**（`reverse\repl\ilfile_TreasureBox_OpenBoxAndGetReward_c__Iterator45_MoveNext.txt` 行 12–17），随后 m_bOpen=true、记入 m_TreasureBoxIDList、TreasureBox.CheckAchievement()、播 Open 动画；第二状态 DoRewardID(m_iRewardID) 发奖励（行 71–76）。**iStatus=开箱结果（0 成功/1 失败），无箱型过滤**；原「iStatus↔iBoxType」推断作废。
@@ -301,7 +301,7 @@ iEndID < 20 且 guid≠Empty 且 finishGuidList 不含该 guid：
 
 条件 = 主结局播放时 `ChildEndDataManager.CheckEnd()` 判定该子结局成立（§4.1）。子结局条件串来自 `textfile-ChildEndData.txt`，元组 `(类型,参数,阈值)`，`*` 为 AND；类型语义（`il-ChildEndDataManager.txt` 行 82–311）：**5**=NPC 友好度 `GetNpcFriendly(参数)≥阈值`（行 197–218）；**6**=收集旗标 `CheckCollectionQuest(阈值串)` 或养成事件 `m_DevelopQuestList.Contains(阈值)`（行 219–248）；**7**=金钱 `m_iMoney≥阈值`（行 249–282）；**其余**=属性/技艺 `GetPropert(类型,参数)≥阈值`（行 177–196）。
 
-**GetPropert 组/索引映射（已证实）**：`GetPropert(iType,iIndex)` 在 m_PropertyGroupsNodeList 中按组类型+索引取值并叠加装备加成、以 m_iMax 封顶（`repl\il_PlayerStatus_GetPropert.txt` 行 44–160）。组结构由 `BuildBasePropert` 按 `m_aiPropertyCount=[7,6,10,9,9]` 生成（`repl\il_PlayerStatus_BuildBasePropert.txt`；`repl\search_PlayerStatus_PropertyCount.txt` 行 93）：
+**GetPropert 组/索引映射（已证实）**：`GetPropert(iType,iIndex)` 在 m_PropertyGroupsNodeList 中按组类型+索引取值并叠加装备加成、以 m_iMax 封顶（`reverse\repl\il_PlayerStatus_GetPropert.txt` 行 44–160）。组结构由 `BuildBasePropert` 按 `m_aiPropertyCount=[7,6,10,9,9]` 生成（`reverse\repl\il_PlayerStatus_BuildBasePropert.txt`；`reverse\repl\search_PlayerStatus_PropertyCount.txt` 行 93）：
 
 | 组 | 索引→名称 | 证据 |
 |---|---|---|
@@ -442,13 +442,13 @@ checkType2 的数字 ID 是「收集旗标」字符串，触发途径：电影 S
 
 ## 8. 待补充 dump 清单（不臆测）
 
-1. ~~UIAchievement 页签绑定/计数展示~~ **已解决**：`CalculateAchi` 已转储（`reverse\repl\il_UIAchievement_CalculateAchi.txt`）——**m_LabelTitle = GetString(911143)「武林通鉴」**（行 5–8，字符串绑定证实）；按 `m_iType` 取 `GetAchiKindNode`（行 9–14）；**LabelMaxCount=该类总数**（行 15–24）、**LabelFinishCount=m_iFinishCount 已完成数**（行 25–31）；分页 m_iMaxPage=总数/每页数（行 32–60）；末尾 ReSetVisible + SetAchiNodeData（行 61–74）。**低优先残留**：`SetAchiNodeData`/`ReSetVisible`（单条成就渲染、iEndMove 回放消费）；911144/911145 页签切换代码亦未转储（位置未定，可能在上述方法或页签按钮处理器）。
+1. ~~UIAchievement 页签绑定/计数展示~~ **已解决**：`CalculateAchi` 已转储（`reverse\repl\il_UIAchievement_CalculateAchi.txt`）——**m_LabelTitle = GetString(911143)「武林通鉴」**（行 5–8，字符串绑定证实）；按 `m_iType` 取 `GetAchiKindNode`（行 9–14）；**LabelMaxCount=该类总数**（行 15–24）、**LabelFinishCount=m_iFinishCount 已完成数**（行 25–31）；分页 m_iMaxPage=总数/每页数（行 32–60）；末尾 ReSetVisible + SetAchiNodeData（行 61–74）。**页签/回放已闭环**（`UIAchievement` 全量 IL）：`m_iType` 0/1/2 → 911143/911144/**911145**（江湖历练）；`SetAchiNodeData` 在 `m_strEndMove != "0"` 时显示"回放"按钮；`BtnMoveOnClick`：checkType 0/1 → `UIEnd.PlayEnd(Parse(EndMove), 1)`（测试模式，不写成就），checkType 10 → 载 `2dtexture/gameui/develop/developtalkevent/<EndMove>` 图，其它 → 载 `2dtexture/gameui/achievement/<EndMove>` 图标。
 2. ~~SetMovie 调用方~~ **已解决**：`MovieEventMap.PlayMovieGroup`（`reverse\repl\il_MovieEventMap_PlayMovieGroup.txt` 行 71–74）——播完组内 bMovieStart 节点后 **`SetMovie(group.ID)`**，即每次播放电影组都按组 ID 上报（去重在 AchievementManager 侧 QueryMovie，每存档每组只计 1 次）。`MovieEventTrigger.PlayMovie` 无 Achievement 调用（已 grep 排除）；SetMovieStatus/PlayMovie 亦无（前轮已排除）。
-3. ~~宝箱成功路径/iStatus 语义~~ **已解决**：`TreasureBox+<OpenBoxAndGetReward>c__Iterator45.MoveNext`（`reverse\repl\ilfile_TreasureBox_OpenBoxAndGetReward_c__Iterator45_MoveNext.txt`）**第一状态开头即 `SetTresureOpen(0, m_strBoxID)`**（行 12–17，`ldc.i4.0`）→ m_bOpen=true、m_TreasureBoxIDList.Add、TreasureBox.CheckAchievement()、播 Open 动画；第二状态 `DoRewardID(m_TreasureBoxNode.m_iRewardID)` 发箱内奖励（行 71–76）。**无 iBoxType 过滤 → 任何箱型成功开启都计数**；失败分支 GameEnd 传 1 不计（前轮已证）。原「iStatus↔iBoxType」「仅 0 型」推断均作废。**低优先残留**：`TreasureBox.CheckAchievement`（协程内调用，未转储）；0 型箱（无解谜）的交互入口（GameStart/OnTriggerEnter 不存在，m_iGameResult 由 UITreasureBox.SetEnd 置位已证）。
+3. ~~宝箱成功路径/iStatus 语义~~ **已解决**：`TreasureBox+<OpenBoxAndGetReward>c__Iterator45.MoveNext`（`reverse\repl\ilfile_TreasureBox_OpenBoxAndGetReward_c__Iterator45_MoveNext.txt`）**第一状态开头即 `SetTresureOpen(0, m_strBoxID)`**（行 12–17，`ldc.i4.0`）→ m_bOpen=true、m_TreasureBoxIDList.Add、TreasureBox.CheckAchievement()、播 Open 动画；第二状态 `DoRewardID(m_TreasureBoxNode.m_iRewardID)` 发箱内奖励（行 71–76）。**无 iBoxType 过滤 → 任何箱型成功开启都计数**；失败分支 GameEnd 传 1 不计（前轮已证）。原「iStatus↔iBoxType」「仅 0 型」推断均作废。**`TreasureBox.CheckAchievement` 已转储＝空方法**（仅 `ret`，协程里的调用无副作用）；0 型箱（无解谜）的交互入口仍未定位（GameStart/OnTriggerEnter 不存在，m_iGameResult 由 UITreasureBox.SetEnd 置位已证）。
 4. ~~任务→收集转换~~ **已解决**：`EventCubeTriggleNode.QuestToCollection`（`reverse\repl\il_EventCubeTriggleNode_QuestToCollection.txt`）：**m_nodeType==0**（行 3–6）且 **CheckQuest(strValue)==true**（任务在 m_QuestList 中）且 **m_bInverse==false**（行 7–24 双重守卫）→ **RemoveQuest(strValue) + AddCollectionQuest(strValue)**（行 25–37）→ 触发 SetCollectionQuest。即事件立方体（mustHaveList/oneHaveList）条件满足时把已完成任务转为收集旗标。注：转换条件是 CheckQuest 为**真**（非假）。
-5. ~~金饭碗发放逻辑~~ **已解决**（§6）：990134 金饭碗 ← 奖励 500063（RewardData 行 339，类型 7 AddItem）← 电影节点 SetRewardIndex（`repl\il_MovieEventMap_SetRewardIndex.txt` → DoRewardID）← M0005/M0026 组 10500001 node224 CheckAchievement(31022) 完成态分支。
+5. ~~金饭碗发放逻辑~~ **已解决**（§6）：990134 金饭碗 ← 奖励 500063（RewardData 行 339，类型 7 AddItem）← 电影节点 SetRewardIndex（`reverse\repl\il_MovieEventMap_SetRewardIndex.txt` → DoRewardID）← M0005/M0026 组 10500001 node224 CheckAchievement(31022) 完成态分支。
 6. ~~GetPropert 属性映射~~ **已解决**（§7.2.1 附录）：组 0–4 索引全部译出，证据为 repl 的 GetPropert/BuildBasePropert/PropertyCount 转储 + AbilityBookData.sLink + DevelopBtnData。仅组 3 索引 7=捉毒为排除法推断。
-7. **`UIEnd.PlayEnd(iType=1)` 的调用方**：成就面板复用 UIEnd 的展示路径。
+7. ~~`UIEnd.PlayEnd(iType=1)` 的调用方~~ **已解决**：`UIAchievement.BtnMoveOnClick` —— checkType 0/1 的成就回放走 `PlayEnd(Parse(m_strEndMove), 1)`（测试模式，不写成就/周目），见 §8.1。
 8. **`UnAchievementData` 原版内容为 null**（`textfile-UnAchievementData.txt`）：用途不明；Mod 库版本有内容但已禁用，不作依据。
 9. `PlayerStatus.EventCheckAchievement(Int32)` 为空实现（PS 行 4089–4091，仅 ret），无需补充，仅备案。
 

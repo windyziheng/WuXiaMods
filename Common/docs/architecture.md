@@ -103,6 +103,13 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 | `IlDump.cs` | IL 反汇编器（内存中程序集已解密，`GetMethodBody().GetILAsByteArray()` 拿真实 IL） |
 | `TypeDump.cs` | 游戏类型面转储（`mode.txt=types`） |
 | `Diagnostics.cs` | 异常捕获（`Errors` 环形缓冲 + `logs\errors.log` 含堆栈）与运行健康统计（`Health`）；公共守卫自动记录，REPL `errors/health/selftest` 读取 |
+| `ManagerState.cs` | `manager.txt` 读写（`ModState`：enabled/priority），Runner 门控依据 |
+| `ModManifest.cs` | `mods.txt` 解析/保注释重写（`ManifestEntry`），入口分支的唯一事实来源 |
+| `ConfigSchema.cs` | `config.schema.txt` 解析与值校验（`ConfigField`/`ConfigSchema`），供管理器渲染配置 UI |
+| `Ngui.cs` | 反射 NGUI widget 工厂（`WidgetStyle`：深度/锚定/事件 wiring），UI Mod 共享 |
+| `UiKit.cs` | 通用 UI 构件（框/复选/绿钮/阴影/裁剪/滚动区），UI Mod 共享 |
+| `DataMod.cs` | 外部数据 Mod 导入：布局识别/记录/逐文件裁决（`DataModLayout`/`DataModRecord`/`DataFilePlan`） |
+| `ZipExtract.cs` | zip 内置零依赖解析（数据 Mod 压缩包导入） |
 
 每个 Mod 只保留**自己的** `Bootstrap.cs`（薄壳，填 `ModHooks`）、`config.txt` 解析映射与玩法逻辑：
 
@@ -152,6 +159,9 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 | `tools\Get-ModLog.ps1` | 日志分析：native 解码/错误过滤/errors.log/游戏日志签名/实时跟踪 |
 | `tools\Test-ModHealth.ps1` | 一键体检验证：静态检查 + 游戏运行时 REPL 实测（health/selftest） |
 | `tools\Install-ModDll.ps1` | 安装/卸载/校验（哈希校验、增量可逆、不杀游戏；备份缺失时从游戏侧原始文件回种）。原版 Mod.dll SHA-256：`a7b8afa5edcb953e6d7c47cac70ae93bda71cde2343455bd1dcc4dfe9b6b8e7f` |
+| `tools\Test-Manager.ps1` | 管理器文件契约测试（从中性目录运行，验证 manager.txt/mods.txt 编解码） |
+| `tools\Import-DataMod.ps1` / `Set-DataMod.ps1` / `Test-DataMod.ps1` | 外部数据 Mod 导入 / 游戏外启停 / 离线回归（夹具 + 真实包往返） |
+| `tools\intel\` | 情报取证脚本：`send.ps1`(REPL 客户端)、`dump-movies.ps1`、`analyze-movies.js`、`movielib.js`、`gen-develop-catalog.js`、`trace-heroines.js`、`trace-routes.js`、`audit-groups.js`、`check-graph.js`（证据落 `docs\intel\reverse\`，仅本地） |
 | `build-entry.ps1` | 构建+安装共用原生入口（`-Tools` 连带重建诊断 exe） |
 | `build-payload.ps1` | 编译单个 Mod 负载（公共 src + Mod src） |
 

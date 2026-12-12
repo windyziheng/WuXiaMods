@@ -48,6 +48,8 @@
 
 ## REPL（`qs ...`）
 
+客户端：`Mods\QuickStart\tools\Send-Cmd.ps1 "qs status"`（包装公共 REPL 客户端，通道 `Mods\QuickStart\cmd.txt` → `logs\repl.txt`）。
+
 ```
 qs status         - 解析/阶段/开关/当前场景/终点事件 + 圣堂之力状态
 qs intro          - 复位并在下一帧重新跳过开场

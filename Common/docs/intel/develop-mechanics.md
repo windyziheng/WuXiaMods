@@ -618,7 +618,7 @@ TalkRewardClick（L8328–8513）：仅格式化消息——类型 6 的好感�
 |---|---|---|---|
 | ~~A′~~ | ~~任务列表写入最后一环~~ **已解决** | PlayerStatus.AddQuest/RemoveQuest（reverse\repl\il_PlayerStatus_AddQuest.txt / il_PlayerStatus_RemoveQuest.txt） | AddQuest=CheckQuest 假→查 QuestNode 加入 m_QuestList（限时另入 m_TimeQuestList）；RemoveQuest=CheckQuest 真→m_QuestList.Remove(Trim)。见 §7.3/§11 |
 | D | RewardNode.m_iCondition（按钮奖励条件）判定方 | 全 IL 搜索 "RewardNode::m_iCondition" 的 ldfld（低优先） | 仅 il-DevelopBtnDataManager.txt L70 一处 stfld、零读取；大概率死字段，可按死字段标注结案 |
-| H | RewardDataManager.GetMapRewardNode / CheckRewardHaveChangeScene | 同名两方法（低优先） | 辅助语义：查表/判断奖励是否含换场景类型（30/31/37 等），不影响主结论 |
+| ~~H~~ | ~~GetMapRewardNode / CheckRewardHaveChangeScene~~ **已解决** | RewardDataManager（两方法已转储） | `GetMapRewardNode`=按 `m_iRewardID` 线性查找；`CheckRewardHaveChangeScene`=遍历元组判断是否含换场景类型。辅助语义，不影响主结论 |
 
 已确认**不需要**补充的：GetNpcFriendly、UIEnd.PlayEnd、ChildEndData 条件判定、SetDevelopBtnStatus/ReSetBtnStatus、AddCollectionQuest/CheckQuest/CheckItemAmount/IsHaveTalent、UIEmergency 全部（含 SetEmergencyQuest/BtnEmergencyOnClick/BtnCancelOnClick）、RewardDataManager.DoRewardID、BattleControl.EndBattle/DoReward、UIPuzzleGame 全部、UILiquor 全部、Game.PrefabSmallGame/PrefabSmallGameEnd、UIDevelop.SmallGameCallBack、MovieEventMap.SetQuest 迭代器 30。
 

@@ -8,7 +8,7 @@
 
 ## 功能与实测
 
-八类小游戏（打铁/炼丹共用一套界面）。**涉及玩家决策的环节一律等玩家先操作**，Mod 只负责其后的执行：
+九类小游戏（打铁/炼丹共用一套界面）。**涉及玩家决策的环节一律等玩家先操作**，Mod 只负责其后的执行：
 
 | 小游戏 | 实现方式 | 玩家需先做 |
 |---|---|---|
@@ -20,7 +20,9 @@
 | 打铁/炼丹 Blacksmith/Alchemy | 棋盘感知选向+方向轮换（绝不连续重复；固定序列仅作兜底），**首次合成即停手**交游戏 `SetEnd(true)` 发奖 | **点配方**（此时扣材料） |
 | 厨艺 Cooking | 每道菜盐/味精/辣椒补到 `m_iMaxX`，交游戏 `CookingCompleteCheck()` 判完成 | **点开始** |
 | 花卉 Flower | 逐次挑值为 1 的正确养护事件（水/虫/肥/歌），次数耗尽交 `EndGame()` 发花礼 | **选花卡** |
+| 拼图 Puzzle | 读 `PuzzleAnswer.m_iAnswerID` 把两盘 24 块摆成正确块，交游戏 `ClickEnd()` 判赢；多轮（`m_iIndex` 9→12）逐轮解 | 无（养成模式自动点"确定"开局） |
 | 针灸提示 Acupuncture | 养成模式只把正确穴位指示点染绿（**纯视觉提示，绝不代点击**） | 无（仅提示） |
+| **挖矿/打猎加速** | 局内推进 `Time.timeScale` 把整局实时耗时压到 20/10/5 秒（挖矿同步 `UITweener.ignoreTimeScale`，否则动画仍按真实时间跑→产出缩水）；`SpeedGuard` 常驻守卫在停用/暂停时还原 | 无（默认关闭） |
 
 > 结算面板统一在出现后 **3 秒**自动关闭（`autoclose=1`），且**每个界面实例只关一次**；
 > 玩家自己提前关闭则取消延时、不再重复点击（`CloseGate`，按实例绑定生命周期）。
@@ -34,8 +36,8 @@
 ```
 Shim.dll（公共入口）→ Mods\AutoMiniGame\payload\Payload.dll
   └→ Payload.Bootstrap.Run()（薄壳）→ 公共 ModEntry/Runner
-       ├→ AutoPlay.Tick()   检测小游戏界面并按配置接管（8 类驱动，本 Mod 逻辑）
-       └→ REPL：本 Mod 命令表（auto/mock/bag/books）+ 公共 ReplCore
+       ├→ AutoPlay.Tick()   检测小游戏界面并按配置接管（9 类驱动，含拼图，本 Mod 逻辑）
+       └→ REPL：本 Mod 命令表（auto/speed/mock/bag/books）+ 公共 ReplCore
 ```
 
 状态：链 → `Mods\Common\logs\native.txt`；本 Mod → `logs\native.txt`（8 = 成功）。
@@ -88,6 +90,7 @@ puzzle=1         # 拼图（忘忧谷-丹青）
 # ---- 通用 ----
 autoclose=1      # 结算面板出现后 3 秒自动关闭
 log=1            # 详细日志
+debug_hunt_autostart=0  # 调试：打猎自动开局（正常游玩保持 0）
 ```
 
 另支持公共 `mode.txt` 入口分支（log/types/runner，见 Common 文档）。
@@ -106,7 +109,7 @@ log=1            # 详细日志
 
 | 命令 | 作用 |
 |---|---|
-| `auto mining\|herbs\|hunt\|fish\|treasure\|alchemy\|cooking\|flower\|acupuncture\|all on\|off\|status` | 手动开关 |
+| `auto mining\|herbs\|hunt\|fish\|treasure\|alchemy\|cooking\|flower\|puzzle\|acupuncture\|all on\|off\|status` | 手动开关（`puzzle` 与 `acupuncture` 同在此表） |
 | `speed [status\|on\|off\|reset\|mining <on\|off\|原版\|20\|10\|5>\|hunt <on\|off\|原版\|20\|10\|5>]` | 挖矿/打猎各自加速开关与即时切档 |
 | `mock hunt\|flower\|alchemy [配方序号]\|cooking\|herbs\|mining` | 仅测试：模拟玩家前置选择，触发对应驱动（正常游玩仍等玩家） |
 | `bag [limit]` / `books [limit] [filter]` | 背包 / 能力书列表 |
@@ -123,7 +126,7 @@ Mods\AutoMiniGame\
   config.txt / mode.txt   运行配置 / 入口分支
   build-all.ps1           包装 Common 构建管线（负载+共用入口）
   payload\Payload.dll     托管负载（公共 src + 本 Mod src 编译产物）
-  src\Payload\            Bootstrap(薄壳)/AutoPlay/SpeedControl(挖矿打猎加速+常驻还原守卫)/8 类驱动/AcupunctureHint(针灸提示)/AutoPuzzle(拼图)/CloseGate/Commands(专属命令)
+  src\Payload\            Bootstrap(薄壳)/AutoPlay/SpeedControl(挖矿打猎加速+常驻还原守卫)/9 类驱动/AcupunctureHint(针灸提示)/AutoPuzzle(拼图)/CloseGate/Commands(专属命令)
                           （MiniGameUtil 助手类在 AutoHerbs.cs 内）
   tools\Send-Cmd.ps1      包装公共 REPL 客户端
   ..\Common\docs\intel\minigames.md   小游戏机制资料（公共情报库）
