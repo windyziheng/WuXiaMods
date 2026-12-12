@@ -229,7 +229,7 @@ namespace WanderPicker
                 Close();
                 return;
             }
-            GameObject mgr = GameObject.Find("cFormModManager");
+            GameObject mgr = Util.FindUiChild("cFormModManager");
             if (mgr != null && mgr.activeInHierarchy)
             {
                 Close();
@@ -256,7 +256,8 @@ namespace WanderPicker
             if (hn != null && !hn.Contains(FormName)) hn.Add(FormName);
 
             // 分辨率/窗口缩放热变化时重建
-            GameObject uiRoot = GameObject.Find("UI Root");
+            Transform urTr = Util.UiRootTransform();
+            GameObject uiRoot = urTr != null ? urTr.gameObject : null;
             if (uiRoot != null)
             {
                 MeasureDesignSpace(uiRoot);
@@ -325,7 +326,8 @@ namespace WanderPicker
             scrollBar = null;
             maxScrollY = 0f;
 
-            GameObject uiRoot = GameObject.Find("UI Root");
+            Transform urTr = Util.UiRootTransform();
+            GameObject uiRoot = urTr != null ? urTr.gameObject : null;
             if (uiRoot == null) return;
             uiFont = Ngui.FindUIFont("ChnieseFont");
             if (uiFont == null) { Log.Line("PickerUI: ChnieseFont missing"); return; }

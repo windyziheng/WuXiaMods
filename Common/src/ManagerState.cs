@@ -26,32 +26,88 @@ namespace WuxiaMod
             return Path.Combine(modsDir, "manager.txt");
         }
 
+        static string cachedPath;
+        static DateTime cachedMtimeUtc;
+        static long cachedLen = -1;
+        static Dictionary<string, ModState> cachedMap;
+
+        static Dictionary<string, ModState> LoadCached(string modsDir)
+        {
+            string path = StatePath(modsDir);
+            if (!File.Exists(path))
+            {
+                cachedPath = path;
+                cachedLen = -1;
+                cachedMap = new Dictionary<string, ModState>(StringComparer.OrdinalIgnoreCase);
+                return cachedMap;
+            }
+            try
+            {
+                FileInfo fi = new FileInfo(path);
+                DateTime mtime = fi.LastWriteTimeUtc;
+                long len = fi.Length;
+                if (cachedMap != null && cachedPath == path && cachedMtimeUtc == mtime && cachedLen == len)
+                    return cachedMap;
+
+                Dictionary<string, ModState> map = new Dictionary<string, ModState>(StringComparer.OrdinalIgnoreCase);
+                foreach (string raw in File.ReadAllLines(path))
+                {
+                    string line = raw.Trim();
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    string[] p = line.Split('|');
+                    if (p.Length < 2) continue;
+                    ModState s = new ModState();
+                    s.Folder = p[0].Trim();
+                    if (s.Folder.Length == 0) continue;
+                    s.Enabled = p[1].Trim() != "0";
+                    int pr;
+                    if (p.Length > 2 && int.TryParse(p[2].Trim(), out pr)) s.Priority = pr;
+                    map[s.Folder] = s;
+                }
+                cachedPath = path;
+                cachedMtimeUtc = mtime;
+                cachedLen = len;
+                cachedMap = map;
+                return cachedMap;
+            }
+            catch
+            {
+                return cachedMap ?? new Dictionary<string, ModState>(StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
+        static void InvalidateCache()
+        {
+            cachedLen = -1;
+            cachedMap = null;
+        }
+
         public static Dictionary<string, ModState> Load(string modsDir)
         {
-            Dictionary<string, ModState> map = new Dictionary<string, ModState>(StringComparer.OrdinalIgnoreCase);
-            string path = StatePath(modsDir);
-            if (!File.Exists(path)) return map;
-            foreach (string raw in File.ReadAllLines(path))
+            Dictionary<string, ModState> src = LoadCached(modsDir);
+            Dictionary<string, ModState> copy = new Dictionary<string, ModState>(src.Count, StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<string, ModState> kv in src)
             {
-                string line = raw.Trim();
-                if (line.Length == 0 || line[0] == '#') continue;
-                string[] p = line.Split('|');
-                if (p.Length < 2) continue;
-                ModState s = new ModState();
-                s.Folder = p[0].Trim();
-                if (s.Folder.Length == 0) continue;
-                s.Enabled = p[1].Trim() != "0";
-                int pr;
-                if (p.Length > 2 && int.TryParse(p[2].Trim(), out pr)) s.Priority = pr;
-                map[s.Folder] = s;
+                ModState c = new ModState();
+                c.Folder = kv.Value.Folder;
+                c.Enabled = kv.Value.Enabled;
+                c.Priority = kv.Value.Priority;
+                copy[kv.Key] = c;
             }
-            return map;
+            return copy;
         }
 
         public static ModState Get(string modsDir, string folder)
         {
             ModState s;
-            if (Load(modsDir).TryGetValue(folder, out s)) return s;
+            if (LoadCached(modsDir).TryGetValue(folder, out s))
+            {
+                ModState copy = new ModState();
+                copy.Folder = s.Folder;
+                copy.Enabled = s.Enabled;
+                copy.Priority = s.Priority;
+                return copy;
+            }
             s = new ModState();
             s.Folder = folder;
             return s;
@@ -59,7 +115,9 @@ namespace WuxiaMod
 
         public static bool IsEnabled(string modsDir, string folder)
         {
-            return Get(modsDir, folder).Enabled;
+            ModState s;
+            if (LoadCached(modsDir).TryGetValue(folder, out s)) return s.Enabled;
+            return true;
         }
 
         // Update (or append) one mod's line, preserving every other line verbatim.
@@ -84,6 +142,7 @@ namespace WuxiaMod
             if (!found) lines.Add(replacement);
             Directory.CreateDirectory(modsDir);
             File.WriteAllLines(path, lines.ToArray(), Encoding.UTF8);
+            InvalidateCache();
         }
 
         // Remove one mod's line (used by selftest cleanup); keeps everything else.
@@ -104,6 +163,7 @@ namespace WuxiaMod
                 keep.Add(raw);
             }
             File.WriteAllLines(path, keep.ToArray(), Encoding.UTF8);
+            InvalidateCache();
         }
     }
 }

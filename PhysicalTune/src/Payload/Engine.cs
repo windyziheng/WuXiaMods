@@ -394,17 +394,22 @@ namespace PhysicalTune
             return go != null && go.activeSelf;
         }
 
+        static Type tRelayLayer, tDevelopLayer;
+
         // 每帧调用（Driver）：跟踪驿站面板开关与体力差值，结算帧补偿。
         public static void TickRelayWatch(bool enabled)
         {
+            if (!enabled) return;
             try
             {
                 if (devLayer is UnityEngine.Object && (UnityEngine.Object)devLayer == null) watchInit = false;
                 if (relayLayer is UnityEngine.Object && (UnityEngine.Object)relayLayer == null) watchInit = false;
                 if (!watchInit)
                 {
-                    relayLayer = Util.GetLayer(Util.Find("Heluo.Wulin.UI.UIRelay"));
-                    devLayer = Util.GetLayer(Util.Find("Heluo.Wulin.UI.UIDevelop"));
+                    if (tRelayLayer == null) tRelayLayer = Util.Find("Heluo.Wulin.UI.UIRelay");
+                    if (tDevelopLayer == null) tDevelopLayer = Util.Find("Heluo.Wulin.UI.UIDevelop");
+                    relayLayer = Util.GetLayer(tRelayLayer);
+                    devLayer = Util.GetLayer(tDevelopLayer);
                     if (relayLayer == null || devLayer == null) return;
                     fRelayGroup = Util.FindField(relayLayer.GetType(), "m_Group");
                     fRelayOpenType = Util.FindField(relayLayer.GetType(), "m_iOpenType");

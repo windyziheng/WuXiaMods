@@ -82,23 +82,178 @@ namespace WuxiaMod
             return null;
         }
 
+        static object cachedMgr;
+        static Type tUiManager;
+        static Type tUiLayer;
+        static bool uiLayerChecked;
+        static FieldInfo fMgrRoot;
+        static FieldInfo fPlayingSmallGame;
+        static bool smallGameChecked;
+        static Transform cachedUiRoot;
+        static float nextUiRootScan;
+        static readonly Dictionary<Type, float> uiLayerMissUntil = new Dictionary<Type, float>();
+        static int uiLayerMissChildCount = -1;
+        static string uiLayerMissScene;
+
+        static bool IsAlive(object o)
+        {
+            if (o == null) return false;
+            UnityEngine.Object uo = o as UnityEngine.Object;
+            if (uo != null) return uo != null;
+            return !(o is UnityEngine.Object);
+        }
+
         public static object Manager()
         {
-            return GetSingleton(Find("Heluo.Wulin.UIManager"));
+            if (IsAlive(cachedMgr)) return cachedMgr;
+            if (tUiManager == null) tUiManager = Find("Heluo.Wulin.UIManager");
+            cachedMgr = GetSingleton(tUiManager);
+            return cachedMgr;
+        }
+
+        // Fast cached UI Root Transform (~15 direct cForm* children). Avoids GameObject.Find("UI Root")
+        // linear-scanning 65,000+ scene GameObjects in Hangzhou/Chengdu.
+        public static Transform UiRootTransform()
+        {
+            if (cachedUiRoot != null) return cachedUiRoot;
+            object mgr = Manager();
+            if (mgr != null)
+            {
+                if (fMgrRoot == null) fMgrRoot = FindField(mgr.GetType(), "root");
+                if (fMgrRoot != null)
+                {
+                    try
+                    {
+                        Component rootComp = fMgrRoot.GetValue(mgr) as Component;
+                        if (rootComp != null) { cachedUiRoot = rootComp.transform; return cachedUiRoot; }
+                    }
+                    catch { }
+                }
+            }
+            float now = 0f;
+            try { now = Time.realtimeSinceStartup; } catch { }
+            if (now >= nextUiRootScan)
+            {
+                nextUiRootScan = now + 1.0f;
+                try
+                {
+                    GameObject go = GameObject.Find("UI Root");
+                    if (go != null) cachedUiRoot = go.transform;
+                }
+                catch { }
+            }
+            return cachedUiRoot;
+        }
+
+        // Find a direct child of UI Root (e.g. "cFormRelay", "cFormDevelop", "cFormSystem") in O(15)
+        // instead of GameObject.Find()'s O(65,000) full-scene scan.
+        public static GameObject FindUiChild(string name)
+        {
+            return FindUiChild(name, true);
+        }
+
+        public static GameObject FindUiChild(string name, bool activeOnly)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            Transform root = UiRootTransform();
+            if (root != null)
+            {
+                Transform child = root.Find(name);
+                if (child != null)
+                {
+                    GameObject go = child.gameObject;
+                    if (!activeOnly || go.activeInHierarchy) return go;
+                    return null;
+                }
+                return null;
+            }
+            return null;
+        }
+
+        static bool IsUiLayerType(Type t)
+        {
+            if (t == null) return false;
+            if (!uiLayerChecked)
+            {
+                tUiLayer = Find("Heluo.Wulin.UILayer");
+                uiLayerChecked = true;
+            }
+            return tUiLayer != null && tUiLayer.IsAssignableFrom(t);
+        }
+
+        static bool IsSmallGameActive()
+        {
+            if (!smallGameChecked)
+            {
+                Type gg = Find("Heluo.Wulin.GameGlobal");
+                if (gg != null) fPlayingSmallGame = FindField(gg, "m_bPlayingSmallGame");
+                smallGameChecked = true;
+            }
+            if (fPlayingSmallGame == null) return false;
+            try { return (bool)fPlayingSmallGame.GetValue(null); } catch { return false; }
         }
 
         // UIManager is Dictionary<Type, UILayer>; some layers keep a null entry
-        // (UIAlchemy), so fall back to the live component sitting in the scene.
+        // (UIAlchemy) or live as a nested child under UI Root (UIPuzzleGame).
+        // For UILayer types we NEVER fall back to a full-scene FindObjectOfType scan,
+        // because in big maps (Hangzhou: 65,540 GameObjects) a single miss costs ~15-20ms!
         public static object GetLayer(Type layerType)
         {
             if (layerType == null) return null;
             object mgr = Manager();
             IDictionary d = mgr as IDictionary;
+            bool inDict = false;
             if (d != null && d.Contains(layerType))
             {
+                inDict = true;
                 object v = d[layerType];
-                if (v != null) return v;
+                if (IsAlive(v)) return v;
             }
+
+            if (IsUiLayerType(layerType))
+            {
+                Transform root = UiRootTransform();
+                if (root != null)
+                {
+                    int n = root.childCount;
+                    string sc = "";
+                    try { sc = Application.loadedLevelName ?? ""; } catch { }
+                    if (n != uiLayerMissChildCount || sc != uiLayerMissScene)
+                    {
+                        uiLayerMissUntil.Clear();
+                        uiLayerMissChildCount = n;
+                        uiLayerMissScene = sc;
+                    }
+                    float now = 0f;
+                    try { now = Time.realtimeSinceStartup; } catch { }
+                    float until;
+                    if (!inDict && uiLayerMissUntil.TryGetValue(layerType, out until) && now < until)
+                        return null;
+
+                    for (int i = 0; i < n; i++)
+                    {
+                        Transform c = root.GetChild(i);
+                        if (c == null) continue;
+                        Component comp = c.GetComponent(layerType);
+                        if (comp != null) return comp;
+                    }
+                    // Nested UILayer fallback (e.g. UIPuzzleGame / UIAlchemy) scoped strictly to UI Root
+                    if (inDict || IsSmallGameActive())
+                    {
+                        try
+                        {
+                            Component nested = root.GetComponentInChildren(layerType);
+                            if (nested != null) return nested;
+                        }
+                        catch { }
+                    }
+                    if (!inDict) uiLayerMissUntil[layerType] = now + 0.5f;
+                }
+                return null;
+            }
+
+            object single = GetSingleton(layerType);
+            if (IsAlive(single)) return single;
             try { return UnityEngine.Object.FindObjectOfType(layerType); } catch { return null; }
         }
 

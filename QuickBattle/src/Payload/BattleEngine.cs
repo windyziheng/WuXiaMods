@@ -244,7 +244,7 @@ namespace QuickBattle
                 }
 
                 // F9 Mod 管理器开启时不响应
-                GameObject mgr = GameObject.Find("cFormModManager");
+                GameObject mgr = Util.FindUiChild("cFormModManager");
                 if (mgr != null && mgr.activeInHierarchy)
                 {
                     snap.DenyReason = "Mod 管理器已打开";

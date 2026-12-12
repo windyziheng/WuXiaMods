@@ -90,11 +90,13 @@ namespace AnswerHighlight
             return fi != null ? fi.GetValue(o) : null;
         }
 
+        static Type tDevelop, tTalk;
+
         static int ApplyDevelop(out bool selecting)
         {
             selecting = false;
-            Type t = Util.Find("Heluo.Wulin.UI.UIDevelop");
-            object layer = Util.GetLayer(t);
+            if (tDevelop == null) tDevelop = Util.Find("Heluo.Wulin.UI.UIDevelop");
+            object layer = Util.GetLayer(tDevelop);
             if (layer == null) return 0;
             object sel = FV(layer, "m_bSelect");
             if (!(sel is bool) || !(bool)sel) return 0;
@@ -112,8 +114,8 @@ namespace AnswerHighlight
         static int ApplyTalk(out bool selecting)
         {
             selecting = false;
-            Type t = Util.Find("Heluo.Wulin.UI.UITalk");
-            object layer = Util.GetLayer(t);
+            if (tTalk == null) tTalk = Util.Find("Heluo.Wulin.UI.UITalk");
+            object layer = Util.GetLayer(tTalk);
             if (layer == null) return 0;
             object sel = FV(layer, "m_bSelect");
             if (!(sel is bool) || !(bool)sel) return 0;

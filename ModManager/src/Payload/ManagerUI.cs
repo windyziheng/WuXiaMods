@@ -245,7 +245,8 @@ namespace ModManager
 
             if (built)
             {
-                GameObject ur = GameObject.Find("UI Root");
+                Transform urTr = Util.UiRootTransform();
+                GameObject ur = urTr != null ? urTr.gameObject : null;
                 if (ur != null) MeasureDesignSpace(ur);
                 if (Mathf.Abs(Wd - builtW) > 1f || Mathf.Abs(Hd - builtH) > 1f)
                 {
@@ -1728,7 +1729,7 @@ namespace ModManager
         static void EnsureEntry()
         {
             if (entryBtn != null) return;
-            GameObject system = GameObject.Find("cFormSystem");
+            GameObject system = Util.FindUiChild("cFormSystem");
             if (system == null) return;
             Transform group = system.transform.Find("Group");
             if (group == null) return;

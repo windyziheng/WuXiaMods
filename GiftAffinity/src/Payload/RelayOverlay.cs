@@ -114,7 +114,10 @@ namespace GiftAffinity
         {
             Type rt = AffinityCalc.UIRelayType;
             if (rt == null) return null;
-            GameObject go = GameObject.Find("cFormRelay");
+            object layer = Util.GetLayer(rt);
+            Component c = layer as Component;
+            if (c != null && c.gameObject != null && c.gameObject.activeInHierarchy) return c;
+            GameObject go = Util.FindUiChild("cFormRelay");
             if (go == null) return null;
             return go.GetComponent(rt);
         }

@@ -211,7 +211,10 @@ namespace WanderPicker
         {
             string dummy;
             if (!ResolveTypes(out dummy)) return null;
-            GameObject go = GameObject.Find("cFormDevelop");
+            object layer = Util.GetLayer(uiDevelopType);
+            Component c = layer as Component;
+            if (c != null && c.gameObject != null && c.gameObject.activeInHierarchy) return c;
+            GameObject go = Util.FindUiChild("cFormDevelop");
             if (go == null || !go.activeInHierarchy) return null;
             return go.GetComponent(uiDevelopType);
         }
