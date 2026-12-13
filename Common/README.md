@@ -32,18 +32,18 @@ Mods\
       MiniDebugger.cs / TestDllHost.cs / TestManifest.cs / TestPayloads.cs / TestManager.cs
     tools\                 Send-Cmd.ps1(-Mod) / Get-ModLog.ps1(日志分析) / Test-ModHealth.ps1(体检)
                            Test-Manager.ps1(管理器文件契约测试) / Install-ModDll.ps1 / PE/程序集/模块检查 / gametools
-      intel\              取证脚本（send.ps1 / dump-movies.ps1 / analyze-movies.js / movielib.js
-                           / gen-develop-catalog.js / trace-heroines.js / trace-routes.js
-                           / audit-groups.js / check-graph.js）：可再生本地证据
-    docs\                  architecture.md / troubleshooting.md / repl.md（公共文档）
-                           ui-build-playbook.md（UI 验收清单 + NGUI 踩坑手册 + 配方，供 UI Mod 复用）
-      intel\              游戏情报库（原版机制/数值/条件整理，见 intel\README.md）
-        README.md         索引 + 入库政策 + 速查
-        overview.md       六项调查整合总览
-        endings.md / heroines.md / gifts.md / talents.md / achievements.md
-        develop-mechanics.md / events-catalog.md / routes-and-quests.md
-        minigames.md / qanda.md / ui-style.md
+      intel\              取证、提取与校验脚本（extract-codex.js / validate-intel.js / send.ps1 / dump-movies.ps1
+                           / analyze-movies.js / movielib.js / gen-develop-catalog.js / trace-heroines.js
+                           / trace-routes.js / audit-groups.js / check-graph.js）
+    docs\                  architecture.md / troubleshooting.md / repl.md / ui-build-playbook.md
+      intel\              轨道一：AI Agent 机读层 & 技术取证规格（入口见 AGENT_INDEX.md / README.md）
+        AGENT_INDEX.md    AI Agent 极速路由、防幻觉红线、校验命令
+        data\             10 份全量结构化 JSON 数据集 + schema.md（武功/内功/装备/天书/天赋/商店/宝箱/称号/闲逛/四城）
+        martial-arts.md / equipment.md / tactics-and-titles.md / world-quests-and-stores.md
+        overview.md / endings.md / heroines.md / gifts.md / talents.md / achievements.md
+        develop-mechanics.md / events-catalog.md / routes-and-quests.md / minigames.md / qanda.md / ui-style.md
         reverse\          ⚠ 原始逆向证据（IL/电影转储/表 dump/REPL），仅本地、已 gitignore
+      guides\             轨道二：面向真实玩家的通俗攻略库（README.md + 01~09 章节，适配一键导入语雀）
     build\                 构建产物（Mod.dll / Shim.dll / 诊断 exe）
     backup\                原版 Mod.dll + sha256（安装校验用）
     build-entry.ps1        构建+安装共用入口（-NoInstall / -Uninstall / -Verify / -Tools）
