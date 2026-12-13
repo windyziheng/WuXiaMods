@@ -43,7 +43,7 @@ Mods\
         overview.md / endings.md / heroines.md / gifts.md / talents.md / achievements.md
         develop-mechanics.md / events-catalog.md / routes-and-quests.md / minigames.md / qanda.md / ui-style.md
         reverse\          ⚠ 原始逆向证据（IL/电影转储/表 dump/REPL），仅本地、已 gitignore
-      guides\             轨道二：面向真实玩家的通俗攻略库（README.md + 01~09 章节，适配一键导入语雀）
+      guides\             轨道二：面向真实玩家的通俗攻略库（README.md + 01~10 章节，标准 Markdown）
     build\                 构建产物（Mod.dll / Shim.dll / 诊断 exe）
     backup\                原版 Mod.dll + sha256（安装校验用）
     build-entry.ps1        构建+安装共用入口（-NoInstall / -Uninstall / -Verify / -Tools）

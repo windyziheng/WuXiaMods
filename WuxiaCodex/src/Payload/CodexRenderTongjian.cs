@@ -1,0 +1,616 @@
+// CodexRenderTongjian.cs - 第一部分「武林通鉴」原典路由与展柜渲染。
+// 五字篇章统一体例：
+//   * 武林高手榜（CodexRenderRank）
+//   * 神兵利器谱（全新三列兵器阁陈列展柜 + 原生 Game.g_Item 道具图标 + 主角可用/NPC专属标注）
+//   * 武学绝艺录（CodexRenderMartial）
+//   * 天下门派志（原版 30 门派徽章 BattleUIAtlas 130001..130030 + 掌门写实立绘 + 徐氏评述）
+//   * 江湖人物志（130 位群侠写实立绘 + 点击直入「人物详情」CodexRenderPersonDetail）
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using WuxiaMod;
+
+namespace WuxiaCodex
+{
+    public static class CodexRenderTongjian
+    {
+        public static void Render(NavRoute route, SaveSnapshot snap)
+        {
+            if (snap == null) snap = SnapshotEngine.Get(false);
+            string sub = string.IsNullOrEmpty(route.SubKey) ? "rank" : route.SubKey;
+
+            if (sub == "weapons") { RenderWeapons(route, snap); return; }
+            if (sub == "martial" || sub == "neigong") { CodexRenderMartial.Render(route, snap); return; }
+            if (sub == "skills") { CodexRenderSkillBooks.Render(route, snap); return; }
+            if (sub == "sects") { RenderSects(route, snap); return; }
+            if (sub == "persons") { RenderPersons(route, snap); return; }
+            if (sub == "person") { CodexRenderPersonDetail.Render(route, snap); return; }
+
+            CodexRenderRank.Render(route, snap);
+        }
+
+        // ---------------------------------------------------------------- 神兵利器谱（三列珍宝展柜 + 原生游戏图标）
+
+        static void RenderWeapons(NavRoute route, SaveSnapshot snap)
+        {
+            List<TongjianWeaponInfo> all = CodexData.TongjianWeapons();
+            string flt = route.Filter ?? "";
+            string focus = route.FocusId ?? "";
+            bool hasSave = snap != null && snap.HasSave;
+
+            List<TongjianWeaponInfo> shown = new List<TongjianWeaponInfo>();
+            int focusIdx = -1;
+            for (int i = 0; i < all.Count; i++)
+            {
+                TongjianWeaponInfo w = all[i];
+                bool isFoc = !string.IsNullOrEmpty(focus) &&
+                    (string.Equals(w.Name, focus, StringComparison.OrdinalIgnoreCase) || (w.ItemId > 0 && w.ItemId.ToString() == focus));
+                if (!isFoc && !MatchWeaponFilter(w, flt)) continue;
+                if (isFoc) focusIdx = shown.Count;
+                shown.Add(w);
+            }
+
+            const int perPage = 21; // 3列 × 7行，整整齐齐零残行
+            int totalPages = Math.Max(1, (shown.Count + perPage - 1) / perPage);
+            int page = focusIdx >= 0 ? (focusIdx / perPage) : Math.Min(route.Page, totalPages - 1);
+            if (page < 0) page = 0;
+
+            string[] lbls = new string[] {
+                "全部(" + all.Count + ")", "徐氏点名", "主角可用", "NPC专属/传说", "剑", "刀", "棍·暗器·双武", "宝甲·饰品"
+            };
+            string[] vals = new string[] { "", "xu", "player", "npc", "sword", "blade", "other", "gear" };
+            CodexUI.BuildFilterToolbar(lbls, vals, flt, delegate(string v)
+            {
+                NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = ""; nr.Page = 0;
+                CodexUI.NavigateRoute(nr, false);
+            }, page, totalPages, delegate(int p)
+            {
+                NavRoute nr = route.Clone(); nr.FocusId = ""; nr.Page = p;
+                CodexUI.NavigateRoute(nr, false);
+            });
+
+            CodexUI.RenderBannerCard("神兵利器谱 · 徐子易兵器阁",
+                "徐子易洛阳茶馆亲述：「榜上有名的兵器大多是铸剑山庄的手笔，如任浩然之幽冥、何未峰之白华、青霞子之松竹；另有乐山佛剑魔刀双绝传说。然天下第一兵器，却并非出自铸剑山庄之手……」",
+                "陈列 " + shown.Count + " 件珍宝", 1f, "");
+
+            if (shown.Count == 0)
+            {
+                CodexUI.RenderEmptyNotice("当前分类暂无兵器珍品", "请切换上方分类标签浏览全部神兵利器。");
+                return;
+            }
+
+            int start = page * perPage;
+            int end = Math.Min(shown.Count, start + perPage);
+
+            // 将本页「徐氏点名」镇榜神兵置入顶部三列「典藏竖版珍宝展柜」，其余陈列于三列「百兵展架」
+            List<TongjianWeaponInfo> showcase = new List<TongjianWeaponInfo>();
+            List<TongjianWeaponInfo> gallery = new List<TongjianWeaponInfo>();
+            for (int i = start; i < end; i++)
+            {
+                TongjianWeaponInfo w = shown[i];
+                if (w.Tier == "徐氏点名") showcase.Add(w);
+                else gallery.Add(w);
+            }
+
+            if (showcase.Count > 0)
+            {
+                RenderSectionDivider("徐氏兵器篇 · 镇榜典藏", "徐子易原典亲口点名之名剑、双绝与奇书（带原生道具图鉴）");
+                for (int i = 0; i < showcase.Count; i += 3)
+                {
+                    TongjianWeaponInfo a = showcase[i];
+                    TongjianWeaponInfo b = (i + 1 < showcase.Count) ? showcase[i + 1] : null;
+                    TongjianWeaponInfo c = (i + 2 < showcase.Count) ? showcase[i + 2] : null;
+                    RenderShowcasePlaqueRow(a, b, c, hasSave, snap, focus);
+                }
+            }
+
+            if (gallery.Count > 0)
+            {
+                if (showcase.Count > 0)
+                    RenderSectionDivider("百兵珍宝陈列阁", "全游戏兵器、宝甲与奇珍饰品（均标明主角可用状态、属性特效与获取途径）");
+                for (int i = 0; i < gallery.Count; i += 3)
+                {
+                    TongjianWeaponInfo a = gallery[i];
+                    TongjianWeaponInfo b = (i + 1 < gallery.Count) ? gallery[i + 1] : null;
+                    TongjianWeaponInfo c = (i + 2 < gallery.Count) ? gallery[i + 2] : null;
+                    RenderArmoryGridRow(a, b, c, hasSave, snap, focus);
+                }
+            }
+
+            if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
+        }
+
+        static bool MatchWeaponFilter(TongjianWeaponInfo w, string flt)
+        {
+            if (string.IsNullOrEmpty(flt)) return true;
+            if (flt == "xu") return w.Tier == "徐氏点名";
+            if (flt == "player") return w.PlayerUsable;
+            if (flt == "npc") return !w.PlayerUsable;
+            if (flt == "sword") return w.Category == "剑" || w.Category == "双绝" || w.Category == "传奇";
+            if (flt == "blade") return w.Category == "刀" || w.Category == "双绝";
+            if (flt == "gear") return w.Category == "护甲" || w.Category == "饰品" || w.Slot == "armor" || w.Slot == "accessory";
+            if (flt == "other") return w.Category != "剑" && w.Category != "刀" && w.Category != "护甲" && w.Category != "饰品";
+            return true;
+        }
+
+        static void RenderSectionDivider(string title, string sub)
+        {
+            CodexUI.EnqueueRender(delegate
+            {
+                int cw = CodexUI.WorkW - 56;
+                float cy = CodexUI.AllocCursorY(38f, 6f);
+                GameObject row = Ngui.Node("SecDiv_" + title, CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
+                UiKit.RoundSolid(row.transform, "Dot", new Vector3(-cw * 0.5f + 8f, 0f, 0f), 6, 22, 3, CodexUI.Gold, 4);
+                Ngui.Label(Ngui.Node("T", row.transform, new Vector3(-cw * 0.5f + 22f, 0f, 0f)),
+                    CodexUI.UiFont, title, 20, CodexUI.Gold, 5, "Left", "Left", false, 0);
+                float tw = CodexUI.EstimateTextWidth(title, 20) + 38f;
+                object sl = Ngui.Label(Ngui.Node("S", row.transform, new Vector3(-cw * 0.5f + tw, -1f, 0f)),
+                    CodexUI.UiFont, sub, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                CodexUI.FitSingleLine(sl, cw - (int)tw - 20, 24);
+            });
+        }
+
+        // 三列「镇榜典藏竖版展柜」（图标居中陈列于深青玉光座，与横排排名表截然不同的博物馆展柜观感！）
+        static void RenderShowcasePlaqueRow(TongjianWeaponInfo a, TongjianWeaponInfo b, TongjianWeaponInfo c,
+            bool hasSave, SaveSnapshot snap, string focus)
+        {
+            CodexUI.EnqueueRender(delegate
+            {
+                int totalW = CodexUI.WorkW - 56;
+                int gap = 14;
+                int cw = CodexUI.MakeEven((totalW - gap * 2) / 3);
+                int h = 272;
+                float cy = CodexUI.AllocCursorY(h, 12f);
+
+                TongjianWeaponInfo[] arr = new TongjianWeaponInfo[] { a, b, c };
+                for (int i = 0; i < 3; i++)
+                {
+                    if (arr[i] == null) continue;
+                    float cx = -8f + (i - 1) * (cw + gap);
+                    bool isFoc = !string.IsNullOrEmpty(focus) &&
+                        (string.Equals(arr[i].Name, focus, StringComparison.OrdinalIgnoreCase) || (arr[i].ItemId > 0 && arr[i].ItemId.ToString() == focus));
+                    if (isFoc) CodexUI.MarkScrollFocusHere(cy);
+                    DrawShowcasePlaque(arr[i], cx, cy, cw, h, hasSave, snap, isFoc);
+                }
+            });
+        }
+
+        static void DrawShowcasePlaque(TongjianWeaponInfo w, float cx, float cy, int cw, int h, bool hasSave, SaveSnapshot snap, bool isFoc)
+        {
+            GameObject card = Ngui.Node("Plaque_" + w.Name, CodexUI.MainContentParent, new Vector3(cx, cy, 0f));
+            bool owned = hasSave && w.ItemId > 0 && snap.OwnsItem(w.ItemId);
+
+            Color bg = owned ? new Color(0.05f, 0.16f, 0.13f, 0.95f) : new Color(0.09f, 0.08f, 0.04f, 0.94f);
+            Color bd = isFoc ? CodexUI.Gold : (owned ? CodexUI.DoneBd : CodexUI.Gold);
+            RoundRef bgR = UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, cw, h, 12, bg, 2);
+            RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 12, 2, bd, 3);
+            // 顶部鎏金装饰横梁
+            UiKit.RoundSolid(card.transform, "TopTrim", new Vector3(0f, h * 0.5f - 6f, 0f), cw - 40, 4, 2, bd, 4);
+
+            // 左上角类别小标 + 右上角「主角可用 / NPC专属」核心标
+            CodexUI.DrawPill(card.transform, -cw * 0.5f + 48f, h * 0.5f - 28f, 72, 26, w.Category,
+                CodexUI.LockBg, CodexUI.TealBright, CodexUI.MistText, 5);
+            string useTxt = owned ? "主角已拥" : (w.PlayerUsable ? "主角可用" : "NPC/传说");
+            Color uBg = owned ? CodexUI.DoneBg : (w.PlayerUsable ? new Color(0.05f, 0.19f, 0.18f, 0.92f) : new Color(0.22f, 0.11f, 0.08f, 0.92f));
+            Color uBd = owned ? CodexUI.DoneBd : (w.PlayerUsable ? CodexUI.DoneBd : new Color(0.88f, 0.56f, 0.34f, 0.92f));
+            Color uTx = owned ? CodexUI.DoneTx : (w.PlayerUsable ? CodexUI.DoneTx : CodexUI.ProgTx);
+            CodexUI.DrawPill(card.transform, cw * 0.5f - 60f, h * 0.5f - 28f, 96, 26, useTxt, uBg, uBd, uTx, 6);
+
+            // 居中发光道具陈列座（原生 76x76 Game.g_Item 图标！）
+            UiKit.Circle(Ngui.Node("Aura", card.transform, new Vector3(0f, 60f, 0f)),
+                new Color(bd.r, bd.g, bd.b, 0.16f), 88, 3);
+            CodexUI.DrawGameIcon(card.transform, 0f, 60f, 74, "item", w.Icon, w.Category, bd, 5);
+
+            // 居中器名 + 归属/配主 + 鎏金属性条
+            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(0f, 2f, 0f)),
+                CodexUI.UiFont, w.Name, 22, CodexUI.Gold, 6, "Center", "Center", false, 0);
+            UiKit.Shadow(nl);
+            CodexUI.FitSingleLine(nl, cw - 28, 30);
+
+            object stL = Ngui.Label(Ngui.Node("Stats", card.transform, new Vector3(0f, -26f, 0f)),
+                CodexUI.UiFont, w.Stats + "  ·  " + w.Owner, 16, CodexUI.DoneTx, 5, "Center", "Center", false, 0);
+            CodexUI.FitSingleLine(stL, cw - 24, 24);
+
+            // 底部暗墨典故卡框（3行）
+            UiKit.RoundSolid(card.transform, "DescBg", new Vector3(0f, -86f, 0f), cw - 24, 82, 8, new Color(0.015f, 0.044f, 0.060f, 0.88f), 4);
+            object cm = Ngui.Label(Ngui.Node("Comment", card.transform, new Vector3(-cw * 0.5f + 20f, -50f, 0f)),
+                CodexUI.UiFont, CodexData.Trunc(w.Comment, 64), 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 40);
+            Ngui.Set(cm, "mEncoding", false);
+            Ngui.Set(cm, "mMaxLineCount", 3);
+            Ngui.MarkChanged(cm);
+
+            Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
+            UiKit.AddRoundHover(card, bgR, bg, CodexUI.CardBgHover, bdR, bd, CodexUI.Gold);
+            CodexUI.WireMainScroll(card);
+            if (!string.IsNullOrEmpty(w.LinkUri))
+            {
+                string target = w.LinkUri;
+                Ngui.Click(card, delegate { CodexUI.Navigate(target, true); });
+            }
+        }
+
+        // 三列「百兵珍宝陈列阁」格子卡（左原生道具图标 + 右上名与主角可用标 + 属性条 + 获取途径）
+        static void RenderArmoryGridRow(TongjianWeaponInfo a, TongjianWeaponInfo b, TongjianWeaponInfo c,
+            bool hasSave, SaveSnapshot snap, string focus)
+        {
+            CodexUI.EnqueueRender(delegate
+            {
+                int totalW = CodexUI.WorkW - 56;
+                int gap = 14;
+                int cw = CodexUI.MakeEven((totalW - gap * 2) / 3);
+                int h = 180;
+                float cy = CodexUI.AllocCursorY(h, 10f);
+
+                TongjianWeaponInfo[] arr = new TongjianWeaponInfo[] { a, b, c };
+                for (int i = 0; i < 3; i++)
+                {
+                    if (arr[i] == null) continue;
+                    float cx = -8f + (i - 1) * (cw + gap);
+                    bool isFoc = !string.IsNullOrEmpty(focus) &&
+                        (string.Equals(arr[i].Name, focus, StringComparison.OrdinalIgnoreCase) || (arr[i].ItemId > 0 && arr[i].ItemId.ToString() == focus));
+                    if (isFoc) CodexUI.MarkScrollFocusHere(cy);
+                    DrawArmoryTile(arr[i], cx, cy, cw, h, hasSave, snap, isFoc);
+                }
+            });
+        }
+
+        static void DrawArmoryTile(TongjianWeaponInfo w, float cx, float cy, int cw, int h, bool hasSave, SaveSnapshot snap, bool isFoc)
+        {
+            GameObject card = Ngui.Node("Tile_" + w.ItemId, CodexUI.MainContentParent, new Vector3(cx, cy, 0f));
+            bool owned = hasSave && w.ItemId > 0 && snap.OwnsItem(w.ItemId);
+            bool eqp = hasSave && w.ItemId > 0 && snap.IsEquipped(w.ItemId);
+            bool isTopTier = w.Tier == "绝世神兵" || w.Tier == "玄铁奇兵" || w.Tier == "绝世宝甲";
+
+            Color bg = eqp ? new Color(0.06f, 0.21f, 0.16f, 0.96f) :
+                       (owned ? new Color(0.045f, 0.140f, 0.115f, 0.93f) :
+                       (isTopTier ? new Color(0.042f, 0.105f, 0.135f, 0.93f) : CodexUI.CardBg));
+            Color bd = isFoc ? CodexUI.Gold : (eqp ? CodexUI.Gold : (owned ? CodexUI.DoneBd : (isTopTier ? CodexUI.Gold : CodexUI.CardBd)));
+
+            RoundRef bgR = UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, cw, h, 11, bg, 2);
+            RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 11, (isFoc || eqp || isTopTier) ? 2 : 1, bd, 3);
+
+            // 左上原生 62x62 道具图标
+            CodexUI.DrawGameIcon(card.transform, -cw * 0.5f + 44f, 34f, 62, "item", w.Icon, w.Category, bd, 5);
+
+            float lx = -cw * 0.5f + 86f;
+            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 54f, 0f)),
+                CodexUI.UiFont, w.Name, 20, (owned || isTopTier) ? CodexUI.Gold : CodexUI.Ivory, 6, "Left", "Left", false, 0);
+            CodexUI.FitSingleLine(nl, cw - 196, 28);
+
+            // 右上主角可用 / 已拥有 / 装备中标
+            string tag = eqp ? "已装备" : (owned ? "已拥有" : (w.PlayerUsable ? "主角可用" : "NPC专属"));
+            Color tBg = owned ? CodexUI.DoneBg : (w.PlayerUsable ? CodexUI.LockBg : new Color(0.22f, 0.11f, 0.08f, 0.90f));
+            Color tBd = eqp ? CodexUI.Gold : (owned ? CodexUI.DoneBd : (w.PlayerUsable ? CodexUI.TealBright : new Color(0.86f, 0.56f, 0.34f, 0.90f)));
+            Color tTx = owned ? CodexUI.DoneTx : (w.PlayerUsable ? CodexUI.MistText : CodexUI.ProgTx);
+            CodexUI.DrawPill(card.transform, cw * 0.5f - 56f, 54f, 88, 26, tag, tBg, tBd, tTx, 6);
+
+            // 品类 + 属性条
+            object stL = Ngui.Label(Ngui.Node("Stat", card.transform, new Vector3(lx, 24f, 0f)),
+                CodexUI.UiFont, "[" + w.Category + "] " + w.Stats, 16, CodexUI.DoneTx, 5, "Left", "Left", false, 0);
+            CodexUI.FitSingleLine(stL, cw - 102, 24);
+
+            object owL = Ngui.Label(Ngui.Node("Owner", card.transform, new Vector3(lx, -2f, 0f)),
+                CodexUI.UiFont, w.Tier + " · " + w.Owner, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+            CodexUI.FitSingleLine(owL, cw - 102, 24);
+
+            // 下半暗墨获取途径/锻造配方条
+            UiKit.RoundSolid(card.transform, "SrcBg", new Vector3(0f, -50f, 0f), cw - 20, 60, 8, new Color(0.014f, 0.044f, 0.060f, 0.88f), 4);
+            string srcTxt = "获取：" + (string.IsNullOrEmpty(w.Sources) ? w.Comment : w.Sources);
+            object sl = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(-cw * 0.5f + 18f, -24f, 0f)),
+                CodexUI.UiFont, CodexData.Trunc(srcTxt, 48), 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 36);
+            Ngui.Set(sl, "mEncoding", false);
+            Ngui.Set(sl, "mMaxLineCount", 2);
+            Ngui.MarkChanged(sl);
+
+            Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
+            UiKit.AddRoundHover(card, bgR, bg, CodexUI.CardBgHover, bdR, bd, CodexUI.Gold);
+            CodexUI.WireMainScroll(card);
+        }
+
+        // ---------------------------------------------------------------- 天下门派志（原版 30 门派徽章 + 掌门写实立绘）
+
+        static void RenderSects(NavRoute route, SaveSnapshot snap)
+        {
+            List<TongjianSectInfo> all = CodexData.TongjianSects();
+            string flt = route.Filter ?? "";
+            string focus = route.FocusId ?? "";
+
+            string[] lbls = new string[] { "全部门派(" + all.Count + ")", "中原四大柱石", "名门与世家", "江湖隐世", "西域与奇门", "暗影与朝廷" };
+            string[] vals = new string[] { "", "中原四大柱石", "名门与世家", "江湖隐世", "西域与奇门", "暗影与朝廷" };
+            CodexUI.BuildFilterToolbar(lbls, vals, flt, delegate(string v)
+            {
+                NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
+                CodexUI.NavigateRoute(nr, false);
+            }, 0, 1, null);
+
+            CodexUI.RenderBannerCard("天下门派志 · 徐子易论大势",
+                "徐子易洛阳茶馆品茗论武：「少林、武当、华山、丐帮乃中原四大中流砥柱；另有青城、八卦、铸剑、天剑、绝刀、毒龙、霹雳各霸一方；而在各派之上，更有西域天龙教与潜伏暗处的天意城……」",
+                all.Count + " 大门派势力", 1f, "");
+
+            for (int i = 0; i < all.Count; i++)
+            {
+                TongjianSectInfo s = all[i];
+                if (!string.IsNullOrEmpty(flt) && s.Camp != flt) continue;
+                bool isFocus = !string.IsNullOrEmpty(focus) && string.Equals(s.Name, focus, StringComparison.OrdinalIgnoreCase);
+                RenderSectCard(s, isFocus);
+            }
+
+            if (!string.IsNullOrEmpty(focus)) CodexUI.RequestImmediateFocusFlush();
+        }
+
+        static void RenderSectCard(TongjianSectInfo s, bool isFocus)
+        {
+            CodexUI.EnqueueRender(delegate
+            {
+                int cw = CodexUI.WorkW - 56;
+                int lines = CodexUI.EstimateWrappedLines(s.Comment, cw - 196, 16);
+                int h = Math.Max(126, 86 + Math.Max(2, Math.Min(4, lines)) * 25);
+                float cy = CodexUI.AllocCursorY(h, 10f);
+                if (isFocus) CodexUI.MarkScrollFocusHere(cy);
+
+                GameObject card = Ngui.Node("Sect_" + s.SectId, CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
+                Color accent = GetCampColor(s.Camp);
+                Color bg = s.Camp == "中原四大柱石" ? new Color(0.05f, 0.13f, 0.16f, 0.93f) :
+                           (s.Camp == "江湖隐世" ? new Color(0.05f, 0.15f, 0.13f, 0.93f) :
+                           (s.Camp == "暗影与朝廷" ? new Color(0.13f, 0.06f, 0.08f, 0.92f) : CodexUI.CardBg));
+                Color bd = isFocus ? CodexUI.Gold : accent;
+
+                UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, cw, h, 11, bg, 2);
+                UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 11, isFocus ? 2 : 1, bd, 3);
+                UiKit.RoundSolid(card.transform, "Strip", new Vector3(-cw * 0.5f + 6f, 0f, 0f), 5, h - 18, 2, accent, 4);
+
+                // 原版官方门派徽章（BattleUIAtlas 130001..130030）+ 掌门/代表写实立绘！
+                string crestSprite = (130001 + s.SectId).ToString();
+                CodexUI.DrawBattleSprite(card.transform, -cw * 0.5f + 46f, 0f, 58, crestSprite, s.Name, accent, 5);
+                CodexUI.DrawAvatar(card.transform, -cw * 0.5f + 116f, 0f, 66, s.Portrait, s.Leader, accent, 5);
+
+                float lx = -cw * 0.5f + 164f;
+                float topY = h * 0.5f - 26f;
+
+                object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
+                    CodexUI.UiFont, s.Name, 22, CodexUI.Gold, 6, "Left", "Left", false, 0);
+                UiKit.Shadow(nl);
+
+                float nw = CodexUI.EstimateTextWidth(s.Name, 22) + 16f;
+                int campW = CodexUI.MakeEven(Mathf.Max(96, Mathf.RoundToInt(CodexUI.EstimateTextWidth(s.Camp, 16)) + 24));
+                CodexUI.DrawPill(card.transform, lx + nw + campW * 0.5f, topY, campW, 28, s.Camp,
+                    new Color(accent.r * 0.22f, accent.g * 0.22f, accent.b * 0.22f, 0.92f), accent, CodexUI.Ivory, 5);
+
+                int regW = CodexUI.MakeEven(Mathf.Max(76, Mathf.RoundToInt(CodexUI.EstimateTextWidth(s.Region, 16)) + 22));
+                CodexUI.DrawPill(card.transform, lx + nw + campW + 10f + regW * 0.5f, topY, regW, 26, s.Region,
+                    CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
+
+                if (!string.IsNullOrEmpty(s.LinkUri))
+                    CodexUI.DrawActionLink(card.transform, cw * 0.5f - 20f, topY, "关联详情 →", s.LinkUri, 6);
+
+                object body = Ngui.Label(Ngui.Node("Body", card.transform, new Vector3(lx, topY - 26f, 0f)),
+                    CodexUI.UiFont, s.Comment, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 190);
+                Ngui.Set(body, "mEncoding", false);
+
+                object notL = Ngui.Label(Ngui.Node("Notables", card.transform, new Vector3(lx, -h * 0.5f + 18f, 0f)),
+                    CodexUI.UiFont, "代表名宿：" + s.Notables, 16, CodexUI.DoneTx, 5, "Left", "Left", false, 0);
+                CodexUI.FitSingleLine(notL, cw - 190, 24);
+
+                Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
+                CodexUI.WireMainScroll(card);
+            });
+        }
+
+        static Color GetCampColor(string camp)
+        {
+            if (camp == "中原四大柱石") return CodexUI.Gold;
+            if (camp == "江湖隐世") return CodexUI.DoneBd;
+            if (camp == "西域与奇门") return new Color(0.86f, 0.56f, 0.34f, 0.92f);
+            if (camp == "暗影与朝廷") return new Color(0.84f, 0.34f, 0.40f, 0.92f);
+            return CodexUI.TealBright;
+        }
+
+        // ---------------------------------------------------------------- 江湖人物志（点击任意人物进入「人物详情」）
+
+        static void RenderPersons(NavRoute route, SaveSnapshot snap)
+        {
+            List<TongjianPersonInfo> all = CodexData.TongjianPersons();
+            string flt = route.Filter ?? "";
+            string focus = route.FocusId ?? "";
+            bool hasSave = snap != null && snap.HasSave;
+
+            string[] lbls = new string[] { "全部人物", "徐氏亲评", "天下三绝艳", "红颜知己", "逍遥忘忧", "正道名宿", "天龙天意", "百晓生" };
+            string[] vals = new string[] { "", "徐氏亲评", "天下三绝艳", "红颜知己", "逍遥忘忧", "正道名宿", "天龙天意", "百晓生与奇人" };
+            CodexUI.BuildFilterToolbar(lbls, vals, flt, delegate(string v)
+            {
+                NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
+                CodexUI.NavigateRoute(nr, false);
+            }, 0, 1, null);
+
+            CodexUI.RenderBannerCard("江湖人物志 · 人物与美人篇",
+                "徐子易亲述：「只记值得记载之人——上追小虾米，近录群侠列传与『天下三绝艳』（夜叉、干达婆、萧潇）。」点击任意人物卡片可查看完整「人物详情」（含战斗属性、功体与全招式效果）！",
+                "收录 " + all.Count + " 位人物", 1f, "");
+
+            List<TongjianPersonInfo> shown = new List<TongjianPersonInfo>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                TongjianPersonInfo p = all[i];
+                if (!string.IsNullOrEmpty(flt))
+                {
+                    if (flt == "红颜知己")
+                    {
+                        if (p.Category != "红颜知己" && p.Name != "夜叉" && p.Name != "干达婆") continue;
+                    }
+                    else if (p.Category != flt) continue;
+                }
+                shown.Add(p);
+            }
+
+            if (shown.Count == 0)
+            {
+                CodexUI.RenderEmptyNotice("当前分类暂无人物", "请切换上方分类标签查看全部江湖人物。");
+                return;
+            }
+
+            int idx = 0;
+            while (idx < shown.Count)
+            {
+                TongjianPersonInfo cur = shown[idx];
+                bool isFocus = !string.IsNullOrEmpty(focus) && string.Equals(cur.Name, focus, StringComparison.OrdinalIgnoreCase);
+                bool isWide = !string.IsNullOrEmpty(cur.XuNote) || isFocus;
+
+                if (isWide) { RenderPersonWideCard(cur, hasSave, snap, isFocus); idx++; }
+                else
+                {
+                    TongjianPersonInfo next = (idx + 1 < shown.Count) ? shown[idx + 1] : null;
+                    bool nextWide = next != null && (!string.IsNullOrEmpty(next.XuNote) ||
+                        (!string.IsNullOrEmpty(focus) && string.Equals(next.Name, focus, StringComparison.OrdinalIgnoreCase)));
+                    if (next == null || nextWide) { RenderPersonPairRow(cur, null, hasSave, snap); idx++; }
+                    else { RenderPersonPairRow(cur, next, hasSave, snap); idx += 2; }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(focus)) CodexUI.RequestImmediateFocusFlush();
+        }
+
+        static void RenderPersonWideCard(TongjianPersonInfo p, bool hasSave, SaveSnapshot snap, bool isFocus)
+        {
+            CodexUI.EnqueueRender(delegate
+            {
+                int cw = CodexUI.WorkW - 56;
+                string text = !string.IsNullOrEmpty(p.XuNote) ? p.XuNote : p.Bio;
+                int lines = CodexUI.EstimateWrappedLines(text, cw - 138, 16);
+                int h = Math.Max(114, 68 + Math.Max(2, Math.Min(4, lines)) * 25);
+                float cy = CodexUI.AllocCursorY(h, 10f);
+                if (isFocus) CodexUI.MarkScrollFocusHere(cy);
+
+                GameObject card = Ngui.Node("PerWide_" + p.NpcId, CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
+                bool isBeauty = p.Category == "天下三绝艳";
+                Color accent = isBeauty ? new Color(0.92f, 0.56f, 0.72f, 0.96f) : CodexUI.Gold;
+                Color bg = isBeauty ? new Color(0.14f, 0.06f, 0.11f, 0.93f) : new Color(0.06f, 0.12f, 0.15f, 0.94f);
+                Color bd = isFocus ? CodexUI.Gold : accent;
+
+                RoundRef bgR = UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, cw, h, 11, bg, 2);
+                RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 11, isFocus || isBeauty ? 2 : 1, bd, 3);
+                UiKit.RoundSolid(card.transform, "Strip", new Vector3(-cw * 0.5f + 6f, 0f, 0f), 5, h - 18, 2, accent, 4);
+
+                CodexUI.DrawAvatar(card.transform, -cw * 0.5f + 56f, 0f, 70, p.Portrait, p.Name, accent, 5);
+
+                float lx = -cw * 0.5f + 108f;
+                float topY = h * 0.5f - 26f;
+
+                object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
+                    CodexUI.UiFont, p.Name, 22, accent, 6, "Left", "Left", false, 0);
+                UiKit.Shadow(nl);
+
+                float xCursor = lx + CodexUI.EstimateTextWidth(p.Name, 22) + 14f;
+                if (!string.IsNullOrEmpty(p.Title) && !string.Equals(p.Title, p.Name, StringComparison.Ordinal))
+                {
+                    int tw = CodexUI.MakeEven(Mathf.Clamp(Mathf.RoundToInt(CodexUI.EstimateTextWidth(p.Title, 16)) + 24, 78, 168));
+                    CodexUI.DrawPill(card.transform, xCursor + tw * 0.5f, topY, tw, 28, p.Title,
+                        new Color(accent.r * 0.22f, accent.g * 0.22f, accent.b * 0.22f, 0.92f), accent, CodexUI.Ivory, 5);
+                    xCursor += tw + 8f;
+                }
+                if (!string.IsNullOrEmpty(p.Sect) && !string.Equals(p.Sect, p.Title, StringComparison.Ordinal) && !string.Equals(p.Sect, p.Name, StringComparison.Ordinal))
+                {
+                    int sw = CodexUI.MakeEven(Mathf.Clamp(Mathf.RoundToInt(CodexUI.EstimateTextWidth(p.Sect, 16)) + 22, 72, 136));
+                    CodexUI.DrawPill(card.transform, xCursor + sw * 0.5f, topY, sw, 26, p.Sect,
+                        CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
+                }
+
+                string detailUri = "codex://tongjian/person/" + p.NpcId;
+                float rx = cw * 0.5f - 20f;
+                CodexUI.DrawActionLink(card.transform, rx, topY, "人物详情 →", detailUri, 6);
+                rx -= 136f;
+                if (hasSave && p.NpcId > 0)
+                {
+                    int af = snap.Aff(p.NpcId);
+                    if (af >= 0)
+                    {
+                        CodexUI.DrawPill(card.transform, rx - 48f, topY, 96, 28, "好感 " + af,
+                            af >= 80 ? CodexUI.DoneBg : CodexUI.LockBg,
+                            af >= 80 ? CodexUI.DoneBd : CodexUI.TealBright,
+                            af >= 80 ? CodexUI.DoneTx : CodexUI.Ivory, 6);
+                        rx -= 106f;
+                    }
+                }
+                if (p.Rank > 0)
+                {
+                    CodexUI.DrawPill(card.transform, rx - 50f, topY, 100, 28, "高手 #" + p.Rank,
+                        CodexUI.ProgBg, CodexUI.Gold, CodexUI.Gold, 6);
+                }
+
+                object body = Ngui.Label(Ngui.Node("Body", card.transform, new Vector3(lx, topY - 26f, 0f)),
+                    CodexUI.UiFont, text, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 138);
+                Ngui.Set(body, "mEncoding", false);
+
+                Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
+                UiKit.AddRoundHover(card, bgR, bg, CodexUI.CardBgHover, bdR, bd, CodexUI.Gold);
+                CodexUI.WireMainScroll(card);
+                Ngui.Click(card, delegate { CodexUI.Navigate(detailUri, true); });
+            });
+        }
+
+        static void RenderPersonPairRow(TongjianPersonInfo a, TongjianPersonInfo b, bool hasSave, SaveSnapshot snap)
+        {
+            CodexUI.EnqueueRender(delegate
+            {
+                int totalW = CodexUI.WorkW - 56;
+                int gap = 14;
+                int cw = CodexUI.MakeEven((totalW - gap) / 2);
+                int h = 96;
+                float cy = CodexUI.AllocCursorY(h, 9f);
+                DrawPersonMiniCard(a, -8f - (cw + gap) * 0.5f, cy, cw, h, hasSave, snap);
+                if (b != null) DrawPersonMiniCard(b, -8f + (cw + gap) * 0.5f, cy, cw, h, hasSave, snap);
+            });
+        }
+
+        static void DrawPersonMiniCard(TongjianPersonInfo p, float cx, float cy, int cw, int h, bool hasSave, SaveSnapshot snap)
+        {
+            GameObject card = Ngui.Node("PerMini_" + p.NpcId, CodexUI.MainContentParent, new Vector3(cx, cy, 0f));
+            RoundRef bgR = UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, cw, h, 10, CodexUI.CardBg, 2);
+            RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 10, 1, CodexUI.CardBd, 3);
+
+            CodexUI.DrawAvatar(card.transform, -cw * 0.5f + 44f, 0f, 62, p.Portrait, p.Name, CodexUI.TealBright, 5);
+
+            float lx = -cw * 0.5f + 88f;
+            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 20f, 0f)),
+                CodexUI.UiFont, p.Name, 20, CodexUI.Ivory, 6, "Left", "Left", false, 0);
+            CodexUI.FitSingleLine(nl, 134, 28);
+
+            string tag = !string.IsNullOrEmpty(p.Sect) ? p.Sect : p.Title;
+            if (!string.IsNullOrEmpty(tag) && !string.Equals(tag, p.Name, StringComparison.Ordinal))
+            {
+                float nw = Mathf.Min(136f, CodexUI.EstimateTextWidth(p.Name, 20) + 12f);
+                int sw = CodexUI.MakeEven(Mathf.Clamp(Mathf.RoundToInt(CodexUI.EstimateTextWidth(tag, 16)) + 20, 64, 122));
+                CodexUI.DrawPill(card.transform, lx + nw + sw * 0.5f, 20f, sw, 26, tag,
+                    CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
+            }
+
+            float rx = cw * 0.5f - 16f;
+            Ngui.Label(Ngui.Node("Go", card.transform, new Vector3(rx, -18f, 0f)),
+                CodexUI.UiFont, "详情 →", 16, CodexUI.Gold, 6, "Right", "Right", false, 0);
+
+            if (p.Rank > 0)
+            {
+                Ngui.Label(Ngui.Node("Rk", card.transform, new Vector3(rx, 20f, 0f)),
+                    CodexUI.UiFont, "#" + p.Rank, 17, CodexUI.Gold, 6, "Right", "Right", false, 0);
+                rx -= 58f;
+            }
+            if (hasSave && p.NpcId > 0)
+            {
+                int af = snap.Aff(p.NpcId);
+                if (af >= 0)
+                {
+                    Ngui.Label(Ngui.Node("Af", card.transform, new Vector3(rx, 20f, 0f)),
+                        CodexUI.UiFont, "好感" + af, 16, af >= 80 ? CodexUI.DoneTx : CodexUI.MistText, 5, "Right", "Right", false, 0);
+                }
+            }
+
+            object bioL = Ngui.Label(Ngui.Node("Bio", card.transform, new Vector3(lx, -18f, 0f)),
+                CodexUI.UiFont, CodexData.Trunc(p.Bio, 34), 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+            CodexUI.FitSingleLine(bioL, cw - 176, 24);
+
+            Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
+            UiKit.AddRoundHover(card, bgR, CodexUI.CardBg, CodexUI.CardBgHover, bdR, CodexUI.CardBd, CodexUI.Gold);
+            CodexUI.WireMainScroll(card);
+            string detailUri = "codex://tongjian/person/" + p.NpcId;
+            Ngui.Click(card, delegate { CodexUI.Navigate(detailUri, true); });
+        }
+    }
+}

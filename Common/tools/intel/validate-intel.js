@@ -122,14 +122,15 @@ const expectedGuides = [
   '06-养成时间轴与闲逛防错过攻略.md',
   '07-大地图四城支线与忘忧谷攻略.md',
   '08-商店宝箱送礼与小游戏速查.md',
-  '09-全结局路线与江湖历练指南.md'
+  '09-全结局路线与江湖历练指南.md',
+  '10-终局大地图全五线流程攻略.md'
 ];
 const missingGuides = expectedGuides.filter(f => !fs.existsSync(path.join(GUIDES, f)));
 if (missingGuides.length === 0) ok(`All ${expectedGuides.length} player guide files present`);
 else ng(`Missing player guide files: ${missingGuides.join(', ')}`);
 
-const planPath = path.join(DOCS, 'encyclopedia-and-yuque-plan.md');
-if (fs.existsSync(planPath)) ok('Optional roadmap doc present (encyclopedia-and-yuque-plan.md)');
+const planPath = path.join(DOCS, 'codex-mod-design.md');
+if (fs.existsSync(planPath)) ok('Optional roadmap doc present (codex-mod-design.md)');
 
 // ── 4. Validate ALL relative Markdown links ──────────────────────────────────
 const mdFiles = [
