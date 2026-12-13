@@ -242,6 +242,7 @@ namespace WuxiaCodex
             footerLeftLbl = null;
             searchInputComp = null;
             searchPlaceholderLbl = null;
+            CodexRenderSkillBooks.ClearScrollRefs();
 
             Ngui.CleanHandlers();
             if (Config.CacheMode == "off" || MemProbe.Poll(false) == MemHeadroom.Tight)
@@ -308,7 +309,10 @@ namespace WuxiaCodex
 
         public static void ScrollMain(float dy)
         {
-            if (!IsOpen || mainScrollContent == null) return;
+            if (!IsOpen) return;
+            if (mainScrollArea != null && !mainScrollArea.activeSelf && CodexRenderSkillBooks.ScrollBy(dy))
+                return;
+            if (mainScrollContent == null) return;
             UiKit.ScrollBy(mainScrollContent, dy, mainMaxScrollY);
             if (mainScrollBar != null) mainScrollBar.Sync(mainScrollContent.transform.localPosition.y, mainMaxScrollY);
         }
@@ -450,6 +454,7 @@ namespace WuxiaCodex
                 mainScrollBar.Sync(mainScrollContent.transform.localPosition.y, mainMaxScrollY);
             if (sideScrollBar != null && sideScrollContent != null)
                 sideScrollBar.Sync(sideScrollContent.transform.localPosition.y, sideMaxScrollY);
+            CodexRenderSkillBooks.SyncScrollBar();
         }
 
         static bool IsSearchInputFocused()
@@ -1087,6 +1092,7 @@ namespace WuxiaCodex
 
         static void BuildWorkspaceShell()
         {
+            CodexRenderSkillBooks.ClearScrollRefs();
             if (workRoot != null) { workRoot.SetActive(false); UnityEngine.Object.Destroy(workRoot); }
             float leftStart = -Wd * 0.5f + 24f + SidebarW + 18f;
             float workCx = leftStart + WorkW * 0.5f;

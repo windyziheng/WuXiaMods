@@ -1,0 +1,13 @@
+# 江湖舆图 (WuxiaMap) 动态配置声明（由 F9 Mod 管理器读取）
+# key|type|label|default|extra
+enabled|bool|总开关（启用江湖舆图）|1|
+toggle_key|enum|完整地图快捷键（默认 M）|M|M,Tab,N,F2,F3,F4,禁用
+show_minimap|bool|显示常驻迷你小地图|1|
+minimap_pos|enum|小地图显示位置|左上|左上,右下,左下
+minimap_size|enum|小地图尺寸|中(240)|小(200),中(240),大(290)
+map_orient|enum|地图朝向|跟随屏幕视角|跟随屏幕视角,上北下南
+show_navmesh|bool|底图叠加可行走路网轮廓|1|
+hide_opened_chest|bool|自动隐藏已开启宝箱|0|
+show_chest_spoiler|bool|悬停宝箱显示内含奖励剧透|1|
+click_autowalk|bool|完整地图支持点击自动寻路前往|1|
+log|bool|详细运行日志|0|

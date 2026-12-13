@@ -78,6 +78,44 @@ namespace WuxiaCodex
         static float leftViewportH;
         static int renderGeneration;
 
+        public static void SyncScrollBar()
+        {
+            if (leftScrollBar != null && leftScrollContent != null)
+                leftScrollBar.Sync(leftScrollContent.transform.localPosition.y, leftMaxScrollY);
+        }
+
+        public static bool ScrollBy(float dy)
+        {
+            if (leftScrollContent == null || leftMaxScrollY <= 0f) return false;
+            UiKit.ScrollBy(leftScrollContent, dy, leftMaxScrollY);
+            SyncScrollBar();
+            return true;
+        }
+
+        public static void ClearScrollRefs()
+        {
+            leftScrollContent = null;
+            leftScrollBar = null;
+            leftMaxScrollY = 0f;
+        }
+
+        static void WireLeftScroll(GameObject node)
+        {
+            if (node == null) return;
+            Ngui.DragWire(node, delegate(GameObject g, Vector2 d)
+            {
+                if (leftScrollContent == null) return;
+                UiKit.ScrollBy(leftScrollContent, d.y, leftMaxScrollY);
+                SyncScrollBar();
+            });
+            Ngui.Scroll(node, delegate(GameObject g, float d)
+            {
+                if (leftScrollContent == null) return;
+                UiKit.ScrollBy(leftScrollContent, -d * 300f, leftMaxScrollY);
+                SyncScrollBar();
+            });
+        }
+
         static void ParseFilter(string flt, out int catId, out string unlockMode)
         {
             catId = 0;
@@ -381,7 +419,7 @@ namespace WuxiaCodex
             GameObject area = UiKit.ScrollArea(pane.transform, "SkillListScroll", 0f, scrollCy, w - 8, scrollH,
                 CodexUI.DepthBase + 5, CodexUI.Style, out leftScrollContent);
             leftScrollBar = UiKit.AttachScrollBar(area, leftScrollContent, w - 8, scrollH, CodexUI.Style, delegate { return leftMaxScrollY; });
-            UiKit.WireScroll(area, leftScrollContent, delegate { return leftMaxScrollY; });
+            WireLeftScroll(area);
 
             if (curShown.Count == 0)
             {
@@ -475,7 +513,7 @@ namespace WuxiaCodex
             curSlips.Add(vis);
 
             Ngui.Box(slip, w, h, CodexUI.Style.Trigger);
-            UiKit.WireScroll(slip, leftScrollContent, delegate { return leftMaxScrollY; });
+            WireLeftScroll(slip);
             int capIdx = idx;
             Ngui.Click(slip, delegate { SelectBookIndex(capIdx, false); });
         }

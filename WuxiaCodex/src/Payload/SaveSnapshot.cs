@@ -725,7 +725,7 @@ namespace WuxiaCodex
             {
                 object o = list[i];
                 if (o == null) continue;
-                string sv = o.ToString();
+                string sv = o.ToString().Trim();
                 if (!string.IsNullOrEmpty(sv)) dst[sv] = true;
             }
         }

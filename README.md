@@ -27,13 +27,14 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 - **闲逛事件自选**（`WanderPicker`）：沿用养成模式原版「闲逛」9 处地点按钮路径，点击任意可触发地点后弹出固定高度水墨圆角自选浮窗（多分辨率安全区等比适配，切地点零跳动），展示 1~4 个关键人物 Q 版头像（一大为主、至多三小为辅）、5 色分级的结局/路线多标签（全量 208 条事件标注）与**剩余回合及中文截止回合提示**（5 级紧迫配色 + 顶栏历法回合，默认开启可关），支持顶部快捷切地点、ESC/右键零消耗返回、F9 热重载配置与停用即时还原原版。
 - **送礼好感显示**（`GiftAffinity`）：在养成/大地图驿站挑选礼物时，直接在有好感度变化的礼物竹简下方标注精确好感增减数值（极喜鎏金 `≥+50` / 喜爱青玉 `+1~+49` / 厌恶朱红 `<0`，无变化不标注），严格复刻首匹配规则与性别系天赋缩放（风流倜傥/臭味相投/前世情缘/人见人爱/双手情人），悬停展示天赋明细与当前好感，主界面已选礼物同步刷新，自动隔离战斗选道具与寄信模式，停用零残留。
 - **快速战斗**（`QuickBattle`）：在战斗场景通过可修改快捷键（默认 `F6` 直接战胜、`F7` 直接战败，F9 管理器可随时切换或禁用）触发水墨圆角二次确认窗口（区分青玉战胜 / 朱红战败配色并显示回合与双方存活人数，支持 `Enter` 确认与 `ESC`/右键取消），严格沿用原版 `GameControlTB.BattleEnded` 结算链路，完整触发战后剧情、奖励与原场景返回，动作进行中自动安全顺延，非战斗/布阵/对话/F9 界面自动屏蔽。
-- **武林通鉴**（`WuxiaCodex`）：默认停用（防剧透）、启用后按 **`F1`** 呼出的满屏原生水墨活百科（F9 提供全中文配置项），以徐子易原典体例与统一五字篇章为第一优先：**一·武林通鉴**（**武林高手榜**原版互通单表/前十与主角全宽、**神兵利器谱**三列展柜配原生道具图标并标主角可用、**武学绝艺录**全 212 招式+136 内功效果含 NPC 专属、**天下门派志**配官方门派徽章、**江湖人物志**统一写实立绘并支持点击展开含实时/战斗面板的**人物详情**）、**二·攻略情报**（大场景与终局五线、**416 种战斗状态 Buff/Debuff 速查**、必看专题、天赋、商店、送礼偏好，与武林通鉴严格去重）、**三·关键进度 8 大面板**与**四·收集一览**，支持全模块统一中文/简拼搜索与双向互跳。
+- **武林通鉴**（`WuxiaCodex`）：默认停用（防剧透）、启用后按 **`F1`** 呼出的满屏原生水墨活百科（F9 提供全中文配置项），以徐子易原典体例与统一五字篇章为第一优先：**一·武林通鉴**（**武林高手榜**原版互通单表/前十与主角全宽、**神兵利器谱**三列展柜配原生道具图标并标主角可用、**武学绝艺录**全 212 招式+136 内功效果含 NPC 专属、**百工技艺典**373 门技艺书含实时解锁态、**天下门派志**配官方门派徽章、**江湖人物志**统一写实立绘并支持点击展开含实时/战斗面板的**人物详情**）、**二·攻略情报**（大场景与终局五线、**416 种战斗状态 Buff/Debuff 速查**、必看专题、天赋、商店、送礼偏好，与武林通鉴严格去重）、**三·关键进度 8 大面板**与**四·收集一览**，支持全模块统一中文/简拼搜索与双向互跳。
+- **江湖舆图**（`WuxiaMap`）：默认启用，提供**常驻水墨圆角迷你小地图**（默认左上角、自动避让原版时辰表与 PerfBoost 角标、独立缩放、左键点击展开完整地图）与 **`M` 键满屏本场景完整地图**（覆盖大地图与全部 3D 城镇/门派探索场景）；基于一次性正交航拍 + `NavMesh` 可行走路网融合生成 1:1 零偏移底图，完整标注**关键任务人物、地点名称、商店位置、小游戏触发点（含背包工具检测）、宝箱位置（含开/未开与可选剧透）及快捷路径/出入口**，支持指针缩放、拖拽平移、图例筛选、指南针导航与原生 `NavMeshAgent` 点击自动寻路，停用零残留。
 - **公共取证工具链**：REPL（反射 / IL 反汇编 / 场景 / UI 树 / 纹理导出）、日志分析、异常环缓冲、健康自检、安装校验。
 - **UI 风格分析文档**：三档立绘 / 材质隐喻 / 调色板 / 资源覆盖机制，全部结论带引用证据，服务后续 UI 调整类 Mod。
 
 ## Mod 一览（按默认优先级与加载顺序排列）
 
-> **首次集成默认策略**：仅默认启用 **4 个零玩法侵入基础设施**（`ModManager` / `WindowScale` / `PerfBoost` / `QuickSave`）；凡涉及剧透、隐藏数值揭露、跳剧情或玩法/难度改造的 9 个 Mod 均**默认停用**（启动期跳过加载，零启动耗时与零内存占用），玩家随时按 **F9** 勾选即可**即时热载生效**，无需重启游戏。
+> **首次集成默认策略**：仅默认启用 **5 个零玩法侵入/探索便利基础设施**（`ModManager` / `WindowScale` / `PerfBoost` / `QuickSave` / `WuxiaMap`）；凡涉及剧透、隐藏数值揭露、跳剧情或玩法/难度改造的 9 个 Mod 均**默认停用**（启动期跳过加载，零启动耗时与零内存占用），玩家随时按 **F9** 勾选即可**即时热载生效**，无需重启游戏。
 
 | 顺序 | 优先级 | 激活时机 | 首次默认 | 目录 | 说明 | 文档 |
 |---:|---:|---|---|---|---|---|
@@ -46,11 +47,12 @@ A modular mod suite for *Tale of Wuxia* (Unity 4.6 / NGUI): one shared injection
 | 6 | 60 | 玩法懒激活 | 停用 | [`GiftAffinity/`](GiftAffinity/README.md) | 驿站送礼好感显示（竹简精准数值签牌、天赋换算、悬停明细，停用零残留） | [README](GiftAffinity/README.md) |
 | 7 | 55 | 玩法懒激活 | 停用 | [`AnswerHighlight/`](AnswerHighlight/README.md) | 文考与对话问答正确答案高亮 | [README](AnswerHighlight/README.md) |
 | 8 | 50 | 玩法懒激活 | 停用 | [`WuxiaCodex/`](WuxiaCodex/README.md) | 武林通鉴（F1 满屏活百科：武林高手榜/神兵利器谱/武学绝艺录/百工技艺典/天下门派志/江湖人物志 + 攻略与状态Buff + 关键进度结局挂画 + 收集一览） | [README](WuxiaCodex/README.md) · [设计](Common/docs/codex-mod-design.md) |
-| 9 | 45 | 玩法懒激活 | 停用 | [`MapSpeed/`](MapSpeed/README.md) | 步行移速调节（倍率 0.5x~3.0x 或上下限 1~15/5~30 二选一，停用还原） | [设计](MapSpeed/docs/design.md) |
-| 10 | 40 | 玩法懒激活 | 停用 | [`PhysicalTune/`](PhysicalTune/README.md) | 养成体力消耗按大类调节（0..10，每类调整+重置，停用还原） | [设计](PhysicalTune/docs/design.md) |
-| 11 | 35 | 玩法懒激活 | 停用 | [`WanderPicker/`](WanderPicker/README.md) | 养成模式闲逛事件自选（沿用原版入口、Q 版主副头像、结局多标签、剩余回合预警） | [README](WanderPicker/README.md) |
-| 12 | 25 | 玩法懒激活 | 停用 | [`AutoMiniGame/`](AutoMiniGame/README.md) | 九类小游戏自动化 + 针灸提示 + 挖矿/打猎加速 | [小游戏机制](Common/docs/intel/minigames.md) |
-| 13 | 20 | 玩法懒激活 | 停用 | [`QuickBattle/`](QuickBattle/README.md) | 快速战斗（快捷键直接战胜/战败、胜败双主题二次确认弹窗、原版完整结算） | [README](QuickBattle/README.md) |
+| 9 | 48 | 探索场景激活 | **启用** | [`WuxiaMap/`](WuxiaMap/README.md) | 江湖舆图（左上角水墨小地图 + M 键满屏完整舆图：一次性航拍融合路网、6 大类全量标注、滚轮缩放、图例筛选与原生自动寻路） | [README](WuxiaMap/README.md) |
+| 10 | 45 | 玩法懒激活 | 停用 | [`MapSpeed/`](MapSpeed/README.md) | 步行移速调节（倍率 0.5x~3.0x 或上下限 1~15/5~30 二选一，停用还原） | [设计](MapSpeed/docs/design.md) |
+| 11 | 40 | 玩法懒激活 | 停用 | [`PhysicalTune/`](PhysicalTune/README.md) | 养成体力消耗按大类调节（0..10，每类调整+重置，停用还原） | [设计](PhysicalTune/docs/design.md) |
+| 12 | 35 | 玩法懒激活 | 停用 | [`WanderPicker/`](WanderPicker/README.md) | 养成模式闲逛事件自选（沿用原版入口、Q 版主副头像、结局多标签、剩余回合预警） | [README](WanderPicker/README.md) |
+| 13 | 25 | 玩法懒激活 | 停用 | [`AutoMiniGame/`](AutoMiniGame/README.md) | 九类小游戏自动化 + 针灸提示 + 挖矿/打猎加速 | [小游戏机制](Common/docs/intel/minigames.md) |
+| 14 | 20 | 玩法懒激活 | 停用 | [`QuickBattle/`](QuickBattle/README.md) | 快速战斗（快捷键直接战胜/战败、胜败双主题二次确认弹窗、原版完整结算） | [README](QuickBattle/README.md) |
 
 ## 目录结构
 
@@ -96,7 +98,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Mods\ModManager\tools\Send-C
 powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Test-ModHealth.ps1
 ```
 
-首次启动仅自动载入 `ModManager`、`WindowScale`、`PerfBoost`、`QuickSave` 四个无侵入基础 Mod；游戏内按 **F9** 打开管理器即可按需一键启用其余玩法 Mod（即时热载生效，无需重启）。
+首次启动仅自动载入 `ModManager`、`WindowScale`、`PerfBoost`、`QuickSave`、`WuxiaMap` 五个无侵入基础/探索 Mod；游戏内按 **F9** 打开管理器即可按需一键启用其余玩法 Mod（即时热载生效，无需重启）。
 
 ## 运行时文件与仓库边界
 

@@ -11,6 +11,7 @@ QuickStart|QuickStart\payload\QuickStart.dll|QuickStart
 GiftAffinity|GiftAffinity\payload\GiftAffinity.dll|GiftAffinity
 AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 WuxiaCodex|WuxiaCodex\payload\WuxiaCodex.dll|WuxiaCodex
+WuxiaMap|WuxiaMap\payload\WuxiaMap.dll|WuxiaMap
 MapSpeed|MapSpeed\payload\MapSpeed.dll|MapSpeed
 PhysicalTune|PhysicalTune\payload\PhysicalTune.dll|PhysicalTune
 WanderPicker|WanderPicker\payload\WanderPicker.dll|WanderPicker

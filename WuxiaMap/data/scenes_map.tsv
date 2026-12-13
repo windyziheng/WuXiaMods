@@ -1,0 +1,34 @@
+﻿#mapCode	mapName	chestCount	guideUri
+M0000	大地图	0	codex://guide/scene/end_mengzhu
+M0001	洛阳城	11	codex://guide/scene/luoyang
+M0003	洛阳城外	2	codex://guide/scene/luoyang
+M0004	逍遥谷	0	
+M0005	杜康村	4	codex://guide/scene/dukang
+M0006	少林寺	6	
+M0007	武当山	0	
+M0008	海鲨帮	0	
+M0009	黑风寨	5	
+M0010	铸剑山庄	0	
+M0011	大漠	0	
+M0012	华山派	0	
+M0013	杭州城	19	codex://guide/scene/hangzhou
+M0015	毒龙教	0	
+M0016	乐山大佛	1	
+M0017	剑卢	0	
+M0018	青城派	0	
+M0019	成都城	11	codex://guide/scene/chengdu
+M0020	天龙教	0	
+M0021	修罗宫	0	
+M0022	天山派	0	
+M0023	霹雳堂	2	
+M0025	龙井村	0	codex://guide/scene/hangzhou
+M0026	圣堂	0	
+M0027	西域村落	0	
+M0028	灵隐寺	0	codex://guide/scene/hangzhou
+M0029	南贤居	0	
+M0030	宝藏岛	41	
+M0031	忘忧谷	0	codex://guide/scene/wangyou
+M0032	黄骆家	0	
+M0033	洛阳地下迷宫	0	
+M0034	华山派	7	
+M0039	豹房	0	
