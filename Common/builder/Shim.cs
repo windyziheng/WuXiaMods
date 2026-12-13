@@ -240,6 +240,13 @@ namespace Shim
 
                 IntPtr exc;
                 mono_runtime_invoke(method, IntPtr.Zero, IntPtr.Zero, out exc);
+                if (exc != IntPtr.Zero)
+                {
+                    ChainNote("ERR " + folder + " (unhandled managed exception in Bootstrap.Run)");
+                    try { File.AppendAllText(statusPath, "\nERR unhandled managed exception in Bootstrap.Run"); } catch { }
+                    ModStatus(statusPath, 27);
+                    return;
+                }
                 ModStatus(statusPath, 8);
             }
             catch (Exception e)

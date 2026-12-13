@@ -145,7 +145,18 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
   "重载配置/查看日志/启动加载"按钮；日志视图显示目标 mod.log 尾部。
 - 底部：操作反馈行 + "顺序变更下次重启生效"提示。
 
-### 4.3 关键运行期事实（本轮 REPL 取证，`analysis\probe-*`）
+### 4.4 首次进入主菜单启动提示弹窗（`StartupBannerUI` + `StartupReport`）
+- **触发时机**：游戏启动后严格等待开场忠告/Logo/片头（`UIMovie`）结束且主菜单（`GameGlobal.m_bUIStart == true` + `UIStart` 激活）稳定呈现 `0.4s` 后，每局仅触发一次（回主选单不重复弹出）。
+- **定位与交互**：非阻塞水墨圆角卡片悬浮于屏幕右上角（不置 `m_bCFormOpen`，不阻挡点击主菜单，自动避让 `PerfBoost` F10 悬浮角标，多分辨率/窗口缩放热重建）；鼠标悬停自动暂停倒计时，支持右上角 `×` / 底部「知道了」手动关闭、按热键/离开主菜单自动销毁。
+- **7 档倒计时与异常策略**（配置键 `startup_tip`，默认 `5秒`）：
+  - `完全静默`：正常与异常均不弹出；
+  - `不显示（仅报错5秒）`：正常不弹出；存在加载异常时兜底弹出并按 5 秒倒计时隐藏；
+  - `3秒` / `5秒` / `10秒` / `30秒`：正常按档倒计时隐藏；存在加载异常时自动改为常驻直至手动关闭或按热键；
+  - `常驻`：正常与异常均常驻直至手动关闭、打开管理器或离开主菜单。
+- **四维启动健康上报**：汇总原生入口链（`Common\logs\native.txt`）、代码 Mod 载入态（区分正常运行与停用跳过状态码 `9`）、跨程序集本次启动托管异常（`WuxiaMod.Errors.Total`/`LastSummary`，无旧日志误报）及外部数据 Mod 联接态；异常态切换朱红警示皮肤，列出故障项、对应报错日志保存路径，并提供「打开管理器排查」按钮一键直达首个异常 Mod 的运行日志页。
+- **REPL 调试**：`mgr banner [status|show|testfail|hide|click <node>]`。
+
+### 4.5 关键运行期事实（本轮 REPL 取证，`analysis\probe-*`）
 - 设置链：齿轮 → `UISystem.SystemOpen` → 竹卷 6 木牌（继续游戏/人物状态/系统设定/
   加载进度/储存进度/回主选单）；"系统设定"=`GameSetting` 画面子面板。
 - 按钮接线：`Control.add_OnClick(VoidDelegate)`（Control 是包装类，内含

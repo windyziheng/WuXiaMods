@@ -31,6 +31,23 @@ namespace ModManager
                 case "flush": ManagerUI.FlushPendingBuild(); return "flushed (" + ManagerUI.CacheStatus() + ")";
                 case "cache": return ManagerUI.CacheStatus();
                 case "cacheclear": ManagerUI.ClearPageCache(); return "page cache cleared (" + ManagerUI.CacheStatus() + ")";
+                case "banner":
+                    {
+                        string act = p.Length > 2 ? p[2].ToLowerInvariant() : "status";
+                        if (act == "show") return StartupBannerUI.Preview(false);
+                        if (act == "testfail") return StartupBannerUI.Preview(true);
+                        if (act == "hide" || act == "close") { StartupBannerUI.Dismiss(); return "banner dismissed"; }
+                        if (act == "click")
+                        {
+                            if (p.Length < 4) return "usage: mgr banner click <Card/BtnOpenMgr|Card/BtnDismiss|Card/BtnCloseX>";
+                            GameObject br = GameObject.Find("cFormModManagerStartupBanner");
+                            GameObject tgt = br != null ? Ngui.FindUnder(br.transform, p[3]) : null;
+                            if (tgt == null) return "no banner node: " + p[3];
+                            Ngui.Press(tgt);
+                            return "banner clicked " + p[3];
+                        }
+                        return StartupBannerUI.StatusText();
+                    }
                 case "loadingdemo":
                     if (p.Length < 3) return "usage: mgr loadingdemo on|off [text]";
                     if (p[2].Equals("on", StringComparison.OrdinalIgnoreCase))
@@ -337,6 +354,7 @@ namespace ModManager
                 "mgr list                  - all mods: status/enabled/priority/order",
                 "mgr open|close|toggle     - the in-game panel (hotkey F9)",
                 "mgr cache|cacheclear|flush - 页缓存/内存余量状态、清缓存或同步完成分帧构建",
+                "mgr banner [status|show|testfail|hide|click <node>] - 主菜单启动提示弹窗状态与实机预览",
                 "mgr enable|disable <mod>  - live gate (manager.txt; tick suspended)",
                 "mgr load <mod>            - live-load an unloaded payload",
                 "mgr reload <mod>          - hot-reload its config.txt",
@@ -466,6 +484,18 @@ namespace ModManager
             }
             Check(sb, ref pass, ref warn, ref fail, "data mod link consistency", dataBad == 0,
                   "dataMods=" + dataMods + " inconsistent=" + dataBad, dataMods == 0);
+
+            // 11. 启动提示配置归一化 + 启动健康报告采集
+            int s1, s2, s3, s4;
+            bool tipNormOk =
+                ManagerConfig.NormStartupTip("完全静默", out s1) == "完全静默" && s1 == -2 &&
+                ManagerConfig.NormStartupTip("不显示", out s2) == "不显示（仅报错5秒）" && s2 == 0 &&
+                ManagerConfig.NormStartupTip("10秒", out s3) == "10秒" && s3 == 10 &&
+                ManagerConfig.NormStartupTip("常驻", out s4) == "常驻" && s4 == -1;
+            StartupReport sr = StartupReport.Collect();
+            Check(sb, ref pass, ref warn, ref fail, "startup banner config & probe",
+                  tipNormOk && sr != null && sr.LoadedOk > 0,
+                  sr != null ? sr.ShortLogSummary() : "null", false);
 
             sb.AppendLine("summary: " + pass + " pass, " + warn + " warn, " + fail + " fail");
             return sb.ToString();

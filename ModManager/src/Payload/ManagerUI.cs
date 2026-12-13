@@ -25,6 +25,7 @@ namespace ModManager
     {
         public static bool IsOpen;
         public static GameObject PanelRoot { get { return root; } }
+        internal static WidgetStyle SharedButtonStyle() { return style; }
 
         // 可见设计空间（按 UI 相机实际 pixelRect 实测，兼容非 16:9 与 WindowScale letterbox）
         static float Wd = 1920f, Hd = 1080f;
@@ -325,6 +326,7 @@ namespace ModManager
 
             EnsureEntry();
             SyncEntryTween();
+            StartupBannerUI.Tick();
 
             if (built && root != null)
             {
@@ -447,8 +449,21 @@ namespace ModManager
             TickIdlePrewarm(now);
         }
 
+        public static void OpenForMod(string folder, bool openLogTab)
+        {
+            if (!string.IsNullOrEmpty(folder)) selected = folder;
+            logView = openLogTab;
+            Open();
+            if (!pendingInitialLoad && built && root != null)
+            {
+                RefreshSelection();
+                RequestDetail(false, true);
+            }
+        }
+
         public static void Open()
         {
+            StartupBannerUI.Dismiss();
             openTimer = Stopwatch.StartNew();
             try
             {
