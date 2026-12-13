@@ -3,9 +3,9 @@
 本文件梳理游戏内**所有问答形式的对话**及其正确答案判据，供 `AnswerHighlight` Mod 高亮使用。
 
 **题库交付件：**
-- [`catalog.txt`](catalog.txt) / [`catalog.tsv`](catalog.tsv) — **文考问答 275 题**（`UIQuestion`，逐题题干+选项+正确标记）。（本地-only 不入库；`catalog` 命令可再生）
-- [`talk-qa-catalog.txt`](talk-qa-catalog.txt) — **对话类问答 237 题**（养成 `UIDevelop` + 大地图 `UITalk`，逐题标注正确项与判据）。（本地-only 不入库；由扫描结果整理）
-- [`qa-scan-full.txt`](qa-scan-full.txt) — 全量扫描原始记录（含未判为问答的导航/送礼对话，供复核）。（本地-only 不入库；`scanqa` 命令可再生）
+- `catalog.txt` / `catalog.tsv` — **文考问答 275 题**（`UIQuestion`，逐题题干+选项+正确标记）。（本地-only 不入库；`catalog` 命令可再生）
+- `talk-qa-catalog.txt` — **对话类问答 237 题**（养成 `UIDevelop` + 大地图 `UITalk`，逐题标注正确项与判据）。（本地-only 不入库；由扫描结果整理）
+- `qa-scan-full.txt` — 全量扫描原始记录（含未判为问答的导航/送礼对话，供复核）。（本地-only 不入库；`scanqa` 命令可再生）
 
 > 重要：题库里的选项顺序是**数据原始顺序**。**游戏内每次出题会随机打乱选项**，
 > 所以 Mod 不靠位置/写死答案，而是运行时读取判据，无论怎么洗牌、随机曲目都自动标对。

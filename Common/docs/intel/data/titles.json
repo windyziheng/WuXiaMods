@@ -1,0 +1,899 @@
+{
+  "_meta": {
+    "gameVersion": "1.0.3.1",
+    "source": "Tale of Wuxia vanilla TextFiles + 33 scene movie dumps",
+    "generator": "Common/tools/intel/extract-codex.js",
+    "generatedAt": "2026-12-13"
+  },
+  "count": 42,
+  "items": [
+    {
+      "id": 10001,
+      "name": "江湖小虾米",
+      "desc": "我一定要成为像小虾米这样子的大英雄！",
+      "sources": [
+        {
+          "type": "default",
+          "note": "开局默认称号"
+        }
+      ]
+    },
+    {
+      "id": 10002,
+      "name": "逍遥弟子",
+      "desc": "我大逍遥派武功，说是天下无敌也不为过啊！",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1091003,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 1091001,
+              "round": 1,
+              "date": "1年9月初",
+              "role": "main",
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10003,
+      "name": "干柴烈火",
+      "desc": "跟秦姑娘火场逃生，应该用哪一个成语形容？",
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 532005,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0032",
+              "sceneName": "黄骆家",
+              "groupId": 23200005,
+              "groupName": "主角追進大廳"
+            }
+          ]
+        },
+        {
+          "type": "reward",
+          "rewardId": 532006,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0032",
+              "sceneName": "黄骆家",
+              "groupId": 23200005,
+              "groupName": "主角追進大廳"
+            }
+          ]
+        },
+        {
+          "type": "reward",
+          "rewardId": 532007,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0032",
+              "sceneName": "黄骆家",
+              "groupId": 23200005,
+              "groupName": "主角追進大廳"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10004,
+      "name": "战无不胜",
+      "desc": "我要打十个！",
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 600311,
+          "callers": [
+            {
+              "type": "quest",
+              "questId": "M00010096",
+              "name": "小白找媳婦之五",
+              "map": "洛阳城",
+              "openConditions": [],
+              "finishConditions": []
+            },
+            {
+              "type": "movie",
+              "scene": "M0001",
+              "sceneName": "洛阳城",
+              "groupId": 10096001,
+              "groupName": "紅娘動畫"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10013,
+      "name": "逍遥神龙",
+      "desc": "这封号挺霸气的不是么？",
+      "sources": []
+    },
+    {
+      "id": 10014,
+      "name": "少年英雄",
+      "desc": "从今以后我就是少年英雄会冠军了！",
+      "sources": []
+    },
+    {
+      "id": 20001,
+      "name": "绝音妙律",
+      "desc": "江湖中人都说我是稽康再世，真是不好意思啊！",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000201,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000201,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "乐理≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20011,
+      "name": "百劫星罗",
+      "desc": "就算场场初手天元，也没有人能击败我",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000202,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000202,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "棋艺≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20021,
+      "name": "妙笔生花",
+      "desc": "我可不想签名一万份哪",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000206,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000206,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "书法≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20031,
+      "name": "绘声绘影",
+      "desc": "我的画可是自带声光效果的",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000205,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000205,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "绘画≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20041,
+      "name": "阎王愁",
+      "desc": "阎罗王哭着求我别再跟他抢生意了",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000204,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000204,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "医术≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20051,
+      "name": "绝命毒师",
+      "desc": "徐大哥说是一部很红的影集，甚么是影集？",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000203,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000203,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "毒术≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20061,
+      "name": "大铸剑师",
+      "desc": "想跟我订剑？订单起码得再排半年啊",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000106,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000106,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "打铁≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20071,
+      "name": "火眼金睛",
+      "desc": "想买到假货都好难……",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000107,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000107,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "鉴定≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20081,
+      "name": "百步穿杨",
+      "desc": "闭着眼睛也能射下你头上的苹果",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000102,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000102,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "打猎≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20082,
+      "name": "葛洪再世",
+      "desc": "误服汞可是会出人命的",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000105,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000105,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "炼丹≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20091,
+      "name": "神农百草",
+      "desc": "其实李时珍是我的艺名",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000104,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000104,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "采药≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20092,
+      "name": "愿者上钩",
+      "desc": "几时能让我钓到一个周文王？",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000103,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000103,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "钓鱼≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20101,
+      "name": "花间诗人",
+      "desc": "美丽的花，总有凋谢的一天",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000208,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000208,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "花卉≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20111,
+      "name": "茶里王",
+      "desc": "自然，回甘，就是好茶",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000209,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000209,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "茶道≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20121,
+      "name": "醉后大丈夫",
+      "desc": "醒来时发现我已经在暹逻了",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000207,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000207,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "酒艺≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20131,
+      "name": "食神",
+      "desc": "只要有心，人人都可以做食神",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000108,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000108,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "厨艺≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20201,
+      "name": "鬼影迷踪",
+      "desc": "别怕，哥是有影子的！",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000005,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000005,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "轻功≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20202,
+      "name": "铁拳无敌",
+      "desc": "看到了没有？砂锅大的拳头啊！",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000012,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000010,
+              "roundStart": 140,
+              "roundEnd": 200,
+              "window": "3年12月底~养成末",
+              "conditions": [
+                "拳掌≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20203,
+      "name": "绝命一刀",
+      "desc": "笑里刀，冷无情，一切随霜飘",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000052,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000050,
+              "roundStart": 140,
+              "roundEnd": 200,
+              "window": "3年12月底~养成末",
+              "conditions": [
+                "刀法≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20204,
+      "name": "齐天大圣",
+      "desc": "尝尝俺老孙的棒子！",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000062,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000060,
+              "roundStart": 140,
+              "roundEnd": 200,
+              "window": "3年12月底~养成末",
+              "conditions": [
+                "棍法≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20205,
+      "name": "铁笔银钩",
+      "desc": "比喻书法笔迹刚劲健美",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000072,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000070,
+              "roundStart": 140,
+              "roundEnd": 200,
+              "window": "3年12月底~养成末",
+              "conditions": [
+                "短柄≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20207,
+      "name": "千手如来",
+      "desc": "要是我是姑娘家的话，就改名叫千手观音",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000082,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000080,
+              "roundStart": 140,
+              "roundEnd": 200,
+              "window": "3年12月底~养成末",
+              "conditions": [
+                "暗器≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20302,
+      "name": "第一情圣",
+      "desc": "我犯了全天下男人都会犯的错……",
+      "sources": []
+    },
+    {
+      "id": 20303,
+      "name": "洞烛先机",
+      "desc": "徐大哥说我的视力高达十点零，是甚么意思？",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000001,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000001,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "眼功≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20304,
+      "name": "顺风耳",
+      "desc": "千里眼在哪？",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000002,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000002,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "耳功≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20305,
+      "name": "以柔克刚",
+      "desc": "假如我可以再生，像太极为两仪而生",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000003,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000003,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "软功≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20306,
+      "name": "金钟罩铁布衫",
+      "desc": "这个称号大概是最长的",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000004,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000004,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "硬功≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20301,
+      "name": "千年杀",
+      "desc": "据说是某个东瀛忍者的绝招",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000022,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000020,
+              "roundStart": 140,
+              "roundEnd": 200,
+              "window": "3年12月底~养成末",
+              "conditions": [
+                "指爪≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20307,
+      "name": "夺命连环腿",
+      "desc": "我踢我踢我踢踢踢",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000032,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000030,
+              "roundStart": 140,
+              "roundEnd": 200,
+              "window": "3年12月底~养成末",
+              "conditions": [
+                "腿法≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20308,
+      "name": "剑神一笑",
+      "desc": "我的剑，始终快了半吋！",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000042,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000040,
+              "roundStart": 140,
+              "roundEnd": 200,
+              "window": "3年12月底~养成末",
+              "conditions": [
+                "剑法≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20309,
+      "name": "点石成金",
+      "desc": "看来又要掀起一波淘金热潮",
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 6000101,
+          "roots": [
+            {
+              "entryType": "emergency",
+              "pool": "紧急事件",
+              "eventId": 6000101,
+              "roundStart": 40,
+              "roundEnd": 200,
+              "window": "2年4月底~养成末",
+              "conditions": [
+                "挖矿≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20401,
+      "name": "天龙教众",
+      "desc": "爹，娘，这就是你们曾经看过的风景么？",
+      "sources": []
+    },
+    {
+      "id": 20402,
+      "name": "天龙尊使",
+      "desc": "……顺我者生，逆我者亡",
+      "sources": []
+    },
+    {
+      "id": 20403,
+      "name": "天龙二教主",
+      "desc": "玄冥子，我迟早会要你的命",
+      "sources": []
+    },
+    {
+      "id": 20404,
+      "name": "武林盟主",
+      "desc": "终于成为与小虾米齐名的武林英雄了！",
+      "sources": []
+    },
+    {
+      "id": 20405,
+      "name": "通天神探",
+      "desc": "真相只有一个！",
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 920442,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0019",
+              "sceneName": "成都城",
+              "groupId": 29980023,
+              "groupName": "救到人質"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1783 @@
+{
+  "_meta": {
+    "gameVersion": "1.0.3.1",
+    "source": "Tale of Wuxia vanilla TextFiles + 33 scene movie dumps",
+    "generator": "Common/tools/intel/extract-codex.js",
+    "generatedAt": "2026-12-13"
+  },
+  "count": 111,
+  "items": [
+    {
+      "boxId": "M000101",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950034,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1",
+        "曜武图×1"
+      ]
+    },
+    {
+      "boxId": "M000102",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M000103",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M000104",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950035,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1",
+        "灞刀图×1"
+      ]
+    },
+    {
+      "boxId": "M000105",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 20,
+      "level": 2,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "松风阁诗×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M000106",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 20,
+      "level": 2,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "快雪时晴帖×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M000107",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950036,
+      "rewards": [
+        "铁箱钥匙×1",
+        "双冲饮×1",
+        "寒食帖×1"
+      ]
+    },
+    {
+      "boxId": "M000108",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950037,
+      "rewards": [
+        "铁箱钥匙×1",
+        "三顺散×1",
+        "自叙帖×1"
+      ]
+    },
+    {
+      "boxId": "M000109",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 20,
+      "level": 2,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "璞缘图×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M000110",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 20,
+      "level": 2,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "紫京图×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M000111",
+      "map": "M0001",
+      "mapName": "洛阳城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 20,
+      "level": 4,
+      "rewardId": 950011,
+      "rewards": [
+        "铁箱钥匙×1",
+        "赤霄图×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M000301",
+      "map": "M0003",
+      "mapName": "洛阳城外",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950038,
+      "rewards": [
+        "铁箱钥匙×1",
+        "黑漆弓×1",
+        "东方快弟×1"
+      ]
+    },
+    {
+      "boxId": "M000302",
+      "map": "M0003",
+      "mapName": "洛阳城外",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950039,
+      "rewards": [
+        "铁箱钥匙×1",
+        "竹制钓竿组×1",
+        "黑漆弓×1"
+      ]
+    },
+    {
+      "boxId": "M000501",
+      "map": "M0005",
+      "mapName": "杜康村",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950020,
+      "rewards": [
+        "铁箱钥匙×5"
+      ]
+    },
+    {
+      "boxId": "M000502",
+      "map": "M0005",
+      "mapName": "杜康村",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950021,
+      "rewards": [
+        "铁箱钥匙×5"
+      ]
+    },
+    {
+      "boxId": "M000503",
+      "map": "M0005",
+      "mapName": "杜康村",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 30,
+      "level": 2,
+      "rewardId": 950022,
+      "rewards": [
+        "金钱+2000",
+        "双冲饮×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M000504",
+      "map": "M0005",
+      "mapName": "杜康村",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 50,
+      "level": 3,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1",
+        "侠客天堂×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M000601",
+      "map": "M0006",
+      "mapName": "少林寺",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950023,
+      "rewards": [
+        "三顺散×2",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M000602",
+      "map": "M0006",
+      "mapName": "少林寺",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950024,
+      "rewards": [
+        "再造膏×2",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M000603",
+      "map": "M0006",
+      "mapName": "少林寺",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950025,
+      "rewards": [
+        "双冲饮×2",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M000604",
+      "map": "M0006",
+      "mapName": "少林寺",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950026,
+      "rewards": [
+        "九转还魂丹×2",
+        "天国八部×1",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M000605",
+      "map": "M0006",
+      "mapName": "少林寺",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950027,
+      "rewards": [
+        "千锤百炼丹×2",
+        "拈花图×1",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M000606",
+      "map": "M0006",
+      "mapName": "少林寺",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950028,
+      "rewards": [
+        "青龙散×2",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M000901",
+      "map": "M0009",
+      "mapName": "黑风寨",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950001,
+      "rewards": [
+        "金钱+2000",
+        "青龙散×2"
+      ]
+    },
+    {
+      "boxId": "M000902",
+      "map": "M0009",
+      "mapName": "黑风寨",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950002,
+      "rewards": [
+        "金钱+4000",
+        "玛瑙棋具×1"
+      ]
+    },
+    {
+      "boxId": "M000903",
+      "map": "M0009",
+      "mapName": "黑风寨",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950003,
+      "rewards": [
+        "金钱+2000",
+        "双冲饮×2"
+      ]
+    },
+    {
+      "boxId": "M000904",
+      "map": "M0009",
+      "mapName": "黑风寨",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950004,
+      "rewards": [
+        "金钱+4000",
+        "羊脂白玉碗×1"
+      ]
+    },
+    {
+      "boxId": "M000905",
+      "map": "M0009",
+      "mapName": "黑风寨",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 50,
+      "level": 4,
+      "rewardId": 950005,
+      "rewards": [
+        "南国十八招×1",
+        "鹊华秋色×1",
+        "金钱+8000",
+        "潜蛟×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001301",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950040,
+      "rewards": [
+        "铁箱钥匙×1",
+        "斩魄图×1"
+      ]
+    },
+    {
+      "boxId": "M001302",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950006,
+      "rewards": [
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M001303",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950041,
+      "rewards": [
+        "铁箱钥匙×1",
+        "噬日刀图×1"
+      ]
+    },
+    {
+      "boxId": "M001304",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950042,
+      "rewards": [
+        "铁箱钥匙×1",
+        "村正图×1"
+      ]
+    },
+    {
+      "boxId": "M001305",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950007,
+      "rewards": [
+        "金钱+2000"
+      ]
+    },
+    {
+      "boxId": "M001306",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950043,
+      "rewards": [
+        "双冲饮×1",
+        "子母剑×1"
+      ]
+    },
+    {
+      "boxId": "M001307",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950009,
+      "rewards": [
+        "芦竹钓竿组×1"
+      ]
+    },
+    {
+      "boxId": "M001308",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950010,
+      "rewards": [
+        "神臂弓×1"
+      ]
+    },
+    {
+      "boxId": "M001309",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950011,
+      "rewards": [
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M001310",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950011,
+      "rewards": [
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M001311",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950044,
+      "rewards": [
+        "庐山高×1",
+        "八岐图×1"
+      ]
+    },
+    {
+      "boxId": "M001312",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950045,
+      "rewards": [
+        "夜光杯×1",
+        "鸣沙图×1"
+      ]
+    },
+    {
+      "boxId": "M001313",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 50,
+      "level": 3,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "鹰形金冠饰×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001314",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 10,
+      "level": 2,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "兰亭序×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001315",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950020,
+      "rewards": [
+        "铁箱钥匙×5"
+      ]
+    },
+    {
+      "boxId": "M001316",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950021,
+      "rewards": [
+        "铁箱钥匙×5"
+      ]
+    },
+    {
+      "boxId": "M001317",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 20,
+      "level": 2,
+      "rewardId": 950022,
+      "rewards": [
+        "金钱+2000",
+        "双冲饮×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001318",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 20,
+      "level": 4,
+      "rewardId": 950011,
+      "rewards": [
+        "铁箱钥匙×1",
+        "春宫图×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001319",
+      "map": "M0013",
+      "mapName": "杭州城",
+      "boxType": 2,
+      "needQuest": "M99000031",
+      "keyItem": null,
+      "moveCount": 20,
+      "level": 2,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1",
+        "火库钥匙×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001601",
+      "map": "M0016",
+      "mapName": "乐山大佛",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 50,
+      "level": 4,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "风神腿法秘籍×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001901",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M001902",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M001903",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M001904",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M001905",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950018,
+      "rewards": [
+        "铁箱钥匙×1",
+        "双冲饮×1"
+      ]
+    },
+    {
+      "boxId": "M001906",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950019,
+      "rewards": [
+        "铁箱钥匙×1",
+        "三顺散×1"
+      ]
+    },
+    {
+      "boxId": "M001907",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 50,
+      "level": 4,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "骨尺剑×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001908",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 50,
+      "level": 3,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "齐天棍×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001909",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 50,
+      "level": 3,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "凤凰琴×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001910",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 50,
+      "level": 4,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000",
+        "乌蚕背心×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M001911",
+      "map": "M0019",
+      "mapName": "成都城",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 20,
+      "level": 4,
+      "rewardId": 950011,
+      "rewards": [
+        "铁箱钥匙×1",
+        "生龙活虎丸×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M002301",
+      "map": "M0023",
+      "mapName": "霹雳堂",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 20,
+      "level": 4,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1",
+        "加藤秘籍×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M002302",
+      "map": "M0023",
+      "mapName": "霹雳堂",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 523004,
+      "rewards": [
+        "霹雳雷火弹×10",
+        "金钱+20000"
+      ]
+    },
+    {
+      "boxId": "M003001",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003002",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003003",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000"
+      ]
+    },
+    {
+      "boxId": "M003004",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950032,
+      "rewards": [
+        "金钱+20000"
+      ]
+    },
+    {
+      "boxId": "M003005",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000"
+      ]
+    },
+    {
+      "boxId": "M003006",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003007",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950032,
+      "rewards": [
+        "金钱+20000"
+      ]
+    },
+    {
+      "boxId": "M003008",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003009",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000"
+      ]
+    },
+    {
+      "boxId": "M003010",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003011",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003012",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003013",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003014",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950031,
+      "rewards": [
+        "金钱+10000"
+      ]
+    },
+    {
+      "boxId": "M003015",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950031,
+      "rewards": [
+        "金钱+10000"
+      ]
+    },
+    {
+      "boxId": "M003016",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003017",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003018",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003019",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950032,
+      "rewards": [
+        "金钱+20000"
+      ]
+    },
+    {
+      "boxId": "M003020",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003021",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003022",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950031,
+      "rewards": [
+        "金钱+10000"
+      ]
+    },
+    {
+      "boxId": "M003023",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000"
+      ]
+    },
+    {
+      "boxId": "M003024",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003025",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003026",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003027",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000"
+      ]
+    },
+    {
+      "boxId": "M003028",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003029",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003030",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000"
+      ]
+    },
+    {
+      "boxId": "M003031",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003032",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003033",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950032,
+      "rewards": [
+        "金钱+20000"
+      ]
+    },
+    {
+      "boxId": "M003034",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950031,
+      "rewards": [
+        "金钱+10000"
+      ]
+    },
+    {
+      "boxId": "M003035",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003036",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950033,
+      "rewards": [
+        "金钱+50000"
+      ]
+    },
+    {
+      "boxId": "M003037",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003038",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950014,
+      "rewards": [
+        "金钱+5000"
+      ]
+    },
+    {
+      "boxId": "M003039",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1"
+      ]
+    },
+    {
+      "boxId": "M003040",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950031,
+      "rewards": [
+        "金钱+10000"
+      ]
+    },
+    {
+      "boxId": "M0030306",
+      "map": "M0030",
+      "mapName": "宝藏岛",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950033,
+      "rewards": [
+        "金钱+50000"
+      ]
+    },
+    {
+      "boxId": "M003401",
+      "map": "M0034",
+      "mapName": "华山派",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950023,
+      "rewards": [
+        "三顺散×2",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M003402",
+      "map": "M0034",
+      "mapName": "华山派",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950024,
+      "rewards": [
+        "再造膏×2",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M003403",
+      "map": "M0034",
+      "mapName": "华山派",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950025,
+      "rewards": [
+        "双冲饮×2",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M003404",
+      "map": "M0034",
+      "mapName": "华山派",
+      "boxType": 0,
+      "needQuest": null,
+      "keyItem": null,
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950026,
+      "rewards": [
+        "九转还魂丹×2",
+        "天国八部×1",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M003405",
+      "map": "M0034",
+      "mapName": "华山派",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950027,
+      "rewards": [
+        "千锤百炼丹×2",
+        "拈花图×1",
+        "道德+-5"
+      ]
+    },
+    {
+      "boxId": "M003406",
+      "map": "M0034",
+      "mapName": "华山派",
+      "boxType": 2,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 30,
+      "level": 4,
+      "rewardId": 950015,
+      "rewards": [
+        "金钱+2000",
+        "铁箱钥匙×1",
+        "巨阙剑图×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M003407",
+      "map": "M0034",
+      "mapName": "华山派",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 930002,
+        "name": "铁箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 0,
+      "rewardId": 950030,
+      "rewards": [
+        "九转还魂丹×2",
+        "诸子剑法秘籍×1"
+      ]
+    },
+    {
+      "boxId": "M003501",
+      "map": "M0035",
+      "mapName": "M0035",
+      "boxType": 2,
+      "needQuest": "M00202021",
+      "keyItem": null,
+      "moveCount": 20,
+      "level": 2,
+      "rewardId": 920164,
+      "rewards": [
+        "生生造化丹×3",
+        "五毒宝典×1(直发)"
+      ]
+    },
+    {
+      "boxId": "M003502",
+      "map": "M0035",
+      "mapName": "M0035",
+      "boxType": 1,
+      "needQuest": null,
+      "keyItem": {
+        "itemId": 990121,
+        "name": "唐府宝箱钥匙"
+      },
+      "moveCount": 0,
+      "level": 2,
+      "rewardId": 920365,
+      "rewards": [
+        "唐寅印鉴×1"
+      ]
+    }
+  ]
+}

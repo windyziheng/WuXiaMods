@@ -1,0 +1,6590 @@
+{
+  "_meta": {
+    "gameVersion": "1.0.3.1",
+    "source": "Tale of Wuxia vanilla TextFiles + 33 scene movie dumps",
+    "generator": "Common/tools/intel/extract-codex.js",
+    "generatedAt": "2026-12-13"
+  },
+  "count": 60,
+  "unused70xxx": [
+    {
+      "id": 70000,
+      "name": "挥剑"
+    },
+    {
+      "id": 70027,
+      "name": "太祖长拳"
+    },
+    {
+      "id": 70036,
+      "name": "第三套暗器"
+    }
+  ],
+  "items": [
+    {
+      "id": 10708,
+      "name": "杜康鸡神功",
+      "category": "指爪",
+      "wearWeaponType": 2,
+      "wearWeaponName": "指爪",
+      "routineType": 1,
+      "specialAdd": {
+        "propGroup": 0,
+        "propIndex": 4,
+        "propName": "悟性",
+        "percent": 100
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014301,
+          "name": "庐山升鸡霸",
+          "learnLevel": 1,
+          "minDamage": 250,
+          "maxDamage": 350,
+          "mpCost": 100,
+          "cd": 0,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            },
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            }
+          ]
+        },
+        {
+          "skillId": 100014302,
+          "name": "凤爪七连杀",
+          "learnLevel": 1,
+          "minDamage": 200,
+          "maxDamage": 400,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            },
+            {
+              "id": 500028,
+              "name": "捉影",
+              "desc": "拉近敵人"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 500091,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0005",
+              "sceneName": "杜康村",
+              "groupId": 10510002,
+              "groupName": "打贏雞"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10709,
+      "name": "无敌极限流",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 1,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 5,
+        "propName": "内功",
+        "percent": 100
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014303,
+          "name": "升龙拳",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 500,
+          "mpCost": 200,
+          "cd": 0,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            },
+            {
+              "id": 500201,
+              "name": "必中",
+              "desc": "必定命中"
+            }
+          ]
+        },
+        {
+          "skillId": 100014304,
+          "name": "旋风脚",
+          "learnLevel": 1,
+          "minDamage": 450,
+          "maxDamage": 600,
+          "mpCost": 350,
+          "cd": 0,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            },
+            {
+              "id": 500028,
+              "name": "捉影",
+              "desc": "拉近敵人"
+            }
+          ]
+        },
+        {
+          "skillId": 100014305,
+          "name": "气功波",
+          "learnLevel": 1,
+          "minDamage": 600,
+          "maxDamage": 1000,
+          "mpCost": 1800,
+          "cd": 1,
+          "range": 5,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500202,
+              "name": "殺意波動",
+              "desc": "強大的波動氣流，引發內心深處的殺意。 / 造成額外傷害，敵方氣血越高，傷害越大。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 500092,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0001",
+              "sceneName": "洛阳城",
+              "groupId": 20120005,
+              "groupName": "主角打贏無戒"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70001,
+      "name": "逍遥拳法",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 4,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 2,
+        "propName": "软功",
+        "percent": 50
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014001,
+          "name": "扶摇直上",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 75,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            }
+          ]
+        },
+        {
+          "skillId": 100014002,
+          "name": "鹏飞千里",
+          "learnLevel": 8,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 150,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 2021001,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 2021001,
+              "round": 5,
+              "date": "1年9月底",
+              "role": "main",
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70002,
+      "name": "野球拳",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 2,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 1,
+        "propName": "耳功",
+        "percent": 50
+      },
+      "expTier": 4,
+      "skills": [
+        {
+          "skillId": 100014003,
+          "name": "变拳",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            }
+          ]
+        },
+        {
+          "skillId": 100014004,
+          "name": "石破天惊",
+          "learnLevel": 6,
+          "minDamage": 800,
+          "maxDamage": 1200,
+          "mpCost": 600,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            },
+            {
+              "id": 500039,
+              "name": "重傷",
+              "desc": "人物每回合持續失去20%~30%氣血"
+            }
+          ]
+        },
+        {
+          "skillId": 100014152,
+          "name": "铁拳无敌",
+          "learnLevel": 10,
+          "minDamage": 1600,
+          "maxDamage": 2000,
+          "mpCost": 1000,
+          "cd": 3,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            },
+            {
+              "id": 500047,
+              "name": "大橫練",
+              "desc": "人物防禦提升1000點，並反彈100%傷害"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920015,
+        "name": "野球拳谱",
+        "useLimit": [
+          "实战≥150"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920015,
+          "name": "野球拳谱",
+          "useLimit": [
+            "实战≥150"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 920160,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "map_talk",
+                  "talkGroup": "40001005",
+                  "npc": "0"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70003,
+      "name": "天山六阳掌",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 1,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 5,
+        "propName": "内功",
+        "percent": 50
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014007,
+          "name": "阳春白雪",
+          "learnLevel": 1,
+          "minDamage": 450,
+          "maxDamage": 500,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            }
+          ]
+        },
+        {
+          "skillId": 100014008,
+          "name": "阳关三迭",
+          "learnLevel": 7,
+          "minDamage": 600,
+          "maxDamage": 650,
+          "mpCost": 450,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500005,
+              "name": "散功",
+              "desc": "人物每回合持續減少15%~20%內力"
+            }
+          ]
+        },
+        {
+          "skillId": 100014009,
+          "name": "六阳融雪",
+          "learnLevel": 10,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 750,
+          "cd": 2,
+          "range": 0,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500019,
+              "name": "反手",
+              "desc": "人物反擊提升20%~30%"
+            },
+            {
+              "id": 500026,
+              "name": "歸元",
+              "desc": "人物每回合持續恢復內力20%~25%"
+            },
+            {
+              "id": 500025,
+              "name": "聚氣",
+              "desc": "人物每回合持續恢復氣血10%~15%"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1010007,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 1010001,
+              "roundStart": 50,
+              "roundEnd": 149,
+              "window": "2年6月底~4年2月下旬",
+              "conditions": [
+                "拳掌≥30"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70004,
+      "name": "醉拳",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 6,
+        "propName": "酒艺",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014010,
+          "name": "醉酒拨臂连环踢",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500195,
+              "name": "酣觴",
+              "desc": "恢復內力"
+            }
+          ]
+        },
+        {
+          "skillId": 100014011,
+          "name": "醉酒提壶力千钧",
+          "learnLevel": 7,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 450,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500015,
+              "name": "左右互搏",
+              "desc": "75%機率攻擊兩次"
+            },
+            {
+              "id": 500195,
+              "name": "酣觴",
+              "desc": "恢復內力"
+            }
+          ]
+        },
+        {
+          "skillId": 100014012,
+          "name": "弹腰献酒醉当步",
+          "learnLevel": 10,
+          "minDamage": 600,
+          "maxDamage": 700,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500017,
+              "name": "閃避",
+              "desc": "人物閃避提升20%~30%"
+            },
+            {
+              "id": 500195,
+              "name": "酣觴",
+              "desc": "恢復內力"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7700401,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·忘忧谷",
+              "eventId": 7700401,
+              "roundStart": null,
+              "roundEnd": null,
+              "window": "长期",
+              "conditions": [
+                "醉仙好感≥100",
+                "前置事件7700001已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70005,
+      "name": "摧魂腐心掌",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 5,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 2,
+        "propName": "毒术",
+        "percent": 50
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014013,
+          "name": "断魂奇毒",
+          "learnLevel": 1,
+          "minDamage": 444,
+          "maxDamage": 499,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500049,
+              "name": "劇毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014014,
+          "name": "鬼哭神号",
+          "learnLevel": 9,
+          "minDamage": 544,
+          "maxDamage": 599,
+          "mpCost": 600,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500009,
+              "name": "恐懼",
+              "desc": "人物的攻擊降低20%~30%"
+            },
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 2115016,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 2115001,
+              "round": 70,
+              "date": "2年10月底",
+              "role": "main",
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70006,
+      "name": "拜月七诀",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 5,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 5,
+        "propName": "内功",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014015,
+          "name": "月缺诀",
+          "learnLevel": 1,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 300,
+          "cd": 0,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500028,
+              "name": "捉影",
+              "desc": "拉近敵人"
+            }
+          ]
+        },
+        {
+          "skillId": 100014016,
+          "name": "月涨诀",
+          "learnLevel": 6,
+          "minDamage": 600,
+          "maxDamage": 700,
+          "mpCost": 750,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500008,
+              "name": "破甲",
+              "desc": "人物的防禦降低30%~40%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014017,
+          "name": "月冥诀",
+          "learnLevel": 9,
+          "minDamage": 200,
+          "maxDamage": 300,
+          "mpCost": 600,
+          "cd": 2,
+          "range": 0,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500192,
+              "name": "反傷",
+              "desc": "反彈60%~90%傷害回敵人身上"
+            },
+            {
+              "id": 500022,
+              "name": "橫練",
+              "desc": "人物防禦提升30%~50%"
+            },
+            {
+              "id": 500023,
+              "name": "噬氣",
+              "desc": "攻擊時吸收傷害的30%~50%回復氣血"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920012,
+        "name": "拜月七诀秘籍",
+        "useLimit": [
+          "内功≥70"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920012,
+          "name": "拜月七诀秘籍",
+          "useLimit": [
+            "内功≥70"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 600265,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "battle_win",
+                  "battleId": 100021,
+                  "area": "M0001_25"
+                },
+                {
+                  "type": "battle_win",
+                  "battleId": 100024,
+                  "area": "M0001_25"
+                },
+                {
+                  "type": "battle_win",
+                  "battleId": 100028,
+                  "area": "M0001_25"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70007,
+      "name": "降龙十八掌",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 1,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 3,
+        "propName": "硬功",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014018,
+          "name": "飞龙在天",
+          "learnLevel": 1,
+          "minDamage": 600,
+          "maxDamage": 700,
+          "mpCost": 300,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500014,
+              "name": "神行",
+              "desc": "移動格數+1，行動等級+4"
+            }
+          ]
+        },
+        {
+          "skillId": 100014019,
+          "name": "龙战于野",
+          "learnLevel": 8,
+          "minDamage": 700,
+          "maxDamage": 800,
+          "mpCost": 450,
+          "cd": 2,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            },
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            }
+          ]
+        },
+        {
+          "skillId": 100014020,
+          "name": "亢龙有悔",
+          "learnLevel": 10,
+          "minDamage": 800,
+          "maxDamage": 1000,
+          "mpCost": 700,
+          "cd": 3,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            },
+            {
+              "id": 500015,
+              "name": "左右互搏",
+              "desc": "75%機率攻擊兩次"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 8004075,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 8004061,
+              "round": 161,
+              "date": "4年5月初",
+              "role": "main",
+              "conditions": [
+                "前置事件8004041已完成",
+                "萧遥好感≥60"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70008,
+      "name": "如来九印",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 1,
+      "specialAdd": {
+        "propGroup": 0,
+        "propIndex": 2,
+        "propName": "道德",
+        "percent": 30
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014021,
+          "name": "度一切苦厄",
+          "learnLevel": 1,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            },
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            }
+          ]
+        },
+        {
+          "skillId": 100014022,
+          "name": "无苦寂灭道",
+          "learnLevel": 6,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 2,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            }
+          ]
+        },
+        {
+          "skillId": 100014023,
+          "name": "无无明印",
+          "learnLevel": 9,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 900,
+          "cd": 4,
+          "range": 0,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500012,
+              "name": "霸體",
+              "desc": "完全免疫攻擊"
+            },
+            {
+              "id": 500025,
+              "name": "聚氣",
+              "desc": "人物每回合持續恢復氣血10%~15%"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920002,
+        "name": "如来神掌秘籍",
+        "useLimit": [
+          "气血≥3000"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920002,
+          "name": "如来神掌秘籍",
+          "useLimit": [
+            "气血≥3000"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 590003,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "reward_id",
+                  "rewardId": 590003
+                }
+              ]
+            },
+            {
+              "type": "reward",
+              "rewardId": 920087,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "map_talk",
+                  "talkGroup": "20501059",
+                  "npc": "洪日庆"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70009,
+      "name": "一阳指",
+      "category": "指爪",
+      "wearWeaponType": 2,
+      "wearWeaponName": "指爪",
+      "routineType": 1,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 3,
+        "propName": "医术",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014024,
+          "name": "阳意去阴",
+          "learnLevel": 1,
+          "minDamage": 550,
+          "maxDamage": 600,
+          "mpCost": 450,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014025,
+          "name": "一言九鼎",
+          "learnLevel": 7,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 900,
+          "cd": 3,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500002,
+              "name": "點穴",
+              "desc": "人物無法行動"
+            },
+            {
+              "id": 500135,
+              "name": "一言九鼎",
+              "desc": "周身兩格友方，回復氣血、內力10~15%，並增加 / 防禦100~300點；自身每回合恢復氣血、內力10~15%，並 / 增加防禦300點，持續3回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014225,
+          "name": "阳意去阴",
+          "learnLevel": 9,
+          "minDamage": 1100,
+          "maxDamage": 1200,
+          "mpCost": 1500,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500041,
+              "name": "感化",
+              "desc": "清除對方身上所有負向狀態"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 9009946,
+          "roots": []
+        }
+      ]
+    },
+    {
+      "id": 70010,
+      "name": "九阴龙爪功",
+      "category": "指爪",
+      "wearWeaponType": 2,
+      "wearWeaponName": "指爪",
+      "routineType": 5,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 2,
+        "propName": "毒术",
+        "percent": 50
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014026,
+          "name": "烛龙泣天",
+          "learnLevel": 1,
+          "minDamage": 310,
+          "maxDamage": 410,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500006,
+              "name": "中毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低10%，氣血、內 / 力每回合損失5%，持續5回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014027,
+          "name": "阴风啸岳",
+          "learnLevel": 5,
+          "minDamage": 310,
+          "maxDamage": 410,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500049,
+              "name": "劇毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+            },
+            {
+              "id": 500009,
+              "name": "恐懼",
+              "desc": "人物的攻擊降低20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014028,
+          "name": "九阴追魂破",
+          "learnLevel": 8,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900102,
+              "name": "追魂",
+              "desc": "必定命中。"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 3101011,
+          "roots": [
+            {
+              "entryType": "event_node",
+              "pool": "主线/链式",
+              "eventId": 3101011,
+              "conditions": [
+                "前置事件2115012已完成"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "develop_talk",
+          "talkGroup": 5014004,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 5014001,
+              "round": 163,
+              "date": "4年5月中旬",
+              "role": "main",
+              "conditions": [
+                "前置事件2115016已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70011,
+      "name": "飞瀑连环指",
+      "category": "指爪",
+      "wearWeaponType": 2,
+      "wearWeaponName": "指爪",
+      "routineType": 5,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 0,
+        "propName": "眼功",
+        "percent": 50
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014029,
+          "name": "飞流三千尺",
+          "learnLevel": 1,
+          "minDamage": 340,
+          "maxDamage": 400,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            }
+          ]
+        },
+        {
+          "skillId": 100014030,
+          "name": "银河落九天",
+          "learnLevel": 5,
+          "minDamage": 450,
+          "maxDamage": 500,
+          "mpCost": 450,
+          "cd": 2,
+          "range": 2,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500051,
+              "name": "定身",
+              "desc": "無法移動"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014031,
+          "name": "飞虹劲",
+          "learnLevel": 8,
+          "minDamage": 700,
+          "maxDamage": 800,
+          "mpCost": 450,
+          "cd": 2,
+          "range": 0,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500017,
+              "name": "閃避",
+              "desc": "人物閃避提升20%~30%"
+            },
+            {
+              "id": 500014,
+              "name": "神行",
+              "desc": "移動格數+1，行動等級+4"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920007,
+        "name": "飞瀑连环指秘籍",
+        "useLimit": [
+          "书法≥50"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920007,
+          "name": "飞瀑连环指秘籍",
+          "useLimit": [
+            "书法≥50"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 212022,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "movie",
+                  "scene": "M0012",
+                  "sceneName": "华山派",
+                  "groupId": 21200024,
+                  "groupName": "主角第一名"
+                },
+                {
+                  "type": "movie",
+                  "scene": "M0012",
+                  "sceneName": "华山派",
+                  "groupId": 21200025,
+                  "groupName": "主角遞補第一名"
+                },
+                {
+                  "type": "movie",
+                  "scene": "M0034",
+                  "sceneName": "华山派",
+                  "groupId": 20341012,
+                  "groupName": "WINNER"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70012,
+      "name": "六脉神剑",
+      "category": "指爪",
+      "wearWeaponType": 2,
+      "wearWeaponName": "指爪",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 5,
+        "propName": "内功",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014032,
+          "name": "剑气纵横",
+          "learnLevel": 1,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 600,
+          "cd": 0,
+          "range": 4,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            },
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            },
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            }
+          ]
+        },
+        {
+          "skillId": 100014033,
+          "name": "六脉十杀",
+          "learnLevel": 10,
+          "minDamage": 750,
+          "maxDamage": 900,
+          "mpCost": 900,
+          "cd": 3,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            },
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            },
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1100036,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 1100030,
+              "roundStart": 120,
+              "roundEnd": 158,
+              "window": "3年8月底~4年4月中旬",
+              "conditions": [
+                "蓝婷好感≥80",
+                "前置事件1100022已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70013,
+      "name": "情意七剑",
+      "category": "剑法",
+      "wearWeaponType": 4,
+      "wearWeaponName": "剑",
+      "routineType": 4,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 7,
+        "propName": "花卉",
+        "percent": 50
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014037,
+          "name": "烟雨迷蒙",
+          "learnLevel": 1,
+          "minDamage": 200,
+          "maxDamage": 300,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014035,
+          "name": "天若有情",
+          "learnLevel": 5,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500015,
+              "name": "左右互搏",
+              "desc": "75%機率攻擊兩次"
+            }
+          ]
+        },
+        {
+          "skillId": 100014036,
+          "name": "情深义重",
+          "learnLevel": 8,
+          "minDamage": 800,
+          "maxDamage": 1000,
+          "mpCost": 750,
+          "cd": 4,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500055,
+              "name": "情意",
+              "desc": "每回合持續恢復20~30%氣血，攻擊、防禦提升 / 20%，持續5回合。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 9101050,
+          "roots": []
+        }
+      ]
+    },
+    {
+      "id": 70014,
+      "name": "逍遥剑法",
+      "category": "剑法",
+      "wearWeaponType": 4,
+      "wearWeaponName": "剑",
+      "routineType": 4,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 4,
+        "propName": "轻功",
+        "percent": 30
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014034,
+          "name": "月射寒江",
+          "learnLevel": 1,
+          "minDamage": 250,
+          "maxDamage": 350,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500160,
+              "name": "月射寒江",
+              "desc": "回復氣血5~10%，持續一回合"
+            }
+          ]
+        },
+        {
+          "skillId": 100014038,
+          "name": "潇湘水云",
+          "learnLevel": 6,
+          "minDamage": 320,
+          "maxDamage": 380,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 2021001,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 2021001,
+              "round": 5,
+              "date": "1年9月底",
+              "role": "main",
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70015,
+      "name": "诸子剑法",
+      "category": "剑法",
+      "wearWeaponType": 4,
+      "wearWeaponName": "剑",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 5,
+        "propName": "书法",
+        "percent": 35
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014039,
+          "name": "儒剑式",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 450,
+          "mpCost": 300,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500020,
+              "name": "卸勁",
+              "desc": "人物用內力抵禦30%~50%傷害"
+            }
+          ]
+        },
+        {
+          "skillId": 100014040,
+          "name": "道剑式",
+          "learnLevel": 7,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900013,
+              "name": "道法陰陽",
+              "desc": "吸收200%當次傷害回復自身氣血、內力。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014041,
+          "name": "墨剑式",
+          "learnLevel": 9,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920005,
+        "name": "诸子剑法秘籍",
+        "useLimit": [
+          "实战≥200"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920005,
+          "name": "诸子剑法秘籍",
+          "useLimit": [
+            "实战≥200"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 950030,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "chest",
+                  "boxId": "M003407",
+                  "map": "M0034",
+                  "mapName": "华山派"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70016,
+      "name": "独孤九剑",
+      "category": "剑法",
+      "wearWeaponType": 4,
+      "wearWeaponName": "剑",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 0,
+        "propIndex": 4,
+        "propName": "悟性",
+        "percent": 40
+      },
+      "expTier": 4,
+      "skills": [
+        {
+          "skillId": 100014042,
+          "name": "荡剑式",
+          "learnLevel": 1,
+          "minDamage": 290,
+          "maxDamage": 390,
+          "mpCost": 300,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014043,
+          "name": "撩剑式",
+          "learnLevel": 6,
+          "minDamage": 390,
+          "maxDamage": 490,
+          "mpCost": 450,
+          "cd": 3,
+          "range": 2,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            },
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            }
+          ]
+        },
+        {
+          "skillId": 100014044,
+          "name": "乱剑式",
+          "learnLevel": 10,
+          "minDamage": 490,
+          "maxDamage": 590,
+          "mpCost": 600,
+          "cd": 4,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            },
+            {
+              "id": 500012,
+              "name": "霸體",
+              "desc": "完全免疫攻擊"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920004,
+        "name": "独孤九剑秘籍",
+        "useLimit": [
+          "武学≥150"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920004,
+          "name": "独孤九剑秘籍",
+          "useLimit": [
+            "武学≥150"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 590004,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "reward_id",
+                  "rewardId": 590004
+                }
+              ]
+            },
+            {
+              "type": "reward",
+              "rewardId": 920089,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "map_talk",
+                  "talkGroup": "20501061",
+                  "npc": "洪日庆"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70017,
+      "name": "太王四神剑",
+      "category": "剑法",
+      "wearWeaponType": 4,
+      "wearWeaponName": "剑",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 3,
+        "propName": "剑法",
+        "percent": 20
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014045,
+          "name": "青龙啸天",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 450,
+          "mpCost": 225,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500018,
+              "name": "識破",
+              "desc": "人物暴擊提升20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014046,
+          "name": "凤翼天翔",
+          "learnLevel": 6,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 525,
+          "cd": 3,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014047,
+          "name": "不动如山",
+          "learnLevel": 9,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 0,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500042,
+              "name": "淨化",
+              "desc": "清除自己身上所有負向狀態"
+            },
+            {
+              "id": 500192,
+              "name": "反傷",
+              "desc": "反彈60%~90%傷害回敵人身上"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1010106,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 1010101,
+              "roundStart": 50,
+              "roundEnd": 149,
+              "window": "2年6月底~4年2月下旬",
+              "conditions": [
+                "剑法≥30"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70018,
+      "name": "庖丁解牛刀",
+      "category": "刀法",
+      "wearWeaponType": 5,
+      "wearWeaponName": "刀",
+      "routineType": 2,
+      "specialAdd": {
+        "propGroup": 3,
+        "propIndex": 8,
+        "propName": "厨艺",
+        "percent": 50
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014048,
+          "name": "族庖月更刀",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 225,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500018,
+              "name": "識破",
+              "desc": "人物暴擊提升20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014049,
+          "name": "良庖岁更刀",
+          "learnLevel": 5,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 400,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            }
+          ]
+        },
+        {
+          "skillId": 100014050,
+          "name": "游刃必有余",
+          "learnLevel": 8,
+          "minDamage": 600,
+          "maxDamage": 700,
+          "mpCost": 500,
+          "cd": 3,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500039,
+              "name": "重傷",
+              "desc": "人物每回合持續失去20%~30%氣血"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 3032012,
+          "roots": []
+        }
+      ]
+    },
+    {
+      "id": 70019,
+      "name": "逍遥刀法",
+      "category": "刀法",
+      "wearWeaponType": 5,
+      "wearWeaponName": "刀",
+      "routineType": 1,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 3,
+        "propName": "硬功",
+        "percent": 20
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014051,
+          "name": "冥鲲斩",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 330,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            }
+          ]
+        },
+        {
+          "skillId": 100014052,
+          "name": "一游刃",
+          "learnLevel": 7,
+          "minDamage": 350,
+          "maxDamage": 450,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500008,
+              "name": "破甲",
+              "desc": "人物的防禦降低30%~40%"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 2021001,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 2021001,
+              "round": 5,
+              "date": "1年9月底",
+              "role": "main",
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70020,
+      "name": "无极刀法",
+      "category": "刀法",
+      "wearWeaponType": 5,
+      "wearWeaponName": "刀",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 4,
+        "propName": "刀法",
+        "percent": 20
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014053,
+          "name": "剥极而复",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 350,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500008,
+              "name": "破甲",
+              "desc": "人物的防禦降低30%~40%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014054,
+          "name": "复无极也",
+          "learnLevel": 5,
+          "minDamage": 450,
+          "maxDamage": 600,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500015,
+              "name": "左右互搏",
+              "desc": "75%機率攻擊兩次"
+            }
+          ]
+        },
+        {
+          "skillId": 100014055,
+          "name": "最无极",
+          "learnLevel": 8,
+          "minDamage": 200,
+          "maxDamage": 300,
+          "mpCost": 400,
+          "cd": 2,
+          "range": 0,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 600022,
+              "name": "最無極",
+              "desc": "每回合加攻擊力30~60，持續3回合。最大累積至500"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1010206,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 1010201,
+              "roundStart": 50,
+              "roundEnd": 149,
+              "window": "2年6月底~4年2月下旬",
+              "conditions": [
+                "刀法≥30"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70021,
+      "name": "霹雳刀法",
+      "category": "刀法",
+      "wearWeaponType": 5,
+      "wearWeaponName": "刀",
+      "routineType": 2,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 4,
+        "propName": "刀法",
+        "percent": 30
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014056,
+          "name": "雷霆陨落",
+          "learnLevel": 1,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            },
+            {
+              "id": 500051,
+              "name": "定身",
+              "desc": "無法移動"
+            }
+          ]
+        },
+        {
+          "skillId": 100014057,
+          "name": "霹雳疾斩",
+          "learnLevel": 5,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 450,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900012,
+              "name": "飲血",
+              "desc": "吸收150%當次傷害回復自身氣血。"
+            },
+            {
+              "id": 500035,
+              "name": "狂暴",
+              "desc": "提升攻擊力30%~50%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014058,
+          "name": "三千雷动",
+          "learnLevel": 8,
+          "minDamage": 700,
+          "maxDamage": 800,
+          "mpCost": 600,
+          "cd": 4,
+          "range": 2,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            },
+            {
+              "id": 500039,
+              "name": "重傷",
+              "desc": "人物每回合持續失去20%~30%氣血"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 9007107,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 9007101,
+              "round": 142,
+              "date": "4年1月上旬",
+              "role": "main",
+              "conditions": [
+                "前置事件9006009已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70022,
+      "name": "逍遥棍法",
+      "category": "棍法",
+      "wearWeaponType": 6,
+      "wearWeaponName": "棍",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 4,
+        "propName": "轻功",
+        "percent": 30
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014059,
+          "name": "风随白云飞",
+          "learnLevel": 1,
+          "minDamage": 150,
+          "maxDamage": 200,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            },
+            {
+              "id": 500022,
+              "name": "橫練",
+              "desc": "人物防禦提升30%~50%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014060,
+          "name": "梦中云莱境",
+          "learnLevel": 6,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 2,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            },
+            {
+              "id": 500025,
+              "name": "聚氣",
+              "desc": "人物每回合持續恢復氣血10%~15%"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920009,
+        "name": "逍遥棍法秘籍",
+        "useLimit": [
+          "武学≥50"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920009,
+          "name": "逍遥棍法秘籍",
+          "useLimit": [
+            "武学≥50"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 920224,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "map_talk",
+                  "talkGroup": "110010003",
+                  "npc": "0"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70023,
+      "name": "醉棍",
+      "category": "棍法",
+      "wearWeaponType": 6,
+      "wearWeaponName": "棍",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 6,
+        "propName": "酒艺",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014061,
+          "name": "一醉逍遥",
+          "learnLevel": 1,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 300,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900128,
+              "name": "一醉逍遙",
+              "desc": "反擊率提升60%，無限反擊，持續1回合。"
+            },
+            {
+              "id": 500195,
+              "name": "酣觴",
+              "desc": "恢復內力"
+            }
+          ]
+        },
+        {
+          "skillId": 100014062,
+          "name": "醉卧乾坤",
+          "learnLevel": 8,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 550,
+          "cd": 2,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500020,
+              "name": "卸勁",
+              "desc": "人物用內力抵禦30%~50%傷害"
+            },
+            {
+              "id": 500195,
+              "name": "酣觴",
+              "desc": "恢復內力"
+            }
+          ]
+        },
+        {
+          "skillId": 100014063,
+          "name": "醉蝶",
+          "learnLevel": 10,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 450,
+          "cd": 2,
+          "range": 0,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500015,
+              "name": "左右互搏",
+              "desc": "75%機率攻擊兩次"
+            },
+            {
+              "id": 500195,
+              "name": "酣觴",
+              "desc": "恢復內力"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920006,
+        "name": "醉棍秘籍",
+        "useLimit": [
+          "酒艺≥100"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920006,
+          "name": "醉棍秘籍",
+          "useLimit": [
+            "酒艺≥100"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 212023,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "movie",
+                  "scene": "M0012",
+                  "sceneName": "华山派",
+                  "groupId": 21200024,
+                  "groupName": "主角第一名"
+                },
+                {
+                  "type": "movie",
+                  "scene": "M0012",
+                  "sceneName": "华山派",
+                  "groupId": 21200025,
+                  "groupName": "主角遞補第一名"
+                },
+                {
+                  "type": "movie",
+                  "scene": "M0034",
+                  "sceneName": "华山派",
+                  "groupId": 20341012,
+                  "groupName": "WINNER"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70024,
+      "name": "打狗棍法",
+      "category": "棍法",
+      "wearWeaponType": 6,
+      "wearWeaponName": "棍",
+      "routineType": 1,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 4,
+        "propName": "轻功",
+        "percent": 40
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014064,
+          "name": "棒打恶犬",
+          "learnLevel": 1,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500008,
+              "name": "破甲",
+              "desc": "人物的防禦降低30%~40%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014065,
+          "name": "黄狗撒尿",
+          "learnLevel": 7,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 600,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500051,
+              "name": "定身",
+              "desc": "無法移動"
+            },
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            }
+          ]
+        },
+        {
+          "skillId": 100014066,
+          "name": "天下无狗",
+          "learnLevel": 10,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 900,
+          "cd": 4,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500014,
+              "name": "神行",
+              "desc": "移動格數+1，行動等級+4"
+            },
+            {
+              "id": 600054,
+              "name": "天下無狗",
+              "desc": "暴擊率大幅提高，兩回合內必定反擊"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920003,
+        "name": "打狗棍法秘籍",
+        "useLimit": [
+          "棍法≥80"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920003,
+          "name": "打狗棍法秘籍",
+          "useLimit": [
+            "棍法≥80"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 920088,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "map_talk",
+                  "talkGroup": "20501060",
+                  "npc": "洪日庆"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70025,
+      "name": "满天流星",
+      "category": "暗器",
+      "wearWeaponType": 8,
+      "wearWeaponName": "暗器",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 1,
+        "propName": "棋艺",
+        "percent": 35
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014067,
+          "name": "星雨漫天",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 3,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900026,
+              "name": "插翅難飛",
+              "desc": "閃避率降低30~40%，移動距離、行動等級-1， / 持續2回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014068,
+          "name": "星火燎原",
+          "learnLevel": 5,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 600,
+          "cd": 2,
+          "range": 3,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500007,
+              "name": "目盲",
+              "desc": "人物視力下降，難以擊中對方，命中降低30%~40%"
+            },
+            {
+              "id": 500017,
+              "name": "閃避",
+              "desc": "人物閃避提升20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014069,
+          "name": "披星戴月",
+          "learnLevel": 8,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 900,
+          "cd": 4,
+          "range": 0,
+          "aoe": 3,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            },
+            {
+              "id": 500051,
+              "name": "定身",
+              "desc": "無法移動"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7100151,
+          "roots": [
+            {
+              "entryType": "event_node",
+              "pool": "主线/链式",
+              "eventId": 7100203,
+              "conditions": []
+            },
+            {
+              "entryType": "event_node",
+              "pool": "主线/链式",
+              "eventId": 7100201,
+              "conditions": []
+            },
+            {
+              "entryType": "event_node",
+              "pool": "主线/链式",
+              "eventId": 7100211,
+              "conditions": []
+            },
+            {
+              "entryType": "event_node",
+              "pool": "主线/链式",
+              "eventId": 7100221,
+              "conditions": []
+            },
+            {
+              "entryType": "event_node",
+              "pool": "主线/链式",
+              "eventId": 7100231,
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70026,
+      "name": "霹雳九天",
+      "category": "暗器",
+      "wearWeaponType": 8,
+      "wearWeaponName": "暗器",
+      "routineType": 2,
+      "specialAdd": {
+        "propGroup": 3,
+        "propIndex": 6,
+        "propName": "鉴定",
+        "percent": 40
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014070,
+          "name": "雷火灰烬",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 350,
+          "cd": 0,
+          "range": 3,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500009,
+              "name": "恐懼",
+              "desc": "人物的攻擊降低20%~30%"
+            },
+            {
+              "id": 500007,
+              "name": "目盲",
+              "desc": "人物視力下降，難以擊中對方，命中降低30%~40%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014071,
+          "name": "霹雳九天",
+          "learnLevel": 7,
+          "minDamage": 600,
+          "maxDamage": 800,
+          "mpCost": 900,
+          "cd": 4,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500008,
+              "name": "破甲",
+              "desc": "人物的防禦降低30%~40%"
+            },
+            {
+              "id": 500039,
+              "name": "重傷",
+              "desc": "人物每回合持續失去20%~30%氣血"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920020,
+        "name": "霹雳九天",
+        "useLimit": [
+          "暗器≥60"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920020,
+          "name": "霹雳九天",
+          "useLimit": [
+            "暗器≥60"
+          ],
+          "itemSources": [
+            {
+              "type": "develop_talk",
+              "talkGroup": 7100171,
+              "amount": 1,
+              "roots": [
+                {
+                  "entryType": "event_node",
+                  "pool": "主线/链式",
+                  "eventId": 7100281,
+                  "conditions": []
+                },
+                {
+                  "entryType": "event_node",
+                  "pool": "主线/链式",
+                  "eventId": 7100291,
+                  "conditions": []
+                },
+                {
+                  "entryType": "event_node",
+                  "pool": "主线/链式",
+                  "eventId": 7100301,
+                  "conditions": []
+                },
+                {
+                  "entryType": "event_node",
+                  "pool": "主线/链式",
+                  "eventId": 7100311,
+                  "conditions": []
+                }
+              ]
+            },
+            {
+              "type": "develop_talk",
+              "talkGroup": 7100425,
+              "amount": 1,
+              "roots": [
+                {
+                  "entryType": "lotus_course",
+                  "btnId": 50002,
+                  "btnName": "棋藝(100041)",
+                  "eventId": 7100425,
+                  "conditions": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70028,
+      "name": "风花雪月曲",
+      "category": "琴功",
+      "wearWeaponType": 9,
+      "wearWeaponName": "琴",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 0,
+        "propName": "乐理",
+        "percent": 30
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014132,
+          "name": "寒梅映雪",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 300,
+          "cd": 0,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900014,
+              "name": "寒梅映雪",
+              "desc": "周身兩格內除自身外之我方單位，暴擊率根據遠近漸次 / 提升30%~20%，持續1回合。"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014133,
+          "name": "飞燕凌波",
+          "learnLevel": 5,
+          "minDamage": 200,
+          "maxDamage": 300,
+          "mpCost": 450,
+          "cd": 2,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900020,
+              "name": "飛燕凌波",
+              "desc": "周身兩格內除自身外之我方單位，閃避率根據遠近漸次 / 提升30~20%；移動距離+1；行動等級+1，持續 / 2回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014134,
+          "name": "空山鸣涧",
+          "learnLevel": 8,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 750,
+          "cd": 4,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900021,
+              "name": "空山鳴澗",
+              "desc": "周身兩格內除自身外之我方單位，根據遠近漸次恢復 / 氣血、內力15~10%，持續3回合。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7000301,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·忘忧谷",
+              "eventId": 7000301,
+              "roundStart": null,
+              "roundEnd": null,
+              "window": "长期",
+              "conditions": [
+                "前置事件7000061已完成",
+                "心情5~5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70029,
+      "name": "悲欢离合曲",
+      "category": "琴功",
+      "wearWeaponType": 9,
+      "wearWeaponName": "琴",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 0,
+        "propName": "乐理",
+        "percent": 30
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014135,
+          "name": "无忧无虑",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 600,
+          "cd": 0,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900016,
+              "name": "無憂無慮",
+              "desc": "周身兩格內除自身外之我方單位，根據遠近漸次回復 / 內力25~10%，持續1回合。"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014136,
+          "name": "菩提清心",
+          "learnLevel": 5,
+          "minDamage": 400,
+          "maxDamage": 600,
+          "mpCost": 900,
+          "cd": 2,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900018,
+              "name": "菩提清心",
+              "desc": "周身兩格內除自身外之我方單位，受到傷害時反彈30%傷害 / ；防禦力提升250點，持續2回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014137,
+          "name": "傲笑红尘",
+          "learnLevel": 8,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 1500,
+          "cd": 4,
+          "range": 0,
+          "aoe": 3,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900019,
+              "name": "傲笑紅塵",
+              "desc": "周身兩格內敵方單位攻擊力根據遠近漸次降低40~30% / ，持續3回合。"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7000311,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·忘忧谷",
+              "eventId": 7000311,
+              "roundStart": null,
+              "roundEnd": null,
+              "window": "长期",
+              "conditions": [
+                "前置事件7000141已完成",
+                "心情1~1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70030,
+      "name": "四大美人曲",
+      "category": "琴功",
+      "wearWeaponType": 9,
+      "wearWeaponName": "琴",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 0,
+        "propName": "乐理",
+        "percent": 30
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014138,
+          "name": "昭君出塞",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 450,
+          "cd": 0,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014139,
+          "name": "西施捧心",
+          "learnLevel": 5,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 600,
+          "cd": 2,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900015,
+              "name": "西施捧心",
+              "desc": "周身兩格內敵方單位防禦力根據遠近漸次降低40%~30% / ，持續2回合。"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014140,
+          "name": "貂蝉拜月",
+          "learnLevel": 8,
+          "minDamage": 800,
+          "maxDamage": 1000,
+          "mpCost": 900,
+          "cd": 4,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900017,
+              "name": "貂蟬拜月",
+              "desc": "周身兩格內除自身外之我方單位，根據遠近漸次提升 / 反擊率40~30%；攻擊時吸收50~30%傷害回復內力 / ，持續3回合。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7000321,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·忘忧谷",
+              "eventId": 7000321,
+              "roundStart": null,
+              "roundEnd": null,
+              "window": "长期",
+              "conditions": [
+                "前置事件7000181已完成",
+                "心情3~3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70031,
+      "name": "房玄龄碑",
+      "category": "短柄",
+      "wearWeaponType": 7,
+      "wearWeaponName": "短柄",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 5,
+        "propName": "书法",
+        "percent": 40
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014141,
+          "name": "德洞天经",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 450,
+          "mpCost": 300,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500007,
+              "name": "目盲",
+              "desc": "人物視力下降，難以擊中對方，命中降低30%~40%"
+            },
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            }
+          ]
+        },
+        {
+          "skillId": 100014142,
+          "name": "帝不言政",
+          "learnLevel": 7,
+          "minDamage": 200,
+          "maxDamage": 300,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500002,
+              "name": "點穴",
+              "desc": "人物無法行動"
+            },
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7300060,
+          "roots": [
+            {
+              "entryType": "lotus_course",
+              "btnId": 50006,
+              "btnName": "書法(100045)",
+              "eventId": 7300060,
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70032,
+      "name": "佛山无影脚",
+      "category": "腿法",
+      "wearWeaponType": 3,
+      "wearWeaponName": "腿法",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 4,
+        "propName": "轻功",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014144,
+          "name": "出奇不意",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 900102,
+              "name": "追魂",
+              "desc": "必定命中。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014145,
+          "name": "虎鹤双形",
+          "learnLevel": 5,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920014,
+        "name": "佛山无影脚秘籍",
+        "useLimit": [
+          "实战≥50"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920014,
+          "name": "佛山无影脚秘籍",
+          "useLimit": [
+            "实战≥50"
+          ],
+          "itemSources": [
+            {
+              "type": "develop_talk",
+              "talkGroup": 8018009,
+              "amount": 1,
+              "roots": [
+                {
+                  "entryType": "plot_auto",
+                  "eventId": 8018005,
+                  "round": 67,
+                  "date": "2年10月上旬",
+                  "role": "main",
+                  "conditions": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70033,
+      "name": "风神腿法",
+      "category": "腿法",
+      "wearWeaponType": 3,
+      "wearWeaponName": "腿法",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 2,
+        "propName": "腿法",
+        "percent": 50
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014147,
+          "name": "捕风捉影",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500003,
+              "name": "斷筋",
+              "desc": "移動格數-2，行動等級-2"
+            }
+          ]
+        },
+        {
+          "skillId": 100014148,
+          "name": "风中劲草",
+          "learnLevel": 6,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 400,
+          "cd": 2,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            }
+          ]
+        },
+        {
+          "skillId": 100014149,
+          "name": "暴雨狂风",
+          "learnLevel": 9,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500039,
+              "name": "重傷",
+              "desc": "人物每回合持續失去20%~30%氣血"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920001,
+        "name": "风神腿法秘籍",
+        "useLimit": [
+          "武学≥200"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920001,
+          "name": "风神腿法秘籍",
+          "useLimit": [
+            "武学≥200"
+          ],
+          "itemSources": [
+            {
+              "type": "chest_direct",
+              "boxId": "M001601",
+              "map": "M0016",
+              "mapName": "乐山大佛",
+              "level": 4
+            },
+            {
+              "type": "reward",
+              "rewardId": 590005,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "reward_id",
+                  "rewardId": 590005
+                }
+              ]
+            },
+            {
+              "type": "reward",
+              "rewardId": 920086,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "map_talk",
+                  "talkGroup": "20501058",
+                  "npc": "洪日庆"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70034,
+      "name": "小李飞刀",
+      "category": "暗器",
+      "wearWeaponType": 8,
+      "wearWeaponName": "暗器",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 0,
+        "propName": "眼功",
+        "percent": 50
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014150,
+          "name": "迅刀",
+          "learnLevel": 1,
+          "minDamage": 200,
+          "maxDamage": 300,
+          "mpCost": 200,
+          "cd": 0,
+          "range": 4,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500014,
+              "name": "神行",
+              "desc": "移動格數+1，行動等級+4"
+            }
+          ]
+        },
+        {
+          "skillId": 100014151,
+          "name": "出刀",
+          "learnLevel": 9,
+          "minDamage": 600,
+          "maxDamage": 700,
+          "mpCost": 600,
+          "cd": 2,
+          "range": 5,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900129,
+              "name": "例不虛發",
+              "desc": "當下攻擊暴擊率提升30%，無視防禦；必定命中。"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920013,
+        "name": "飞刀秘籍",
+        "useLimit": [
+          "眼功≥70"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920013,
+          "name": "飞刀秘籍",
+          "useLimit": [
+            "眼功≥70"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 920282,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "movie",
+                  "scene": "M0019",
+                  "sceneName": "成都城",
+                  "groupId": 21900012,
+                  "groupName": "唐門脫身"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70035,
+      "name": "少商剑法",
+      "category": "指爪",
+      "wearWeaponType": 2,
+      "wearWeaponName": "指爪",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 5,
+        "propName": "内功",
+        "percent": 30
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014032,
+          "name": "剑气纵横",
+          "learnLevel": 1,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 600,
+          "cd": 0,
+          "range": 4,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            },
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            },
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1100039,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 1100030,
+              "roundStart": 120,
+              "roundEnd": 158,
+              "window": "3年8月底~4年4月中旬",
+              "conditions": [
+                "蓝婷好感≥80",
+                "前置事件1100022已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70037,
+      "name": "生死符",
+      "category": "暗器",
+      "wearWeaponType": 8,
+      "wearWeaponName": "暗器",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 5,
+        "propName": "内功",
+        "percent": 40
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014153,
+          "name": "清霜泪",
+          "learnLevel": 1,
+          "minDamage": 220,
+          "maxDamage": 350,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 4,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500000,
+              "name": "內傷",
+              "desc": "人物無法運轉功體"
+            }
+          ]
+        },
+        {
+          "skillId": 100014154,
+          "name": "冰肌玉骨",
+          "learnLevel": 6,
+          "minDamage": 350,
+          "maxDamage": 410,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500011,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率加倍"
+            },
+            {
+              "id": 500051,
+              "name": "定身",
+              "desc": "無法移動"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7900012,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 7900012,
+              "roundStart": 11,
+              "roundEnd": 71,
+              "window": "1年11月初~2年11月初",
+              "conditions": [
+                "内功≥50",
+                "茶道≥50"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70038,
+      "name": "逍遥迷踪腿",
+      "category": "腿法",
+      "wearWeaponType": 3,
+      "wearWeaponName": "腿法",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 4,
+        "propName": "轻功",
+        "percent": 50
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014156,
+          "name": "龙腾江海",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 200,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500017,
+              "name": "閃避",
+              "desc": "人物閃避提升20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014157,
+          "name": "虎噬山林",
+          "learnLevel": 6,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            },
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7900011,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 7900011,
+              "roundStart": 11,
+              "roundEnd": 71,
+              "window": "1年11月初~2年11月初",
+              "conditions": [
+                "腿法≥20"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70039,
+      "name": "逍遥指",
+      "category": "指爪",
+      "wearWeaponType": 2,
+      "wearWeaponName": "指爪",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 0,
+        "propName": "眼功",
+        "percent": 40
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014159,
+          "name": "一点红",
+          "learnLevel": 1,
+          "minDamage": 280,
+          "maxDamage": 320,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014160,
+          "name": "八仙指路",
+          "learnLevel": 6,
+          "minDamage": 420,
+          "maxDamage": 480,
+          "mpCost": 250,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7900010,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 7900010,
+              "roundStart": 11,
+              "roundEnd": 71,
+              "window": "1年11月初~2年11月初",
+              "conditions": [
+                "指爪≥20"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70040,
+      "name": "逍遥扇",
+      "category": "短柄",
+      "wearWeaponType": 7,
+      "wearWeaponName": "短柄",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 4,
+        "propName": "轻功",
+        "percent": 40
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014162,
+          "name": "吸风饮露",
+          "learnLevel": 1,
+          "minDamage": 270,
+          "maxDamage": 330,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900010,
+              "name": "吸風引露",
+              "desc": "吸收100%當次傷害回復自身氣血、內力。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014163,
+          "name": "御风而行",
+          "learnLevel": 6,
+          "minDamage": 270,
+          "maxDamage": 330,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500007,
+              "name": "目盲",
+              "desc": "人物視力下降，難以擊中對方，命中降低30%~40%"
+            },
+            {
+              "id": 500014,
+              "name": "神行",
+              "desc": "移動格數+1，行動等級+4"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7900013,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 7900013,
+              "roundStart": 11,
+              "roundEnd": 71,
+              "window": "1年11月初~2年11月初",
+              "conditions": [
+                "短柄≥20"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70041,
+      "name": "桃花扇",
+      "category": "短柄",
+      "wearWeaponType": 7,
+      "wearWeaponName": "短柄",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 2,
+        "propName": "软功",
+        "percent": 40
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014165,
+          "name": "桃之夭夭",
+          "learnLevel": 1,
+          "minDamage": 270,
+          "maxDamage": 330,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            },
+            {
+              "id": 500003,
+              "name": "斷筋",
+              "desc": "移動格數-2，行動等級-2"
+            }
+          ]
+        },
+        {
+          "skillId": 100014166,
+          "name": "春风拂面",
+          "learnLevel": 6,
+          "minDamage": 600,
+          "maxDamage": 900,
+          "mpCost": 600,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500058,
+              "name": "驅除",
+              "desc": "清除自己身上一個負向狀態"
+            },
+            {
+              "id": 900011,
+              "name": "灼灼其華",
+              "desc": "每回合恢復10~15%氣血，攻擊力、防禦力提升 / 200點。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 2063004,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·湖畔",
+              "eventId": 2063001,
+              "roundStart": 21,
+              "roundEnd": 39,
+              "window": "2年1月初~2年4月下旬",
+              "conditions": [
+                "前置事件1101001已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70042,
+      "name": "唐家霸王枪",
+      "category": "棍法",
+      "wearWeaponType": 6,
+      "wearWeaponName": "棍",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 0,
+        "propIndex": 3,
+        "propName": "名声",
+        "percent": 8
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014169,
+          "name": "无风起浪",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 450,
+          "mpCost": 350,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            }
+          ]
+        },
+        {
+          "skillId": 100014170,
+          "name": "回马枪",
+          "learnLevel": 5,
+          "minDamage": 600,
+          "maxDamage": 700,
+          "mpCost": 500,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500039,
+              "name": "重傷",
+              "desc": "人物每回合持續失去20%~30%氣血"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        },
+        {
+          "skillId": 100014171,
+          "name": "枪定中原",
+          "learnLevel": 7,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 700,
+          "cd": 4,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            },
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920023,
+        "name": "唐家霸王枪",
+        "useLimit": [
+          "武学≥120"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920023,
+          "name": "唐家霸王枪",
+          "useLimit": [
+            "武学≥120"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 920441,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "map_talk",
+                  "talkGroup": "130353002",
+                  "npc": "史燕"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70043,
+      "name": "十二路镇魂腿",
+      "category": "腿法",
+      "wearWeaponType": 3,
+      "wearWeaponName": "腿法",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 2,
+        "propName": "腿法",
+        "percent": 50
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014175,
+          "name": "人鬼殊途",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500009,
+              "name": "恐懼",
+              "desc": "人物的攻擊降低20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014176,
+          "name": "地魂无虚",
+          "learnLevel": 5,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 400,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            },
+            {
+              "id": 500002,
+              "name": "點穴",
+              "desc": "人物無法行動"
+            }
+          ]
+        },
+        {
+          "skillId": 100014177,
+          "name": "天魂渺渺",
+          "learnLevel": 7,
+          "minDamage": 550,
+          "maxDamage": 650,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 1,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 900102,
+              "name": "追魂",
+              "desc": "必定命中。"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920024,
+        "name": "十二路镇魂腿",
+        "useLimit": [
+          "武学≥100"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920024,
+          "name": "十二路镇魂腿",
+          "useLimit": [
+            "武学≥100"
+          ],
+          "itemSources": [
+            {
+              "type": "develop_talk",
+              "talkGroup": 7900003,
+              "amount": 1,
+              "roots": [
+                {
+                  "entryType": "wander",
+                  "pool": "闲逛·酒馆",
+                  "eventId": 7900001,
+                  "roundStart": 145,
+                  "roundEnd": 167,
+                  "window": "4年1月底~4年6月上旬",
+                  "conditions": [
+                    "杨云好感≥100",
+                    "傅剑寒好感≥100",
+                    "任剑南好感≥100",
+                    "事件9009014未完成"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70044,
+      "name": "狂风迅雷功",
+      "category": "短柄",
+      "wearWeaponType": 7,
+      "wearWeaponName": "短柄",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 5,
+        "propName": "内功",
+        "percent": 40
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014178,
+          "name": "风云变色",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 225,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500017,
+              "name": "閃避",
+              "desc": "人物閃避提升20%~30%"
+            },
+            {
+              "id": 500019,
+              "name": "反手",
+              "desc": "人物反擊提升20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014179,
+          "name": "电掣风驰",
+          "learnLevel": 5,
+          "minDamage": 350,
+          "maxDamage": 420,
+          "mpCost": 525,
+          "cd": 2,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            },
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            }
+          ]
+        },
+        {
+          "skillId": 100014180,
+          "name": "八方风雨",
+          "learnLevel": 7,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 750,
+          "cd": 3,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            },
+            {
+              "id": 500028,
+              "name": "捉影",
+              "desc": "拉近敵人"
+            },
+            {
+              "id": 500007,
+              "name": "目盲",
+              "desc": "人物視力下降，難以擊中對方，命中降低30%~40%"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7900017,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·森林",
+              "eventId": 7900014,
+              "roundStart": 156,
+              "roundEnd": 171,
+              "window": "4年4月初~4年7月初",
+              "conditions": [
+                "已完成收集10013002(愛上香兒)",
+                "未完成收集10013004(選擇剿滅海鯊幫)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70045,
+      "name": "墨笔三绝",
+      "category": "短柄",
+      "wearWeaponType": 7,
+      "wearWeaponName": "短柄",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 6,
+        "propName": "短柄",
+        "percent": 40
+      },
+      "expTier": 2,
+      "skills": [
+        {
+          "skillId": 100014181,
+          "name": "寒松霜竹金错刀",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 225,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            }
+          ]
+        },
+        {
+          "skillId": 100014182,
+          "name": "梅花鸜鹆宣和笔",
+          "learnLevel": 5,
+          "minDamage": 350,
+          "maxDamage": 450,
+          "mpCost": 450,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500007,
+              "name": "目盲",
+              "desc": "人物視力下降，難以擊中對方，命中降低30%~40%"
+            },
+            {
+              "id": 500025,
+              "name": "聚氣",
+              "desc": "人物每回合持續恢復氣血10%~15%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014183,
+          "name": "摩诘诗画见画诗",
+          "learnLevel": 7,
+          "minDamage": 200,
+          "maxDamage": 350,
+          "mpCost": 750,
+          "cd": 3,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500012,
+              "name": "霸體",
+              "desc": "完全免疫攻擊"
+            },
+            {
+              "id": 500042,
+              "name": "淨化",
+              "desc": "清除自己身上所有負向狀態"
+            },
+            {
+              "id": 500002,
+              "name": "點穴",
+              "desc": "人物無法行動"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7900008,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·忘忧谷",
+              "eventId": 7900006,
+              "roundStart": 73,
+              "roundEnd": 179,
+              "window": "2年11月中旬~4年8月下旬",
+              "conditions": [
+                "书法≥100",
+                "绘画≥100",
+                "前置事件7400092已完成",
+                "前置事件7300060已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70046,
+      "name": "胡家刀法",
+      "category": "刀法",
+      "wearWeaponType": 5,
+      "wearWeaponName": "刀",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 4,
+        "propName": "刀法",
+        "percent": 40
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014184,
+          "name": "八方藏刀式",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500011,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率加倍"
+            }
+          ]
+        },
+        {
+          "skillId": 100014185,
+          "name": "缠身摘心刀",
+          "learnLevel": 5,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 375,
+          "cd": 3,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            },
+            {
+              "id": 500051,
+              "name": "定身",
+              "desc": "無法移動"
+            }
+          ]
+        },
+        {
+          "skillId": 100014186,
+          "name": "闭门铁扇刀",
+          "learnLevel": 7,
+          "minDamage": 500,
+          "maxDamage": 550,
+          "mpCost": 500,
+          "cd": 3,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500126,
+              "name": "光刀冑甲",
+              "desc": "自身反傷70~100%；提升阻擋力2 / 周身一格友方反傷30~60%、且隊友攻擊力提升300點"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7900030,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 7900025,
+              "roundStart": 31,
+              "roundEnd": 162,
+              "window": "2年3月初~4年5月上旬",
+              "conditions": [
+                "老胡好感≥100",
+                "酒艺≥50",
+                "前置事件2034002已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70047,
+      "name": "阿猴挽仙桃",
+      "category": "指爪",
+      "wearWeaponType": 2,
+      "wearWeaponName": "指爪",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 0,
+        "propIndex": 4,
+        "propName": "悟性",
+        "percent": 100
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014187,
+          "name": "猴三抓桃式",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 400,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            }
+          ]
+        },
+        {
+          "skillId": 100014188,
+          "name": "猴三扯桃式",
+          "learnLevel": 5,
+          "minDamage": 350,
+          "maxDamage": 450,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500053,
+              "name": "連踢",
+              "desc": "較高機率可再攻擊一次"
+            },
+            {
+              "id": 500027,
+              "name": "震擊",
+              "desc": "擊退敵人"
+            }
+          ]
+        },
+        {
+          "skillId": 100014189,
+          "name": "猴三破桃式",
+          "learnLevel": 7,
+          "minDamage": 700,
+          "maxDamage": 800,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500001,
+              "name": "暈眩",
+              "desc": "人物無法暴擊，反擊，閃躲"
+            },
+            {
+              "id": 500039,
+              "name": "重傷",
+              "desc": "人物每回合持續失去20%~30%氣血"
+            },
+            {
+              "id": 500057,
+              "name": "鹹魚味",
+              "desc": "持續恢復氣血、內力"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920022,
+        "name": "阿猴挽仙桃",
+        "useLimit": [
+          "悟性≥50"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920022,
+          "name": "阿猴挽仙桃",
+          "useLimit": [
+            "悟性≥50"
+          ],
+          "itemSources": [
+            {
+              "type": "reward",
+              "rewardId": 860015,
+              "amount": 1,
+              "callers": [
+                {
+                  "type": "movie",
+                  "scene": "M0031",
+                  "sceneName": "忘忧谷",
+                  "groupId": 23100018,
+                  "groupName": "阿猴挽仙桃"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70048,
+      "name": "臭垢功",
+      "category": "暗器",
+      "wearWeaponType": 8,
+      "wearWeaponName": "暗器",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 7,
+        "propName": "暗器",
+        "percent": 20
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014220,
+          "name": "臭泥弹",
+          "learnLevel": 1,
+          "minDamage": 200,
+          "maxDamage": 300,
+          "mpCost": 300,
+          "cd": 0,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500170,
+              "name": "惡臭",
+              "desc": "降低傷害30~50%，降低閃避30~50%，持續3回合"
+            },
+            {
+              "id": 900172,
+              "name": "鮑魚之肆",
+              "desc": "周身一格敵方，戰鬥能力下降。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014221,
+          "name": "秽垢爆弹",
+          "learnLevel": 10,
+          "minDamage": 10,
+          "maxDamage": 10,
+          "mpCost": 1000,
+          "cd": 4,
+          "range": 3,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900092,
+              "name": "噁心",
+              "desc": "攻擊大幅降低，無法移動、攻擊。"
+            },
+            {
+              "id": 900172,
+              "name": "鮑魚之肆",
+              "desc": "周身一格敵方，戰鬥能力下降。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7900041,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·森林",
+              "eventId": 7900034,
+              "roundStart": 41,
+              "roundEnd": 71,
+              "window": "2年5月初~2年11月初",
+              "conditions": [
+                "前置事件7900032已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70049,
+      "name": "刀剑十杀",
+      "category": "双武",
+      "wearWeaponType": 14,
+      "wearWeaponName": "双武",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 4,
+        "propName": "轻功",
+        "percent": 40
+      },
+      "expTier": 1,
+      "skills": [
+        {
+          "skillId": 100014190,
+          "name": "一刀起程",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 100,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500014,
+              "name": "神行",
+              "desc": "移動格數+1，行動等級+4"
+            }
+          ]
+        },
+        {
+          "skillId": 100014191,
+          "name": "走剑行刀",
+          "learnLevel": 5,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 200,
+          "cd": 2,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500004,
+              "name": "流血",
+              "desc": "人物每回合持續失去15%~20%氣血"
+            },
+            {
+              "id": 500003,
+              "name": "斷筋",
+              "desc": "移動格數-2，行動等級-2"
+            }
+          ]
+        },
+        {
+          "skillId": 100014192,
+          "name": "刀剑啸",
+          "learnLevel": 8,
+          "minDamage": 450,
+          "maxDamage": 500,
+          "mpCost": 600,
+          "cd": 3,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500039,
+              "name": "重傷",
+              "desc": "人物每回合持續失去20%~30%氣血"
+            },
+            {
+              "id": 500035,
+              "name": "狂暴",
+              "desc": "提升攻擊力30%~50%"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1010417,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·逍遥谷",
+              "eventId": 1010411,
+              "roundStart": 31,
+              "roundEnd": 149,
+              "window": "2年3月初~4年2月下旬",
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70050,
+      "name": "幽冥十三式",
+      "category": "双武",
+      "wearWeaponType": 14,
+      "wearWeaponName": "双武",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 3,
+        "propName": "剑法",
+        "percent": 40
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014193,
+          "name": "追魂夺魄",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 400,
+          "cd": 0,
+          "range": 4,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            },
+            {
+              "id": 900102,
+              "name": "追魂",
+              "desc": "必定命中。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014194,
+          "name": "无常索命",
+          "learnLevel": 5,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 800,
+          "cd": 2,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500028,
+              "name": "捉影",
+              "desc": "拉近敵人"
+            },
+            {
+              "id": 500009,
+              "name": "恐懼",
+              "desc": "人物的攻擊降低20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014195,
+          "name": "阎王落笔",
+          "learnLevel": 8,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 1500,
+          "cd": 4,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500051,
+              "name": "定身",
+              "desc": "無法移動"
+            },
+            {
+              "id": 900099,
+              "name": "心劍",
+              "desc": "周圍二格內敵方單位每回合受到劍氣傷害，損失 / 10~20%氣血，持續3回合。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 9101059,
+          "roots": []
+        }
+      ]
+    },
+    {
+      "id": 70051,
+      "name": "刀剑归真",
+      "category": "双武",
+      "wearWeaponType": 14,
+      "wearWeaponName": "双武",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 0,
+        "propIndex": 4,
+        "propName": "悟性",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014196,
+          "name": "刀剑合",
+          "learnLevel": 1,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 350,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500018,
+              "name": "識破",
+              "desc": "人物暴擊提升20%~30%"
+            },
+            {
+              "id": 500022,
+              "name": "橫練",
+              "desc": "人物防禦提升30%~50%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014197,
+          "name": "总诀刀",
+          "learnLevel": 5,
+          "minDamage": 500,
+          "maxDamage": 550,
+          "mpCost": 900,
+          "cd": 2,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500012,
+              "name": "霸體",
+              "desc": "完全免疫攻擊"
+            },
+            {
+              "id": 500009,
+              "name": "恐懼",
+              "desc": "人物的攻擊降低20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014198,
+          "name": "总诀剑",
+          "learnLevel": 8,
+          "minDamage": 500,
+          "maxDamage": 550,
+          "mpCost": 900,
+          "cd": 2,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            },
+            {
+              "id": 500008,
+              "name": "破甲",
+              "desc": "人物的防禦降低30%~40%"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 500089,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0016",
+              "sceneName": "乐山大佛",
+              "groupId": 21600014,
+              "groupName": "刀劍門統一_結束(祖師爺信物)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70052,
+      "name": "辟邪剑法",
+      "category": "剑法",
+      "wearWeaponType": 4,
+      "wearWeaponName": "剑",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 5,
+        "propName": "内功",
+        "percent": 60
+      },
+      "expTier": 4,
+      "skills": [
+        {
+          "skillId": 100014199,
+          "name": "江上弄笛",
+          "learnLevel": 1,
+          "minDamage": 450,
+          "maxDamage": 550,
+          "mpCost": 400,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500024,
+              "name": "吸星",
+              "desc": "攻擊吸收傷害的30%~50%回復內力"
+            }
+          ]
+        },
+        {
+          "skillId": 100014200,
+          "name": "飞燕穿柳",
+          "learnLevel": 5,
+          "minDamage": 450,
+          "maxDamage": 600,
+          "mpCost": 900,
+          "cd": 1,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900110,
+              "name": "辟邪",
+              "desc": "攻擊次數+1，必定命中"
+            },
+            {
+              "id": 500017,
+              "name": "閃避",
+              "desc": "人物閃避提升20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014201,
+          "name": "扫荡群魔",
+          "learnLevel": 8,
+          "minDamage": 550,
+          "maxDamage": 600,
+          "mpCost": 1500,
+          "cd": 1,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900110,
+              "name": "辟邪",
+              "desc": "攻擊次數+1，必定命中"
+            },
+            {
+              "id": 500014,
+              "name": "神行",
+              "desc": "移動格數+1，行動等級+4"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 500087,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0004",
+              "sceneName": "逍遥谷",
+              "groupId": 20400007,
+              "groupName": "避邪劍"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70053,
+      "name": "百足蜈钩",
+      "category": "双武",
+      "wearWeaponType": 14,
+      "wearWeaponName": "双武",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 3,
+        "propName": "硬功",
+        "percent": 40
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014202,
+          "name": "毒钳啮刺",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 200,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 2,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500021,
+              "name": "反傷",
+              "desc": "反彈20%~30%傷害回敵人身上"
+            },
+            {
+              "id": 500049,
+              "name": "劇毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014203,
+          "name": "百足爪挠",
+          "learnLevel": 5,
+          "minDamage": 400,
+          "maxDamage": 450,
+          "mpCost": 400,
+          "cd": 3,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 2,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500028,
+              "name": "捉影",
+              "desc": "拉近敵人"
+            },
+            {
+              "id": 500039,
+              "name": "重傷",
+              "desc": "人物每回合持續失去20%~30%氣血"
+            }
+          ]
+        },
+        {
+          "skillId": 100014204,
+          "name": "热地蚰蜒",
+          "learnLevel": 8,
+          "minDamage": 400,
+          "maxDamage": 450,
+          "mpCost": 650,
+          "cd": 3,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500051,
+              "name": "定身",
+              "desc": "無法移動"
+            },
+            {
+              "id": 900101,
+              "name": "百足",
+              "desc": "自身周圍一格內的敵方單位每回合損失5%氣血 / ；自身受到攻擊時固定反彈50%傷害給對方， / 持續3回合。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7910010,
+          "roots": []
+        }
+      ]
+    },
+    {
+      "id": 70054,
+      "name": "金蛇剑法",
+      "category": "剑法",
+      "wearWeaponType": 4,
+      "wearWeaponName": "剑",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 2,
+        "propName": "软功",
+        "percent": 40
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014205,
+          "name": "金蛇吐信",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 500,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            },
+            {
+              "id": 900127,
+              "name": "感知",
+              "desc": "必定命中，持續2回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014206,
+          "name": "杯弓蛇影",
+          "learnLevel": 5,
+          "minDamage": 400,
+          "maxDamage": 500,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500007,
+              "name": "目盲",
+              "desc": "人物視力下降，難以擊中對方，命中降低30%~40%"
+            },
+            {
+              "id": 500009,
+              "name": "恐懼",
+              "desc": "人物的攻擊降低20%~30%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014207,
+          "name": "金蛇狂舞",
+          "learnLevel": 8,
+          "minDamage": 400,
+          "maxDamage": 450,
+          "mpCost": 450,
+          "cd": 3,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            },
+            {
+              "id": 500049,
+              "name": "劇毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7910009,
+          "roots": []
+        }
+      ]
+    },
+    {
+      "id": 70055,
+      "name": "蛊血神弹",
+      "category": "暗器",
+      "wearWeaponType": 8,
+      "wearWeaponName": "暗器",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 2,
+        "propName": "毒术",
+        "percent": 40
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014208,
+          "name": "血飞花",
+          "learnLevel": 1,
+          "minDamage": 250,
+          "maxDamage": 350,
+          "mpCost": 200,
+          "cd": 0,
+          "range": 4,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900153,
+              "name": "七彩蠱毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+            },
+            {
+              "id": 500003,
+              "name": "斷筋",
+              "desc": "移動格數-2，行動等級-2"
+            }
+          ]
+        },
+        {
+          "skillId": 100014209,
+          "name": "乱红尘",
+          "learnLevel": 5,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 400,
+          "cd": 3,
+          "range": 0,
+          "aoe": 2,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900153,
+              "name": "七彩蠱毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+            },
+            {
+              "id": 500007,
+              "name": "目盲",
+              "desc": "人物視力下降，難以擊中對方，命中降低30%~40%"
+            }
+          ]
+        },
+        {
+          "skillId": 100014210,
+          "name": "满江红",
+          "learnLevel": 8,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 550,
+          "cd": 3,
+          "range": 4,
+          "aoe": 0,
+          "targetArea": 1,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900153,
+              "name": "七彩蠱毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+            },
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7910045,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 7910043,
+              "round": 145,
+              "date": "4年1月底",
+              "role": "main",
+              "conditions": [
+                "前置事件7910042已完成",
+                "医术≥70"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70056,
+      "name": "缠丝八爪",
+      "category": "指爪",
+      "wearWeaponType": 2,
+      "wearWeaponName": "指爪",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 2,
+        "propName": "毒术",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014211,
+          "name": "抽丝剥茧",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 200,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500052,
+              "name": "連擊",
+              "desc": "一定機率可再攻擊一次"
+            },
+            {
+              "id": 500005,
+              "name": "散功",
+              "desc": "人物每回合持續減少15%~20%內力"
+            }
+          ]
+        },
+        {
+          "skillId": 100014212,
+          "name": "千丝万缕",
+          "learnLevel": 5,
+          "minDamage": 400,
+          "maxDamage": 450,
+          "mpCost": 400,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900104,
+              "name": "天羅地網",
+              "desc": "無法移動、無法閃避；攻擊、防禦下降15%，持續2回合。"
+            },
+            {
+              "id": 500049,
+              "name": "劇毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014213,
+          "name": "命若悬丝",
+          "learnLevel": 8,
+          "minDamage": 500,
+          "maxDamage": 600,
+          "mpCost": 550,
+          "cd": 3,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500002,
+              "name": "點穴",
+              "desc": "人物無法行動"
+            },
+            {
+              "id": 500049,
+              "name": "劇毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7910011,
+          "roots": []
+        }
+      ]
+    },
+    {
+      "id": 70057,
+      "name": "螳螂拳",
+      "category": "拳掌",
+      "wearWeaponType": 1,
+      "wearWeaponName": "拳套",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 1,
+        "propIndex": 4,
+        "propName": "轻功",
+        "percent": 50
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014214,
+          "name": "拒辙式",
+          "learnLevel": 1,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 150,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900109,
+              "name": "螳臂擋車",
+              "desc": "防禦提升20%；必定反擊，持續1回合。"
+            },
+            {
+              "id": 500003,
+              "name": "斷筋",
+              "desc": "移動格數-2，行動等級-2"
+            }
+          ]
+        },
+        {
+          "skillId": 100014215,
+          "name": "飞翅式",
+          "learnLevel": 5,
+          "minDamage": 450,
+          "maxDamage": 500,
+          "mpCost": 300,
+          "cd": 2,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500014,
+              "name": "神行",
+              "desc": "移動格數+1，行動等級+4"
+            },
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            }
+          ]
+        },
+        {
+          "skillId": 100014216,
+          "name": "捕蝉式",
+          "learnLevel": 8,
+          "minDamage": 500,
+          "maxDamage": 550,
+          "mpCost": 400,
+          "cd": 4,
+          "range": 2,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900108,
+              "name": "螳螂捕蟬",
+              "desc": "必定暴擊且必定命中，100%當次傷害轉化恢復自身氣血。"
+            },
+            {
+              "id": 500002,
+              "name": "點穴",
+              "desc": "人物無法行動"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 9009760,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 9009754,
+              "round": 156,
+              "date": "4年4月初",
+              "role": "main",
+              "conditions": [
+                "前置事件9009751已完成"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "develop_talk",
+          "talkGroup": 9009763,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 9009754,
+              "round": 156,
+              "date": "4年4月初",
+              "role": "main",
+              "conditions": [
+                "前置事件9009751已完成"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "develop_talk",
+          "talkGroup": 9009764,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 9009754,
+              "round": 156,
+              "date": "4年4月初",
+              "role": "main",
+              "conditions": [
+                "前置事件9009751已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70058,
+      "name": "慈悲刀法",
+      "category": "刀法",
+      "wearWeaponType": 5,
+      "wearWeaponName": "刀",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 0,
+        "propIndex": 2,
+        "propName": "道德",
+        "percent": 25
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014217,
+          "name": "生公说法",
+          "learnLevel": 1,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 200,
+          "cd": 0,
+          "range": 1,
+          "aoe": 0,
+          "targetArea": 3,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900105,
+              "name": "頑石點頭",
+              "desc": "自身周圍一格內的敵方單位攻擊、防禦下降30%，持續1回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014218,
+          "name": "苦海无边",
+          "learnLevel": 5,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 400,
+          "cd": 3,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900106,
+              "name": "回頭是岸",
+              "desc": "無法攻擊，持續1回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014219,
+          "name": "放下屠刀",
+          "learnLevel": 8,
+          "minDamage": 300,
+          "maxDamage": 350,
+          "mpCost": 700,
+          "cd": 3,
+          "range": 0,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900107,
+              "name": "立地成佛",
+              "desc": "保護一格內同伴，自身反彈300%傷害，自身每次受擊時回復5%氣血，持續1回合"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 9010017,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·市集",
+              "eventId": 9010013,
+              "roundStart": 100,
+              "roundEnd": 200,
+              "window": "3年4月底~养成末",
+              "conditions": [
+                "前置事件8021001已完成",
+                "前置事件9010011已完成"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "develop_talk",
+          "talkGroup": 9010020,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·市集",
+              "eventId": 9010013,
+              "roundStart": 100,
+              "roundEnd": 200,
+              "window": "3年4月底~养成末",
+              "conditions": [
+                "前置事件8021001已完成",
+                "前置事件9010011已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70059,
+      "name": "药王神针",
+      "category": "暗器",
+      "wearWeaponType": 8,
+      "wearWeaponName": "暗器",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 4,
+        "propIndex": 3,
+        "propName": "医术",
+        "percent": 40
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014222,
+          "name": "三折肱",
+          "learnLevel": 1,
+          "minDamage": 900,
+          "maxDamage": 1200,
+          "mpCost": 250,
+          "cd": 0,
+          "range": 4,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900098,
+              "name": "三折肱",
+              "desc": "暴擊、反擊、閃避率提升5%；持續2回合。"
+            },
+            {
+              "id": 500041,
+              "name": "感化",
+              "desc": "清除對方身上所有負向狀態"
+            }
+          ]
+        },
+        {
+          "skillId": 100014223,
+          "name": "百病身",
+          "learnLevel": 5,
+          "minDamage": 50,
+          "maxDamage": 50,
+          "mpCost": 500,
+          "cd": 2,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 2,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900096,
+              "name": "百病身",
+              "desc": "攻擊力、防禦力降低25%；無法暴擊；無法反 / 擊；無法閃躲；持續2回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014224,
+          "name": "千金方",
+          "learnLevel": 8,
+          "minDamage": 1000,
+          "maxDamage": 2000,
+          "mpCost": 1000,
+          "cd": 4,
+          "range": 3,
+          "aoe": 0,
+          "targetArea": 2,
+          "targetType": 1,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 900097,
+              "name": "千金方",
+              "desc": "攻擊力、防禦力提升25%；暴擊、反擊、閃避 / 率提升10%；持續3回合。"
+            },
+            {
+              "id": 500043,
+              "name": "驅除",
+              "desc": "清除對方身上一個負向狀態"
+            }
+          ]
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7920001,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·忘忧谷",
+              "eventId": 7920001,
+              "roundStart": 73,
+              "roundEnd": 179,
+              "window": "2年11月中旬~4年8月下旬",
+              "conditions": [
+                "前置事件7600024已完成",
+                "医术≥100"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70060,
+      "name": "唐门大散手",
+      "category": "暗器",
+      "wearWeaponType": 8,
+      "wearWeaponName": "暗器",
+      "routineType": 3,
+      "specialAdd": {
+        "propGroup": 2,
+        "propIndex": 7,
+        "propName": "暗器",
+        "percent": 40
+      },
+      "expTier": 3,
+      "skills": [
+        {
+          "skillId": 100014072,
+          "name": "飞星掷",
+          "learnLevel": 1,
+          "minDamage": 400,
+          "maxDamage": 450,
+          "mpCost": 300,
+          "cd": 0,
+          "range": 4,
+          "aoe": 0,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500132,
+              "name": "破綻",
+              "desc": "人物被暴擊的機率增加"
+            }
+          ]
+        },
+        {
+          "skillId": 100014073,
+          "name": "夺魂陷",
+          "learnLevel": 5,
+          "minDamage": 350,
+          "maxDamage": 400,
+          "mpCost": 600,
+          "cd": 2,
+          "range": 3,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500003,
+              "name": "斷筋",
+              "desc": "移動格數-2，行動等級-2"
+            },
+            {
+              "id": 500006,
+              "name": "中毒",
+              "desc": "攻擊、防禦、暴擊、閃避降低10%，氣血、內 / 力每回合損失5%，持續5回合。"
+            }
+          ]
+        },
+        {
+          "skillId": 100014074,
+          "name": "暴雨梨花",
+          "learnLevel": 8,
+          "minDamage": 420,
+          "maxDamage": 460,
+          "mpCost": 900,
+          "cd": 3,
+          "range": 3,
+          "aoe": 1,
+          "targetArea": 0,
+          "targetType": 2,
+          "afterMove": true,
+          "conditions": [
+            {
+              "id": 500013,
+              "name": "無視",
+              "desc": "無視對方防禦"
+            },
+            {
+              "id": 900102,
+              "name": "追魂",
+              "desc": "必定命中。"
+            }
+          ]
+        }
+      ],
+      "secretManual": {
+        "itemId": 920042,
+        "name": "唐门大散手",
+        "useLimit": [
+          "暗器≥70"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920042,
+          "name": "唐门大散手",
+          "useLimit": [
+            "暗器≥70"
+          ],
+          "itemSources": [
+            {
+              "type": "develop_talk",
+              "talkGroup": 7900131,
+              "amount": 1,
+              "roots": [
+                {
+                  "entryType": "wander",
+                  "pool": "闲逛·森林",
+                  "eventId": 7900127,
+                  "roundStart": 145,
+                  "roundEnd": 200,
+                  "window": "4年1月底~养成末",
+                  "conditions": [
+                    "唐冠南好感≥90",
+                    "商仲仁好感≥90",
+                    "未完成收集10019002(幫過唐中慧)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5250 @@
+{
+  "_meta": {
+    "gameVersion": "1.0.3.1",
+    "source": "Tale of Wuxia vanilla TextFiles + 33 scene movie dumps",
+    "generator": "Common/tools/intel/extract-codex.js",
+    "generatedAt": "2026-12-13"
+  },
+  "count": 208,
+  "items": [
+    {
+      "id": 1093001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "初涉乐理·师父抚琴",
+      "summary": "开启森林初识仙音前置 · 无瑕子好感+10",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01"
+      ],
+      "roundStart": 1,
+      "roundEnd": 30,
+      "isPermanent": false,
+      "window": "1年9月初~2年2月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 1093009,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1094001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "初涉棋艺·对弈无瑕子",
+      "summary": "开启初识橘叟前置 · 无瑕子好感+5",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01"
+      ],
+      "roundStart": 1,
+      "roundEnd": 30,
+      "isPermanent": false,
+      "window": "1年9月初~2年2月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1095003,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "老胡授艺·兵器锻造（一）",
+      "summary": "解锁进阶打铁图纸（老胡好感≥50）",
+      "tags": [],
+      "primaryNpc": "老胡",
+      "avatars": [
+        "100019_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "老胡好感≥50",
+        "前置事件1095001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1095004,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "老胡授艺·兵器锻造（二）",
+      "summary": "解锁高阶打铁图纸（老胡好感≥70）",
+      "tags": [],
+      "primaryNpc": "老胡",
+      "avatars": [
+        "100019_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "老胡好感≥70",
+        "前置事件1095003已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1095005,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "老胡授艺·神兵锻造（三）",
+      "summary": "解锁终极打铁图纸（老胡好感≥90）",
+      "tags": [],
+      "primaryNpc": "老胡",
+      "avatars": [
+        "100019_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "老胡好感≥90",
+        "前置事件1095004已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1101001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "初涉书法·师父墨宝",
+      "summary": "开启湖畔初识书生前置 · 无瑕子好感+10",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01"
+      ],
+      "roundStart": 1,
+      "roundEnd": 30,
+      "isPermanent": false,
+      "window": "1年9月初~2年2月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1102001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "初识丹青·鉴画忘忧",
+      "summary": "结识忘忧七贤丹青 · 开启绘画课链",
+      "tags": [],
+      "primaryNpc": "丹青",
+      "avatars": [
+        "100031_01",
+        "100017_01"
+      ],
+      "roundStart": 31,
+      "roundEnd": 45,
+      "isPermanent": false,
+      "window": "2年3月初~2年5月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1103001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "初涉花卉·谷中花圃",
+      "summary": "无瑕子好感+10 · 解锁种花相关成就",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01"
+      ],
+      "roundStart": 1,
+      "roundEnd": 30,
+      "isPermanent": false,
+      "window": "1年9月初~2年2月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2024001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "初识橘叟·将军抽车",
+      "summary": "结识橘叟 · 好感各+10",
+      "tags": [],
+      "primaryNpc": "橘叟",
+      "avatars": [
+        "100027_01",
+        "100017_01"
+      ],
+      "roundStart": 21,
+      "roundEnd": 30,
+      "isPermanent": false,
+      "window": "2年1月初~2年2月底",
+      "conditions": [
+        "前置事件1094001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 2024002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2034002,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "老胡受欢迎·村民赠礼",
+      "summary": "胡家刀法前置 · 老胡好感+10",
+      "tags": [],
+      "primaryNpc": "老胡",
+      "avatars": [
+        "100019_01"
+      ],
+      "roundStart": 31,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "2年3月初~2年11月初",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2054001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "初识醉仙·梨酒斗饮",
+      "summary": "结识醉仙 · 无瑕子+20 / 醉仙+10",
+      "tags": [],
+      "primaryNpc": "醉仙",
+      "avatars": [
+        "100026_01",
+        "100017_01"
+      ],
+      "roundStart": 31,
+      "roundEnd": 45,
+      "isPermanent": false,
+      "window": "2年3月初~2年5月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2063001,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "墨池初识书生·习桃花扇",
+      "summary": "结识书生 · 习得桃花扇 / 得铁骨扇",
+      "tags": [],
+      "primaryNpc": "书生",
+      "avatars": [
+        "100030_01"
+      ],
+      "roundStart": 21,
+      "roundEnd": 39,
+      "isPermanent": false,
+      "window": "2年1月初~2年4月下旬",
+      "conditions": [
+        "前置事件1101001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2071002,
+      "poolType": 5,
+      "location": "森林",
+      "title": "林间琴韵·初识仙音",
+      "summary": "结识仙音 · 开启任剑南忘忧谷链 · 好感+10",
+      "tags": [],
+      "primaryNpc": "仙音",
+      "avatars": [
+        "100029_01"
+      ],
+      "roundStart": 21,
+      "roundEnd": 30,
+      "isPermanent": false,
+      "window": "2年1月初~2年2月底",
+      "conditions": [
+        "前置事件1093001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 3013001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "小师妹习武（一）",
+      "summary": "王蓉线必经开端 · 王蓉好感+10",
+      "tags": [
+        "王蓉",
+        "东瀛浪客",
+        "欢喜冤家"
+      ],
+      "primaryNpc": "王蓉",
+      "avatars": [
+        "100021_02",
+        "100015_01",
+        "100016_01",
+        "100017_01"
+      ],
+      "roundStart": 83,
+      "roundEnd": 95,
+      "isPermanent": false,
+      "window": "3年1月中旬~3年3月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 3013002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 3016001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "小师妹习武（二）·送药探病",
+      "summary": "开启寻找小师妹与习武（三）必经",
+      "tags": [
+        "王蓉",
+        "东瀛浪客",
+        "欢喜冤家"
+      ],
+      "primaryNpc": "王蓉",
+      "avatars": [
+        "100021_02",
+        "100015_01",
+        "100016_01"
+      ],
+      "roundStart": 83,
+      "roundEnd": 95,
+      "isPermanent": false,
+      "window": "3年1月中旬~3年3月底",
+      "conditions": [
+        "前置事件3013001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 3016002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 3023001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "小师妹习武（三）·厨艺展技",
+      "summary": "开启松茸大餐必经 · 王蓉好感+10",
+      "tags": [
+        "王蓉",
+        "东瀛浪客",
+        "欢喜冤家"
+      ],
+      "primaryNpc": "王蓉",
+      "avatars": [
+        "100021_06",
+        "100015_01",
+        "100016_01",
+        "100017_01"
+      ],
+      "roundStart": 83,
+      "roundEnd": 95,
+      "isPermanent": false,
+      "window": "3年1月中旬~3年3月底",
+      "conditions": [
+        "前置事件3016001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 3023002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7000301,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "仙音授艺·风花雪月曲",
+      "summary": "习得琴功：风花雪月曲（需心情极佳）",
+      "tags": [],
+      "primaryNpc": "仙音",
+      "avatars": [
+        "100029_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "前置事件7000061已完成",
+        "心情5~5"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:风花雪月曲"
+      ]
+    },
+    {
+      "id": 7000311,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "仙音授艺·悲欢离合曲",
+      "summary": "习得琴功：悲欢离合曲（需心情极差）",
+      "tags": [],
+      "primaryNpc": "仙音",
+      "avatars": [
+        "100029_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "前置事件7000141已完成",
+        "心情1~1"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:悲欢离合曲"
+      ]
+    },
+    {
+      "id": 7000321,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "仙音授艺·四大美人曲",
+      "summary": "习得琴功：四大美人曲（需心情一般）",
+      "tags": [],
+      "primaryNpc": "仙音",
+      "avatars": [
+        "100029_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "前置事件7000181已完成",
+        "心情3~3"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:四大美人曲"
+      ]
+    },
+    {
+      "id": 7700401,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "醉仙授艺·习得醉拳",
+      "summary": "习得套路：醉拳（需醉仙好感100）",
+      "tags": [],
+      "primaryNpc": "醉仙",
+      "avatars": [
+        "100026_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "醉仙好感≥100",
+        "前置事件7700001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:醉拳"
+      ]
+    },
+    {
+      "id": 9001001,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "霹雳堂叛徒·初助秦红殇",
+      "summary": "秦红殇线总开端（选算我一份 · 胜得青龙散）",
+      "tags": [
+        "秦红殇"
+      ],
+      "primaryNpc": "秦红殇",
+      "avatars": [
+        "100057_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 110,
+      "isPermanent": false,
+      "window": "2年2月底~3年6月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9002001,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "湖畔吹箫·再见秦红殇",
+      "summary": "秦红殇线必经（选一、春之曲 · 好感+10）",
+      "tags": [
+        "秦红殇"
+      ],
+      "primaryNpc": "秦红殇",
+      "avatars": [
+        "100057_02",
+        "100016_01"
+      ],
+      "roundStart": 40,
+      "roundEnd": 110,
+      "isPermanent": false,
+      "window": "2年4月底~3年6月底",
+      "conditions": [
+        "前置事件9001005已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9003001,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "唐门野心·酒馆助秦红殇",
+      "summary": "秦红殇线必经（选帮助秦红殇）",
+      "tags": [
+        "秦红殇"
+      ],
+      "primaryNpc": "秦红殇",
+      "avatars": [
+        "100057_01",
+        "100081_01",
+        "100035_01",
+        "100028_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 121,
+      "isPermanent": false,
+      "window": "2年6月底~3年9月初",
+      "conditions": [
+        "前置事件9002002已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9004001,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "湖畔比试闭气",
+      "summary": "秦红殇线必经（内功≥60 · 选天生一对）",
+      "tags": [
+        "秦红殇"
+      ],
+      "primaryNpc": "秦红殇",
+      "avatars": [
+        "100057_02",
+        "100020_01",
+        "100017_01"
+      ],
+      "roundStart": 81,
+      "roundEnd": 151,
+      "isPermanent": false,
+      "window": "3年1月初~4年3月初",
+      "conditions": [
+        "前置事件9003015已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9004002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9005001,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "无瑕子与萧潇·旧情人重逢",
+      "summary": "师父往事 · 无瑕子好感+30",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_04",
+        "100020_01"
+      ],
+      "roundStart": 81,
+      "roundEnd": 151,
+      "isPermanent": false,
+      "window": "3年1月初~4年3月初",
+      "conditions": [
+        "前置事件9004007已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9006001,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "秦红殇酒馆醉酒",
+      "summary": "秦红殇线必经（酒艺≥50 · 选去湖边走走）",
+      "tags": [
+        "秦红殇"
+      ],
+      "primaryNpc": "秦红殇",
+      "avatars": [
+        "100057_05",
+        "100060_01"
+      ],
+      "roundStart": 81,
+      "roundEnd": 151,
+      "isPermanent": false,
+      "window": "3年1月初~4年3月初",
+      "conditions": [
+        "前置事件9004007已完成",
+        "秦红殇好感≥60"
+      ],
+      "endEventType": 0,
+      "chainNext": 9006002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9007001,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "出海抗倭·秦红殇决战",
+      "summary": "秦红殇攻略最终事件（胜战200039写入9007005）",
+      "tags": [
+        "秦红殇"
+      ],
+      "primaryNpc": "秦红殇",
+      "avatars": [
+        "100057_01",
+        "100016_01",
+        "100015_02"
+      ],
+      "roundStart": 151,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "4年3月初~养成末",
+      "conditions": [
+        "前置事件9006009已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9008001,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "假姑妈认亲·初遇赵雅儿",
+      "summary": "赵雅儿/剑侠情缘线必经（选相信姑妈）",
+      "tags": [
+        "赵雅儿",
+        "剑侠情缘"
+      ],
+      "primaryNpc": "赵雅儿",
+      "avatars": [
+        "100055_01",
+        "100990_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 100,
+      "isPermanent": false,
+      "window": "2年2月底~3年4月底",
+      "conditions": [
+        "前置事件9009004已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9008401,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "西门峰被骗·救助雅儿",
+      "summary": "赵雅儿/剑侠情缘线必经（选帮助女骗子）",
+      "tags": [
+        "赵雅儿",
+        "剑侠情缘"
+      ],
+      "primaryNpc": "赵雅儿",
+      "avatars": [
+        "100055_01",
+        "100072_02",
+        "100990_02"
+      ],
+      "roundStart": 99,
+      "roundEnd": 149,
+      "isPermanent": false,
+      "window": "3年4月下旬~4年2月下旬",
+      "conditions": [
+        "前置事件9009005已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9008501,
+      "poolType": 5,
+      "location": "森林",
+      "title": "雅儿遇险·林中遭追杀",
+      "summary": "关键分歧战：胜→赵雅儿线 / 败→剑侠情缘",
+      "tags": [
+        "赵雅儿",
+        "剑侠情缘"
+      ],
+      "primaryNpc": "赵雅儿",
+      "avatars": [
+        "100055_01",
+        "100092_01",
+        "100990_02",
+        "100029_01"
+      ],
+      "roundStart": 99,
+      "roundEnd": 149,
+      "isPermanent": false,
+      "window": "3年4月下旬~4年2月下旬",
+      "conditions": [
+        "前置事件9008403已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9008511,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "忘忧听琴·仙音与嵇康",
+      "summary": "赵雅儿线必经（好感+5）",
+      "tags": [
+        "赵雅儿"
+      ],
+      "primaryNpc": "赵雅儿",
+      "avatars": [
+        "100055_02",
+        "100029_01"
+      ],
+      "roundStart": 100,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年4月底~养成末",
+      "conditions": [
+        "前置事件9008508已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9008512,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9008513,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "邀游庙会·雅儿同行",
+      "summary": "赵雅儿线必经（选答应同游 · 好感+10）",
+      "tags": [
+        "赵雅儿"
+      ],
+      "primaryNpc": "赵雅儿",
+      "avatars": [
+        "100055_02",
+        "100015_02"
+      ],
+      "roundStart": 100,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年4月底~养成末",
+      "conditions": [
+        "前置事件9008511已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9008518,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "忘忧抚琴·赵雅儿告白",
+      "summary": "赵雅儿攻略最终事件（乐理≥70 · 写入9008518）",
+      "tags": [
+        "赵雅儿"
+      ],
+      "primaryNpc": "赵雅儿",
+      "avatars": [
+        "100055_06",
+        "100016_01"
+      ],
+      "roundStart": 100,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年4月底~养成末",
+      "conditions": [
+        "前置事件9008516已完成",
+        "乐理≥70"
+      ],
+      "endEventType": 0,
+      "chainNext": 9008519,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8000000,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "湖畔练剑·初识傅剑寒",
+      "summary": "傅剑寒与赵雅儿线源头 · 开启酒馆傅剑寒链",
+      "tags": [
+        "赵雅儿",
+        "剑侠情缘"
+      ],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_01"
+      ],
+      "roundStart": 31,
+      "roundEnd": 90,
+      "isPermanent": false,
+      "window": "2年3月初~3年2月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8000011,
+      "poolType": 9,
+      "location": "市集",
+      "title": "市集初战·五岳四龙闹事",
+      "summary": "助傅剑寒教训四龙 · 傅剑寒好感+20",
+      "tags": [],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_04",
+        "100025_01",
+        "100022_01",
+        "100023_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 90,
+      "isPermanent": false,
+      "window": "2年2月底~3年2月底",
+      "conditions": [
+        "前置事件8000000已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 8000018,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009002,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "酒馆对饮·傅剑寒引荐任剑南",
+      "summary": "傅剑寒/任剑南好感各+20",
+      "tags": [],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_04",
+        "100094_02"
+      ],
+      "roundStart": 30,
+      "roundEnd": 135,
+      "isPermanent": false,
+      "window": "2年2月底~3年11月底",
+      "conditions": [
+        "前置事件8000000已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009003,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "酒馆偶遇醉仙·剑寒拼酒",
+      "summary": "赵雅儿/剑侠情缘线必经前置（好感+10）",
+      "tags": [
+        "赵雅儿",
+        "剑侠情缘"
+      ],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_04",
+        "100026_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 90,
+      "isPermanent": false,
+      "window": "2年2月底~3年2月底",
+      "conditions": [
+        "前置事件8000000已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009004,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "同病相怜·傅剑寒谈身世",
+      "summary": "赵雅儿/剑侠情缘线必经（开启城镇姑妈认亲）",
+      "tags": [
+        "赵雅儿",
+        "剑侠情缘"
+      ],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_03"
+      ],
+      "roundStart": 30,
+      "roundEnd": 100,
+      "isPermanent": false,
+      "window": "2年2月底~3年4月底",
+      "conditions": [
+        "前置事件9009003已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009005,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "假表妹败露·傅剑寒撞破",
+      "summary": "赵雅儿/剑侠情缘线必经",
+      "tags": [
+        "赵雅儿",
+        "剑侠情缘"
+      ],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_03",
+        "100055_01",
+        "100990_01"
+      ],
+      "roundStart": 99,
+      "roundEnd": 149,
+      "isPermanent": false,
+      "window": "3年4月下旬~4年2月下旬",
+      "conditions": [
+        "前置事件9008301已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009006,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009016,
+      "poolType": 5,
+      "location": "森林",
+      "title": "傅剑寒对饮·剑法命名",
+      "summary": "少年英雄会后续 · 开启初闻剑圣 · 好感+10",
+      "tags": [],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "前置事件9009098已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009018,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009019,
+      "poolType": 5,
+      "location": "森林",
+      "title": "傅剑寒约酒·切磋解心结",
+      "summary": "傅剑寒违规夺冠分支后续（含战斗）",
+      "tags": [],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "前置事件9009014已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009020,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009024,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "双剑对饮·初闻剑圣威名",
+      "summary": "傅剑寒与任剑南畅谈剑圣 · 任剑南好感+10",
+      "tags": [],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_01",
+        "100094_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "前置事件9009016已完成",
+        "任剑南好感≥20"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009101,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "酒馆初识杨云",
+      "summary": "结识杨云 · 杨云/傅剑寒好感各+10",
+      "tags": [],
+      "primaryNpc": "杨云",
+      "avatars": [
+        "100091_01",
+        "100092_04"
+      ],
+      "roundStart": 30,
+      "roundEnd": 110,
+      "isPermanent": false,
+      "window": "2年2月底~3年6月底",
+      "conditions": [
+        "前置事件8000000已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009102,
+      "poolType": 5,
+      "location": "森林",
+      "title": "林中偶遇杨云·三人斗酒",
+      "summary": "杨云好感+10 / 傅剑寒+5",
+      "tags": [],
+      "primaryNpc": "杨云",
+      "avatars": [
+        "100091_01",
+        "100092_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 110,
+      "isPermanent": false,
+      "window": "2年2月底~3年6月底",
+      "conditions": [
+        "前置事件9009101已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009108,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "酒馆再遇杨云·畅饮汾酒",
+      "summary": "杨云好感+20",
+      "tags": [],
+      "primaryNpc": "杨云",
+      "avatars": [
+        "100091_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 110,
+      "isPermanent": false,
+      "window": "2年2月底~3年6月底",
+      "conditions": [
+        "前置事件9009101已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010001,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "师父传授·天山六阳掌",
+      "summary": "习得套路：天山六阳掌（拳掌≥30）",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01",
+        "100015_02",
+        "100016_05"
+      ],
+      "roundStart": 50,
+      "roundEnd": 149,
+      "isPermanent": false,
+      "window": "2年6月底~4年2月下旬",
+      "conditions": [
+        "拳掌≥30"
+      ],
+      "endEventType": 0,
+      "chainNext": 1010002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010101,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "师父传授·太王四神剑",
+      "summary": "习得套路：太王四神剑（剑法≥30）",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01",
+        "100015_02",
+        "100016_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 149,
+      "isPermanent": false,
+      "window": "2年6月底~4年2月下旬",
+      "conditions": [
+        "剑法≥30"
+      ],
+      "endEventType": 0,
+      "chainNext": 1010102,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010201,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "师父传授·无极刀法",
+      "summary": "习得套路：无极刀法（刀法≥30）",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01",
+        "100015_02",
+        "100016_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 149,
+      "isPermanent": false,
+      "window": "2年6月底~4年2月下旬",
+      "conditions": [
+        "刀法≥30"
+      ],
+      "endEventType": 0,
+      "chainNext": 1010202,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010301,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "大师兄指点武艺（一）",
+      "summary": "与谷月轩切磋（含战斗）",
+      "tags": [],
+      "primaryNpc": "谷月轩",
+      "avatars": [
+        "100015_02"
+      ],
+      "roundStart": 21,
+      "roundEnd": 50,
+      "isPermanent": false,
+      "window": "2年1月初~2年6月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 1010302,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010305,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "大师兄指点武艺（二）",
+      "summary": "与谷月轩切磋 · 谷月轩好感+5",
+      "tags": [],
+      "primaryNpc": "谷月轩",
+      "avatars": [
+        "100015_02"
+      ],
+      "roundStart": 51,
+      "roundEnd": 100,
+      "isPermanent": false,
+      "window": "2年7月初~3年4月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010313,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "虚真来访逍遥谷",
+      "summary": "招待少林虚真 · 虚真好感+10",
+      "tags": [],
+      "primaryNpc": "虚真",
+      "avatars": [
+        "100043_02",
+        "100015_02",
+        "100019_01"
+      ],
+      "roundStart": 101,
+      "roundEnd": 149,
+      "isPermanent": false,
+      "window": "3年5月初~4年2月下旬",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010401,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "二师兄指点刀法",
+      "summary": "荆棘指点逍遥刀法 · 荆棘好感+5",
+      "tags": [],
+      "primaryNpc": "荆棘",
+      "avatars": [
+        "100016_01"
+      ],
+      "roundStart": 21,
+      "roundEnd": 50,
+      "isPermanent": false,
+      "window": "2年1月初~2年6月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010407,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "二师兄试剑·太乙剑成",
+      "summary": "老胡铸剑 · 荆棘切磋",
+      "tags": [],
+      "primaryNpc": "荆棘",
+      "avatars": [
+        "100016_01",
+        "100019_01"
+      ],
+      "roundStart": 31,
+      "roundEnd": 100,
+      "isPermanent": false,
+      "window": "2年3月初~3年4月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 1010408,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010411,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "刀剑门往事·习刀剑十杀",
+      "summary": "习得套路：刀剑十杀 · 得铁刀剑",
+      "tags": [],
+      "primaryNpc": "荆棘",
+      "avatars": [
+        "100016_01",
+        "100017_01",
+        "100085_01"
+      ],
+      "roundStart": 31,
+      "roundEnd": 149,
+      "isPermanent": false,
+      "window": "2年3月初~4年2月下旬",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 1010412,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1010501,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "珍珑棋局·忘忧对弈",
+      "summary": "观棋增棋艺/武学悟性",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01",
+        "100027_01",
+        "100015_02",
+        "100016_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 135,
+      "isPermanent": false,
+      "window": "2年5月底~3年11月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 1010502,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8051051,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "湘芸试药（一）",
+      "summary": "帮沈湘芸试药 · 好感+10（非攻略硬前置）",
+      "tags": [
+        "仅好感加成"
+      ],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_02"
+      ],
+      "roundStart": 30,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "2年2月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8051061,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "湘芸卖药（二）",
+      "summary": "帮沈湘芸吆喝卖药 · 好感+10（非攻略硬前置）",
+      "tags": [
+        "仅好感加成"
+      ],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_03"
+      ],
+      "roundStart": 40,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "2年4月底~养成末",
+      "conditions": [
+        "前置事件8051051已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8051071,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "英雄救美·湘芸退五岳四龙",
+      "summary": "护湘芸战四龙 · 得白虎散（非攻略硬前置）",
+      "tags": [
+        "仅好感加成"
+      ],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_01",
+        "100024_01",
+        "100025_01",
+        "100022_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "2年6月底~养成末",
+      "conditions": [
+        "前置事件8051061已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 8051072,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8051081,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "沈湘芸采药探访",
+      "summary": "沈湘芸好感+10（非攻略硬前置）",
+      "tags": [
+        "仅好感加成"
+      ],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_05"
+      ],
+      "roundStart": 60,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "2年8月底~养成末",
+      "conditions": [
+        "前置事件8051076已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8051101,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "天龙喽啰·湘芸救伤",
+      "summary": "沈湘芸攻略必经开端（需沈湘芸好感≥50）",
+      "tags": [
+        "沈湘芸"
+      ],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_01",
+        "100106_01",
+        "100028_01",
+        "100017_01"
+      ],
+      "roundStart": 70,
+      "roundEnd": 100,
+      "isPermanent": false,
+      "window": "2年10月底~3年4月底",
+      "conditions": [
+        "沈湘芸好感≥50"
+      ],
+      "endEventType": 0,
+      "chainNext": 8051102,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8051201,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "小病童宛儿（一）",
+      "summary": "沈湘芸宛儿线第1步（必经）",
+      "tags": [
+        "沈湘芸"
+      ],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_03",
+        "100989_01"
+      ],
+      "roundStart": 100,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年4月底~养成末",
+      "conditions": [
+        "前置事件8051101已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8051202,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "宛儿读信（二）",
+      "summary": "沈湘芸宛儿线第2步（必经 · 好感+10）",
+      "tags": [
+        "沈湘芸"
+      ],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_05",
+        "100989_01"
+      ],
+      "roundStart": 100,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年4月底~养成末",
+      "conditions": [
+        "前置事件8051201已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8051203,
+      "poolType": 9,
+      "location": "市集",
+      "title": "顺风驿站·寄礼予宛儿（三）",
+      "summary": "沈湘芸宛儿线第3步（市集触发，必经！）",
+      "tags": [
+        "沈湘芸"
+      ],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_01",
+        "100989_01"
+      ],
+      "roundStart": 100,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年4月底~养成末",
+      "conditions": [
+        "前置事件8051202已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8051204,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "宛儿康复·沈湘芸告白（四）",
+      "summary": "沈湘芸攻略最终事件（写入8051204 · 好感+30）",
+      "tags": [
+        "沈湘芸"
+      ],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_02",
+        "100989_02"
+      ],
+      "roundStart": 100,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年4月底~养成末",
+      "conditions": [
+        "前置事件8051203已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8004001,
+      "poolType": 9,
+      "location": "市集",
+      "title": "市集偶遇萧遥·赠饭结交",
+      "summary": "选施舍+欢迎常来→开启萧遥上门链（再世孟尝必经/降龙掌/朝廷彩蛋）",
+      "tags": [
+        "再世孟尝",
+        "朝廷线"
+      ],
+      "primaryNpc": "萧遥",
+      "avatars": [
+        "100098_02"
+      ],
+      "roundStart": 72,
+      "roundEnd": 170,
+      "isPermanent": false,
+      "window": "2年11月上旬~4年6月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8004051,
+      "poolType": 9,
+      "location": "市集",
+      "title": "萧遥市集论政",
+      "summary": "选赞同萧遥 · 萧遥好感+10",
+      "tags": [],
+      "primaryNpc": "萧遥",
+      "avatars": [
+        "100098_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 181,
+      "isPermanent": true,
+      "window": "3年9月初~养成末",
+      "conditions": [
+        "前置事件8004001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2073003,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "怪医少女·以蛊排毒（一）",
+      "summary": "龙王线/沈澜/济世救人共同必经（回合46-68）",
+      "tags": [
+        "龙王线",
+        "沈澜",
+        "济世救人"
+      ],
+      "primaryNpc": "沈澜",
+      "avatars": [
+        "100033_02"
+      ],
+      "roundStart": 46,
+      "roundEnd": 68,
+      "isPermanent": false,
+      "window": "2年6月初~2年10月中旬",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2073004,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "怪医少女·以蛊排毒（二）",
+      "summary": "龙王线/沈澜/济世救人共同必经",
+      "tags": [
+        "龙王线",
+        "沈澜",
+        "济世救人"
+      ],
+      "primaryNpc": "沈澜",
+      "avatars": [
+        "100033_02"
+      ],
+      "roundStart": 46,
+      "roundEnd": 68,
+      "isPermanent": false,
+      "window": "2年6月初~2年10月中旬",
+      "conditions": [
+        "前置事件2073003已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2073005,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "怪医少女·以蛊排毒（三）",
+      "summary": "龙王线/沈澜/济世救人共同必经",
+      "tags": [
+        "龙王线",
+        "沈澜",
+        "济世救人"
+      ],
+      "primaryNpc": "沈澜",
+      "avatars": [
+        "100033_02"
+      ],
+      "roundStart": 46,
+      "roundEnd": 68,
+      "isPermanent": false,
+      "window": "2年6月初~2年10月中旬",
+      "conditions": [
+        "前置事件2073004已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2073006,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "怪医少女·诊治幼童（四）",
+      "summary": "龙王线/沈澜/济世救人共同必经",
+      "tags": [
+        "龙王线",
+        "沈澜",
+        "济世救人"
+      ],
+      "primaryNpc": "沈澜",
+      "avatars": [
+        "100033_02",
+        "100989_02"
+      ],
+      "roundStart": 46,
+      "roundEnd": 68,
+      "isPermanent": false,
+      "window": "2年6月初~2年10月中旬",
+      "conditions": [
+        "前置事件2073005已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 2073007,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "怪医排毒完·习五毒赤焰功（五）",
+      "summary": "习五毒赤焰功 · 写入2073007/2073099（开启师叔线与沈澜线）",
+      "tags": [
+        "龙王线",
+        "沈澜",
+        "济世救人"
+      ],
+      "primaryNpc": "沈澜",
+      "avatars": [
+        "100033_01"
+      ],
+      "roundStart": 46,
+      "roundEnd": 68,
+      "isPermanent": false,
+      "window": "2年6月初~2年10月中旬",
+      "conditions": [
+        "前置事件2073006已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 2073099,
+      "saveFlag": true,
+      "keyRewards": [
+        "心法:五毒赤焰功"
+      ]
+    },
+    {
+      "id": 9009801,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "巩光杰寻访怪医",
+      "summary": "得冬虫夏草/刘寄奴草 · 巩光杰好感+10",
+      "tags": [],
+      "primaryNpc": "巩光杰",
+      "avatars": [
+        "100096_01"
+      ],
+      "roundStart": null,
+      "roundEnd": null,
+      "isPermanent": true,
+      "window": "长期有效",
+      "conditions": [
+        "前置事件2073007已完成",
+        "巩光杰好感≥50"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009802,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009201,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "刀剑之争·西门夏侯交锋",
+      "summary": "开启打猎天书前置 · 胜得大夏龙凤刀",
+      "tags": [],
+      "primaryNpc": "夏侯非",
+      "avatars": [
+        "100085_02",
+        "100072_02",
+        "100078_04",
+        "100060_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年2月底~3年8月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009220,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "夏侯非登门送礼",
+      "summary": "麻婆豆腐馒头 · 夏侯非好感+10",
+      "tags": [],
+      "primaryNpc": "夏侯非",
+      "avatars": [
+        "100085_01",
+        "100017_01"
+      ],
+      "roundStart": 40,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年4月底~3年8月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9009221,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009222,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "月夜悟刀·夏侯非切磋",
+      "summary": "刀法切磋剧情",
+      "tags": [],
+      "primaryNpc": "夏侯非",
+      "avatars": [
+        "100085_02",
+        "100016_01",
+        "100015_02",
+        "100017_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年6月底~3年8月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9009223,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009240,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "湖畔密谋·挑拨刀剑门",
+      "summary": "刀剑门暗线伏笔",
+      "tags": [],
+      "primaryNpc": "唐飞",
+      "avatars": [
+        "100080_01",
+        "100084_01",
+        "100088_01"
+      ],
+      "roundStart": 100,
+      "roundEnd": 150,
+      "isPermanent": false,
+      "window": "3年4月底~4年2月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9009241,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009030,
+      "poolType": 5,
+      "location": "森林",
+      "title": "傅剑寒林中救美（非夜叉线）",
+      "summary": "未触发夜叉遇袭时的傅剑寒支线",
+      "tags": [],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_01",
+        "100011_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 60,
+      "isPermanent": false,
+      "window": "2年6月底~2年8月底",
+      "conditions": [
+        "前置事件8000000已完成",
+        "事件7800005未完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009032,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009035,
+      "poolType": 5,
+      "location": "森林",
+      "title": "傅剑寒情伤·关伟相劝",
+      "summary": "救美后续 · 傅剑寒/关伟/无瑕子好感+20",
+      "tags": [],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_03",
+        "100078_04",
+        "100011_01"
+      ],
+      "roundStart": 60,
+      "roundEnd": 90,
+      "isPermanent": false,
+      "window": "2年8月底~3年2月底",
+      "conditions": [
+        "前置事件9009030已完成",
+        "事件7800005未完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009036,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054081,
+      "poolType": 5,
+      "location": "森林",
+      "title": "森林偶遇·解救齐丽",
+      "summary": "早期风吹雪暗中解围齐丽 · 好感+5（非攻略硬前置）",
+      "tags": [
+        "仅好感加成"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_02",
+        "100061_10",
+        "100104_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 72,
+      "isPermanent": false,
+      "window": "2年2月底~2年11月上旬",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054031,
+      "poolType": 9,
+      "location": "市集",
+      "title": "陪齐丽练拳",
+      "summary": "齐丽早期互动 · 好感+10（非攻略硬前置）",
+      "tags": [
+        "仅好感加成"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_01",
+        "100078_01"
+      ],
+      "roundStart": 40,
+      "roundEnd": 72,
+      "isPermanent": false,
+      "window": "2年4月底~2年11月上旬",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009401,
+      "poolType": 9,
+      "location": "市集",
+      "title": "西门峰强买地·力挺齐丽",
+      "summary": "齐丽线必经（选帮齐丽父女→9009407；帮西门→天剑经典）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_02",
+        "100064_01",
+        "100072_01",
+        "100078_04"
+      ],
+      "roundStart": 50,
+      "roundEnd": 72,
+      "isPermanent": false,
+      "window": "2年6月底~2年11月上旬",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054051,
+      "poolType": 9,
+      "location": "市集",
+      "title": "代父卖艺·胸口碎大石",
+      "summary": "齐丽卖艺链第1步（需硬功≥50）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_02",
+        "100064_01",
+        "100028_01",
+        "100035_01"
+      ],
+      "roundStart": 73,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "2年11月中旬~养成末",
+      "conditions": [
+        "齐丽好感≥30"
+      ],
+      "endEventType": 0,
+      "chainNext": 8054052,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054091,
+      "poolType": 9,
+      "location": "市集",
+      "title": "市集帮齐丽卖艺（一）",
+      "summary": "齐丽卖艺链第2步（必经）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_01",
+        "100064_01"
+      ],
+      "roundStart": 78,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "2年12月中旬~养成末",
+      "conditions": [
+        "前置事件8054055已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054101,
+      "poolType": 9,
+      "location": "市集",
+      "title": "市集帮齐丽卖艺（二）",
+      "summary": "齐丽卖艺链第3步（必经）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_01",
+        "100064_01"
+      ],
+      "roundStart": 83,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年1月中旬~养成末",
+      "conditions": [
+        "前置事件8054092已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054201,
+      "poolType": 9,
+      "location": "市集",
+      "title": "市集帮齐丽卖艺（三）",
+      "summary": "齐丽卖艺链第4步（必经）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_01",
+        "100064_01"
+      ],
+      "roundStart": 88,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年2月中旬~养成末",
+      "conditions": [
+        "前置事件8054101已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054301,
+      "poolType": 9,
+      "location": "市集",
+      "title": "市集帮齐丽卖艺（四）",
+      "summary": "齐丽卖艺链第5步（开启主角生病）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_01",
+        "100064_01"
+      ],
+      "roundStart": 93,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年3月中旬~养成末",
+      "conditions": [
+        "前置事件8054201已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054061,
+      "poolType": 9,
+      "location": "市集",
+      "title": "齐老旧伤复发·施针救治",
+      "summary": "齐丽攻略收官（医术≥60 + 一阳指直通8054072）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_01",
+        "100064_01"
+      ],
+      "roundStart": 103,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年5月中旬~养成末",
+      "conditions": [
+        "前置事件7900097已完成",
+        "事件9009215未完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 8054062,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054071,
+      "poolType": 9,
+      "location": "市集",
+      "title": "一阳指补治齐老·终成眷属",
+      "summary": "齐丽攻略补救收官（学会一阳指后补治写入8054072）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_01",
+        "100064_01"
+      ],
+      "roundStart": 113,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年7月中旬~养成末",
+      "conditions": [
+        "前置事件8054067已完成",
+        "前置事件9009946已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 8054072,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054501,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "关伟送礼齐丽·虚真偶遇",
+      "summary": "关伟/虚真阵营抉择 · 好感变化",
+      "tags": [],
+      "primaryNpc": "关伟",
+      "avatars": [
+        "100078_01",
+        "100043_02",
+        "100060_01"
+      ],
+      "roundStart": 46,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年6月初~3年8月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8054601,
+      "poolType": 5,
+      "location": "森林",
+      "title": "关伟运镖遇劫",
+      "summary": "助关伟退郝虎巴龙 · 关伟好感+10",
+      "tags": [],
+      "primaryNpc": "关伟",
+      "avatars": [
+        "100078_01",
+        "100112_01",
+        "100113_01"
+      ],
+      "roundStart": 46,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年6月初~3年8月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009810,
+      "poolType": 5,
+      "location": "森林",
+      "title": "史燕盗药·百草门追捕",
+      "summary": "选助史燕→开启史燕攻略线（选巩→开启巩投资线）",
+      "tags": [
+        "史燕"
+      ],
+      "primaryNpc": "史燕",
+      "avatars": [
+        "100059_01",
+        "100096_02",
+        "100989_01"
+      ],
+      "roundStart": 41,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年5月初~3年8月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9009811,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009501,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "史燕被捕·替她求情",
+      "summary": "史燕线必经（选请史捕头放过她）",
+      "tags": [
+        "史燕"
+      ],
+      "primaryNpc": "史燕",
+      "avatars": [
+        "100059_03",
+        "100066_01",
+        "100017_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 135,
+      "isPermanent": false,
+      "window": "2年6月底~3年11月底",
+      "conditions": [
+        "前置事件9009820已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009510,
+      "poolType": 5,
+      "location": "森林",
+      "title": "史燕林中销赃·克敌弓",
+      "summary": "5000钱买克敌弓 · 史燕好感+10（非攻略硬前置）",
+      "tags": [
+        "仅好感加成"
+      ],
+      "primaryNpc": "史燕",
+      "avatars": [
+        "100059_01"
+      ],
+      "roundStart": 60,
+      "roundEnd": 135,
+      "isPermanent": false,
+      "window": "2年8月底~3年11月底",
+      "conditions": [
+        "前置事件9009506已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009515,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "史燕盗金员外玉瓶",
+      "summary": "史燕好感+10（非攻略硬前置）",
+      "tags": [
+        "仅好感加成"
+      ],
+      "primaryNpc": "史燕",
+      "avatars": [
+        "100059_01",
+        "100098_02"
+      ],
+      "roundStart": 70,
+      "roundEnd": 135,
+      "isPermanent": false,
+      "window": "2年10月底~3年11月底",
+      "conditions": [
+        "前置事件9009506已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009520,
+      "poolType": 5,
+      "location": "森林",
+      "title": "史燕探地宫·鉴定破局",
+      "summary": "史燕线必经（需鉴定≥50 + 战夜叉）",
+      "tags": [
+        "史燕"
+      ],
+      "primaryNpc": "史燕",
+      "avatars": [
+        "100059_01",
+        "100011_01",
+        "100015_05",
+        "100035_01"
+      ],
+      "roundStart": 136,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年12月初~养成末",
+      "conditions": [
+        "前置事件9009506已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009540,
+      "poolType": 5,
+      "location": "森林",
+      "title": "善良的史燕·孤儿院告白",
+      "summary": "史燕攻略最终事件（写入9009543）",
+      "tags": [
+        "史燕"
+      ],
+      "primaryNpc": "史燕",
+      "avatars": [
+        "100059_03"
+      ],
+      "roundStart": 136,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年12月初~养成末",
+      "conditions": [
+        "前置事件9009530已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009830,
+      "poolType": 9,
+      "location": "市集",
+      "title": "巩光杰市集囤药",
+      "summary": "开启巩光杰投资赚钱链（9009833/50/70）",
+      "tags": [],
+      "primaryNpc": "巩光杰",
+      "avatars": [
+        "100096_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 121,
+      "isPermanent": false,
+      "window": "2年2月底~3年9月初",
+      "conditions": [
+        "前置事件9009815已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009890,
+      "poolType": 9,
+      "location": "市集",
+      "title": "百草门垄断·巩湘之争",
+      "summary": "助湘芸或助巩光杰（得琉璃百草丹）",
+      "tags": [],
+      "primaryNpc": "巩光杰",
+      "avatars": [
+        "100096_01",
+        "100035_01"
+      ],
+      "roundStart": 100,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年4月底~养成末",
+      "conditions": [
+        "巩光杰好感≥40"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009901,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "李微之湖畔对联（一）",
+      "summary": "一阳指链第1步（救齐老/攻略齐丽必学一阳指）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "李微之",
+      "avatars": [
+        "300116_01"
+      ],
+      "roundStart": 73,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "2年11月中旬~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009920,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "李微之湖畔对联（二）",
+      "summary": "一阳指链第2步（齐丽线必经）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "李微之",
+      "avatars": [
+        "300116_01"
+      ],
+      "roundStart": 78,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "2年12月中旬~养成末",
+      "conditions": [
+        "前置事件9009901已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009935,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "湖畔奇遇·两个失恋男",
+      "summary": "一阳指链第3步（齐丽线必经）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "李微之",
+      "avatars": [
+        "300116_01",
+        "100094_04"
+      ],
+      "roundStart": 83,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年1月中旬~养成末",
+      "conditions": [
+        "前置事件9009920已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009936,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "巧娶金灵芝·习得一阳指",
+      "summary": "习得一阳指（9009946）· 救齐老攻略齐丽必经",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "李微之",
+      "avatars": [
+        "300116_01",
+        "300116_02",
+        "100094_01"
+      ],
+      "roundStart": 88,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年2月中旬~养成末",
+      "conditions": [
+        "前置事件9009935已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9010001,
+      "poolType": 9,
+      "location": "市集",
+      "title": "丐帮抢虚真·结识陆少临",
+      "summary": "再世孟尝必经（选出手相助→写入9010005）",
+      "tags": [
+        "再世孟尝"
+      ],
+      "primaryNpc": "虚真",
+      "avatars": [
+        "100043_01",
+        "100275_01"
+      ],
+      "roundStart": 73,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年11月中旬~3年8月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9010007,
+      "poolType": 9,
+      "location": "市集",
+      "title": "助虚真退黑风寨盗匪",
+      "summary": "开启抓捕无戒前置 · 虚真好感+10",
+      "tags": [],
+      "primaryNpc": "虚真",
+      "avatars": [
+        "100043_02"
+      ],
+      "roundStart": 73,
+      "roundEnd": 100,
+      "isPermanent": false,
+      "window": "2年11月中旬~3年4月底",
+      "conditions": [
+        "前置事件9010005已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9010013,
+      "poolType": 9,
+      "location": "市集",
+      "title": "助虚真抓捕恶僧无戒",
+      "summary": "习得套路：慈悲刀法 · 虚真好感+10",
+      "tags": [],
+      "primaryNpc": "虚真",
+      "avatars": [
+        "100043_01",
+        "100048_01"
+      ],
+      "roundStart": 100,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年4月底~养成末",
+      "conditions": [
+        "前置事件8021001已完成",
+        "前置事件9010011已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9010014,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8011000,
+      "poolType": 5,
+      "location": "森林",
+      "title": "江瑜与高僧论佛",
+      "summary": "江瑜好感+10 · 悟性提升",
+      "tags": [],
+      "primaryNpc": "江瑜",
+      "avatars": [
+        "100075_01"
+      ],
+      "roundStart": 15,
+      "roundEnd": 30,
+      "isPermanent": false,
+      "window": "1年11月底~2年2月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8011001,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "江瑜解围·高利贷事件",
+      "summary": "风吹雪与天王线源头（开启城镇认识风吹雪）",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "江瑜",
+      "avatars": [
+        "100075_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 135,
+      "isPermanent": false,
+      "window": "2年2月底~3年11月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 8011002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8011011,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "江瑜引荐·初识风吹雪",
+      "summary": "风吹雪与天王线必经（须在酒馆谈酒前完成）",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "风吹雪",
+      "avatars": [
+        "100061_08",
+        "100075_01"
+      ],
+      "roundStart": 60,
+      "roundEnd": 135,
+      "isPermanent": false,
+      "window": "2年8月底~3年11月底",
+      "conditions": [
+        "前置事件8011003已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8011015,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "江瑜密会利空法王",
+      "summary": "触发后续白马寺切磋剧情（自动事件8011019）",
+      "tags": [],
+      "primaryNpc": "江瑜",
+      "avatars": [
+        "100075_01",
+        "100139_01"
+      ],
+      "roundStart": 81,
+      "roundEnd": 132,
+      "isPermanent": false,
+      "window": "3年1月初~3年11月上旬",
+      "conditions": [
+        "前置事件8011002已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 8011017,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009601,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "酒馆品酒·风吹雪谈酒道",
+      "summary": "风吹雪与天王线必经（须先完成8011011）",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "风吹雪",
+      "avatars": [
+        "100061_08",
+        "100030_01",
+        "100091_01"
+      ],
+      "roundStart": 60,
+      "roundEnd": 135,
+      "isPermanent": false,
+      "window": "2年8月底~3年11月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9009602,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009610,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "洛阳佳丽大会·再见吹雪",
+      "summary": "风吹雪与天王线必经（须先完成酒馆谈酒）",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "风吹雪",
+      "avatars": [
+        "100061_08",
+        "100031_01",
+        "100030_01",
+        "100223_01"
+      ],
+      "roundStart": 90,
+      "roundEnd": 150,
+      "isPermanent": false,
+      "window": "3年2月底~4年2月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9009611,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009620,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "湖畔秘谈·百花楼秘闻",
+      "summary": "风吹雪与天王线必经（需乐理≥50）",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "风吹雪",
+      "avatars": [
+        "100061_09",
+        "100223_01"
+      ],
+      "roundStart": 100,
+      "roundEnd": 150,
+      "isPermanent": false,
+      "window": "3年4月底~4年2月底",
+      "conditions": [
+        "前置事件9009612已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009621,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009624,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "仙音谈往·百花楼由来",
+      "summary": "风吹雪与天王线必经",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "仙音",
+      "avatars": [
+        "100029_01",
+        "100027_01"
+      ],
+      "roundStart": 110,
+      "roundEnd": 150,
+      "isPermanent": false,
+      "window": "3年6月底~4年2月底",
+      "conditions": [
+        "前置事件9009622已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009625,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009626,
+      "poolType": 5,
+      "location": "森林",
+      "title": "风吹雪遇险·天龙教截杀",
+      "summary": "风吹雪与天王线必经（选出手相助）",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "风吹雪",
+      "avatars": [
+        "100061_08",
+        "100126_01",
+        "100127_01",
+        "100129_01"
+      ],
+      "roundStart": 120,
+      "roundEnd": 170,
+      "isPermanent": false,
+      "window": "3年8月底~4年6月底",
+      "conditions": [
+        "前置事件9009625已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009632,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "金员外护卫·采花贼现身",
+      "summary": "风吹雪与天王线必经（含战斗）",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "风吹雪",
+      "avatars": [
+        "100061_10",
+        "100016_01",
+        "100017_01"
+      ],
+      "roundStart": 130,
+      "roundEnd": 170,
+      "isPermanent": false,
+      "window": "3年10月底~4年6月底",
+      "conditions": [
+        "前置事件9009631已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009633,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009650,
+      "poolType": 11,
+      "location": "茶馆",
+      "title": "茶馆风波·刺杀卓人清",
+      "summary": "风吹雪与天王线必经（选追上风吹雪）",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "风吹雪",
+      "avatars": [
+        "100061_16",
+        "100038_01",
+        "100037_02",
+        "100036_01"
+      ],
+      "roundStart": 130,
+      "roundEnd": 154,
+      "isPermanent": false,
+      "window": "3年10月底~4年3月下旬",
+      "conditions": [
+        "前置事件9009641已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009670,
+      "poolType": 5,
+      "location": "森林",
+      "title": "风吹雪叛逃·天意城决战",
+      "summary": "风吹雪终战（告白→风吹雪；告白或结拜均通天王线）",
+      "tags": [
+        "风吹雪",
+        "天王线"
+      ],
+      "primaryNpc": "风吹雪",
+      "avatars": [
+        "100061_02",
+        "100104_01",
+        "100105_01",
+        "100106_01"
+      ],
+      "roundStart": 130,
+      "roundEnd": 170,
+      "isPermanent": false,
+      "window": "3年10月底~4年6月底",
+      "conditions": [
+        "前置事件9009662已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009671,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9010100,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "史捕头缉拿·通缉犯丁泓（一）",
+      "summary": "朝廷线总开端（开启森林丁泓事件）",
+      "tags": [
+        "朝廷线",
+        "东厂/大忠",
+        "宝藏王"
+      ],
+      "primaryNpc": "史刚",
+      "avatars": [
+        "100066_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 181,
+      "isPermanent": true,
+      "window": "3年9月初~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9010101,
+      "poolType": 5,
+      "location": "森林",
+      "title": "钦犯丁泓·林中抉择",
+      "summary": "朝廷线总入口必经（选“且慢动手”开启东厂/大忠线）",
+      "tags": [
+        "朝廷线",
+        "东厂/大忠",
+        "宝藏王"
+      ],
+      "primaryNpc": "丁泓",
+      "avatars": [
+        "101000_07",
+        "100066_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 181,
+      "isPermanent": true,
+      "window": "3年9月初~养成末",
+      "conditions": [
+        "前置事件9010100已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090001,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·关伟打擂",
+      "summary": "擂台挑战长虹镖局关伟",
+      "tags": [],
+      "primaryNpc": "关伟",
+      "avatars": [
+        "100078_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年2月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090003,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·无戒打擂",
+      "summary": "擂台挑战九连胜恶僧无戒",
+      "tags": [],
+      "primaryNpc": "无戒",
+      "avatars": [
+        "100048_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090004,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090005,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·傅剑寒打擂",
+      "summary": "擂台挑战剑法奇才傅剑寒",
+      "tags": [],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_01",
+        "100072_02"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090006,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090007,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·杨云打擂",
+      "summary": "擂台挑战杨云",
+      "tags": [],
+      "primaryNpc": "杨云",
+      "avatars": [
+        "100091_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090008,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090009,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·西门峰打擂",
+      "summary": "擂台挑战天剑门西门峰",
+      "tags": [],
+      "primaryNpc": "西门峰",
+      "avatars": [
+        "100072_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年2月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090010,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090011,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·夏侯非打擂",
+      "summary": "擂台挑战绝刀门夏侯非",
+      "tags": [],
+      "primaryNpc": "夏侯非",
+      "avatars": [
+        "100085_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年2月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090012,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090013,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·江瑜打擂",
+      "summary": "擂台挑战江天雄之子江瑜",
+      "tags": [],
+      "primaryNpc": "江瑜",
+      "avatars": [
+        "100075_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年2月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090014,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090015,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·焦大焦小打擂",
+      "summary": "擂台挑战焦氏双雄",
+      "tags": [],
+      "primaryNpc": "焦大",
+      "avatars": [
+        "100107_01",
+        "100108_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090016,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090025,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·任剑南打擂",
+      "summary": "擂台挑战铸剑山庄任剑南",
+      "tags": [],
+      "primaryNpc": "任剑南",
+      "avatars": [
+        "100094_03"
+      ],
+      "roundStart": 30,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年2月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090026,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090027,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·商仲仁打擂",
+      "summary": "擂台挑战八卦门商仲仁",
+      "tags": [],
+      "primaryNpc": "商仲仁",
+      "avatars": [
+        "100089_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年2月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090028,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090029,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·巩光杰推销打擂",
+      "summary": "擂台挑战百草门巩光杰",
+      "tags": [],
+      "primaryNpc": "巩光杰",
+      "avatars": [
+        "100096_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [
+        "巩光杰好感≥30"
+      ],
+      "endEventType": 0,
+      "chainNext": 9090030,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090035,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·方云华打擂",
+      "summary": "擂台挑战武当方云华",
+      "tags": [],
+      "primaryNpc": "方云华",
+      "avatars": [
+        "100037_01",
+        "100036_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090036,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090037,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·虚真打擂",
+      "summary": "擂台挑战少林虚真",
+      "tags": [],
+      "primaryNpc": "虚真",
+      "avatars": [
+        "100043_03"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090038,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090039,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·古实打擂",
+      "summary": "擂台挑战武当古实",
+      "tags": [],
+      "primaryNpc": "古实",
+      "avatars": [
+        "100036_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090040,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090043,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·秦红殇打擂",
+      "summary": "助秦红殇退黑风寨（需先完成9002002）",
+      "tags": [],
+      "primaryNpc": "秦红殇",
+      "avatars": [
+        "100057_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [
+        "前置事件9002002已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9090044,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090045,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·风吹雪会剑寒",
+      "summary": "风吹雪与傅剑寒擂台切磋（需先完成9009604）",
+      "tags": [],
+      "primaryNpc": "风吹雪",
+      "avatars": [
+        "100061_08",
+        "100092_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年5月底~3年8月底",
+      "conditions": [
+        "前置事件9009604已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9090046,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090049,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·荆棘打擂",
+      "summary": "擂台偶遇七连胜二师兄荆棘",
+      "tags": [],
+      "primaryNpc": "荆棘",
+      "avatars": [
+        "100016_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090050,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090053,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·萧遥打擂",
+      "summary": "擂台挑战丐帮萧遥",
+      "tags": [],
+      "primaryNpc": "萧遥",
+      "avatars": [
+        "100098_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090054,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090055,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场乱入·制止贼人行抢",
+      "summary": "惩治趁火打劫的贼人（无具名对手，以主角立绘代表）",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_04"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090056,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090059,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·何秋娟打擂",
+      "summary": "擂台挑战天山派何秋娟",
+      "tags": [],
+      "primaryNpc": "何秋娟",
+      "avatars": [
+        "100120_04"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090060,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090061,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·陆少临打擂",
+      "summary": "擂台挑战金风镖局陆少临",
+      "tags": [],
+      "primaryNpc": "陆少临",
+      "avatars": [
+        "100275_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090062,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090075,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场切磋·唐冠南打擂",
+      "summary": "擂台挑战唐门唐冠南",
+      "tags": [],
+      "primaryNpc": "唐冠南",
+      "avatars": [
+        "100081_01"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090076,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090077,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场闹事·黑风寨三人组",
+      "summary": "教训欲以多欺少的黑风寨众（无具名对手，以主角立绘代表）",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_04"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090078,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9090079,
+      "poolType": 12,
+      "location": "比武场",
+      "title": "格斗场闹事·天龙教众挑衅",
+      "summary": "击退图谋吸纳高手的天龙教众（无具名对手，以主角立绘代表）",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_04"
+      ],
+      "roundStart": 45,
+      "roundEnd": 300,
+      "isPermanent": true,
+      "window": "2年5月底~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9090080,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8021001,
+      "poolType": 5,
+      "location": "森林",
+      "title": "果树惊魂·初遇恶僧无戒",
+      "summary": "开启市集抓捕无戒前置 · 得青铜爵",
+      "tags": [],
+      "primaryNpc": "无戒",
+      "avatars": [
+        "100048_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年9月初~养成末",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8018001,
+      "poolType": 5,
+      "location": "森林",
+      "title": "林中拦路·再战五岳四龙",
+      "summary": "战斗胜得生生造化丹",
+      "tags": [],
+      "primaryNpc": "赛飞鸿",
+      "avatars": [
+        "100025_01",
+        "100022_01",
+        "100023_01",
+        "100024_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 65,
+      "isPermanent": false,
+      "window": "2年2月底~2年9月底",
+      "conditions": [
+        "前置事件8000011已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 8018002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009700,
+      "poolType": 5,
+      "location": "森林",
+      "title": "毒蛇噬人·初识纪玟",
+      "summary": "纪玟线初遇 · 纪玟好感+10 / 得黄金兽首戒",
+      "tags": [
+        "纪玟"
+      ],
+      "primaryNpc": "纪玟",
+      "avatars": [
+        "100056_08",
+        "100035_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "2年2月底~2年11月初",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009701,
+      "poolType": 11,
+      "location": "茶馆",
+      "title": "茶馆品茗·蓝婷与纪玟",
+      "summary": "纪玟线必经（选上前打招呼 · 纪玟好感+10）",
+      "tags": [
+        "纪玟"
+      ],
+      "primaryNpc": "纪玟",
+      "avatars": [
+        "100056_04",
+        "100058_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "2年2月底~2年11月初",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 9009702,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009708,
+      "poolType": 11,
+      "location": "茶馆",
+      "title": "茶馆再遇纪玟·赠麻背弓",
+      "summary": "纪玟线必经（得麻背弓 · 纪玟好感+10）",
+      "tags": [
+        "纪玟"
+      ],
+      "primaryNpc": "纪玟",
+      "avatars": [
+        "100056_04"
+      ],
+      "roundStart": 46,
+      "roundEnd": 86,
+      "isPermanent": false,
+      "window": "2年6月初~3年2月初",
+      "conditions": [
+        "前置事件9009706已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009709,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009710,
+      "poolType": 5,
+      "location": "森林",
+      "title": "史义杀豹·为纪玟解围",
+      "summary": "纪玟线必经（选帮纪玟说话）",
+      "tags": [
+        "纪玟"
+      ],
+      "primaryNpc": "纪玟",
+      "avatars": [
+        "100056_01",
+        "100065_03",
+        "100127_01"
+      ],
+      "roundStart": 46,
+      "roundEnd": 86,
+      "isPermanent": false,
+      "window": "2年6月初~3年2月初",
+      "conditions": [
+        "前置事件9009708已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009766,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009730,
+      "poolType": 11,
+      "location": "茶馆",
+      "title": "茶馆偶遇纪玟·同游抉择",
+      "summary": "纪玟线必经（选森林或酒馆均可推进后续打猎）",
+      "tags": [
+        "纪玟"
+      ],
+      "primaryNpc": "纪玟",
+      "avatars": [
+        "100056_01",
+        "100030_01",
+        "100031_01"
+      ],
+      "roundStart": 91,
+      "roundEnd": 150,
+      "isPermanent": false,
+      "window": "3年3月初~4年2月底",
+      "conditions": [
+        "前置事件9009722已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009738,
+      "poolType": 5,
+      "location": "森林",
+      "title": "与纪玟森林打猎（分支A）",
+      "summary": "纪玟线必经（需打猎≥50，承接茶馆森林分支）",
+      "tags": [
+        "纪玟"
+      ],
+      "primaryNpc": "纪玟",
+      "avatars": [
+        "100056_01",
+        "100126_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "3年9月初~养成末",
+      "conditions": [
+        "前置事件9009735已完成",
+        "打猎≥50"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009740,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009739,
+      "poolType": 5,
+      "location": "森林",
+      "title": "与纪玟森林打猎（分支B）",
+      "summary": "纪玟线必经（需打猎≥50，承接茶馆酒馆分支）",
+      "tags": [
+        "纪玟"
+      ],
+      "primaryNpc": "纪玟",
+      "avatars": [
+        "100056_01",
+        "100126_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "3年9月初~养成末",
+      "conditions": [
+        "前置事件9009737已完成",
+        "打猎≥50"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009740,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9009744,
+      "poolType": 5,
+      "location": "森林",
+      "title": "美人出浴·智退唐商二人",
+      "summary": "纪玟线最终闲逛前置（开启兽王庄招亲）",
+      "tags": [
+        "纪玟"
+      ],
+      "primaryNpc": "纪玟",
+      "avatars": [
+        "100056_01",
+        "100089_01",
+        "100081_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "3年9月初~养成末",
+      "conditions": [
+        "前置事件9009742已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9009745,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8001001,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "任剑南湖畔遇袭·神剑令",
+      "summary": "助任剑南退黑风寨 · 得神剑令",
+      "tags": [],
+      "primaryNpc": "任剑南",
+      "avatars": [
+        "100094_01"
+      ],
+      "roundStart": 30,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年2月底~3年8月底",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8001011,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "任剑南忘忧求琴（一）",
+      "summary": "任剑南追慕仙音链第1步 · 好感+10",
+      "tags": [],
+      "primaryNpc": "任剑南",
+      "avatars": [
+        "100094_02",
+        "100029_01"
+      ],
+      "roundStart": 40,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年4月底~3年8月底",
+      "conditions": [
+        "前置事件2071002已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8001021,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "任剑南忘忧求琴（二）",
+      "summary": "开启玄铁石赠礼前置 · 任剑南好感+5",
+      "tags": [],
+      "primaryNpc": "任剑南",
+      "avatars": [
+        "100094_02",
+        "100029_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年6月底~3年8月底",
+      "conditions": [
+        "前置事件8001011已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8001041,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "任剑南心酸·傅剑寒相慰",
+      "summary": "任剑南好感+10 / 傅剑寒+5",
+      "tags": [],
+      "primaryNpc": "任剑南",
+      "avatars": [
+        "100094_04",
+        "100092_04",
+        "100029_01"
+      ],
+      "roundStart": 60,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年8月底~3年8月底",
+      "conditions": [
+        "前置事件8001021已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 8001042,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8001051,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "仙音不在家·湘芸同行",
+      "summary": "沈湘芸好感+10 / 可得春宫图册上",
+      "tags": [],
+      "primaryNpc": "沈湘芸",
+      "avatars": [
+        "100035_03",
+        "100094_02",
+        "100030_01",
+        "100031_01"
+      ],
+      "roundStart": 70,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年10月底~3年8月底",
+      "conditions": [
+        "前置事件8001041已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 8001080,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "任剑南第二春·邂逅唐中慧",
+      "summary": "剑圣现身 · 任剑南好感+10",
+      "tags": [],
+      "primaryNpc": "任剑南",
+      "avatars": [
+        "100094_05",
+        "100082_02",
+        "100129_01",
+        "100034_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年9月初~养成末",
+      "conditions": [
+        "前置事件8001051已完成",
+        "已完成收集10019002(幫過唐中慧)"
+      ],
+      "endEventType": 0,
+      "chainNext": 8001081,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9100001,
+      "poolType": 5,
+      "location": "森林",
+      "title": "天龙内讧·援救香儿（常线）",
+      "summary": "天王线必经（非夜叉线版；选帮助香儿→写入9100005）",
+      "tags": [
+        "天王线",
+        "荆棘救回"
+      ],
+      "primaryNpc": "香儿",
+      "avatars": [
+        "100008_02",
+        "100007_01",
+        "100011_01",
+        "100010_01"
+      ],
+      "roundStart": 156,
+      "roundEnd": 174,
+      "isPermanent": false,
+      "window": "4年4月初~4年7月下旬",
+      "conditions": [
+        "已完成收集10013002(愛上香兒)",
+        "事件7800020未完成",
+        "事件7910027未完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9100010,
+      "poolType": 9,
+      "location": "市集",
+      "title": "方云华调戏何秋娟",
+      "summary": "开启古实湖畔表白与茶馆虚真毒舌前置",
+      "tags": [],
+      "primaryNpc": "何秋娟",
+      "avatars": [
+        "100120_05",
+        "100037_01",
+        "100036_01",
+        "100119_02"
+      ],
+      "roundStart": 30,
+      "roundEnd": 121,
+      "isPermanent": false,
+      "window": "2年2月底~3年9月初",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9100020,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "古实湖畔表白何秋娟",
+      "summary": "帮古实解围 · 古实好感+30",
+      "tags": [],
+      "primaryNpc": "古实",
+      "avatars": [
+        "100036_01",
+        "100120_03"
+      ],
+      "roundStart": 46,
+      "roundEnd": 121,
+      "isPermanent": false,
+      "window": "2年6月初~3年9月初",
+      "conditions": [
+        "前置事件9100010已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9100030,
+      "poolType": 11,
+      "location": "茶馆",
+      "title": "茶馆论道·虚真舌战方云华",
+      "summary": "虚真/方云华好感抉择",
+      "tags": [],
+      "primaryNpc": "虚真",
+      "avatars": [
+        "100043_02",
+        "100037_02"
+      ],
+      "roundStart": 46,
+      "roundEnd": 121,
+      "isPermanent": false,
+      "window": "2年6月初~3年9月初",
+      "conditions": [
+        "前置事件9100010已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9101001,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "姚黄仙子·初见任清璇",
+      "summary": "任清璇线总开端（需花卉≥50）",
+      "tags": [
+        "任清璇"
+      ],
+      "primaryNpc": "任清璇",
+      "avatars": [
+        "100054_02",
+        "100032_03",
+        "100059_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 95,
+      "isPermanent": false,
+      "window": "2年6月底~3年3月底",
+      "conditions": [
+        "花卉≥50"
+      ],
+      "endEventType": 0,
+      "chainNext": 9101002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9101005,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "花痴授艺·牡丹嫁接之术",
+      "summary": "任清璇花会与醉芙蓉支线关键前置",
+      "tags": [
+        "任清璇"
+      ],
+      "primaryNpc": "花痴",
+      "avatars": [
+        "100032_02"
+      ],
+      "roundStart": 60,
+      "roundEnd": 95,
+      "isPermanent": false,
+      "window": "2年8月底~3年3月底",
+      "conditions": [
+        "前置事件9101009已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9101006,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 9101009,
+      "poolType": 5,
+      "location": "森林",
+      "title": "拯救岚儿·再遇任清璇",
+      "summary": "任清璇线必经（含战斗 · 任清璇好感+20）",
+      "tags": [
+        "任清璇"
+      ],
+      "primaryNpc": "任清璇",
+      "avatars": [
+        "100054_02",
+        "300116_08",
+        "100128_01",
+        "100126_01"
+      ],
+      "roundStart": 50,
+      "roundEnd": 95,
+      "isPermanent": false,
+      "window": "2年6月底~3年3月底",
+      "conditions": [
+        "前置事件9101001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 9101010,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1100010,
+      "poolType": 5,
+      "location": "森林",
+      "title": "林寻莽牯朱蛤·助蓝婷",
+      "summary": "蓝婷线必经（选帮蓝婷寻找朱蛤 · 得青龙散）",
+      "tags": [
+        "蓝婷"
+      ],
+      "primaryNpc": "蓝婷",
+      "avatars": [
+        "100058_01"
+      ],
+      "roundStart": 73,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年11月中旬~3年8月底",
+      "conditions": [
+        "蓝婷好感≥10"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1100021,
+      "poolType": 9,
+      "location": "市集",
+      "title": "百草门与毒龙教之争",
+      "summary": "蓝婷线必经（选帮蓝婷说话 · 胜得1100022）",
+      "tags": [
+        "蓝婷"
+      ],
+      "primaryNpc": "蓝婷",
+      "avatars": [
+        "100058_02",
+        "100096_02"
+      ],
+      "roundStart": 73,
+      "roundEnd": 120,
+      "isPermanent": false,
+      "window": "2年11月中旬~3年8月底",
+      "conditions": [
+        "蓝婷好感≥30",
+        "前置事件1100019已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 1100030,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "蓝婷邀约·剑湖宫六脉神剑",
+      "summary": "蓝婷告白必经 · 基本功全满习六脉神剑",
+      "tags": [
+        "蓝婷"
+      ],
+      "primaryNpc": "蓝婷",
+      "avatars": [
+        "100058_01"
+      ],
+      "roundStart": 120,
+      "roundEnd": 158,
+      "isPermanent": false,
+      "window": "3年8月底~4年4月中旬",
+      "conditions": [
+        "蓝婷好感≥80",
+        "前置事件1100022已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 6002120,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "寻找小师妹·荒山救蓉",
+      "summary": "写入6002123（王蓉/东瀛浪客必做；错过走欢喜冤家）",
+      "tags": [
+        "王蓉",
+        "东瀛浪客",
+        "欢喜冤家"
+      ],
+      "primaryNpc": "王蓉",
+      "avatars": [
+        "100021_02",
+        "100016_01",
+        "100015_01"
+      ],
+      "roundStart": 83,
+      "roundEnd": 95,
+      "isPermanent": false,
+      "window": "3年1月中旬~3年3月底",
+      "conditions": [
+        "前置事件3016001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 6002121,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 6002125,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "天剑门逛街·赠天剑经典",
+      "summary": "得天剑经典（需西门峰好感≥80+帮西门买地）",
+      "tags": [],
+      "primaryNpc": "西门峰",
+      "avatars": [
+        "100072_01",
+        "100071_01"
+      ],
+      "roundStart": 120,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "3年8月底~养成末",
+      "conditions": [
+        "前置事件9009403已完成",
+        "西门峰好感≥80"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "物品:天剑经典"
+      ]
+    },
+    {
+      "id": 7800001,
+      "poolType": 5,
+      "location": "森林",
+      "title": "林中偶窥·初识夜叉",
+      "summary": "夜叉线硬前置（写入7800003→解锁洛阳寿宴分支10001001→开启后续夜叉遇袭）",
+      "tags": [
+        "夜叉",
+        "云舟侠侣"
+      ],
+      "primaryNpc": "夜叉",
+      "avatars": [
+        "100011_01"
+      ],
+      "roundStart": 25,
+      "roundEnd": 29,
+      "isPermanent": false,
+      "window": "2年1月底~2年2月下旬",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": 7800002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7800005,
+      "poolType": 5,
+      "location": "森林",
+      "title": "夜叉遇袭·出手相救",
+      "summary": "夜叉攻略主线（选接受→地宫幽会链；成则阻断龙王线，战700004败→讨厌蛇的乞丐）",
+      "tags": [
+        "夜叉",
+        "云舟侠侣",
+        "⚠阻断龙王线"
+      ],
+      "primaryNpc": "夜叉",
+      "avatars": [
+        "100011_03",
+        "100104_01",
+        "100106_01"
+      ],
+      "roundStart": 36,
+      "roundEnd": 49,
+      "isPermanent": false,
+      "window": "2年4月初~2年6月下旬",
+      "conditions": [
+        "已完成收集10001001(夜叉線江府壽宴沒有傷害夜叉)"
+      ],
+      "endEventType": 0,
+      "chainNext": 7800006,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7800027,
+      "poolType": 5,
+      "location": "森林",
+      "title": "天龙内讧·援救香儿（夜叉线）",
+      "summary": "夜叉线版救香儿（选相助香儿→同样写入9100005通往天王线）",
+      "tags": [
+        "天王线",
+        "夜叉",
+        "荆棘救回"
+      ],
+      "primaryNpc": "香儿",
+      "avatars": [
+        "100008_02",
+        "100011_01",
+        "100007_01",
+        "100010_01"
+      ],
+      "roundStart": 126,
+      "roundEnd": 155,
+      "isPermanent": false,
+      "window": "3年10月初~4年3月底",
+      "conditions": [
+        "前置事件7800020已完成",
+        "已完成收集10013002(愛上香兒)",
+        "事件7910027未完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900001,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "饮中四侠·共饮杜康",
+      "summary": "共饮杜康与再世孟尝必经（胜写入7900003 · 得十二路镇魂腿）",
+      "tags": [
+        "共饮杜康",
+        "再世孟尝"
+      ],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_04",
+        "100091_01",
+        "100094_01"
+      ],
+      "roundStart": 145,
+      "roundEnd": 167,
+      "isPermanent": false,
+      "window": "4年1月底~4年6月上旬",
+      "conditions": [
+        "杨云好感≥100",
+        "傅剑寒好感≥100",
+        "任剑南好感≥100",
+        "事件9009014未完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900002,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900006,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "书画双绝·习墨笔三绝",
+      "summary": "习得套路：墨笔三绝（书画双100）",
+      "tags": [],
+      "primaryNpc": "丹青",
+      "avatars": [
+        "100031_01",
+        "100030_01"
+      ],
+      "roundStart": 73,
+      "roundEnd": 179,
+      "isPermanent": false,
+      "window": "2年11月中旬~4年8月下旬",
+      "conditions": [
+        "书法≥100",
+        "绘画≥100",
+        "前置事件7400092已完成",
+        "前置事件7300060已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900007,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900010,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "浣衣悟武·习逍遥指",
+      "summary": "习得套路：逍遥指（指爪≥20）",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01"
+      ],
+      "roundStart": 11,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "1年11月初~2年11月初",
+      "conditions": [
+        "指爪≥20"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:逍遥指"
+      ]
+    },
+    {
+      "id": 7900011,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "挑水悟武·习逍遥迷踪腿",
+      "summary": "习得套路：逍遥迷踪腿（腿法≥20）",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01"
+      ],
+      "roundStart": 11,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "1年11月初~2年11月初",
+      "conditions": [
+        "腿法≥20"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:逍遥迷踪腿"
+      ]
+    },
+    {
+      "id": 7900012,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "烹茶悟武·习生死符",
+      "summary": "习得套路：生死符 · 得甘露瓶",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01"
+      ],
+      "roundStart": 11,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "1年11月初~2年11月初",
+      "conditions": [
+        "内功≥50",
+        "茶道≥50"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:生死符",
+        "物品:甘露瓶"
+      ]
+    },
+    {
+      "id": 7900013,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "研墨悟武·习逍遥扇",
+      "summary": "习得套路：逍遥扇 · 得清风扇",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01"
+      ],
+      "roundStart": 11,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "1年11月初~2年11月初",
+      "conditions": [
+        "短柄≥20"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:逍遥扇",
+        "物品:清风扇"
+      ]
+    },
+    {
+      "id": 7900014,
+      "poolType": 5,
+      "location": "森林",
+      "title": "利空法王与朝鲜高手",
+      "summary": "触发即阻断9010110朝廷线！胜可得狂风迅雷功/太虚剑/噬日刀",
+      "tags": [
+        "⚠阻断朝廷线"
+      ],
+      "primaryNpc": "利空法王",
+      "avatars": [
+        "100139_01",
+        "990026_01",
+        "990023_01",
+        "990024_01"
+      ],
+      "roundStart": 156,
+      "roundEnd": 171,
+      "isPermanent": false,
+      "window": "4年4月初~4年7月初",
+      "conditions": [
+        "已完成收集10013002(愛上香兒)",
+        "未完成收集10013004(選擇剿滅海鯊幫)"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900025,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "老胡醉酒·传授胡家刀法",
+      "summary": "习得套路：胡家刀法 · 得圆月弯刀",
+      "tags": [],
+      "primaryNpc": "老胡",
+      "avatars": [
+        "100019_01"
+      ],
+      "roundStart": 31,
+      "roundEnd": 162,
+      "isPermanent": false,
+      "window": "2年3月初~4年5月上旬",
+      "conditions": [
+        "老胡好感≥100",
+        "酒艺≥50",
+        "前置事件2034002已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900026,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900032,
+      "poolType": 5,
+      "location": "森林",
+      "title": "追蝴蝶迷路·悟性奇遇",
+      "summary": "臭垢功前置（悟性≤20触发）",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_01",
+        "100019_01"
+      ],
+      "roundStart": 10,
+      "roundEnd": 29,
+      "isPermanent": false,
+      "window": "1年10月底~2年2月下旬",
+      "conditions": [
+        "悟性≤20"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900033,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900034,
+      "poolType": 5,
+      "location": "森林",
+      "title": "摘果子迷路·习臭垢功",
+      "summary": "习得套路：臭垢功 · 得泥丸子",
+      "tags": [],
+      "primaryNpc": "荆棘",
+      "avatars": [
+        "100016_01",
+        "100035_01",
+        "100015_02",
+        "100028_01"
+      ],
+      "roundStart": 41,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "2年5月初~2年11月初",
+      "conditions": [
+        "前置事件7900032已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900035,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:臭垢功"
+      ]
+    },
+    {
+      "id": 7900046,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "任剑南赠玄铁石·百鸟朝凤",
+      "summary": "赠百鸟朝凤换玄铁石 · 任剑南好感+30",
+      "tags": [],
+      "primaryNpc": "任剑南",
+      "avatars": [
+        "100094_01",
+        "100017_01"
+      ],
+      "roundStart": 102,
+      "roundEnd": 171,
+      "isPermanent": false,
+      "window": "3年5月上旬~4年7月初",
+      "conditions": [
+        "前置事件8001021已完成",
+        "打铁≥60",
+        "乐理≥60",
+        "持有百鸟朝凤×1"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900049,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "城中解围·初遇薇霓公主",
+      "summary": "薇霓攻略总开端（选立刻出手阻止）",
+      "tags": [
+        "薇霓",
+        "西域使节"
+      ],
+      "primaryNpc": "薇霓公主",
+      "avatars": [
+        "990031_01",
+        "100022_01",
+        "100024_01",
+        "100025_01"
+      ],
+      "roundStart": 31,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "2年3月初~2年11月初",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900056,
+      "poolType": 11,
+      "location": "茶馆",
+      "title": "茶馆再遇薇霓·徐子骐同行",
+      "summary": "薇霓攻略必经（选我立刻去看看）",
+      "tags": [
+        "薇霓",
+        "西域使节"
+      ],
+      "primaryNpc": "薇霓公主",
+      "avatars": [
+        "990031_01",
+        "100135_01"
+      ],
+      "roundStart": 75,
+      "roundEnd": 100,
+      "isPermanent": false,
+      "window": "2年11月底~3年4月底",
+      "conditions": [
+        "徐子骐好感≥50",
+        "前置事件7900055已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900065,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "纸鸢传情·湖边再遇薇霓",
+      "summary": "薇霓攻略必经（朝廷线西域使节/乘鹰快婿）",
+      "tags": [
+        "薇霓",
+        "西域使节"
+      ],
+      "primaryNpc": "薇霓公主",
+      "avatars": [
+        "990031_03",
+        "100017_01"
+      ],
+      "roundStart": 113,
+      "roundEnd": 139,
+      "isPermanent": false,
+      "window": "3年7月中旬~3年12月下旬",
+      "conditions": [
+        "前置事件7900058已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900066,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900070,
+      "poolType": 8,
+      "location": "城镇",
+      "title": "萧遥相助·营救薇霓公主",
+      "summary": "薇霓攻略最终闲逛（开启自动告别7900075→7900083）",
+      "tags": [
+        "薇霓",
+        "西域使节"
+      ],
+      "primaryNpc": "薇霓公主",
+      "avatars": [
+        "990031_03",
+        "100098_03"
+      ],
+      "roundStart": 160,
+      "roundEnd": 171,
+      "isPermanent": false,
+      "window": "4年4月底~4年7月初",
+      "conditions": [
+        "萧遥好感≥80",
+        "前置事件7900065已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900071,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900084,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "小师妹采菇·松茸大餐",
+      "summary": "写入7900090（王蓉线必经，需眼功/轻功≥60）",
+      "tags": [
+        "王蓉",
+        "东瀛浪客",
+        "欢喜冤家"
+      ],
+      "primaryNpc": "王蓉",
+      "avatars": [
+        "100021_06",
+        "100016_01",
+        "100015_01",
+        "100017_01"
+      ],
+      "roundStart": 86,
+      "roundEnd": 97,
+      "isPermanent": false,
+      "window": "3年2月初~3年4月上旬",
+      "conditions": [
+        "前置事件3023001已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900085,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900093,
+      "poolType": 9,
+      "location": "市集",
+      "title": "主角染寒·齐丽贴心照料",
+      "summary": "齐丽线必经（写入7900097 · 开启齐老旧伤）",
+      "tags": [
+        "齐丽"
+      ],
+      "primaryNpc": "齐丽",
+      "avatars": [
+        "100060_01",
+        "100064_01",
+        "100035_03",
+        "100078_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "3年9月初~养成末",
+      "conditions": [
+        "前置事件9009407已完成",
+        "前置事件8054301已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900094,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900103,
+      "poolType": 5,
+      "location": "森林",
+      "title": "霹雳堂迷蛊闹剧（上）",
+      "summary": "开启逍遥谷迷蛊闹剧（下）（需秦红殇好感≥80+排毒完）",
+      "tags": [],
+      "primaryNpc": "秦红殇",
+      "avatars": [
+        "100057_01"
+      ],
+      "roundStart": 121,
+      "roundEnd": 148,
+      "isPermanent": false,
+      "window": "3年9月初~4年2月中旬",
+      "conditions": [
+        "秦红殇好感≥80",
+        "前置事件2073007已完成",
+        "事件7910019未完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900104,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900105,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "霹雳堂迷蛊闹剧（下）",
+      "summary": "和心蛊乌龙番外 · 荆棘好感+20",
+      "tags": [],
+      "primaryNpc": "秦红殇",
+      "avatars": [
+        "100057_10",
+        "100016_05",
+        "100015_01",
+        "100035_01"
+      ],
+      "roundStart": 150,
+      "roundEnd": 167,
+      "isPermanent": false,
+      "window": "4年2月底~4年6月上旬",
+      "conditions": [
+        "秦红殇好感≥80",
+        "前置事件7900103已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900106,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900116,
+      "poolType": 6,
+      "location": "湖畔",
+      "title": "湖畔赏花·帮孩童嫁接",
+      "summary": "任清璇花会支线（花卉≥80 · 任清璇好感+20）",
+      "tags": [
+        "任清璇"
+      ],
+      "primaryNpc": "任清璇",
+      "avatars": [
+        "100054_02",
+        "100035_01"
+      ],
+      "roundStart": 60,
+      "roundEnd": 95,
+      "isPermanent": false,
+      "window": "2年8月底~3年3月底",
+      "conditions": [
+        "前置事件9101005已完成",
+        "前置事件9101015已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900117,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900123,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "醉芙蓉盛开·相思忘忧谷",
+      "summary": "任清璇七夕修罗宫必经（选去忘忧谷）",
+      "tags": [
+        "任清璇"
+      ],
+      "primaryNpc": "任清璇",
+      "avatars": [
+        "100054_02",
+        "100032_02",
+        "100016_01",
+        "100015_02"
+      ],
+      "roundStart": 121,
+      "roundEnd": 171,
+      "isPermanent": false,
+      "window": "3年9月初~4年7月初",
+      "conditions": [
+        "前置事件9101015已完成",
+        "任清璇好感≥80",
+        "持有醉芙蓉×1"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7900127,
+      "poolType": 5,
+      "location": "森林",
+      "title": "林救唐中慧·唐门大散手",
+      "summary": "再世孟尝必经（写入7900129 · 得唐门大散手/暴雨梨花）",
+      "tags": [
+        "再世孟尝"
+      ],
+      "primaryNpc": "唐中慧",
+      "avatars": [
+        "100082_03",
+        "100089_01",
+        "100081_01",
+        "100129_01"
+      ],
+      "roundStart": 145,
+      "roundEnd": 200,
+      "isPermanent": true,
+      "window": "4年1月底~养成末",
+      "conditions": [
+        "唐冠南好感≥90",
+        "商仲仁好感≥90",
+        "未完成收集10019002(幫過唐中慧)"
+      ],
+      "endEventType": 0,
+      "chainNext": 7900128,
+      "saveFlag": false,
+      "keyRewards": []
+    },
+    {
+      "id": 7910001,
+      "poolType": 5,
+      "location": "森林",
+      "title": "七彩蛊王·蓝婷与沈澜之争",
+      "summary": "沈澜线总入口（选阻止蓝婷→沈澜线且阻断天王线；选静观→习毒功但阻断龙王线）",
+      "tags": [
+        "沈澜",
+        "紫兮衣兮",
+        "北风其凉",
+        "⚠阻断天王线"
+      ],
+      "primaryNpc": "沈澜",
+      "avatars": [
+        "100033_03",
+        "100058_02",
+        "100035_01",
+        "100104_01"
+      ],
+      "roundStart": 73,
+      "roundEnd": 100,
+      "isPermanent": false,
+      "window": "2年11月中旬~3年4月底",
+      "conditions": [
+        "前置事件2073099已完成",
+        "蓝婷好感≥10",
+        "事件6002112未完成"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7920001,
+      "poolType": 7,
+      "location": "忘忧谷",
+      "title": "妙手回春·习药王神针",
+      "summary": "习得套路：药王神针 · 得针具（医术100）",
+      "tags": [],
+      "primaryNpc": "神医",
+      "avatars": [
+        "100028_01"
+      ],
+      "roundStart": 73,
+      "roundEnd": 179,
+      "isPermanent": false,
+      "window": "2年11月中旬~4年8月下旬",
+      "conditions": [
+        "前置事件7600024已完成",
+        "医术≥100"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "武功:药王神针",
+        "物品:针具"
+      ]
+    },
+    {
+      "id": 7920002,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "剑南求剑·玄铁辟邪之秘",
+      "summary": "可得玄铁剑/太阴/辟邪（影响七夕辟邪分支）",
+      "tags": [],
+      "primaryNpc": "任剑南",
+      "avatars": [
+        "100094_05",
+        "100072_01",
+        "100019_01"
+      ],
+      "roundStart": 141,
+      "roundEnd": 156,
+      "isPermanent": false,
+      "window": "4年1月初~4年4月初",
+      "conditions": [
+        "前置事件9009403已完成",
+        "剑法≥70"
+      ],
+      "endEventType": 0,
+      "chainNext": 7920003,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7920101,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "神兵构思·玄铁双剑",
+      "summary": "持有2把玄铁剑 · 领悟玄铁双剑图纸",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_04"
+      ],
+      "roundStart": 31,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "2年3月初~养成末",
+      "conditions": [
+        "持有玄铁剑×2"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "物品:玄铁双剑"
+      ]
+    },
+    {
+      "id": 7920102,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "神兵构思·玄铁刀剑",
+      "summary": "持有玄铁剑+玄铁刀 · 领悟玄铁刀剑图纸",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_04"
+      ],
+      "roundStart": 31,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "2年3月初~养成末",
+      "conditions": [
+        "持有玄铁剑×1",
+        "持有玄铁刀×1"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": [
+        "物品:玄铁刀剑"
+      ]
+    },
+    {
+      "id": 7920103,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "神兵构思·含光剑打磨",
+      "summary": "持有含光剑+打铁≥60 · 领悟改良图纸",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_04"
+      ],
+      "roundStart": 31,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "2年3月初~养成末",
+      "conditions": [
+        "持有老旧的含光剑×1",
+        "打铁≥60"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7920104,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "神兵构思·斩马巨剑",
+      "summary": "持有斩马剑+重剑+书法≥50 · 领悟图纸",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_04"
+      ],
+      "roundStart": 31,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "2年3月初~养成末",
+      "conditions": [
+        "持有重剑×1",
+        "持有斩马剑×1",
+        "书法≥50"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7920105,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "神兵构思·精炼长剑",
+      "summary": "持有长剑+打铁100 · 领悟改良图纸",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_04"
+      ],
+      "roundStart": 31,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "2年3月初~养成末",
+      "conditions": [
+        "持有长剑×1",
+        "打铁≥100"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7920106,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "打铁通神·神兵打造术",
+      "summary": "打铁100+铸剑大师前置 · 领悟终极锻造",
+      "tags": [],
+      "primaryNpc": "东方未明",
+      "avatars": [
+        "100014_16"
+      ],
+      "roundStart": 31,
+      "roundEnd": 180,
+      "isPermanent": true,
+      "window": "2年3月初~养成末",
+      "conditions": [
+        "打铁≥100",
+        "前置事件6000106已完成"
+      ],
+      "endEventType": 0,
+      "chainNext": 7920107,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7920111,
+      "poolType": 4,
+      "location": "逍遥谷",
+      "title": "忘忧七贤同行·习凌波微步",
+      "summary": "习得顶级心法：凌波微步（需七艺齐修）",
+      "tags": [],
+      "primaryNpc": "无瑕子",
+      "avatars": [
+        "100017_01",
+        "100031_01",
+        "100030_01",
+        "100029_01"
+      ],
+      "roundStart": 141,
+      "roundEnd": 170,
+      "isPermanent": false,
+      "window": "4年1月初~4年6月底",
+      "conditions": [
+        "前置事件1010607已完成",
+        "前置事件1010007已完成",
+        "前置事件7900013已完成",
+        "前置事件2063004已完成",
+        "前置事件7900008已完成",
+        "前置事件7700401已完成",
+        "前置事件7920001已完成",
+        "前置事件7100151已完成",
+        "前置事件7100171已完成",
+        "前置事件7000311已完成",
+        "已完成收集M00310014(分牠一口)"
+      ],
+      "endEventType": 0,
+      "chainNext": 7920112,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7920123,
+      "poolType": 10,
+      "location": "酒馆",
+      "title": "酒馆豪饮·傅剑寒陆少临斗酒",
+      "summary": "再世孟尝最终闲逛事件（写入7920123 · 得酒仙葫芦）",
+      "tags": [
+        "再世孟尝"
+      ],
+      "primaryNpc": "傅剑寒",
+      "avatars": [
+        "100092_04",
+        "100275_01",
+        "100098_01",
+        "100299_01"
+      ],
+      "roundStart": 156,
+      "roundEnd": 176,
+      "isPermanent": false,
+      "window": "4年4月初~4年8月初",
+      "conditions": [
+        "未完成收集10016002(佛劍魔刀幫荊棘)",
+        "前置事件7900003已完成",
+        "已完成收集M00180005(青城派，找到妖人)",
+        "前置事件8004041已完成",
+        "前置事件9010005已完成",
+        "萧遥好感≥100",
+        "燕宇好感≥100",
+        "陆少临好感≥100"
+      ],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    },
+    {
+      "id": 7920137,
+      "poolType": 5,
+      "location": "森林",
+      "title": "林中相助燕宇",
+      "summary": "助燕宇退天龙教众 · 得丈人丹",
+      "tags": [],
+      "primaryNpc": "燕宇",
+      "avatars": [
+        "100299_01",
+        "100016_01"
+      ],
+      "roundStart": 31,
+      "roundEnd": 71,
+      "isPermanent": false,
+      "window": "2年3月初~2年11月初",
+      "conditions": [],
+      "endEventType": 0,
+      "chainNext": null,
+      "saveFlag": true,
+      "keyRewards": []
+    }
+  ]
+}

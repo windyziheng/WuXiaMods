@@ -1,0 +1,4687 @@
+{
+  "_meta": {
+    "gameVersion": "1.0.3.1",
+    "source": "Tale of Wuxia vanilla TextFiles + 33 scene movie dumps",
+    "generator": "Common/tools/intel/extract-codex.js",
+    "generatedAt": "2026-12-13"
+  },
+  "count": 67,
+  "developStores": [
+    {
+      "id": 9000001,
+      "kind": "develop",
+      "label": "养成商店(1年9月初~1年12月底,共19回合)",
+      "rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "dateRange": "1年9月初~1年12月底",
+      "items": [
+        {
+          "itemId": 100051,
+          "name": "箭枝",
+          "buyPrice": 2,
+          "limit": 9999
+        },
+        {
+          "itemId": 100054,
+          "name": "黄桦弓",
+          "buyPrice": 2000,
+          "limit": 1
+        },
+        {
+          "itemId": 100105,
+          "name": "蚯蚓",
+          "buyPrice": 20,
+          "limit": 999
+        },
+        {
+          "itemId": 100106,
+          "name": "红虫",
+          "buyPrice": 200,
+          "limit": 200
+        },
+        {
+          "itemId": 100102,
+          "name": "木制钓竿组",
+          "buyPrice": 400,
+          "limit": 1
+        },
+        {
+          "itemId": 100101,
+          "name": "铲子",
+          "buyPrice": 50,
+          "limit": 999
+        },
+        {
+          "itemId": 100107,
+          "name": "锄头",
+          "buyPrice": 50,
+          "limit": 999
+        },
+        {
+          "itemId": 600002,
+          "name": "短剑",
+          "buyPrice": 1000,
+          "limit": 10
+        },
+        {
+          "itemId": 600003,
+          "name": "长剑",
+          "buyPrice": 2400,
+          "limit": 5
+        },
+        {
+          "itemId": 600011,
+          "name": "青铜剑",
+          "buyPrice": 2000,
+          "limit": 20
+        },
+        {
+          "itemId": 600102,
+          "name": "弯刀",
+          "buyPrice": 6000,
+          "limit": 1
+        },
+        {
+          "itemId": 600302,
+          "name": "齐眉棍",
+          "buyPrice": 3200,
+          "limit": 5
+        },
+        {
+          "itemId": 600402,
+          "name": "飞蝗石",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 600501,
+          "name": "判官笔",
+          "buyPrice": 1000,
+          "limit": 1
+        },
+        {
+          "itemId": 670005,
+          "name": "拳套",
+          "buyPrice": 1000,
+          "limit": 5
+        },
+        {
+          "itemId": 100001,
+          "name": "铁矿石",
+          "buyPrice": 60,
+          "limit": 180
+        },
+        {
+          "itemId": 100002,
+          "name": "铜矿石",
+          "buyPrice": 120,
+          "limit": 150
+        },
+        {
+          "itemId": 100003,
+          "name": "黑晶矿",
+          "buyPrice": 240,
+          "limit": 120
+        },
+        {
+          "itemId": 100004,
+          "name": "白晶矿",
+          "buyPrice": 480,
+          "limit": 90
+        },
+        {
+          "itemId": 100005,
+          "name": "黄晶矿",
+          "buyPrice": 960,
+          "limit": 60
+        },
+        {
+          "itemId": 100006,
+          "name": "红晶矿",
+          "buyPrice": 1600,
+          "limit": 30
+        },
+        {
+          "itemId": 100007,
+          "name": "蓝晶矿",
+          "buyPrice": 2400,
+          "limit": 5
+        },
+        {
+          "itemId": 100008,
+          "name": "绝龙骨",
+          "buyPrice": 3200,
+          "limit": 5
+        },
+        {
+          "itemId": 100009,
+          "name": "钛金属",
+          "buyPrice": 4000,
+          "limit": 5
+        },
+        {
+          "itemId": 100160,
+          "name": "白芍",
+          "buyPrice": 220,
+          "limit": 50
+        },
+        {
+          "itemId": 100177,
+          "name": "肥皂荚",
+          "buyPrice": 240,
+          "limit": 50
+        },
+        {
+          "itemId": 100178,
+          "name": "血竭",
+          "buyPrice": 400,
+          "limit": 50
+        },
+        {
+          "itemId": 100181,
+          "name": "羚羊角",
+          "buyPrice": 240,
+          "limit": 50
+        },
+        {
+          "itemId": 100182,
+          "name": "鹿茸",
+          "buyPrice": 400,
+          "limit": 50
+        },
+        {
+          "itemId": 100168,
+          "name": "山豆根",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100167,
+          "name": "金银花",
+          "buyPrice": 320,
+          "limit": 50
+        },
+        {
+          "itemId": 100185,
+          "name": "鳖甲",
+          "buyPrice": 600,
+          "limit": 50
+        },
+        {
+          "itemId": 100169,
+          "name": "刘寄奴草",
+          "buyPrice": 640,
+          "limit": 50
+        },
+        {
+          "itemId": 100162,
+          "name": "延胡索",
+          "buyPrice": 260,
+          "limit": 50
+        },
+        {
+          "itemId": 100164,
+          "name": "蒲黄",
+          "buyPrice": 280,
+          "limit": 50
+        },
+        {
+          "itemId": 100186,
+          "name": "冬虫夏草",
+          "buyPrice": 800,
+          "limit": 50
+        },
+        {
+          "itemId": 100170,
+          "name": "仙鹤草",
+          "buyPrice": 800,
+          "limit": 50
+        },
+        {
+          "itemId": 100172,
+          "name": "茯神",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100183,
+          "name": "麝香",
+          "buyPrice": 2000,
+          "limit": 50
+        },
+        {
+          "itemId": 100163,
+          "name": "红花",
+          "buyPrice": 200,
+          "limit": 50
+        },
+        {
+          "itemId": 100158,
+          "name": "当归",
+          "buyPrice": 120,
+          "limit": 50
+        },
+        {
+          "itemId": 100152,
+          "name": "人参",
+          "buyPrice": 300,
+          "limit": 50
+        },
+        {
+          "itemId": 100187,
+          "name": "甘草",
+          "buyPrice": 80,
+          "limit": 50
+        },
+        {
+          "itemId": 100156,
+          "name": "荠苨",
+          "buyPrice": 180,
+          "limit": 50
+        },
+        {
+          "itemId": 100171,
+          "name": "茯苓",
+          "buyPrice": 380,
+          "limit": 50
+        },
+        {
+          "itemId": 100165,
+          "name": "黄莲",
+          "buyPrice": 180,
+          "limit": 50
+        },
+        {
+          "itemId": 300009,
+          "name": "九转还魂丹",
+          "buyPrice": 10000,
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "id": 9000002,
+      "kind": "develop",
+      "label": "养成商店(2年2月初~2年12月底,共54回合)",
+      "rounds": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80
+      ],
+      "dateRange": "2年2月初~2年12月底",
+      "items": [
+        {
+          "itemId": 100051,
+          "name": "箭枝",
+          "buyPrice": 2,
+          "limit": 9999
+        },
+        {
+          "itemId": 100055,
+          "name": "黑漆弓",
+          "buyPrice": 3400,
+          "limit": 1
+        },
+        {
+          "itemId": 100105,
+          "name": "蚯蚓",
+          "buyPrice": 20,
+          "limit": 999
+        },
+        {
+          "itemId": 100106,
+          "name": "红虫",
+          "buyPrice": 200,
+          "limit": 300
+        },
+        {
+          "itemId": 100103,
+          "name": "竹制钓竿组",
+          "buyPrice": 2000,
+          "limit": 1
+        },
+        {
+          "itemId": 100101,
+          "name": "铲子",
+          "buyPrice": 50,
+          "limit": 999
+        },
+        {
+          "itemId": 100107,
+          "name": "锄头",
+          "buyPrice": 50,
+          "limit": 999
+        },
+        {
+          "itemId": 600017,
+          "name": "盘月剑",
+          "buyPrice": 7200,
+          "limit": 10
+        },
+        {
+          "itemId": 600002,
+          "name": "短剑",
+          "buyPrice": 1000,
+          "limit": 5
+        },
+        {
+          "itemId": 600011,
+          "name": "青铜剑",
+          "buyPrice": 2000,
+          "limit": 20
+        },
+        {
+          "itemId": 600003,
+          "name": "长剑",
+          "buyPrice": 2400,
+          "limit": 1
+        },
+        {
+          "itemId": 600103,
+          "name": "柳叶刀",
+          "buyPrice": 5200,
+          "limit": 5
+        },
+        {
+          "itemId": 600304,
+          "name": "铁棍",
+          "buyPrice": 6000,
+          "limit": 5
+        },
+        {
+          "itemId": 600123,
+          "name": "柳叶飞刀",
+          "buyPrice": 3000,
+          "limit": 5
+        },
+        {
+          "itemId": 600501,
+          "name": "判官笔",
+          "buyPrice": 1000,
+          "limit": 1
+        },
+        {
+          "itemId": 670004,
+          "name": "皮手套",
+          "buyPrice": 2000,
+          "limit": 5
+        },
+        {
+          "itemId": 100001,
+          "name": "铁矿石",
+          "buyPrice": 60,
+          "limit": 180
+        },
+        {
+          "itemId": 100002,
+          "name": "铜矿石",
+          "buyPrice": 120,
+          "limit": 150
+        },
+        {
+          "itemId": 100003,
+          "name": "黑晶矿",
+          "buyPrice": 240,
+          "limit": 120
+        },
+        {
+          "itemId": 100004,
+          "name": "白晶矿",
+          "buyPrice": 480,
+          "limit": 90
+        },
+        {
+          "itemId": 100005,
+          "name": "黄晶矿",
+          "buyPrice": 960,
+          "limit": 60
+        },
+        {
+          "itemId": 100006,
+          "name": "红晶矿",
+          "buyPrice": 1600,
+          "limit": 30
+        },
+        {
+          "itemId": 100007,
+          "name": "蓝晶矿",
+          "buyPrice": 2400,
+          "limit": 5
+        },
+        {
+          "itemId": 100008,
+          "name": "绝龙骨",
+          "buyPrice": 3200,
+          "limit": 5
+        },
+        {
+          "itemId": 100009,
+          "name": "钛金属",
+          "buyPrice": 4000,
+          "limit": 5
+        },
+        {
+          "itemId": 100151,
+          "name": "黄耆",
+          "buyPrice": 80,
+          "limit": 50
+        },
+        {
+          "itemId": 100153,
+          "name": "白朮",
+          "buyPrice": 120,
+          "limit": 50
+        },
+        {
+          "itemId": 100154,
+          "name": "黄精",
+          "buyPrice": 140,
+          "limit": 50
+        },
+        {
+          "itemId": 100155,
+          "name": "牛膝",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100157,
+          "name": "独活",
+          "buyPrice": 200,
+          "limit": 50
+        },
+        {
+          "itemId": 100159,
+          "name": "芎藭",
+          "buyPrice": 200,
+          "limit": 50
+        },
+        {
+          "itemId": 100161,
+          "name": "生地黄",
+          "buyPrice": 240,
+          "limit": 50
+        },
+        {
+          "itemId": 100166,
+          "name": "附子",
+          "buyPrice": 300,
+          "limit": 50
+        },
+        {
+          "itemId": 100173,
+          "name": "柏子仁",
+          "buyPrice": 380,
+          "limit": 50
+        },
+        {
+          "itemId": 100174,
+          "name": "肉桂",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100175,
+          "name": "杜仲",
+          "buyPrice": 380,
+          "limit": 50
+        },
+        {
+          "itemId": 100176,
+          "name": "五加皮",
+          "buyPrice": 280,
+          "limit": 50
+        },
+        {
+          "itemId": 100179,
+          "name": "牛黄",
+          "buyPrice": 560,
+          "limit": 50
+        },
+        {
+          "itemId": 100180,
+          "name": "犀角",
+          "buyPrice": 2400,
+          "limit": 50
+        },
+        {
+          "itemId": 100182,
+          "name": "鹿茸",
+          "buyPrice": 400,
+          "limit": 50
+        },
+        {
+          "itemId": 100185,
+          "name": "鳖甲",
+          "buyPrice": 600,
+          "limit": 50
+        },
+        {
+          "itemId": 100152,
+          "name": "人参",
+          "buyPrice": 300,
+          "limit": 50
+        },
+        {
+          "itemId": 100187,
+          "name": "甘草",
+          "buyPrice": 80,
+          "limit": 50
+        },
+        {
+          "itemId": 100162,
+          "name": "延胡索",
+          "buyPrice": 260,
+          "limit": 50
+        },
+        {
+          "itemId": 100164,
+          "name": "蒲黄",
+          "buyPrice": 280,
+          "limit": 50
+        },
+        {
+          "itemId": 100186,
+          "name": "冬虫夏草",
+          "buyPrice": 800,
+          "limit": 50
+        },
+        {
+          "itemId": 100183,
+          "name": "麝香",
+          "buyPrice": 2000,
+          "limit": 50
+        },
+        {
+          "itemId": 300009,
+          "name": "九转还魂丹",
+          "buyPrice": 10000,
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "id": 9000003,
+      "kind": "develop",
+      "label": "养成商店(3年2月初~3年12月底,共54回合)",
+      "rounds": [
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140
+      ],
+      "dateRange": "3年2月初~3年12月底",
+      "items": [
+        {
+          "itemId": 100051,
+          "name": "箭枝",
+          "buyPrice": 2,
+          "limit": 9999
+        },
+        {
+          "itemId": 100057,
+          "name": "麻背弓",
+          "buyPrice": 12000,
+          "limit": 1
+        },
+        {
+          "itemId": 100105,
+          "name": "蚯蚓",
+          "buyPrice": 20,
+          "limit": 999
+        },
+        {
+          "itemId": 100106,
+          "name": "红虫",
+          "buyPrice": 200,
+          "limit": 400
+        },
+        {
+          "itemId": 100104,
+          "name": "芦竹钓竿组",
+          "buyPrice": 4000,
+          "limit": 1
+        },
+        {
+          "itemId": 100101,
+          "name": "铲子",
+          "buyPrice": 50,
+          "limit": 999
+        },
+        {
+          "itemId": 100107,
+          "name": "锄头",
+          "buyPrice": 50,
+          "limit": 999
+        },
+        {
+          "itemId": 600002,
+          "name": "短剑",
+          "buyPrice": 1000,
+          "limit": 10
+        },
+        {
+          "itemId": 600003,
+          "name": "长剑",
+          "buyPrice": 2400,
+          "limit": 5
+        },
+        {
+          "itemId": 600011,
+          "name": "青铜剑",
+          "buyPrice": 2000,
+          "limit": 20
+        },
+        {
+          "itemId": 600021,
+          "name": "青冥剑",
+          "buyPrice": 12000,
+          "limit": 1
+        },
+        {
+          "itemId": 600112,
+          "name": "九环刀",
+          "buyPrice": 9600,
+          "limit": 1
+        },
+        {
+          "itemId": 600305,
+          "name": "阴阳棍",
+          "buyPrice": 16000,
+          "limit": 1
+        },
+        {
+          "itemId": 600401,
+          "name": "金钱镖",
+          "buyPrice": 8888,
+          "limit": 10
+        },
+        {
+          "itemId": 600504,
+          "name": "钢爪笔",
+          "buyPrice": 9000,
+          "limit": 1
+        },
+        {
+          "itemId": 670004,
+          "name": "皮手套",
+          "buyPrice": 2000,
+          "limit": 5
+        },
+        {
+          "itemId": 100001,
+          "name": "铁矿石",
+          "buyPrice": 60,
+          "limit": 180
+        },
+        {
+          "itemId": 100002,
+          "name": "铜矿石",
+          "buyPrice": 120,
+          "limit": 150
+        },
+        {
+          "itemId": 100003,
+          "name": "黑晶矿",
+          "buyPrice": 240,
+          "limit": 120
+        },
+        {
+          "itemId": 100004,
+          "name": "白晶矿",
+          "buyPrice": 480,
+          "limit": 90
+        },
+        {
+          "itemId": 100005,
+          "name": "黄晶矿",
+          "buyPrice": 960,
+          "limit": 60
+        },
+        {
+          "itemId": 100006,
+          "name": "红晶矿",
+          "buyPrice": 1600,
+          "limit": 30
+        },
+        {
+          "itemId": 100007,
+          "name": "蓝晶矿",
+          "buyPrice": 2400,
+          "limit": 5
+        },
+        {
+          "itemId": 100008,
+          "name": "绝龙骨",
+          "buyPrice": 3200,
+          "limit": 5
+        },
+        {
+          "itemId": 100009,
+          "name": "钛金属",
+          "buyPrice": 4000,
+          "limit": 5
+        },
+        {
+          "itemId": 100160,
+          "name": "白芍",
+          "buyPrice": 220,
+          "limit": 50
+        },
+        {
+          "itemId": 100177,
+          "name": "肥皂荚",
+          "buyPrice": 240,
+          "limit": 50
+        },
+        {
+          "itemId": 100178,
+          "name": "血竭",
+          "buyPrice": 400,
+          "limit": 50
+        },
+        {
+          "itemId": 100181,
+          "name": "羚羊角",
+          "buyPrice": 240,
+          "limit": 50
+        },
+        {
+          "itemId": 100182,
+          "name": "鹿茸",
+          "buyPrice": 400,
+          "limit": 50
+        },
+        {
+          "itemId": 100168,
+          "name": "山豆根",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100167,
+          "name": "金银花",
+          "buyPrice": 320,
+          "limit": 50
+        },
+        {
+          "itemId": 100185,
+          "name": "鳖甲",
+          "buyPrice": 600,
+          "limit": 50
+        },
+        {
+          "itemId": 100169,
+          "name": "刘寄奴草",
+          "buyPrice": 640,
+          "limit": 50
+        },
+        {
+          "itemId": 100162,
+          "name": "延胡索",
+          "buyPrice": 260,
+          "limit": 50
+        },
+        {
+          "itemId": 100164,
+          "name": "蒲黄",
+          "buyPrice": 280,
+          "limit": 50
+        },
+        {
+          "itemId": 100186,
+          "name": "冬虫夏草",
+          "buyPrice": 800,
+          "limit": 50
+        },
+        {
+          "itemId": 100170,
+          "name": "仙鹤草",
+          "buyPrice": 800,
+          "limit": 50
+        },
+        {
+          "itemId": 100172,
+          "name": "茯神",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100183,
+          "name": "麝香",
+          "buyPrice": 2000,
+          "limit": 50
+        },
+        {
+          "itemId": 100163,
+          "name": "红花",
+          "buyPrice": 200,
+          "limit": 50
+        },
+        {
+          "itemId": 100158,
+          "name": "当归",
+          "buyPrice": 120,
+          "limit": 50
+        },
+        {
+          "itemId": 100152,
+          "name": "人参",
+          "buyPrice": 300,
+          "limit": 50
+        },
+        {
+          "itemId": 100187,
+          "name": "甘草",
+          "buyPrice": 80,
+          "limit": 50
+        },
+        {
+          "itemId": 100156,
+          "name": "荠苨",
+          "buyPrice": 180,
+          "limit": 50
+        },
+        {
+          "itemId": 100171,
+          "name": "茯苓",
+          "buyPrice": 380,
+          "limit": 50
+        },
+        {
+          "itemId": 100165,
+          "name": "黄莲",
+          "buyPrice": 180,
+          "limit": 50
+        },
+        {
+          "itemId": 300009,
+          "name": "九转还魂丹",
+          "buyPrice": 10000,
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "id": 9000004,
+      "kind": "develop",
+      "label": "养成商店(4年2月初~4年8月底,共35回合)",
+      "rounds": [
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180
+      ],
+      "dateRange": "4年2月初~4年8月底",
+      "items": [
+        {
+          "itemId": 100051,
+          "name": "箭枝",
+          "buyPrice": 2,
+          "limit": 9999
+        },
+        {
+          "itemId": 100058,
+          "name": "神臂弓",
+          "buyPrice": 18000,
+          "limit": 1
+        },
+        {
+          "itemId": 100105,
+          "name": "蚯蚓",
+          "buyPrice": 20,
+          "limit": 999
+        },
+        {
+          "itemId": 100106,
+          "name": "红虫",
+          "buyPrice": 200,
+          "limit": 400
+        },
+        {
+          "itemId": 100104,
+          "name": "芦竹钓竿组",
+          "buyPrice": 4000,
+          "limit": 1
+        },
+        {
+          "itemId": 100101,
+          "name": "铲子",
+          "buyPrice": 50,
+          "limit": 999
+        },
+        {
+          "itemId": 100107,
+          "name": "锄头",
+          "buyPrice": 50,
+          "limit": 999
+        },
+        {
+          "itemId": 600002,
+          "name": "短剑",
+          "buyPrice": 1000,
+          "limit": 5
+        },
+        {
+          "itemId": 600003,
+          "name": "长剑",
+          "buyPrice": 2400,
+          "limit": 10
+        },
+        {
+          "itemId": 600011,
+          "name": "青铜剑",
+          "buyPrice": 2000,
+          "limit": 20
+        },
+        {
+          "itemId": 600023,
+          "name": "太虚剑",
+          "buyPrice": 32000,
+          "limit": 1
+        },
+        {
+          "itemId": 600114,
+          "name": "圆月弯刀",
+          "buyPrice": 18000,
+          "limit": 1
+        },
+        {
+          "itemId": 600308,
+          "name": "天罡棍",
+          "buyPrice": 22000,
+          "limit": 1
+        },
+        {
+          "itemId": 600402,
+          "name": "飞蝗石",
+          "buyPrice": 600,
+          "limit": 1
+        },
+        {
+          "itemId": 600502,
+          "name": "碧箫笔",
+          "buyPrice": 28000,
+          "limit": 1
+        },
+        {
+          "itemId": 670003,
+          "name": "猬甲手套",
+          "buyPrice": 16000,
+          "limit": 1
+        },
+        {
+          "itemId": 100001,
+          "name": "铁矿石",
+          "buyPrice": 60,
+          "limit": 180
+        },
+        {
+          "itemId": 100002,
+          "name": "铜矿石",
+          "buyPrice": 120,
+          "limit": 150
+        },
+        {
+          "itemId": 100003,
+          "name": "黑晶矿",
+          "buyPrice": 240,
+          "limit": 120
+        },
+        {
+          "itemId": 100004,
+          "name": "白晶矿",
+          "buyPrice": 480,
+          "limit": 90
+        },
+        {
+          "itemId": 100005,
+          "name": "黄晶矿",
+          "buyPrice": 960,
+          "limit": 60
+        },
+        {
+          "itemId": 100006,
+          "name": "红晶矿",
+          "buyPrice": 1600,
+          "limit": 30
+        },
+        {
+          "itemId": 100007,
+          "name": "蓝晶矿",
+          "buyPrice": 2400,
+          "limit": 5
+        },
+        {
+          "itemId": 100008,
+          "name": "绝龙骨",
+          "buyPrice": 3200,
+          "limit": 5
+        },
+        {
+          "itemId": 100009,
+          "name": "钛金属",
+          "buyPrice": 4000,
+          "limit": 5
+        },
+        {
+          "itemId": 100151,
+          "name": "黄耆",
+          "buyPrice": 80,
+          "limit": 50
+        },
+        {
+          "itemId": 100153,
+          "name": "白朮",
+          "buyPrice": 120,
+          "limit": 50
+        },
+        {
+          "itemId": 100154,
+          "name": "黄精",
+          "buyPrice": 140,
+          "limit": 50
+        },
+        {
+          "itemId": 100155,
+          "name": "牛膝",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100159,
+          "name": "芎藭",
+          "buyPrice": 200,
+          "limit": 50
+        },
+        {
+          "itemId": 100161,
+          "name": "生地黄",
+          "buyPrice": 240,
+          "limit": 50
+        },
+        {
+          "itemId": 100166,
+          "name": "附子",
+          "buyPrice": 300,
+          "limit": 50
+        },
+        {
+          "itemId": 100173,
+          "name": "柏子仁",
+          "buyPrice": 380,
+          "limit": 50
+        },
+        {
+          "itemId": 100174,
+          "name": "肉桂",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100175,
+          "name": "杜仲",
+          "buyPrice": 380,
+          "limit": 50
+        },
+        {
+          "itemId": 100176,
+          "name": "五加皮",
+          "buyPrice": 280,
+          "limit": 50
+        },
+        {
+          "itemId": 100179,
+          "name": "牛黄",
+          "buyPrice": 560,
+          "limit": 50
+        },
+        {
+          "itemId": 100180,
+          "name": "犀角",
+          "buyPrice": 2400,
+          "limit": 50
+        },
+        {
+          "itemId": 100184,
+          "name": "燕窝",
+          "buyPrice": 640,
+          "limit": 50
+        },
+        {
+          "itemId": 100182,
+          "name": "鹿茸",
+          "buyPrice": 400,
+          "limit": 50
+        },
+        {
+          "itemId": 100185,
+          "name": "鳖甲",
+          "buyPrice": 600,
+          "limit": 50
+        },
+        {
+          "itemId": 100152,
+          "name": "人参",
+          "buyPrice": 300,
+          "limit": 50
+        },
+        {
+          "itemId": 100187,
+          "name": "甘草",
+          "buyPrice": 80,
+          "limit": 50
+        },
+        {
+          "itemId": 100162,
+          "name": "延胡索",
+          "buyPrice": 260,
+          "limit": 50
+        },
+        {
+          "itemId": 100164,
+          "name": "蒲黄",
+          "buyPrice": 280,
+          "limit": 50
+        },
+        {
+          "itemId": 100186,
+          "name": "冬虫夏草",
+          "buyPrice": 800,
+          "limit": 50
+        },
+        {
+          "itemId": 100183,
+          "name": "麝香",
+          "buyPrice": 2000,
+          "limit": 50
+        },
+        {
+          "itemId": 300009,
+          "name": "九转还魂丹",
+          "buyPrice": 10000,
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "id": 9000005,
+      "kind": "develop",
+      "label": "养成商店(2年1月初~2年1月底,共5回合)",
+      "rounds": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "dateRange": "2年1月初~2年1月底",
+      "items": [
+        {
+          "itemId": 100056,
+          "name": "金线弓",
+          "buyPrice": 7000,
+          "limit": 1
+        },
+        {
+          "itemId": 100314,
+          "name": "普洱茶",
+          "buyPrice": 700,
+          "limit": 5
+        },
+        {
+          "itemId": 100318,
+          "name": "龙井",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 100369,
+          "name": "葡萄美酒",
+          "buyPrice": 1200,
+          "limit": 5
+        },
+        {
+          "itemId": 100359,
+          "name": "茅台",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100366,
+          "name": "百草美酒",
+          "buyPrice": 800,
+          "limit": 5
+        },
+        {
+          "itemId": 100371,
+          "name": "二十年竹叶青",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100301,
+          "name": "川青",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 100601,
+          "name": "蜜饯",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 232001,
+          "name": "黄山烟云伞",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 231002,
+          "name": "青色丝绸",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 230001,
+          "name": "如意扇",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 220503,
+          "name": "湖笔",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220504,
+          "name": "徽墨",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220404,
+          "name": "象牙棋具",
+          "buyPrice": 2300,
+          "limit": 1
+        },
+        {
+          "itemId": 910061,
+          "name": "新年礼盒",
+          "buyPrice": 500,
+          "limit": 1
+        },
+        {
+          "itemId": 930002,
+          "name": "铁箱钥匙",
+          "buyPrice": 2000,
+          "limit": 10
+        },
+        {
+          "itemId": 990016,
+          "name": "蟹的雕像",
+          "buyPrice": 20000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 9000006,
+      "kind": "develop",
+      "label": "养成商店(3年1月初~3年1月底,共5回合)",
+      "rounds": [
+        81,
+        82,
+        83,
+        84,
+        85
+      ],
+      "dateRange": "3年1月初~3年1月底",
+      "items": [
+        {
+          "itemId": 100058,
+          "name": "神臂弓",
+          "buyPrice": 18000,
+          "limit": 1
+        },
+        {
+          "itemId": 100314,
+          "name": "普洱茶",
+          "buyPrice": 700,
+          "limit": 5
+        },
+        {
+          "itemId": 100318,
+          "name": "龙井",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 100369,
+          "name": "葡萄美酒",
+          "buyPrice": 1200,
+          "limit": 5
+        },
+        {
+          "itemId": 100359,
+          "name": "茅台",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100366,
+          "name": "百草美酒",
+          "buyPrice": 800,
+          "limit": 5
+        },
+        {
+          "itemId": 100371,
+          "name": "二十年竹叶青",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100301,
+          "name": "川青",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 100601,
+          "name": "蜜饯",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 232002,
+          "name": "绿山水画伞",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 231002,
+          "name": "青色丝绸",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 230001,
+          "name": "如意扇",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 220503,
+          "name": "湖笔",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220504,
+          "name": "徽墨",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220405,
+          "name": "玛瑙棋具",
+          "buyPrice": 4200,
+          "limit": 1
+        },
+        {
+          "itemId": 910062,
+          "name": "新年礼盒",
+          "buyPrice": 1000,
+          "limit": 1
+        },
+        {
+          "itemId": 930002,
+          "name": "铁箱钥匙",
+          "buyPrice": 2000,
+          "limit": 10
+        },
+        {
+          "itemId": 990017,
+          "name": "蟾蜍的雕像",
+          "buyPrice": 20000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 9000007,
+      "kind": "develop",
+      "label": "养成商店(4年1月初~4年1月底,共5回合)",
+      "rounds": [
+        141,
+        142,
+        143,
+        144,
+        145
+      ],
+      "dateRange": "4年1月初~4年1月底",
+      "items": [
+        {
+          "itemId": 100059,
+          "name": "克敌弓",
+          "buyPrice": 28000,
+          "limit": 1
+        },
+        {
+          "itemId": 100314,
+          "name": "普洱茶",
+          "buyPrice": 700,
+          "limit": 5
+        },
+        {
+          "itemId": 100318,
+          "name": "龙井",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 100369,
+          "name": "葡萄美酒",
+          "buyPrice": 1200,
+          "limit": 5
+        },
+        {
+          "itemId": 100359,
+          "name": "茅台",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100366,
+          "name": "百草美酒",
+          "buyPrice": 800,
+          "limit": 5
+        },
+        {
+          "itemId": 100371,
+          "name": "二十年竹叶青",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100301,
+          "name": "川青",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 100601,
+          "name": "蜜饯",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 232003,
+          "name": "鸡鸣伞",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 231002,
+          "name": "青色丝绸",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 230001,
+          "name": "如意扇",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 220503,
+          "name": "湖笔",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220504,
+          "name": "徽墨",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220406,
+          "name": "水晶棋具",
+          "buyPrice": 6200,
+          "limit": 1
+        },
+        {
+          "itemId": 910063,
+          "name": "新年礼盒",
+          "buyPrice": 1500,
+          "limit": 1
+        },
+        {
+          "itemId": 930002,
+          "name": "铁箱钥匙",
+          "buyPrice": 2000,
+          "limit": 10
+        },
+        {
+          "itemId": 990013,
+          "name": "蛇的雕像",
+          "buyPrice": 20000,
+          "limit": 1
+        },
+        {
+          "itemId": 990018,
+          "name": "鹤的雕像",
+          "buyPrice": 20000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 9000008,
+      "kind": "develop",
+      "label": "养成商店·光棍节(1年11月上旬)",
+      "rounds": [
+        12
+      ],
+      "dateRange": "1年11月上旬~1年11月上旬",
+      "items": [
+        {
+          "itemId": 920017,
+          "name": "东方宝典秘籍",
+          "buyPrice": 2000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 9000009,
+      "kind": "develop",
+      "label": "养成商店·光棍节(2年11月上旬)",
+      "rounds": [
+        72
+      ],
+      "dateRange": "2年11月上旬~2年11月上旬",
+      "items": [
+        {
+          "itemId": 300016,
+          "name": "万年何首乌",
+          "buyPrice": 20000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 9000010,
+      "kind": "develop",
+      "label": "养成商店·光棍节(3年11月上旬)",
+      "rounds": [
+        132
+      ],
+      "dateRange": "3年11月上旬~3年11月上旬",
+      "items": [
+        {
+          "itemId": 920016,
+          "name": "残花宝鉴秘籍",
+          "buyPrice": 50000,
+          "limit": 1
+        }
+      ]
+    }
+  ],
+  "worldStores": [
+    {
+      "id": 1100001,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100201,
+          "name": "草鱼",
+          "buyPrice": 400,
+          "limit": 10
+        },
+        {
+          "itemId": 100202,
+          "name": "青鱼",
+          "buyPrice": 600,
+          "limit": 10
+        },
+        {
+          "itemId": 100203,
+          "name": "鲤鱼",
+          "buyPrice": 500,
+          "limit": 10
+        }
+      ]
+    },
+    {
+      "id": 1100002,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100412,
+          "name": "鲤鱼焙面",
+          "buyPrice": 45,
+          "limit": 8
+        }
+      ]
+    },
+    {
+      "id": 1100003,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100413,
+          "name": "小白豆浆",
+          "buyPrice": 50,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1100004,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100251,
+          "name": "青江菜",
+          "buyPrice": 30,
+          "limit": 10
+        },
+        {
+          "itemId": 100252,
+          "name": "大白菜",
+          "buyPrice": 40,
+          "limit": 10
+        }
+      ]
+    },
+    {
+      "id": 1100005,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100257,
+          "name": "鸡肉",
+          "buyPrice": 80,
+          "limit": 10
+        },
+        {
+          "itemId": 100258,
+          "name": "山猪肉",
+          "buyPrice": 120,
+          "limit": 10
+        },
+        {
+          "itemId": 100259,
+          "name": "蛇肉",
+          "buyPrice": 160,
+          "limit": 10
+        },
+        {
+          "itemId": 100260,
+          "name": "雁子肉",
+          "buyPrice": 100,
+          "limit": 10
+        }
+      ]
+    },
+    {
+      "id": 1100006,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100301,
+          "name": "川青",
+          "buyPrice": 300,
+          "limit": 6
+        },
+        {
+          "itemId": 100302,
+          "name": "滇红",
+          "buyPrice": 300,
+          "limit": 4
+        },
+        {
+          "itemId": 100303,
+          "name": "沱茶",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 100304,
+          "name": "大红袍",
+          "buyPrice": 800,
+          "limit": 4
+        },
+        {
+          "itemId": 100305,
+          "name": "蒙顶黄芽",
+          "buyPrice": 300,
+          "limit": 8
+        }
+      ]
+    },
+    {
+      "id": 1100007,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 990045,
+          "name": "檀木香",
+          "buyPrice": 10,
+          "limit": 1
+        },
+        {
+          "itemId": 990056,
+          "name": "黄纸",
+          "buyPrice": 100,
+          "limit": 1
+        },
+        {
+          "itemId": 200323,
+          "name": "释迦牟尼画像",
+          "buyPrice": 2000,
+          "limit": 1
+        },
+        {
+          "itemId": 200204,
+          "name": "法华经",
+          "buyPrice": 500,
+          "limit": 1
+        },
+        {
+          "itemId": 200205,
+          "name": "维摩诘经",
+          "buyPrice": 500,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100008,
+      "kind": "world",
+      "label": "商店#1100008",
+      "items": [
+        {
+          "itemId": 100351,
+          "name": "杜康酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100352,
+          "name": "汾酒",
+          "buyPrice": 600,
+          "limit": 7
+        },
+        {
+          "itemId": 100353,
+          "name": "西凤酒",
+          "buyPrice": 600,
+          "limit": 6
+        },
+        {
+          "itemId": 100354,
+          "name": "宝丰酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100355,
+          "name": "即墨老酒",
+          "buyPrice": 600,
+          "limit": 6
+        }
+      ]
+    },
+    {
+      "id": 1100009,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100351,
+          "name": "杜康酒",
+          "buyPrice": 600,
+          "limit": 10
+        },
+        {
+          "itemId": 100352,
+          "name": "汾酒",
+          "buyPrice": 600,
+          "limit": 10
+        },
+        {
+          "itemId": 100353,
+          "name": "西凤酒",
+          "buyPrice": 600,
+          "limit": 10
+        },
+        {
+          "itemId": 100354,
+          "name": "宝丰酒",
+          "buyPrice": 600,
+          "limit": 10
+        },
+        {
+          "itemId": 100355,
+          "name": "即墨老酒",
+          "buyPrice": 600,
+          "limit": 10
+        }
+      ]
+    },
+    {
+      "id": 1100010,
+      "kind": "world",
+      "label": "大地图商店(0/行脚商)",
+      "npcs": [
+        "0",
+        "行脚商"
+      ],
+      "items": [
+        {
+          "itemId": 100051,
+          "name": "箭枝",
+          "buyPrice": 2,
+          "limit": 2000
+        },
+        {
+          "itemId": 100053,
+          "name": "木弓",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 100101,
+          "name": "铲子",
+          "buyPrice": 50,
+          "limit": 50
+        },
+        {
+          "itemId": 100010,
+          "name": "石灰粉",
+          "buyPrice": 10,
+          "limit": 10
+        },
+        {
+          "itemId": 100102,
+          "name": "木制钓竿组",
+          "buyPrice": 400,
+          "limit": 10
+        },
+        {
+          "itemId": 100105,
+          "name": "蚯蚓",
+          "buyPrice": 20,
+          "limit": 50
+        },
+        {
+          "itemId": 100106,
+          "name": "红虫",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 100107,
+          "name": "锄头",
+          "buyPrice": 50,
+          "limit": 50
+        }
+      ]
+    },
+    {
+      "id": 1100011,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100163,
+          "name": "红花",
+          "buyPrice": 200,
+          "limit": 30
+        },
+        {
+          "itemId": 100158,
+          "name": "当归",
+          "buyPrice": 120,
+          "limit": 30
+        },
+        {
+          "itemId": 100152,
+          "name": "人参",
+          "buyPrice": 300,
+          "limit": 30
+        },
+        {
+          "itemId": 100187,
+          "name": "甘草",
+          "buyPrice": 80,
+          "limit": 30
+        },
+        {
+          "itemId": 100156,
+          "name": "荠苨",
+          "buyPrice": 180,
+          "limit": 30
+        },
+        {
+          "itemId": 100165,
+          "name": "黄莲",
+          "buyPrice": 180,
+          "limit": 30
+        },
+        {
+          "itemId": 100177,
+          "name": "肥皂荚",
+          "buyPrice": 240,
+          "limit": 30
+        },
+        {
+          "itemId": 100154,
+          "name": "黄精",
+          "buyPrice": 140,
+          "limit": 30
+        },
+        {
+          "itemId": 300009,
+          "name": "九转还魂丹",
+          "buyPrice": 10000,
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "id": 1100012,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 910001,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910002,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910003,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910004,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910005,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910006,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910007,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910008,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910009,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910010,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910011,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910012,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910013,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910014,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910015,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910016,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100013,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 200301,
+          "name": "玉虎",
+          "buyPrice": 3000,
+          "limit": 1
+        },
+        {
+          "itemId": 200304,
+          "name": "牛眼杯",
+          "buyPrice": 4000,
+          "limit": 1
+        },
+        {
+          "itemId": 200306,
+          "name": "韘形玉佩",
+          "buyPrice": 2500,
+          "limit": 1
+        },
+        {
+          "itemId": 200315,
+          "name": "精致罗汉雕像",
+          "buyPrice": 7000,
+          "limit": 1
+        },
+        {
+          "itemId": 200316,
+          "name": "玉鸟纹佩",
+          "buyPrice": 6000,
+          "limit": 1
+        },
+        {
+          "itemId": 200320,
+          "name": "青铜龙首神兽",
+          "buyPrice": 9500,
+          "limit": 1
+        },
+        {
+          "itemId": 200339,
+          "name": "金兽",
+          "buyPrice": 8000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100014,
+      "kind": "world",
+      "label": "大地图商店(0/铁匠老板)",
+      "npcs": [
+        "0",
+        "铁匠老板"
+      ],
+      "items": [
+        {
+          "itemId": 670005,
+          "name": "拳套",
+          "buyPrice": 1000,
+          "limit": 5
+        },
+        {
+          "itemId": 600011,
+          "name": "青铜剑",
+          "buyPrice": 2000,
+          "limit": 10
+        },
+        {
+          "itemId": 600012,
+          "name": "铁剑",
+          "buyPrice": 1800,
+          "limit": 5
+        },
+        {
+          "itemId": 600107,
+          "name": "青铜刀",
+          "buyPrice": 2000,
+          "limit": 10
+        },
+        {
+          "itemId": 600108,
+          "name": "铁刀",
+          "buyPrice": 1800,
+          "limit": 5
+        },
+        {
+          "itemId": 600301,
+          "name": "木棍",
+          "buyPrice": 1000,
+          "limit": 10
+        },
+        {
+          "itemId": 600302,
+          "name": "齐眉棍",
+          "buyPrice": 3200,
+          "limit": 5
+        },
+        {
+          "itemId": 600402,
+          "name": "飞蝗石",
+          "buyPrice": 600,
+          "limit": 20
+        },
+        {
+          "itemId": 600501,
+          "name": "判官笔",
+          "buyPrice": 1000,
+          "limit": 1
+        },
+        {
+          "itemId": 660001,
+          "name": "皮甲",
+          "buyPrice": 1000,
+          "limit": 1
+        },
+        {
+          "itemId": 660002,
+          "name": "藤甲",
+          "buyPrice": 2400,
+          "limit": 1
+        },
+        {
+          "itemId": 660003,
+          "name": "合甲",
+          "buyPrice": 5000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100015,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100402,
+          "name": "道口烧鸡",
+          "buyPrice": 1000,
+          "limit": 3
+        },
+        {
+          "itemId": 100414,
+          "name": "洛阳燕菜",
+          "buyPrice": 205,
+          "limit": 3
+        },
+        {
+          "itemId": 100415,
+          "name": "阎家羊肉汤",
+          "buyPrice": 205,
+          "limit": 4
+        }
+      ]
+    },
+    {
+      "id": 1100016,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 220501,
+          "name": "湘笔",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220502,
+          "name": "宣笔",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220503,
+          "name": "湖笔",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220504,
+          "name": "徽墨",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220506,
+          "name": "鲁砚",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220507,
+          "name": "洮砚",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220508,
+          "name": "端砚",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220509,
+          "name": "潞墨",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 220510,
+          "name": "澄心堂纸",
+          "buyPrice": 500,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1100017,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100201,
+          "name": "草鱼",
+          "buyPrice": 400,
+          "limit": 50
+        },
+        {
+          "itemId": 100202,
+          "name": "青鱼",
+          "buyPrice": 600,
+          "limit": 50
+        },
+        {
+          "itemId": 100203,
+          "name": "鲤鱼",
+          "buyPrice": 500,
+          "limit": 50
+        },
+        {
+          "itemId": 100206,
+          "name": "鲫鱼",
+          "buyPrice": 500,
+          "limit": 50
+        }
+      ]
+    },
+    {
+      "id": 1100018,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100257,
+          "name": "鸡肉",
+          "buyPrice": 80,
+          "limit": 20
+        },
+        {
+          "itemId": 100265,
+          "name": "蛇胆",
+          "buyPrice": 240,
+          "limit": 4
+        },
+        {
+          "itemId": 100261,
+          "name": "熊掌",
+          "buyPrice": 600,
+          "limit": 4
+        },
+        {
+          "itemId": 100258,
+          "name": "山猪肉",
+          "buyPrice": 120,
+          "limit": 20
+        },
+        {
+          "itemId": 100259,
+          "name": "蛇肉",
+          "buyPrice": 160,
+          "limit": 20
+        },
+        {
+          "itemId": 100260,
+          "name": "雁子肉",
+          "buyPrice": 100,
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": 1100019,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 200317,
+          "name": "颂壶",
+          "buyPrice": 4000,
+          "limit": 1
+        },
+        {
+          "itemId": 200319,
+          "name": "禅地玉册",
+          "buyPrice": 8000,
+          "limit": 1
+        },
+        {
+          "itemId": 200324,
+          "name": "金栈",
+          "buyPrice": 6600,
+          "limit": 1
+        },
+        {
+          "itemId": 200341,
+          "name": "宜兴紫砂壶",
+          "buyPrice": 4000,
+          "limit": 1
+        },
+        {
+          "itemId": 200342,
+          "name": "古藤杯",
+          "buyPrice": 2800,
+          "limit": 1
+        },
+        {
+          "itemId": 200343,
+          "name": "龙纹盘",
+          "buyPrice": 6400,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100020,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100169,
+          "name": "刘寄奴草",
+          "buyPrice": 640,
+          "limit": 40
+        },
+        {
+          "itemId": 100162,
+          "name": "延胡索",
+          "buyPrice": 260,
+          "limit": 40
+        },
+        {
+          "itemId": 100164,
+          "name": "蒲黄",
+          "buyPrice": 280,
+          "limit": 40
+        },
+        {
+          "itemId": 100186,
+          "name": "冬虫夏草",
+          "buyPrice": 800,
+          "limit": 40
+        },
+        {
+          "itemId": 100170,
+          "name": "仙鹤草",
+          "buyPrice": 800,
+          "limit": 40
+        },
+        {
+          "itemId": 100172,
+          "name": "茯神",
+          "buyPrice": 360,
+          "limit": 40
+        },
+        {
+          "itemId": 100183,
+          "name": "麝香",
+          "buyPrice": 2000,
+          "limit": 40
+        },
+        {
+          "itemId": 100158,
+          "name": "当归",
+          "buyPrice": 120,
+          "limit": 40
+        },
+        {
+          "itemId": 100163,
+          "name": "红花",
+          "buyPrice": 200,
+          "limit": 40
+        },
+        {
+          "itemId": 100156,
+          "name": "荠苨",
+          "buyPrice": 180,
+          "limit": 40
+        },
+        {
+          "itemId": 100165,
+          "name": "黄莲",
+          "buyPrice": 180,
+          "limit": 40
+        },
+        {
+          "itemId": 100177,
+          "name": "肥皂荚",
+          "buyPrice": 240,
+          "limit": 40
+        },
+        {
+          "itemId": 300009,
+          "name": "九转还魂丹",
+          "buyPrice": 10000,
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "id": 1100021,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 600017,
+          "name": "盘月剑",
+          "buyPrice": 7200,
+          "limit": 1
+        },
+        {
+          "itemId": 600015,
+          "name": "清风剑",
+          "buyPrice": 7200,
+          "limit": 1
+        },
+        {
+          "itemId": 600109,
+          "name": "精钢刀",
+          "buyPrice": 7200,
+          "limit": 1
+        },
+        {
+          "itemId": 600110,
+          "name": "陌刀",
+          "buyPrice": 8000,
+          "limit": 1
+        },
+        {
+          "itemId": 600306,
+          "name": "少林棍",
+          "buyPrice": 7200,
+          "limit": 1
+        },
+        {
+          "itemId": 600123,
+          "name": "柳叶飞刀",
+          "buyPrice": 3000,
+          "limit": 1
+        },
+        {
+          "itemId": 600504,
+          "name": "钢爪笔",
+          "buyPrice": 9000,
+          "limit": 1
+        },
+        {
+          "itemId": 660004,
+          "name": "铁甲",
+          "buyPrice": 8000,
+          "limit": 1
+        },
+        {
+          "itemId": 660005,
+          "name": "锁子甲",
+          "buyPrice": 12000,
+          "limit": 1
+        },
+        {
+          "itemId": 660008,
+          "name": "正气甲",
+          "buyPrice": 18000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100022,
+      "kind": "world",
+      "label": "大地图商店(布店老板)",
+      "npcs": [
+        "布店老板"
+      ],
+      "items": [
+        {
+          "itemId": 231001,
+          "name": "棕色丝绸",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 231002,
+          "name": "青色丝绸",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 231003,
+          "name": "绿色丝绸",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 231004,
+          "name": "红色丝绸",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 231005,
+          "name": "淡绿色丝绸",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 231006,
+          "name": "橙色丝绸",
+          "buyPrice": 400,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1100023,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 230001,
+          "name": "如意扇",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 230002,
+          "name": "花鸟扇",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 230003,
+          "name": "梨树扇",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 230004,
+          "name": "荷花扇",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 230005,
+          "name": "雀梅扇",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 230006,
+          "name": "三友扇",
+          "buyPrice": 200,
+          "limit": 5
+        },
+        {
+          "itemId": 230007,
+          "name": "万里无云扇",
+          "buyPrice": 200,
+          "limit": 1
+        },
+        {
+          "itemId": 910058,
+          "name": "古扇",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910059,
+          "name": "古扇",
+          "buyPrice": 588,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100024,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 910017,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910018,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910019,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910020,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910021,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910022,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910023,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910024,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910025,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910026,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910027,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910028,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910029,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910030,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910031,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910032,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100025,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100051,
+          "name": "箭枝",
+          "buyPrice": 2,
+          "limit": 900
+        },
+        {
+          "itemId": 100053,
+          "name": "木弓",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 100101,
+          "name": "铲子",
+          "buyPrice": 50,
+          "limit": 50
+        },
+        {
+          "itemId": 100010,
+          "name": "石灰粉",
+          "buyPrice": 10,
+          "limit": 10
+        },
+        {
+          "itemId": 100102,
+          "name": "木制钓竿组",
+          "buyPrice": 400,
+          "limit": 10
+        },
+        {
+          "itemId": 100105,
+          "name": "蚯蚓",
+          "buyPrice": 20,
+          "limit": 50
+        },
+        {
+          "itemId": 100106,
+          "name": "红虫",
+          "buyPrice": 200,
+          "limit": 20
+        },
+        {
+          "itemId": 100107,
+          "name": "锄头",
+          "buyPrice": 50,
+          "limit": 50
+        }
+      ]
+    },
+    {
+      "id": 1100026,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 600007,
+          "name": "承影剑",
+          "buyPrice": 20000,
+          "limit": 1
+        },
+        {
+          "itemId": 600021,
+          "name": "青冥剑",
+          "buyPrice": 12000,
+          "limit": 1
+        },
+        {
+          "itemId": 600404,
+          "name": "如意珠",
+          "buyPrice": 9200,
+          "limit": 1
+        },
+        {
+          "itemId": 660006,
+          "name": "明光甲",
+          "buyPrice": 20000,
+          "limit": 1
+        },
+        {
+          "itemId": 310006,
+          "name": "千年何首乌",
+          "buyPrice": 5000,
+          "limit": 5
+        },
+        {
+          "itemId": 300009,
+          "name": "九转还魂丹",
+          "buyPrice": 10000,
+          "limit": 3
+        },
+        {
+          "itemId": 670001,
+          "name": "金丝手套",
+          "buyPrice": 14000,
+          "limit": 1
+        },
+        {
+          "itemId": 600104,
+          "name": "百炼刀",
+          "buyPrice": 20000,
+          "limit": 1
+        },
+        {
+          "itemId": 600115,
+          "name": "大夏龙凤刀",
+          "buyPrice": 14000,
+          "limit": 1
+        },
+        {
+          "itemId": 600117,
+          "name": "神术",
+          "buyPrice": 26000,
+          "limit": 1
+        },
+        {
+          "itemId": 600018,
+          "name": "九真剑",
+          "buyPrice": 9600,
+          "limit": 1
+        },
+        {
+          "itemId": 600016,
+          "name": "莲花剑",
+          "buyPrice": 12000,
+          "limit": 1
+        },
+        {
+          "itemId": 600009,
+          "name": "催眠剑",
+          "buyPrice": 17000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100027,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 990007,
+          "name": "盐",
+          "buyPrice": 50,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1100028,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 990026,
+          "name": "肉包子",
+          "buyPrice": 200,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1100029,
+      "kind": "world",
+      "label": "商店#1100029",
+      "items": [
+        {
+          "itemId": 100280,
+          "name": "干粮",
+          "buyPrice": 10,
+          "limit": 10
+        }
+      ]
+    },
+    {
+      "id": 1100030,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100601,
+          "name": "蜜饯",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 100602,
+          "name": "芒果干",
+          "buyPrice": 300,
+          "limit": 3
+        },
+        {
+          "itemId": 100603,
+          "name": "乌梅",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 100604,
+          "name": "木瓜干",
+          "buyPrice": 300,
+          "limit": 6
+        },
+        {
+          "itemId": 100605,
+          "name": "番石榴干",
+          "buyPrice": 300,
+          "limit": 4
+        },
+        {
+          "itemId": 100606,
+          "name": "香蕉干",
+          "buyPrice": 300,
+          "limit": 8
+        },
+        {
+          "itemId": 100607,
+          "name": "酸梅",
+          "buyPrice": 300,
+          "limit": 2
+        },
+        {
+          "itemId": 100608,
+          "name": "橄榄",
+          "buyPrice": 300,
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "id": 1100031,
+      "kind": "world",
+      "label": "商店#1100031",
+      "items": [
+        {
+          "itemId": 100365,
+          "name": "丹阳封缸酒",
+          "buyPrice": 600,
+          "limit": 3
+        },
+        {
+          "itemId": 100359,
+          "name": "茅台",
+          "buyPrice": 600,
+          "limit": 4
+        },
+        {
+          "itemId": 100360,
+          "name": "双沟大曲",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100361,
+          "name": "花雕",
+          "buyPrice": 600,
+          "limit": 3
+        },
+        {
+          "itemId": 100362,
+          "name": "江西麻姑酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100363,
+          "name": "吴酒",
+          "buyPrice": 600,
+          "limit": 4
+        },
+        {
+          "itemId": 100364,
+          "name": "惠泉酒",
+          "buyPrice": 600,
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "id": 1100032,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 232001,
+          "name": "黄山烟云伞",
+          "buyPrice": 500,
+          "limit": 3
+        },
+        {
+          "itemId": 232002,
+          "name": "绿山水画伞",
+          "buyPrice": 500,
+          "limit": 5
+        },
+        {
+          "itemId": 232003,
+          "name": "鸡鸣伞",
+          "buyPrice": 500,
+          "limit": 8
+        },
+        {
+          "itemId": 232004,
+          "name": "双雀秋红伞",
+          "buyPrice": 500,
+          "limit": 2
+        },
+        {
+          "itemId": 232005,
+          "name": "唐寅真迹伞",
+          "buyPrice": 2000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100033,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100311,
+          "name": "玉露茶",
+          "buyPrice": 300,
+          "limit": 4
+        },
+        {
+          "itemId": 100312,
+          "name": "半山妖",
+          "buyPrice": 300,
+          "limit": 3
+        },
+        {
+          "itemId": 100313,
+          "name": "金凤凰",
+          "buyPrice": 300,
+          "limit": 6
+        },
+        {
+          "itemId": 100316,
+          "name": "黄金桂",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 100317,
+          "name": "铁观音",
+          "buyPrice": 600,
+          "limit": 4
+        },
+        {
+          "itemId": 100318,
+          "name": "龙井",
+          "buyPrice": 500,
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "id": 1100034,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100403,
+          "name": "西湖醋鱼",
+          "buyPrice": 1000,
+          "limit": 5
+        },
+        {
+          "itemId": 100404,
+          "name": "龙井虾仁",
+          "buyPrice": 1000,
+          "limit": 5
+        },
+        {
+          "itemId": 100410,
+          "name": "蜜汁火腿",
+          "buyPrice": 1000,
+          "limit": 5
+        },
+        {
+          "itemId": 100411,
+          "name": "三丝敲鱼",
+          "buyPrice": 1000,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1100035,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100365,
+          "name": "丹阳封缸酒",
+          "buyPrice": 600,
+          "limit": 3
+        },
+        {
+          "itemId": 100359,
+          "name": "茅台",
+          "buyPrice": 600,
+          "limit": 4
+        },
+        {
+          "itemId": 100360,
+          "name": "双沟大曲",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100361,
+          "name": "花雕",
+          "buyPrice": 600,
+          "limit": 3
+        },
+        {
+          "itemId": 100362,
+          "name": "江西麻姑酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100363,
+          "name": "吴酒",
+          "buyPrice": 600,
+          "limit": 4
+        },
+        {
+          "itemId": 100364,
+          "name": "惠泉酒",
+          "buyPrice": 600,
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "id": 1100036,
+      "kind": "world",
+      "label": "商店#1100036",
+      "items": [
+        {
+          "itemId": 670004,
+          "name": "皮手套",
+          "buyPrice": 2000,
+          "limit": 1
+        },
+        {
+          "itemId": 600014,
+          "name": "斩马剑",
+          "buyPrice": 8000,
+          "limit": 1
+        },
+        {
+          "itemId": 600013,
+          "name": "精钢剑",
+          "buyPrice": 6000,
+          "limit": 1
+        },
+        {
+          "itemId": 600011,
+          "name": "青铜剑",
+          "buyPrice": 2000,
+          "limit": 1
+        },
+        {
+          "itemId": 600012,
+          "name": "铁剑",
+          "buyPrice": 1800,
+          "limit": 1
+        },
+        {
+          "itemId": 600102,
+          "name": "弯刀",
+          "buyPrice": 6000,
+          "limit": 1
+        },
+        {
+          "itemId": 600109,
+          "name": "精钢刀",
+          "buyPrice": 7200,
+          "limit": 1
+        },
+        {
+          "itemId": 600302,
+          "name": "齐眉棍",
+          "buyPrice": 3200,
+          "limit": 1
+        },
+        {
+          "itemId": 600303,
+          "name": "四平棍",
+          "buyPrice": 5000,
+          "limit": 1
+        },
+        {
+          "itemId": 600401,
+          "name": "金钱镖",
+          "buyPrice": 8888,
+          "limit": 1
+        },
+        {
+          "itemId": 600122,
+          "name": "小飞刀",
+          "buyPrice": 2000,
+          "limit": 1
+        },
+        {
+          "itemId": 600501,
+          "name": "判官笔",
+          "buyPrice": 1000,
+          "limit": 1
+        },
+        {
+          "itemId": 660004,
+          "name": "铁甲",
+          "buyPrice": 8000,
+          "limit": 1
+        },
+        {
+          "itemId": 660005,
+          "name": "锁子甲",
+          "buyPrice": 12000,
+          "limit": 1
+        },
+        {
+          "itemId": 660003,
+          "name": "合甲",
+          "buyPrice": 5000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100101,
+      "kind": "world",
+      "label": "商店#1100101",
+      "items": [
+        {
+          "itemId": 100257,
+          "name": "鸡肉",
+          "buyPrice": 80,
+          "limit": 100
+        },
+        {
+          "itemId": 100258,
+          "name": "山猪肉",
+          "buyPrice": 120,
+          "limit": 100
+        },
+        {
+          "itemId": 100259,
+          "name": "蛇肉",
+          "buyPrice": 160,
+          "limit": 100
+        },
+        {
+          "itemId": 100260,
+          "name": "雁子肉",
+          "buyPrice": 100,
+          "limit": 100
+        },
+        {
+          "itemId": 100261,
+          "name": "熊掌",
+          "buyPrice": 600,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1100102,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100051,
+          "name": "箭枝",
+          "buyPrice": 2,
+          "limit": 900
+        },
+        {
+          "itemId": 100053,
+          "name": "木弓",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 100101,
+          "name": "铲子",
+          "buyPrice": 50,
+          "limit": 50
+        },
+        {
+          "itemId": 100010,
+          "name": "石灰粉",
+          "buyPrice": 10,
+          "limit": 10
+        },
+        {
+          "itemId": 100102,
+          "name": "木制钓竿组",
+          "buyPrice": 400,
+          "limit": 10
+        },
+        {
+          "itemId": 100105,
+          "name": "蚯蚓",
+          "buyPrice": 20,
+          "limit": 50
+        },
+        {
+          "itemId": 100106,
+          "name": "红虫",
+          "buyPrice": 200,
+          "limit": 50
+        },
+        {
+          "itemId": 100107,
+          "name": "锄头",
+          "buyPrice": 50,
+          "limit": 50
+        }
+      ]
+    },
+    {
+      "id": 1100103,
+      "kind": "world",
+      "label": "大地图商店(巩光杰)",
+      "npcs": [
+        "巩光杰"
+      ],
+      "items": [
+        {
+          "itemId": 300005,
+          "name": "再造膏",
+          "buyPrice": 3000,
+          "limit": 5
+        },
+        {
+          "itemId": 300008,
+          "name": "双冲饮",
+          "buyPrice": 4000,
+          "limit": 5
+        },
+        {
+          "itemId": 310006,
+          "name": "千年何首乌",
+          "buyPrice": 5000,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1120001,
+      "kind": "world",
+      "label": "商店#1120001",
+      "items": [
+        {
+          "itemId": 100365,
+          "name": "丹阳封缸酒",
+          "buyPrice": 600,
+          "limit": 3
+        },
+        {
+          "itemId": 100366,
+          "name": "百草美酒",
+          "buyPrice": 800,
+          "limit": 3
+        },
+        {
+          "itemId": 100367,
+          "name": "六十年三锅头汾酒",
+          "buyPrice": 600,
+          "limit": 3
+        },
+        {
+          "itemId": 100368,
+          "name": "关外白酒",
+          "buyPrice": 600,
+          "limit": 3
+        },
+        {
+          "itemId": 100369,
+          "name": "葡萄美酒",
+          "buyPrice": 1200,
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "id": 1120002,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100365,
+          "name": "丹阳封缸酒",
+          "buyPrice": 600,
+          "limit": 4
+        },
+        {
+          "itemId": 100366,
+          "name": "百草美酒",
+          "buyPrice": 800,
+          "limit": 7
+        },
+        {
+          "itemId": 100367,
+          "name": "六十年三锅头汾酒",
+          "buyPrice": 600,
+          "limit": 8
+        },
+        {
+          "itemId": 100368,
+          "name": "关外白酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100369,
+          "name": "葡萄美酒",
+          "buyPrice": 1200,
+          "limit": 6
+        },
+        {
+          "itemId": 100406,
+          "name": "东坡肉",
+          "buyPrice": 1000,
+          "limit": 3
+        },
+        {
+          "itemId": 100407,
+          "name": "开水白菜",
+          "buyPrice": 1000,
+          "limit": 4
+        }
+      ]
+    },
+    {
+      "id": 1120003,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100416,
+          "name": "冬虫夏草猪肉粥",
+          "buyPrice": 205,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1120004,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100257,
+          "name": "鸡肉",
+          "buyPrice": 80,
+          "limit": 10
+        },
+        {
+          "itemId": 100258,
+          "name": "山猪肉",
+          "buyPrice": 120,
+          "limit": 10
+        },
+        {
+          "itemId": 100259,
+          "name": "蛇肉",
+          "buyPrice": 160,
+          "limit": 10
+        },
+        {
+          "itemId": 100260,
+          "name": "雁子肉",
+          "buyPrice": 100,
+          "limit": 10
+        }
+      ]
+    },
+    {
+      "id": 1120005,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100417,
+          "name": "担担面",
+          "buyPrice": 45,
+          "limit": 7
+        }
+      ]
+    },
+    {
+      "id": 1120006,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 231008,
+          "name": "雨丝锦",
+          "buyPrice": 800,
+          "limit": 3
+        },
+        {
+          "itemId": 231009,
+          "name": "方锦",
+          "buyPrice": 800,
+          "limit": 3
+        },
+        {
+          "itemId": 231010,
+          "name": "散花锦",
+          "buyPrice": 800,
+          "limit": 3
+        },
+        {
+          "itemId": 231011,
+          "name": "浣花锦",
+          "buyPrice": 800,
+          "limit": 3
+        },
+        {
+          "itemId": 231012,
+          "name": "民族缎",
+          "buyPrice": 800,
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "id": 1120007,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100306,
+          "name": "黄山毛峰",
+          "buyPrice": 300,
+          "limit": 6
+        },
+        {
+          "itemId": 100307,
+          "name": "君山银针",
+          "buyPrice": 300,
+          "limit": 8
+        },
+        {
+          "itemId": 100308,
+          "name": "六安瓜片",
+          "buyPrice": 300,
+          "limit": 5
+        },
+        {
+          "itemId": 100309,
+          "name": "庐山云雾茶",
+          "buyPrice": 300,
+          "limit": 4
+        },
+        {
+          "itemId": 100310,
+          "name": "祈门红茶",
+          "buyPrice": 300,
+          "limit": 6
+        }
+      ]
+    },
+    {
+      "id": 1120008,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100160,
+          "name": "白芍",
+          "buyPrice": 220,
+          "limit": 50
+        },
+        {
+          "itemId": 100177,
+          "name": "肥皂荚",
+          "buyPrice": 240,
+          "limit": 50
+        },
+        {
+          "itemId": 100178,
+          "name": "血竭",
+          "buyPrice": 400,
+          "limit": 50
+        },
+        {
+          "itemId": 100181,
+          "name": "羚羊角",
+          "buyPrice": 240,
+          "limit": 50
+        },
+        {
+          "itemId": 100182,
+          "name": "鹿茸",
+          "buyPrice": 400,
+          "limit": 50
+        },
+        {
+          "itemId": 100168,
+          "name": "山豆根",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100167,
+          "name": "金银花",
+          "buyPrice": 320,
+          "limit": 50
+        },
+        {
+          "itemId": 100185,
+          "name": "鳖甲",
+          "buyPrice": 600,
+          "limit": 50
+        },
+        {
+          "itemId": 100169,
+          "name": "刘寄奴草",
+          "buyPrice": 640,
+          "limit": 50
+        },
+        {
+          "itemId": 100162,
+          "name": "延胡索",
+          "buyPrice": 260,
+          "limit": 50
+        },
+        {
+          "itemId": 100164,
+          "name": "蒲黄",
+          "buyPrice": 280,
+          "limit": 50
+        },
+        {
+          "itemId": 100186,
+          "name": "冬虫夏草",
+          "buyPrice": 800,
+          "limit": 50
+        },
+        {
+          "itemId": 100170,
+          "name": "仙鹤草",
+          "buyPrice": 800,
+          "limit": 50
+        },
+        {
+          "itemId": 100172,
+          "name": "茯神",
+          "buyPrice": 360,
+          "limit": 50
+        },
+        {
+          "itemId": 100183,
+          "name": "麝香",
+          "buyPrice": 2000,
+          "limit": 50
+        },
+        {
+          "itemId": 100163,
+          "name": "红花",
+          "buyPrice": 200,
+          "limit": 50
+        },
+        {
+          "itemId": 100158,
+          "name": "当归",
+          "buyPrice": 120,
+          "limit": 50
+        },
+        {
+          "itemId": 100152,
+          "name": "人参",
+          "buyPrice": 300,
+          "limit": 50
+        },
+        {
+          "itemId": 100187,
+          "name": "甘草",
+          "buyPrice": 80,
+          "limit": 50
+        },
+        {
+          "itemId": 100156,
+          "name": "荠苨",
+          "buyPrice": 180,
+          "limit": 50
+        },
+        {
+          "itemId": 300009,
+          "name": "九转还魂丹",
+          "buyPrice": 10000,
+          "limit": 2
+        },
+        {
+          "itemId": 100165,
+          "name": "黄莲",
+          "buyPrice": 180,
+          "limit": 50
+        },
+        {
+          "itemId": 100177,
+          "name": "肥皂荚",
+          "buyPrice": 240,
+          "limit": 50
+        }
+      ]
+    },
+    {
+      "id": 1120009,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100408,
+          "name": "夫妻肺片",
+          "buyPrice": 1000,
+          "limit": 7
+        },
+        {
+          "itemId": 100410,
+          "name": "蜜汁火腿",
+          "buyPrice": 1000,
+          "limit": 5
+        },
+        {
+          "itemId": 100369,
+          "name": "葡萄美酒",
+          "buyPrice": 1200,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1120010,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 600008,
+          "name": "宵练剑",
+          "buyPrice": 20000,
+          "limit": 1
+        },
+        {
+          "itemId": 600022,
+          "name": "龙渊剑",
+          "buyPrice": 17000,
+          "limit": 1
+        },
+        {
+          "itemId": 600105,
+          "name": "青犊刀",
+          "buyPrice": 25000,
+          "limit": 1
+        },
+        {
+          "itemId": 600111,
+          "name": "环柄刀",
+          "buyPrice": 12000,
+          "limit": 1
+        },
+        {
+          "itemId": 600308,
+          "name": "天罡棍",
+          "buyPrice": 22000,
+          "limit": 1
+        },
+        {
+          "itemId": 600502,
+          "name": "碧箫笔",
+          "buyPrice": 28000,
+          "limit": 1
+        },
+        {
+          "itemId": 660009,
+          "name": "炼神甲",
+          "buyPrice": 32000,
+          "limit": 1
+        },
+        {
+          "itemId": 660010,
+          "name": "金刚甲",
+          "buyPrice": 24000,
+          "limit": 1
+        },
+        {
+          "itemId": 670003,
+          "name": "猬甲手套",
+          "buyPrice": 16000,
+          "limit": 1
+        },
+        {
+          "itemId": 670004,
+          "name": "皮手套",
+          "buyPrice": 2000,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1120011,
+      "kind": "world",
+      "label": "商店#1120011",
+      "items": [
+        {
+          "itemId": 910033,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910034,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910035,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910036,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910037,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910038,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910039,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910040,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910041,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910042,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910043,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910044,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910045,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910046,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910047,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        },
+        {
+          "itemId": 910048,
+          "name": "老旧的木箱",
+          "buyPrice": 588,
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "id": 1120012,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100051,
+          "name": "箭枝",
+          "buyPrice": 2,
+          "limit": 900
+        },
+        {
+          "itemId": 100053,
+          "name": "木弓",
+          "buyPrice": 400,
+          "limit": 5
+        },
+        {
+          "itemId": 100101,
+          "name": "铲子",
+          "buyPrice": 50,
+          "limit": 50
+        },
+        {
+          "itemId": 100010,
+          "name": "石灰粉",
+          "buyPrice": 10,
+          "limit": 10
+        },
+        {
+          "itemId": 100102,
+          "name": "木制钓竿组",
+          "buyPrice": 400,
+          "limit": 10
+        },
+        {
+          "itemId": 100105,
+          "name": "蚯蚓",
+          "buyPrice": 20,
+          "limit": 50
+        },
+        {
+          "itemId": 100106,
+          "name": "红虫",
+          "buyPrice": 200,
+          "limit": 50
+        },
+        {
+          "itemId": 100107,
+          "name": "锄头",
+          "buyPrice": 50,
+          "limit": 50
+        }
+      ]
+    },
+    {
+      "id": 1120013,
+      "kind": "world",
+      "label": "商店#1120013",
+      "items": [
+        {
+          "itemId": 100365,
+          "name": "丹阳封缸酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100366,
+          "name": "百草美酒",
+          "buyPrice": 800,
+          "limit": 5
+        },
+        {
+          "itemId": 100367,
+          "name": "六十年三锅头汾酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100368,
+          "name": "关外白酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100369,
+          "name": "葡萄美酒",
+          "buyPrice": 1200,
+          "limit": 5
+        }
+      ]
+    },
+    {
+      "id": 1130001,
+      "kind": "world",
+      "label": "大地图商店(0)",
+      "npcs": [
+        "0"
+      ],
+      "items": [
+        {
+          "itemId": 100175,
+          "name": "杜仲",
+          "buyPrice": 380,
+          "limit": 5
+        },
+        {
+          "itemId": 100151,
+          "name": "黄耆",
+          "buyPrice": 80,
+          "limit": 5
+        },
+        {
+          "itemId": 100164,
+          "name": "蒲黄",
+          "buyPrice": 280,
+          "limit": 20
+        },
+        {
+          "itemId": 100186,
+          "name": "冬虫夏草",
+          "buyPrice": 800,
+          "limit": 20
+        },
+        {
+          "itemId": 100170,
+          "name": "仙鹤草",
+          "buyPrice": 800,
+          "limit": 20
+        },
+        {
+          "itemId": 100172,
+          "name": "茯神",
+          "buyPrice": 360,
+          "limit": 20
+        },
+        {
+          "itemId": 100183,
+          "name": "麝香",
+          "buyPrice": 2000,
+          "limit": 20
+        },
+        {
+          "itemId": 100158,
+          "name": "当归",
+          "buyPrice": 120,
+          "limit": 20
+        },
+        {
+          "itemId": 100163,
+          "name": "红花",
+          "buyPrice": 200,
+          "limit": 20
+        },
+        {
+          "itemId": 100156,
+          "name": "荠苨",
+          "buyPrice": 180,
+          "limit": 20
+        },
+        {
+          "itemId": 100165,
+          "name": "黄莲",
+          "buyPrice": 180,
+          "limit": 20
+        },
+        {
+          "itemId": 100177,
+          "name": "肥皂荚",
+          "buyPrice": 240,
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": 5100001,
+      "kind": "world",
+      "label": "大地图商店(店小二)",
+      "npcs": [
+        "店小二"
+      ],
+      "items": [
+        {
+          "itemId": 100351,
+          "name": "杜康酒",
+          "buyPrice": 600,
+          "limit": 10
+        },
+        {
+          "itemId": 100352,
+          "name": "汾酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100353,
+          "name": "西凤酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100354,
+          "name": "宝丰酒",
+          "buyPrice": 600,
+          "limit": 5
+        },
+        {
+          "itemId": 100355,
+          "name": "即墨老酒",
+          "buyPrice": 600,
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "id": 5100002,
+      "kind": "world",
+      "label": "大地图商店(李郎中)",
+      "npcs": [
+        "李郎中"
+      ],
+      "items": [
+        {
+          "itemId": 100151,
+          "name": "黄耆",
+          "buyPrice": 80,
+          "limit": 10
+        },
+        {
+          "itemId": 100154,
+          "name": "黄精",
+          "buyPrice": 140,
+          "limit": 10
+        },
+        {
+          "itemId": 100152,
+          "name": "人参",
+          "buyPrice": 300,
+          "limit": 10
+        },
+        {
+          "itemId": 100157,
+          "name": "独活",
+          "buyPrice": 200,
+          "limit": 10
+        },
+        {
+          "itemId": 100158,
+          "name": "当归",
+          "buyPrice": 120,
+          "limit": 10
+        },
+        {
+          "itemId": 100160,
+          "name": "白芍",
+          "buyPrice": 220,
+          "limit": 10
+        },
+        {
+          "itemId": 100163,
+          "name": "红花",
+          "buyPrice": 200,
+          "limit": 10
+        },
+        {
+          "itemId": 300003,
+          "name": "生脉丹",
+          "buyPrice": 1000,
+          "limit": 5
+        },
+        {
+          "itemId": 300005,
+          "name": "再造膏",
+          "buyPrice": 3000,
+          "limit": 5
+        },
+        {
+          "itemId": 300007,
+          "name": "青龙散",
+          "buyPrice": 2000,
+          "limit": 5
+        },
+        {
+          "itemId": 300009,
+          "name": "九转还魂丹",
+          "buyPrice": 10000,
+          "limit": 2
+        },
+        {
+          "itemId": 310006,
+          "name": "千年何首乌",
+          "buyPrice": 5000,
+          "limit": 1
+        },
+        {
+          "itemId": 300014,
+          "name": "十全大补丹",
+          "buyPrice": 15000,
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "id": 5100003,
+      "kind": "world",
+      "label": "大地图商店(猎人)",
+      "npcs": [
+        "猎人"
+      ],
+      "items": [
+        {
+          "itemId": 100258,
+          "name": "山猪肉",
+          "buyPrice": 120,
+          "limit": 5
+        },
+        {
+          "itemId": 100261,
+          "name": "熊掌",
+          "buyPrice": 600,
+          "limit": 3
+        },
+        {
+          "itemId": 100266,
+          "name": "熊胆",
+          "buyPrice": 2400,
+          "limit": 2
+        },
+        {
+          "itemId": 100267,
+          "name": "虎鞭",
+          "buyPrice": 1600,
+          "limit": 2
+        },
+        {
+          "itemId": 100265,
+          "name": "蛇胆",
+          "buyPrice": 240,
+          "limit": 2
+        },
+        {
+          "itemId": 100054,
+          "name": "黄桦弓",
+          "buyPrice": 2000,
+          "limit": 1
+        },
+        {
+          "itemId": 100051,
+          "name": "箭枝",
+          "buyPrice": 2,
+          "limit": 900
+        }
+      ]
+    },
+    {
+      "id": 9340001,
+      "kind": "world",
+      "label": "大地图商店(巩光杰)",
+      "npcs": [
+        "巩光杰"
+      ],
+      "items": [
+        {
+          "itemId": 300002,
+          "name": "三顺散",
+          "buyPrice": 2400,
+          "limit": 3
+        },
+        {
+          "itemId": 300006,
+          "name": "承气饮",
+          "buyPrice": 3600,
+          "limit": 5
+        },
+        {
+          "itemId": 300008,
+          "name": "双冲饮",
+          "buyPrice": 4000,
+          "limit": 2
+        },
+        {
+          "itemId": 310006,
+          "name": "千年何首乌",
+          "buyPrice": 5000,
+          "limit": 1
+        },
+        {
+          "itemId": 300013,
+          "name": "生龙活虎丸",
+          "buyPrice": 8000,
+          "limit": 1
+        }
+      ]
+    }
+  ]
+}

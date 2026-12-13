@@ -1,0 +1,826 @@
+{
+  "_meta": {
+    "gameVersion": "1.0.3.1",
+    "source": "Tale of Wuxia vanilla TextFiles + 33 scene movie dumps",
+    "generator": "Common/tools/intel/extract-codex.js",
+    "generatedAt": "2026-12-13"
+  },
+  "count": 25,
+  "items": [
+    {
+      "id": 101,
+      "group": 1,
+      "groupName": "工作型",
+      "name": "刻苦耐劳",
+      "desc": "从事单调繁重的工作时，能让你保持专注与心情愉悦。相对的若工作的变化性较高，就会让你感到无所适从，降低心情。",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 1,
+          "op": 0,
+          "value": 1
+        },
+        {
+          "type": 2,
+          "op": 0,
+          "value": 1
+        },
+        {
+          "type": 3,
+          "op": 1,
+          "value": 1
+        },
+        {
+          "type": 4,
+          "op": 1,
+          "value": 1
+        },
+        {
+          "type": 5,
+          "op": 1,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "group": 1,
+      "groupName": "工作型",
+      "name": "机敏聪慧",
+      "desc": "古灵精怪的你适合从事变化性高的工作，这会令你十分愉快。但若从事单调的工作则会让你死气沉沉，变成一个闷葫芦。",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 1,
+          "op": 1,
+          "value": 1
+        },
+        {
+          "type": 2,
+          "op": 1,
+          "value": 1
+        },
+        {
+          "type": 3,
+          "op": 0,
+          "value": 1
+        },
+        {
+          "type": 4,
+          "op": 0,
+          "value": 1
+        },
+        {
+          "type": 5,
+          "op": 0,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": 201,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "风流倜傥",
+      "desc": "你面如冠玉，有若潘安再生，气质高雅，众女性都不由得为你神魂颠倒。女性友人的友好度获得多50%。女性朋友友好度总和越高，攻击加成越高。【攻击加成上限50%】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 27,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 29,
+          "op": 2,
+          "value": 50
+        }
+      ]
+    },
+    {
+      "id": 202,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "臭味相投",
+      "desc": "喜欢各种男人的嗜好，使得你与其他男性友人相处时特别融洽。男性友人的友好度获得多50%。男性朋友友好度总和越高，攻击加成越高。【攻击加成上限50%】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 26,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 28,
+          "op": 2,
+          "value": 50
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "筋骨坚实",
+      "desc": "你天生皮粗肉厚，拥有更强健的筋骨。【硬功的修练经验值获得多50%，上限120，战斗减伤多25%。】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 7,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 57,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 30,
+          "op": 3,
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 204,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "柔若无骨",
+      "desc": "你天生筋骨十分柔软，能做高难度的姿势和动作。【软功的修练经验值获得多50%，上限120，战斗时反击多25%。】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 8,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 58,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 31,
+          "op": 2,
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 205,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "耳聪目明",
+      "desc": "你看得比别人远，听的也比别人清楚。【眼耳功的修练经验值获得多50%，上限120，战斗时暴击多10%，闪避多5%。】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 19,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 20,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 69,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 70,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 32,
+          "op": 2,
+          "value": 10
+        },
+        {
+          "type": 33,
+          "op": 2,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 206,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "动如脱兔",
+      "desc": "你的身手十分矫健，从小就是一个逃跑高手。【轻功的修练经验值获得多50%，上限120，战斗时闪避多15%。】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 21,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 71,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 33,
+          "op": 2,
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": 207,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "多愁善感",
+      "desc": "多愁善感的性格使你在艺术方面有独到的见解。【艺能修练经验值获得多100%，获得策略点数时多1，策略点上限为15。】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 23,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 73,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 36,
+          "op": 0,
+          "value": 1
+        },
+        {
+          "type": 101,
+          "op": 0,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "id": 208,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "技艺高手",
+      "desc": "你拥有更多的耐心与灵巧的双手。【技能修练经验值获得多100%。使用策略技时，需求-1。】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 22,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 72,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 102,
+          "op": 1,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": 211,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "武器大师",
+      "desc": "通晓十八般武器，使用武器更加得心应手。【所有和兵器相关的修炼经验+50%，上限120，战斗时兵器所附加的杀伤力多100%。】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 13,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 14,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 15,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 16,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 17,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 18,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 63,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 64,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 65,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 66,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 67,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 68,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 35,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 49,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 99,
+          "op": 0,
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": 212,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "搏击大师",
+      "desc": "深谙有剑无剑之道，空手武学熟练度上升。【拳掌、指法、腿法修练经验值+50%，上限120。有带连击的招式，其连击发动机率比一般人高。】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 10,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 11,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 12,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 60,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 61,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 62,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 34,
+          "op": 2,
+          "value": 50
+        }
+      ]
+    },
+    {
+      "id": 213,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "武学奇才",
+      "desc": "身为万中选一的武学奇才，你将更容易提升武学常识与实战经验，并能更快精通各种武学。【基本功和套路经验+15%，武学、实战获得时+1，所有套路上限120】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 24,
+          "op": 0,
+          "value": 1
+        },
+        {
+          "type": 25,
+          "op": 0,
+          "value": 1
+        },
+        {
+          "type": 6,
+          "op": 2,
+          "value": 15
+        },
+        {
+          "type": 56,
+          "op": 0,
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": 214,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "前世情缘",
+      "desc": "冥冥之中有股力量牵动着你们，前世情缘今生是否能够再续？朋友的友好度获得多100%。朋友友好度总和越高，攻击加成越多。【攻击加成上限100%】",
+      "isDefault": false,
+      "unlockType": 4,
+      "unlockValue": 1,
+      "unlockText": "解锁成就21012「情圣」(后宫子结局68)",
+      "effects": [
+        {
+          "type": 26,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 27,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 41,
+          "op": 2,
+          "value": 100
+        }
+      ]
+    },
+    {
+      "id": 215,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "人见人爱",
+      "desc": "拥有奇特气场的你，到哪都是个万人迷，人见人爱，花见花开。朋友的友好度获得多50%。朋友友好度总和越高，攻击加成越多。【攻击加成上限70%】",
+      "isDefault": false,
+      "unlockType": 1,
+      "unlockValue": 1,
+      "unlockText": "通关任意主线结局1次",
+      "effects": [
+        {
+          "type": 26,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 27,
+          "op": 2,
+          "value": 50
+        },
+        {
+          "type": 41,
+          "op": 2,
+          "value": 70
+        }
+      ]
+    },
+    {
+      "id": 216,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "天生废柴",
+      "desc": "天生各种能力低下，彷佛注定走向乞丐之路，唯有后天加倍努力，或许能够改变命运，扭转乾坤。【全属性默认为0、策略点上限只有8】",
+      "isDefault": false,
+      "unlockType": 6,
+      "unlockValue": 1,
+      "unlockText": "成就31022「乞丐中的霸主」进度≥1(任意1个乞丐结局即可)",
+      "effects": [
+        {
+          "type": 42,
+          "op": 0,
+          "value": 1
+        },
+        {
+          "type": 101,
+          "op": 1,
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": 217,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "转世神童",
+      "desc": "百年难得一见的天才！从小天赋异禀，学习任何事物都有极高的效率，并且能精通于一般人所达不了的境界。【所有经验+30%，武学、实战获得时+1，所有属性上限120】",
+      "isDefault": false,
+      "unlockType": 5,
+      "unlockValue": 1,
+      "unlockText": "携带「天生废柴」通关1次",
+      "effects": [
+        {
+          "type": 6,
+          "op": 2,
+          "value": 30
+        },
+        {
+          "type": 22,
+          "op": 2,
+          "value": 30
+        },
+        {
+          "type": 23,
+          "op": 2,
+          "value": 30
+        },
+        {
+          "type": 56,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 72,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 73,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 24,
+          "op": 0,
+          "value": 1
+        },
+        {
+          "type": 25,
+          "op": 0,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": 218,
+      "group": 2,
+      "groupName": "武学型",
+      "name": "双手情人",
+      "desc": "经过长久的修练，你和你的双手感情和默契越来越好。它们是战斗时的好战友，也是生活中的好伙伴，你甚至会和它说话、玩耍，呼唤它的名字……【拳掌、指法、短柄，修练经验值+100%，上限120。连击机率大幅上升。友好度效果-80%】",
+      "isDefault": false,
+      "unlockType": 2,
+      "unlockValue": 31047,
+      "unlockText": "解锁成就31047「左拥右抱」(观看电影20000037)",
+      "effects": [
+        {
+          "type": 10,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 11,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 16,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 60,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 61,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 66,
+          "op": 0,
+          "value": 20
+        },
+        {
+          "type": 34,
+          "op": 2,
+          "value": 70
+        },
+        {
+          "type": 26,
+          "op": 3,
+          "value": 80
+        },
+        {
+          "type": 27,
+          "op": 3,
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": 301,
+      "group": 3,
+      "groupName": "性格型",
+      "name": "侠义心肠",
+      "desc": "正气凛然的你，出招之际更是顾盼生威！道德越高，攻击加成越多。【道德100，攻击加成50%】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 37,
+          "op": 2,
+          "value": 50
+        }
+      ]
+    },
+    {
+      "id": 302,
+      "group": 3,
+      "groupName": "性格型",
+      "name": "心如蛇蝎",
+      "desc": "你天生就不知何为怜悯，践踏他人对你而言就是一种享受。道德低落时，心中残忍的一面会更加显现出来！道德越低，攻击加成越多。【道德0，攻击加成50%】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 37,
+          "op": 3,
+          "value": 50
+        }
+      ]
+    },
+    {
+      "id": 303,
+      "group": 3,
+      "groupName": "性格型",
+      "name": "带头大哥",
+      "desc": "天生就是领袖性格。名声越高时，出招更有自信，攻击力连带也就越强！名声越高，攻击加成越多。【名声500，攻击加成60%】",
+      "isDefault": true,
+      "unlockType": 0,
+      "unlockValue": 0,
+      "unlockText": "开局自带",
+      "effects": [
+        {
+          "type": 38,
+          "op": 2,
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": 304,
+      "group": 3,
+      "groupName": "性格型",
+      "name": "老子有钱",
+      "desc": "家财万贯，含着金汤匙出生的你，身上拥有金钱越多，越能展现富人特有的气派与自信，攻击时更加凌厉！！【现金100万时，攻击加成100%】",
+      "isDefault": false,
+      "unlockType": 3,
+      "unlockValue": 1,
+      "unlockText": "解锁成就10007「宝藏王」或20007「富甲天下」(金钱≥50万)",
+      "effects": [
+        {
+          "type": 39,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 40,
+          "op": 0,
+          "value": 50000
+        }
+      ]
+    },
+    {
+      "id": 305,
+      "group": 3,
+      "groupName": "性格型",
+      "name": "救世菩萨",
+      "desc": "有如菩萨般的心肠，立志救渡众生于苦难，有着无私奉献的精神的你，道德高时，攻击大幅加成。【道德100，攻击加成80%】",
+      "isDefault": false,
+      "unlockType": 1,
+      "unlockValue": 1,
+      "unlockText": "通关任意主线结局1次",
+      "effects": [
+        {
+          "type": 37,
+          "op": 2,
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": 306,
+      "group": 3,
+      "groupName": "性格型",
+      "name": "混世魔王",
+      "desc": "唯恐天下不乱，无法无天的你，世道越是混乱，你越能从中走出一条血染的道路！道德低时，攻击大幅加成。【道德0，攻击加成80%】",
+      "isDefault": false,
+      "unlockType": 1,
+      "unlockValue": 1,
+      "unlockText": "通关任意主线结局1次",
+      "effects": [
+        {
+          "type": 37,
+          "op": 3,
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": 307,
+      "group": 3,
+      "groupName": "性格型",
+      "name": "心宽体胖",
+      "desc": "性情和善、心胸开阔，不爱与他人计较，无牵无挂，时常保有一颗快乐的心。正因为如此，食量和身材也较一般人「宽大」。【气血与内力上限提升、食物效果加倍。】",
+      "isDefault": false,
+      "unlockType": 1,
+      "unlockValue": 1,
+      "unlockText": "通关任意主线结局1次",
+      "effects": [
+        {
+          "type": 43,
+          "op": 0,
+          "value": 10000
+        },
+        {
+          "type": 44,
+          "op": 0,
+          "value": 10000
+        },
+        {
+          "type": 46,
+          "op": 2,
+          "value": 100
+        },
+        {
+          "type": 47,
+          "op": 2,
+          "value": 100
+        }
+      ]
+    }
+  ]
+}

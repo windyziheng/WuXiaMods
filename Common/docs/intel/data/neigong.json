@@ -1,0 +1,1285 @@
+{
+  "_meta": {
+    "gameVersion": "1.0.3.1",
+    "source": "Tale of Wuxia vanilla TextFiles + 33 scene movie dumps",
+    "generator": "Common/tools/intel/extract-codex.js",
+    "generatedAt": "2026-12-13"
+  },
+  "count": 14,
+  "items": [
+    {
+      "id": 60001,
+      "name": "逍遥心法",
+      "expTier": 1,
+      "desc": "驭仙：每回合可自行恢复5%的气血与10%内力 / 逍遥：机率清除一个负向状态",
+      "perLevel": {
+        "atk": 1,
+        "def": 2,
+        "hp": 60,
+        "mp": 40,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 9,
+        "def": 18,
+        "hp": 540,
+        "mp": 360,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 0,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 5,
+          "value2": 5,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 1,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 10,
+          "value2": 10,
+          "valueLimit": 10
+        },
+        {
+          "effectType": 20,
+          "accumulate": 0,
+          "percent": 0,
+          "value1": 0,
+          "value2": 2,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1122001,
+          "roots": [
+            {
+              "entryType": "event_node",
+              "pool": "主线/链式",
+              "eventId": 1122001,
+              "conditions": []
+            }
+          ]
+        },
+        {
+          "type": "develop_talk",
+          "talkGroup": 1000010,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 1000010,
+              "round": 2,
+              "date": "1年9月上旬",
+              "role": "main",
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60002,
+      "name": "日月神功",
+      "expTier": 2,
+      "desc": "阴阳之息：累进增加攻击，防御，最多到400",
+      "perLevel": {
+        "atk": 3,
+        "def": 4,
+        "hp": 70,
+        "mp": 40,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 27,
+        "def": 36,
+        "hp": 630,
+        "mp": 360,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 3,
+          "accumulate": 1,
+          "percent": 0,
+          "value1": 40,
+          "value2": 60,
+          "valueLimit": 400
+        },
+        {
+          "effectType": 4,
+          "accumulate": 1,
+          "percent": 0,
+          "value1": 40,
+          "value2": 60,
+          "valueLimit": 400
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1010608,
+          "roots": [
+            {
+              "entryType": "event_node",
+              "pool": "条件路由",
+              "eventId": 1010603,
+              "conditions": [
+                "耳功≥50"
+              ]
+            },
+            {
+              "entryType": "plot_auto",
+              "eventId": 1010601,
+              "round": 42,
+              "date": "2年5月上旬",
+              "role": "main",
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60003,
+      "name": "东方宝典",
+      "expTier": 3,
+      "desc": "东方未明：每回合恢复6%气血内力 / 东方未晞：周遭两格同伴命中率提高100%",
+      "perLevel": {
+        "atk": 2,
+        "def": 6,
+        "hp": 60,
+        "mp": 30,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 18,
+        "def": 54,
+        "hp": 540,
+        "mp": 270,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 0,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 6,
+          "value2": 6,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 8,
+          "accumulate": 5,
+          "percent": 1,
+          "value1": 100,
+          "value2": 100,
+          "valueLimit": 2
+        },
+        {
+          "effectType": 1,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 6,
+          "value2": 6,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": {
+        "itemId": 920017,
+        "name": "东方宝典秘籍",
+        "useLimit": [
+          "武学≥50"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920017,
+          "name": "东方宝典秘籍",
+          "useLimit": [
+            "武学≥50"
+          ],
+          "itemSources": [
+            {
+              "type": "store",
+              "storeId": 9000008,
+              "storeLabel": "养成商店·光棍节(1年11月上旬)",
+              "rounds": [
+                12
+              ],
+              "price": 2000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60004,
+      "name": "残花宝鉴",
+      "expTier": 3,
+      "desc": "飞殇：累进闪避，最多到40% / 连斩：击杀后可再行动，但内力消耗加倍 / 魅影：移动格数+2，行动等级+2",
+      "perLevel": {
+        "atk": 7,
+        "def": 0,
+        "hp": 50,
+        "mp": 20,
+        "lightExp": 1500,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 63,
+        "def": 0,
+        "hp": 450,
+        "mp": 180,
+        "lightExp": 13500,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 6,
+          "accumulate": 1,
+          "percent": 1,
+          "value1": 5,
+          "value2": 8,
+          "valueLimit": 40
+        },
+        {
+          "effectType": 23,
+          "accumulate": 4,
+          "percent": 0,
+          "value1": 0,
+          "value2": 0,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 9,
+          "accumulate": 0,
+          "percent": 0,
+          "value1": 2,
+          "value2": 2,
+          "valueLimit": 2
+        },
+        {
+          "effectType": 22,
+          "accumulate": 0,
+          "percent": 0,
+          "value1": 2,
+          "value2": 2,
+          "valueLimit": 2
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": {
+        "itemId": 920016,
+        "name": "残花宝鉴秘籍",
+        "useLimit": [
+          "实战≥150"
+        ]
+      },
+      "sources": [
+        {
+          "type": "secret_manual",
+          "itemId": 920016,
+          "name": "残花宝鉴秘籍",
+          "useLimit": [
+            "实战≥150"
+          ],
+          "itemSources": [
+            {
+              "type": "store",
+              "storeId": 9000010,
+              "storeLabel": "养成商店·光棍节(3年11月上旬)",
+              "rounds": [
+                132
+              ],
+              "price": 50000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60005,
+      "name": "天龙八部功",
+      "expTier": 4,
+      "desc": "每回合恢复气血8%，每回合固定累进增加攻击、反击、闪避、暴击，最多40%",
+      "perLevel": {
+        "atk": 2,
+        "def": 4,
+        "hp": 80,
+        "mp": 40,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 18,
+        "def": 36,
+        "hp": 720,
+        "mp": 360,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 0,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 8,
+          "value2": 8,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 3,
+          "accumulate": 1,
+          "percent": 1,
+          "value1": 4,
+          "value2": 6,
+          "valueLimit": 40
+        },
+        {
+          "effectType": 5,
+          "accumulate": 1,
+          "percent": 1,
+          "value1": 4,
+          "value2": 6,
+          "valueLimit": 40
+        },
+        {
+          "effectType": 6,
+          "accumulate": 1,
+          "percent": 1,
+          "value1": 4,
+          "value2": 6,
+          "valueLimit": 40
+        },
+        {
+          "effectType": 7,
+          "accumulate": 1,
+          "percent": 1,
+          "value1": 4,
+          "value2": 6,
+          "valueLimit": 40
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7400092,
+          "roots": [
+            {
+              "entryType": "lotus_course",
+              "btnId": 50005,
+              "btnName": "繪畫(100044)",
+              "eventId": 7400091,
+              "conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60006,
+      "name": "金雁功",
+      "expTier": 1,
+      "desc": "金雁横空：增加闪避20% / 日暮雁行：移动格数+1，行动等级+1 / 凌空反击：闪避后增加攻击30%、命中100%",
+      "perLevel": {
+        "atk": 1,
+        "def": 1,
+        "hp": 50,
+        "mp": 20,
+        "lightExp": 3000,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 9,
+        "def": 9,
+        "hp": 450,
+        "mp": 180,
+        "lightExp": 27000,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 6,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 20,
+          "value2": 20,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 9,
+          "accumulate": 0,
+          "percent": 0,
+          "value1": 1,
+          "value2": 1,
+          "valueLimit": 1
+        },
+        {
+          "effectType": 22,
+          "accumulate": 0,
+          "percent": 0,
+          "value1": 1,
+          "value2": 1,
+          "valueLimit": 1
+        },
+        {
+          "effectType": 6,
+          "accumulate": 7,
+          "percent": 0,
+          "value1": 500176,
+          "value2": 0,
+          "valueLimit": 0,
+          "condName": "凌空反擊"
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 600036,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0003",
+              "sceneName": "洛阳城外",
+              "groupId": 30009001,
+              "groupName": "徐子騏任務"
+            }
+          ]
+        },
+        {
+          "type": "reward",
+          "rewardId": 600066,
+          "callers": [
+            {
+              "type": "reward_id",
+              "rewardId": 600066
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60007,
+      "name": "虎啸功",
+      "expTier": 1,
+      "desc": "如虎添翼：累进暴击和反击60%。 / 饿虎扑羊：气血低于40%时获得狂怒。 / 虎啸生风：暴击时敌方破甲",
+      "perLevel": {
+        "atk": 6,
+        "def": 2,
+        "hp": 50,
+        "mp": 20,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 54,
+        "def": 18,
+        "hp": 450,
+        "mp": 180,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 5,
+          "accumulate": 1,
+          "percent": 1,
+          "value1": 3,
+          "value2": 6,
+          "valueLimit": 60
+        },
+        {
+          "effectType": 7,
+          "accumulate": 1,
+          "percent": 1,
+          "value1": 4,
+          "value2": 6,
+          "valueLimit": 60
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 600021,
+          "value2": 0,
+          "valueLimit": 40,
+          "condName": "狂怒"
+        },
+        {
+          "effectType": 7,
+          "accumulate": 7,
+          "percent": 0,
+          "value1": 0,
+          "value2": 500008,
+          "valueLimit": 0,
+          "condName": "破甲"
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1010516,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 1010506,
+              "round": 146,
+              "date": "4年2月初",
+              "role": "main",
+              "conditions": [
+                "刀法≥70"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60008,
+      "name": "五毒赤焰功",
+      "expTier": 2,
+      "desc": "毒焰：使周遭敌人中毒 / 毒体：百毒不侵",
+      "perLevel": {
+        "atk": 3,
+        "def": 0,
+        "hp": 30,
+        "mp": 10,
+        "lightExp": 0,
+        "poison": 4
+      },
+      "maxTotalGain": {
+        "atk": 27,
+        "def": 0,
+        "hp": 270,
+        "mp": 90,
+        "lightExp": 0,
+        "poison": 36
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 0,
+          "accumulate": 9,
+          "percent": 1,
+          "value1": 8,
+          "value2": 4,
+          "valueLimit": 2
+        },
+        {
+          "effectType": 1,
+          "accumulate": 9,
+          "percent": 1,
+          "value1": 10,
+          "value2": 5,
+          "valueLimit": 2
+        },
+        {
+          "effectType": 3,
+          "accumulate": 9,
+          "percent": 1,
+          "value1": 10,
+          "value2": 5,
+          "valueLimit": 2
+        },
+        {
+          "effectType": 4,
+          "accumulate": 9,
+          "percent": 1,
+          "value1": 10,
+          "value2": 5,
+          "valueLimit": 2
+        },
+        {
+          "effectType": 31,
+          "accumulate": 4,
+          "percent": 0,
+          "value1": 0,
+          "value2": 0,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 2073099,
+          "roots": [
+            {
+              "entryType": "wander",
+              "pool": "闲逛·忘忧谷",
+              "eventId": 2073007,
+              "roundStart": 46,
+              "roundEnd": 68,
+              "window": "2年6月初~2年10月中旬",
+              "conditions": [
+                "前置事件2073006已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60009,
+      "name": "禅宗莲华功",
+      "expTier": 2,
+      "desc": "法华：反弹敌人伤害50% / 净土：机率清除负向状态 / 涅盘：周遭二格同伴攻击、防御上升",
+      "perLevel": {
+        "atk": 0,
+        "def": 15,
+        "hp": 60,
+        "mp": 40,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 0,
+        "def": 135,
+        "hp": 540,
+        "mp": 360,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 15,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 50,
+          "value2": 50,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 20,
+          "accumulate": 0,
+          "percent": 0,
+          "value1": 0,
+          "value2": 3,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 3,
+          "accumulate": 5,
+          "percent": 0,
+          "value1": 300,
+          "value2": 150,
+          "valueLimit": 2
+        },
+        {
+          "effectType": 4,
+          "accumulate": 5,
+          "percent": 0,
+          "value1": 600,
+          "value2": 300,
+          "valueLimit": 2
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 8011023,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 8011019,
+              "round": 134,
+              "date": "3年11月下旬",
+              "role": "main",
+              "conditions": [
+                "前置事件8011015已完成"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60010,
+      "name": "小无相功",
+      "expTier": 4,
+      "desc": "无相：模仿敌人招式反击，限同类型武学 / 无往：无限反击，累进反击60% / 无念：反击后回复内力10%",
+      "perLevel": {
+        "atk": 2,
+        "def": 3,
+        "hp": 70,
+        "mp": 40,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 18,
+        "def": 27,
+        "hp": 630,
+        "mp": 360,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 5,
+          "accumulate": 7,
+          "percent": 0,
+          "value1": 500154,
+          "value2": 0,
+          "valueLimit": 0,
+          "condName": "無念歸元"
+        },
+        {
+          "effectType": 5,
+          "accumulate": 1,
+          "percent": 1,
+          "value1": 5,
+          "value2": 8,
+          "valueLimit": 60
+        },
+        {
+          "effectType": 30,
+          "accumulate": 4,
+          "percent": 0,
+          "value1": 0,
+          "value2": 0,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 29,
+          "accumulate": 4,
+          "percent": 0,
+          "value1": 0,
+          "value2": 0,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 1010607,
+          "roots": [
+            {
+              "entryType": "plot_auto",
+              "eventId": 1010601,
+              "round": 42,
+              "date": "2年5月上旬",
+              "role": "main",
+              "conditions": []
+            },
+            {
+              "entryType": "event_node",
+              "pool": "条件路由",
+              "eventId": 1010603,
+              "conditions": [
+                "耳功≥50"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60011,
+      "name": "北冥神功",
+      "expTier": 4,
+      "desc": "百川汇海：攻击吸收内力50% / 幽冥气漩：内力抵御伤害70% / 怒滔奔流：内力大于90%，伤害1.2倍 / 潮尽狂啸：内力低于10%，伤害3倍。",
+      "perLevel": {
+        "atk": 6,
+        "def": 6,
+        "hp": 50,
+        "mp": 100,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 54,
+        "def": 54,
+        "hp": 450,
+        "mp": 900,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 18,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 50,
+          "value2": 50,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 16,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 70,
+          "value2": 70,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 1,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 500106,
+          "valueLimit": 90,
+          "condName": "氣海奔流"
+        },
+        {
+          "effectType": 1,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 500120,
+          "value2": 0,
+          "valueLimit": 10,
+          "condName": "潮盡狂嘯"
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": {
+        "itemId": 920021,
+        "name": "北冥神功",
+        "useLimit": [
+          "悟性≥60"
+        ]
+      },
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 920405,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0004",
+              "sceneName": "逍遥谷",
+              "groupId": 43001001,
+              "groupName": "回逍遙谷（天王線）"
+            }
+          ]
+        },
+        {
+          "type": "secret_manual",
+          "itemId": 920021,
+          "name": "北冥神功",
+          "useLimit": [
+            "悟性≥60"
+          ],
+          "itemSources": []
+        }
+      ]
+    },
+    {
+      "id": 60012,
+      "name": "洗髓经",
+      "expTier": 4,
+      "desc": "气定合神：气血越多，攻击越强 / 锻体归元：气血30%时，降伤30%，清除所有负向状态 / 凡圣同归：每回合恢复气内12%",
+      "perLevel": {
+        "atk": 2,
+        "def": 8,
+        "hp": 80,
+        "mp": 70,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 18,
+        "def": 72,
+        "hp": 720,
+        "mp": 630,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 500173,
+          "valueLimit": 60,
+          "condName": "氣定"
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 500174,
+          "valueLimit": 80,
+          "condName": "合神"
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 500175,
+          "valueLimit": 95,
+          "condName": "還虛"
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 500107,
+          "value2": 0,
+          "valueLimit": 30,
+          "condName": "鍛體歸元"
+        },
+        {
+          "effectType": 0,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 12,
+          "value2": 12,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 1,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 12,
+          "value2": 12,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 80,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 920406,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99801068",
+              "npc": "无因方丈"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60013,
+      "name": "凌波微步",
+      "expTier": 4,
+      "desc": "飘忽若神：移动格数+10、行动等级+10 / 动无常则：闪避率提升50%，免疫晕眩 / 气若幽兰：闪避成功时内力恢复20%、净化并获得识破",
+      "perLevel": {
+        "atk": 2,
+        "def": 3,
+        "hp": 30,
+        "mp": 60,
+        "lightExp": 6000,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 18,
+        "def": 27,
+        "hp": 270,
+        "mp": 540,
+        "lightExp": 54000,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 9,
+          "accumulate": 0,
+          "percent": 0,
+          "value1": 10,
+          "value2": 10,
+          "valueLimit": 10
+        },
+        {
+          "effectType": 22,
+          "accumulate": 0,
+          "percent": 0,
+          "value1": 10,
+          "value2": 10,
+          "valueLimit": 10
+        },
+        {
+          "effectType": 6,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 50,
+          "value2": 50,
+          "valueLimit": 50
+        },
+        {
+          "effectType": 6,
+          "accumulate": 7,
+          "percent": 0,
+          "value1": 910007,
+          "value2": 0,
+          "valueLimit": 0,
+          "condName": "氣若幽蘭"
+        },
+        {
+          "effectType": 33,
+          "accumulate": 4,
+          "percent": 0,
+          "value1": 0,
+          "value2": 0,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 50,
+          "condName": "真元護體"
+        },
+        {
+          "effectType": 6,
+          "accumulate": 7,
+          "percent": 0,
+          "value1": 500018,
+          "value2": 0,
+          "valueLimit": 0,
+          "condName": "識破"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "develop_talk",
+          "talkGroup": 7920119,
+          "roots": []
+        }
+      ]
+    },
+    {
+      "id": 60014,
+      "name": "九阳神功",
+      "expTier": 4,
+      "desc": "九阳无极：暴击造成目标血量15%的额外伤害 / 清风抚山：卸劲50%；保护周围一格内队友 / 明月映江：每回合恢复气内15%、内力50%以上净化自身",
+      "perLevel": {
+        "atk": 8,
+        "def": 8,
+        "hp": 100,
+        "mp": 100,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "maxTotalGain": {
+        "atk": 72,
+        "def": 72,
+        "hp": 900,
+        "mp": 900,
+        "lightExp": 0,
+        "poison": 0
+      },
+      "hasZhenYuanHuTi": true,
+      "rawEffects": [
+        {
+          "effectType": 7,
+          "accumulate": 7,
+          "percent": 0,
+          "value1": 0,
+          "value2": 500210,
+          "valueLimit": 0,
+          "condName": "九陽無極"
+        },
+        {
+          "effectType": 16,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 50,
+          "value2": 50,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 26,
+          "accumulate": 5,
+          "percent": 0,
+          "value1": 0,
+          "value2": 0,
+          "valueLimit": 1
+        },
+        {
+          "effectType": 0,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 15,
+          "value2": 15,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 1,
+          "accumulate": 0,
+          "percent": 1,
+          "value1": 15,
+          "value2": 15,
+          "valueLimit": 0
+        },
+        {
+          "effectType": 1,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 500042,
+          "valueLimit": 50,
+          "condName": "淨化"
+        },
+        {
+          "effectType": 0,
+          "accumulate": 10,
+          "percent": 1,
+          "value1": 0,
+          "value2": 700009,
+          "valueLimit": 50,
+          "condName": "真元護體"
+        }
+      ],
+      "secretManual": null,
+      "sources": [
+        {
+          "type": "reward",
+          "rewardId": 501021,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0022",
+              "sceneName": "天山派",
+              "groupId": 22261024,
+              "groupName": "這件雪衣送你"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

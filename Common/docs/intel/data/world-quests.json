@@ -1,0 +1,8978 @@
+{
+  "_meta": {
+    "gameVersion": "1.0.3.1",
+    "source": "Tale of Wuxia vanilla TextFiles + 33 scene movie dumps",
+    "generator": "Common/tools/intel/extract-codex.js",
+    "generatedAt": "2026-12-13"
+  },
+  "dukang": [
+    {
+      "id": "M00050001",
+      "name": "易西月魚王",
+      "tip": "給他釣具",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00050002",
+      "name": "杜鵑打水",
+      "tip": "幫他打水",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00050003",
+      "name": "聽村姑抱怨",
+      "tip": "聽她抱怨老公",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00050004",
+      "name": "知道事情真相",
+      "tip": "找到她老公",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00050005",
+      "name": "到達杜康村，觸發計時",
+      "tip": "計時用",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(7)"
+      ],
+      "rewardId": 505001,
+      "rewards": [
+        "金钱+2000"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00050006",
+      "name": "講完話，村民歸位",
+      "tip": "讓村民顯示",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00050007",
+      "name": "找酒時，村長對話",
+      "tip": "村長：唉…誰會下去酒窖偷酒呢?",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00050008",
+      "name": "抓到猴子",
+      "tip": "回報村長後完成",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00050009",
+      "name": "猴子跑了",
+      "tip": "回報村長後完成",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00050010",
+      "name": "接到找酒任務",
+      "tip": "找酒階段",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00050011",
+      "name": "找到線索",
+      "tip": "露出腳印",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051001",
+      "name": "杜康村＿生病的呂阿志",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051002",
+      "name": "杜康村＿礦工教學",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051003",
+      "name": "杜康村＿獵人送熊掌",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051004",
+      "name": "杜康村＿獵人送熊掌yes",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051005",
+      "name": "杜康村＿拿熊掌給杜鵑",
+      "tip": "一次性對話",
+      "openConditions": [
+        "持有熊掌×1"
+      ],
+      "finishConditions": [
+        "交付熊掌×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051006",
+      "name": "杜康村＿回報魯大",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051007",
+      "name": "杜康村＿數酒任務",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051008",
+      "name": "杜康村＿數酒任務",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051009",
+      "name": "杜康村＿釣叟",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051010",
+      "name": "杜康村＿買酒給釣叟",
+      "tip": "一次性對話",
+      "openConditions": [
+        "持有即墨老酒×1"
+      ],
+      "finishConditions": [
+        "交付即墨老酒×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051011",
+      "name": "杜康村＿知道釣叟愛酒",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051012",
+      "name": "杜康村＿知道釣叟很屌",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051013",
+      "name": "杜康村＿小狗子追迷藏",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051014",
+      "name": "杜康村＿小狗子藏起來",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051015",
+      "name": "杜康村＿採藥人任務",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051016",
+      "name": "杜康村＿圍棋阿仁",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051017",
+      "name": "杜康村＿給阿仁酸梅",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付酸梅×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051018",
+      "name": "杜康村＿與郭達對話",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051019",
+      "name": "杜康村＿給1000錢",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "支付1000钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051020",
+      "name": "杜康村＿藥郎中取藥",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051021",
+      "name": "杜康村＿沒拿砒霜",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051022",
+      "name": "杜康村＿有拿砒霜",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051023",
+      "name": "杜康村＿蕭鎧倒地",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051024",
+      "name": "杜康村＿銷魂騰蛇",
+      "tip": "一次性對話",
+      "openConditions": [
+        "已完成M00051023(杜康村＿蕭鎧倒地)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051025",
+      "name": "杜康村＿蕭鎧等人消失",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051026",
+      "name": "杜康村＿給蕭鎧治療",
+      "tip": "一次性對話",
+      "openConditions": [
+        "持有千年何首乌×1"
+      ],
+      "finishConditions": [
+        "交付千年何首乌×1"
+      ],
+      "rewardId": 920082,
+      "rewards": [
+        "老旧的含光剑×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00051027",
+      "name": "杜康村＿土地公拜拜",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051028",
+      "name": "杜康村＿土地公拜拜回報",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付草鱼×1",
+        "交付鸡肉×1",
+        "交付山猪肉×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051029",
+      "name": "杜康村＿打喝的前置",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051030",
+      "name": "杜康村＿打喝的開關",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051031",
+      "name": "杜康村＿洪日慶給錢",
+      "tip": "一次性對話",
+      "openConditions": [
+        "金钱≥500"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051032",
+      "name": "杜康村＿洪日慶給錢",
+      "tip": "一次性對話",
+      "openConditions": [
+        "金钱≥1000"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051033",
+      "name": "杜康村＿洪日慶給錢",
+      "tip": "一次性對話",
+      "openConditions": [
+        "金钱≥2000"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051034",
+      "name": "杜康村＿洪日慶教功",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051035",
+      "name": "杜康村＿村民出現",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051036",
+      "name": "杜康村＿麵販要鯉魚5",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051037",
+      "name": "杜康村＿給麵販鯉魚5",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付鲤鱼×5"
+      ],
+      "rewardId": 920096,
+      "rewards": [
+        "金钱+2000"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00051038",
+      "name": "杜康村＿鐵匠任務",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051039",
+      "name": "杜康村＿鐵匠任務給",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付铁矿石×5"
+      ],
+      "rewardId": 920100,
+      "rewards": [
+        "金钱+600",
+        "打铁+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00051040",
+      "name": "杜康村＿鐵匠換含光劍",
+      "tip": "一次性對話",
+      "openConditions": [
+        "持有老旧的含光剑×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051041",
+      "name": "杜康村＿鐵匠百練刀",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付老旧的含光剑×1"
+      ],
+      "rewardId": 920101,
+      "rewards": [
+        "百炼刀×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00051042",
+      "name": "杜康村＿鐵匠少林棍",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付老旧的含光剑×1"
+      ],
+      "rewardId": 920102,
+      "rewards": [
+        "少林棍×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00051043",
+      "name": "杜康村＿老公壯陽",
+      "tip": "一次性對話",
+      "openConditions": [
+        "持有虎鞭×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051044",
+      "name": "杜康村＿給虎鞭",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付虎鞭×1"
+      ],
+      "rewardId": 920103,
+      "rewards": [
+        "百鸟朝凤×1",
+        "乐理+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00051045",
+      "name": "杜康村＿佈施無顛",
+      "tip": "一次性對話",
+      "openConditions": [
+        "持有熊掌×1",
+        "持有杜康酒×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051046",
+      "name": "杜康村＿給熊掌跟酒",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付熊掌×1",
+        "交付杜康酒×1"
+      ],
+      "rewardId": 920104,
+      "rewards": [
+        "金刚经×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00051047",
+      "name": "杜康村＿種花的人",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 920105,
+      "rewards": [
+        "花卉+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00051048",
+      "name": "杜康村＿佈施無顛防當",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051049",
+      "name": "杜康村＿壯陽任務防當",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051050",
+      "name": "杜康村＿阿成的啞謎",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051051",
+      "name": "杜康村＿阿成回報",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [
+        "需完成M00051053(杜康村＿阿成找阿仁)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051052",
+      "name": "杜康村＿阿成找無顛",
+      "tip": "一次性對話",
+      "openConditions": [
+        "已完成M00051054(杜康村＿阿成前置用)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051053",
+      "name": "杜康村＿阿成找阿仁",
+      "tip": "一次性對話",
+      "openConditions": [
+        "已完成M00051052(杜康村＿阿成找無顛)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051054",
+      "name": "杜康村＿阿成前置用",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051055",
+      "name": "杜康村＿出村是否",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00051056",
+      "name": "時間到出發洛陽",
+      "tip": "申時跟谷月軒出發洛陽",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(9)"
+      ],
+      "rewardId": 920107,
+      "rewards": [
+        "(20,10500011,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00055001",
+      "name": "東廠線/大忠線-江府師爺",
+      "tip": "與師爺交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    }
+  ],
+  "luoyang": [
+    {
+      "id": "M00010001",
+      "name": "英雄雕像",
+      "tip": "找到小蝦米雕像，進茶館喝茶",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(6)"
+      ],
+      "rewardId": 600030,
+      "rewards": [
+        "(20,20001002,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010002",
+      "name": "玄冥毒酒",
+      "tip": "酉時到酒館與谷月軒碰面",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(10)"
+      ],
+      "rewardId": 600029,
+      "rewards": [
+        "(20,20001008,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010003",
+      "name": "初遇史燕",
+      "tip": "看見史燕使出輕功，東方未明領悟輕功",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600028,
+      "rewards": [
+        "(32,4,3)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010004",
+      "name": "茶館喝茶",
+      "tip": "進茶館喝茶",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600027,
+      "rewards": [
+        "金钱+400",
+        "谷月轩好感+10",
+        "徐子易好感+10"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010007",
+      "name": "子易茶經",
+      "tip": "子易茶經",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600010,
+      "rewards": [
+        "茶道+3",
+        "悟性+2"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010008",
+      "name": "驛站送禮教學",
+      "tip": "驛站送禮說明",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010009",
+      "name": "香燭鋪買香",
+      "tip": "洛陽白馬寺介紹",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010010",
+      "name": "古玩鑑定",
+      "tip": "古玩店鑑定教學介紹",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600011,
+      "rewards": [
+        "鉴定+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010012",
+      "name": "認識齊麗",
+      "tip": "開啟齊麗的朋友名單",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600006,
+      "rewards": [
+        "齐丽好感+10"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010013",
+      "name": "野球拳門人",
+      "tip": "與齊老的初次對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600005,
+      "rewards": [
+        "武学+2"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010015",
+      "name": "洛陽軼事",
+      "tip": "徐子騏說明經歷系統",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600003,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010016",
+      "name": "小賊阿德",
+      "tip": "拿回阿德偷竊的檀木象棋",
+      "openConditions": [],
+      "finishConditions": [
+        "完成码4(action01,0)"
+      ],
+      "rewardId": 600007,
+      "rewards": [
+        "檀木象棋×1",
+        "(32,0,600)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010017",
+      "name": "象棋小童-贈與檀木象棋",
+      "tip": "送給阿仁一副檀木象棋",
+      "openConditions": [],
+      "finishConditions": [
+        "交付檀木象棋×1"
+      ],
+      "rewardId": 600008,
+      "rewards": [
+        "棋艺+5",
+        "道德+3",
+        "名声+2",
+        "橘中秘×1",
+        "图鉴/配方:象棋十诀"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010018",
+      "name": "象棋小童-下棋(象棋)",
+      "tip": "與阿仁下棋",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600012,
+      "rewards": [
+        "棋艺+3",
+        "悟性+1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010019",
+      "name": "洛陽美食",
+      "tip": "白馬寺前小女生推薦道口燒雞",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010020",
+      "name": "唐伯虎賞畫",
+      "tip": "字帖店前與唐伯虎談話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600013,
+      "rewards": [
+        "桃花庵歌扇×1",
+        "绘画+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010021",
+      "name": "李微之對聯之二",
+      "tip": "午時來找李微之對聯",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010022",
+      "name": "李微之對聯之一",
+      "tip": "李微之告知未時再來找他對連",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010023",
+      "name": "李微之九成宮醴泉銘",
+      "tip": "之前未解開書生對聯",
+      "openConditions": [
+        "持有九成宫醴泉铭×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010024",
+      "name": "李微之九成宮醴泉銘",
+      "tip": "之前有解開書生對聯",
+      "openConditions": [
+        "持有九成宫醴泉铭×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010025",
+      "name": "李微之九成宮醴泉銘",
+      "tip": "九成宮醴泉銘以一千錢交換",
+      "openConditions": [],
+      "finishConditions": [
+        "交付九成宫醴泉铭×1"
+      ],
+      "rewardId": 600016,
+      "rewards": [
+        "金钱+1000",
+        "书法+-3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010026",
+      "name": "李微之九成宮醴泉銘",
+      "tip": "九成宮醴泉銘交換字帖",
+      "openConditions": [],
+      "finishConditions": [
+        "交付九成宫醴泉铭×1"
+      ],
+      "rewardId": 600042,
+      "rewards": [
+        "蜀素帖×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010027",
+      "name": "李微之九成宮醴泉銘",
+      "tip": "解開對聯",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600015,
+      "rewards": [
+        "书法+3",
+        "蜀素帖×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010028",
+      "name": "猜謎小童",
+      "tip": "於白馬寺外與猜謎小童對談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010029",
+      "name": "白馬住持",
+      "tip": "與白馬住持及江瑜對談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600017,
+      "rewards": [
+        "悟性+2"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010030",
+      "name": "認識江瑜",
+      "tip": "開啟江瑜的朋友名單",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600018,
+      "rewards": [
+        "江瑜好感+10"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010031",
+      "name": "白馬名勝",
+      "tip": "靈相",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010032",
+      "name": "北丑情報",
+      "tip": "北丑",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010033",
+      "name": "市集乞丐",
+      "tip": "是否要施捨錢給乞丐",
+      "openConditions": [
+        "金钱≥100"
+      ],
+      "finishConditions": [
+        "需完成M00010068(市集乞丐)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010034",
+      "name": "洛陽城丐幫據點",
+      "tip": "位於古廟，沒賞錢給乞丐",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010035",
+      "name": "洛陽城丐幫據點",
+      "tip": "位於古廟，有賞錢給乞丐，拿到九成宮醴泉銘",
+      "openConditions": [
+        "已完成M00010033(市集乞丐)"
+      ],
+      "finishConditions": [],
+      "rewardId": 600021,
+      "rewards": [
+        "九成宫醴泉铭×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010036",
+      "name": "江天雄宅邸",
+      "tip": "與家丁對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010037",
+      "name": "藥鋪教學",
+      "tip": "與藥鋪老闆說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600047,
+      "rewards": [
+        "医术+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010038",
+      "name": "探訪鐵匠鋪",
+      "tip": "與鐵匠舖老闆說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010039",
+      "name": "打鐵教學",
+      "tip": "與鐵匠舖老闆說話並選擇給鐵礦石選項",
+      "openConditions": [
+        "持有铜矿石×1"
+      ],
+      "finishConditions": [
+        "交付铜矿石×1"
+      ],
+      "rewardId": 600049,
+      "rewards": [
+        "打铁+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010040",
+      "name": "探訪魚鋪",
+      "tip": "與許媛說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010041",
+      "name": "探訪許漁夫",
+      "tip": "與許漁夫說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010042",
+      "name": "探訪肉販",
+      "tip": "跟老王說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010043",
+      "name": "小白豆漿",
+      "tip": "到小白豆漿用餐",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010044",
+      "name": "小白母親",
+      "tip": "與小白母親對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010045",
+      "name": "代送營養雞湯之一",
+      "tip": "獲得小白母親的營養雞湯",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600025,
+      "rewards": [
+        "营养鸡汤×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010046",
+      "name": "代訂購孝母餐點之一",
+      "tip": "小白找主角幫忙訂購",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010047",
+      "name": "尋找黃精",
+      "tip": "替客棧廚師帶來黃精",
+      "openConditions": [
+        "持有黄精×1"
+      ],
+      "finishConditions": [
+        "交付黄精×1"
+      ],
+      "rewardId": 600026,
+      "rewards": [
+        "厨艺+5",
+        "名声+1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010049",
+      "name": "八卦門商仲仁",
+      "tip": "在擂台與商仲仁講話(調戲齊麗)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010050",
+      "name": "武當弟子方雲華",
+      "tip": "在客棧和方雲華講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010051",
+      "name": "介紹洛陽風情之一",
+      "tip": "介紹長虹鏢局",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010052",
+      "name": "小賊史燕",
+      "tip": "完成後可觸發初遇史燕",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010053",
+      "name": "茶館客人聊獵人李三",
+      "tip": "完成後可觸發黃金獸首戒",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010054",
+      "name": "認識阿仁",
+      "tip": "初次認識阿仁",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010056",
+      "name": "武當弟子方雲華",
+      "tip": "在客棧和方雲華講話選擇傲氣回應",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010057",
+      "name": "李微之九成宮醴泉銘",
+      "tip": "對聯答錯",
+      "openConditions": [],
+      "finishConditions": [
+        "交付九成宫醴泉铭×1"
+      ],
+      "rewardId": 600015,
+      "rewards": [
+        "书法+3",
+        "蜀素帖×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010058",
+      "name": "繳交熊膽",
+      "tip": "拿熊膽給肉販",
+      "openConditions": [
+        "持有熊胆×1"
+      ],
+      "finishConditions": [
+        "需完成M00010059(繳交熊膽)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010059",
+      "name": "繳交熊膽",
+      "tip": "繳交熊膽給肉販",
+      "openConditions": [
+        "持有熊胆×1"
+      ],
+      "finishConditions": [
+        "交付熊胆×1"
+      ],
+      "rewardId": 600009,
+      "rewards": [
+        "名声+5",
+        "道德+2"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010060",
+      "name": "送營養雞湯",
+      "tip": "送營養雞湯給小白",
+      "openConditions": [],
+      "finishConditions": [
+        "交付营养鸡汤×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010061",
+      "name": "代訂購孝母餐點之一",
+      "tip": "跟客棧廚師說話",
+      "openConditions": [
+        "已完成M00010046(代訂購孝母餐點之一)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010062",
+      "name": "代訂購孝母餐點之二",
+      "tip": "替廚師找來黃精",
+      "openConditions": [
+        "持有黄精×1"
+      ],
+      "finishConditions": [
+        "交付黄精×1"
+      ],
+      "rewardId": 600026,
+      "rewards": [
+        "厨艺+5",
+        "名声+1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010063",
+      "name": "代訂購孝母餐點",
+      "tip": "不繼續幫忙找黃菁",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010064",
+      "name": "代訂購孝母餐點",
+      "tip": "告訴小白食材不足",
+      "openConditions": [],
+      "finishConditions": [
+        "需完成M00010063(代訂購孝母餐點)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010065",
+      "name": "代訂購孝母餐點",
+      "tip": "告訴小白準時拿餐點",
+      "openConditions": [],
+      "finishConditions": [
+        "需完成M00010047(尋找黃精)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010066",
+      "name": "李微之對聯之古今十帖",
+      "tip": "對聯全部答對才觸發古今十帖",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600034,
+      "rewards": [
+        "书法+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010067",
+      "name": "獵人李三",
+      "tip": "觸發獵人李三戰鬥動畫(地下格鬥場)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010068",
+      "name": "市集乞丐",
+      "tip": "是否要施捨錢給乞丐",
+      "openConditions": [],
+      "finishConditions": [
+        "支付100钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010069",
+      "name": "代送營養雞湯之二",
+      "tip": "小白母親詢問是否已經送雞湯給小白",
+      "openConditions": [
+        "已完成M00010045(代送營養雞湯之一)"
+      ],
+      "finishConditions": [
+        "需完成M00010060(送營養雞湯)"
+      ],
+      "rewardId": 600044,
+      "rewards": [
+        "名声+5",
+        "道德+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010070",
+      "name": "代訂購孝母餐點之三",
+      "tip": "訂購後結果，回復小白",
+      "openConditions": [],
+      "finishConditions": [
+        "需完成M00010061(代訂購孝母餐點之一)"
+      ],
+      "rewardId": 600038,
+      "rewards": [
+        "道德+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010071",
+      "name": "鬧鬼事件",
+      "tip": "跟沈湘芸和老婆婆講話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付黄纸×1",
+        "交付鸡血×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010072",
+      "name": "品嘗道口燒雞",
+      "tip": "沒先和白馬寺小女生講過話",
+      "openConditions": [
+        "已完成M00010019(洛陽美食)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010073",
+      "name": "品嘗道口燒雞",
+      "tip": "有先和白馬寺小女生講過話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600026,
+      "rewards": [
+        "厨艺+5",
+        "名声+1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010074",
+      "name": "初遇方雲華",
+      "tip": "第一次和方雲華講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010075",
+      "name": "初遇仙音",
+      "tip": "找到仙音",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010076",
+      "name": "和好的兩人",
+      "tip": "於茶館外與他們對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010077",
+      "name": "拿雞血任務",
+      "tip": "跟山雞店老闆娘講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600045,
+      "rewards": [
+        "鸡血×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010078",
+      "name": "瘋人院序章：亞古",
+      "tip": "與白馬寺外的亞古對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010079",
+      "name": "丐幫介紹",
+      "tip": "與破廟外的丐幫長老說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010080",
+      "name": "天劍門人西門峰之一",
+      "tip": "在客棧與西門峰講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010081",
+      "name": "天劍門人西門峰之二",
+      "tip": "在客棧與西門峰講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010082",
+      "name": "醉仙之一",
+      "tip": "第一次與醉仙講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010083",
+      "name": "醉仙之二",
+      "tip": "第二次與醉仙講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010084",
+      "name": "醉仙之三",
+      "tip": "第三次與醉仙講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010085",
+      "name": "醉仙之四",
+      "tip": "第四次與醉仙講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010086",
+      "name": "醉仙之五",
+      "tip": "第五次與醉仙講話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010087",
+      "name": "小白找媳婦之一",
+      "tip": "與小白母親對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010088",
+      "name": "小白找媳婦之二",
+      "tip": "與小白對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010089",
+      "name": "小白找媳婦之三",
+      "tip": "與阿婉對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010090",
+      "name": "小白找媳婦之四",
+      "tip": "與小白對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600312,
+      "rewards": [
+        "(20,10096001,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010091",
+      "name": "子時休息",
+      "tip": "一入洛陽子時休息",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(1)"
+      ],
+      "rewardId": 600065,
+      "rewards": [
+        "(20,10091001,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010095",
+      "name": "小白找媳婦之五",
+      "tip": "獲得紅娘稱號",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010096",
+      "name": "小白找媳婦之五",
+      "tip": "紅娘動畫(紀錄動畫編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600311,
+      "rewards": [
+        "称号#10004",
+        "名声+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010101",
+      "name": "子易茶經之川青",
+      "tip": "徐子易",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600002,
+      "rewards": [
+        "茶道+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010102",
+      "name": "子易茶經之滇紅",
+      "tip": "徐子易",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600002,
+      "rewards": [
+        "茶道+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010103",
+      "name": "子易茶經之沱茶",
+      "tip": "徐子易",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600002,
+      "rewards": [
+        "茶道+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010104",
+      "name": "子易茶經之大紅袍",
+      "tip": "徐子易",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600002,
+      "rewards": [
+        "茶道+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010105",
+      "name": "子易茶經之蒙頂黃芽",
+      "tip": "徐子易",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600002,
+      "rewards": [
+        "茶道+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010151",
+      "name": "品嘗杜康酒",
+      "tip": "楊雲",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600019,
+      "rewards": [
+        "酒艺+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010152",
+      "name": "品嘗其他酒",
+      "tip": "主角品嘗杜康以外酒時",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00010201",
+      "name": "江府壽宴",
+      "tip": "午時傳送自江府(有找到金冠)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600307,
+      "rewards": [
+        "(20,10548001,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010202",
+      "name": "遊歷系統說明",
+      "tip": "之前沒有遇過徐子騏",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010203",
+      "name": "遊歷系統說明",
+      "tip": "之前有遇過徐子騏",
+      "openConditions": [
+        "徐子骐好感≥5"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010204",
+      "name": "天劍門切磋",
+      "tip": "親密度10或以上(之前和西門峰說話選傲氣回應並且和西門戰鬥過)",
+      "openConditions": [
+        "已完成M00010056(武當弟子方雲華)",
+        "西门峰好感≥10"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010205",
+      "name": "天劍門切磋",
+      "tip": "不認識西門峰或未曾切磋過",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010206",
+      "name": "天劍門之西門玄",
+      "tip": "第一次與西門玄說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010207",
+      "name": "尋找盜賊史燕之一",
+      "tip": "與驛站老闆說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010208",
+      "name": "尋找盜賊史燕之二",
+      "tip": "與當鋪老闆說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010209",
+      "name": "尋找盜賊史燕之三",
+      "tip": "與古玩老闆說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010210",
+      "name": "尋找盜賊史燕之四",
+      "tip": "與客棧小二說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010211",
+      "name": "尋找盜賊史燕之五",
+      "tip": "吃：第一次身上沒有熊掌",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010212",
+      "name": "尋找盜賊史燕之五",
+      "tip": "吃：第一次身上就有熊掌",
+      "openConditions": [
+        "持有熊掌×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010213",
+      "name": "尋找盜賊史燕之五",
+      "tip": "吃：身上沒有熊掌且吃打贏(動畫編號)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010214",
+      "name": "尋找盜賊史燕之五",
+      "tip": "吃：身上有熊掌且吃打贏(動畫編號)",
+      "openConditions": [
+        "持有熊掌×1"
+      ],
+      "finishConditions": [
+        "交付熊掌×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010215",
+      "name": "尋找盜賊史燕之五",
+      "tip": "接續吃：第一次身上就有熊掌，繳交熊掌",
+      "openConditions": [],
+      "finishConditions": [
+        "交付熊掌×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010216",
+      "name": "尋找盜賊史燕之五",
+      "tip": "吃：第一次戰鬥主角打贏(記錄動畫編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010217",
+      "name": "尋找盜賊史燕之五",
+      "tip": "吃：戰鬥過後給熊掌",
+      "openConditions": [
+        "持有熊掌×1"
+      ],
+      "finishConditions": [
+        "交付熊掌×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010218",
+      "name": "尋找盜賊史燕之五",
+      "tip": "吃：戰鬥獲勝的編號紀錄",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010221",
+      "name": "尋找盜賊史燕之六",
+      "tip": "喝：酒藝<50",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010222",
+      "name": "尋找盜賊史燕之六",
+      "tip": "喝：酒藝>50",
+      "openConditions": [
+        "酒艺≥50"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010223",
+      "name": "尋找盜賊史燕之六",
+      "tip": "喝：身上有水缸",
+      "openConditions": [
+        "持有装满水的缸×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010224",
+      "name": "尋找盜賊史燕之六",
+      "tip": "喝：找到裝水地方的編號紀錄",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010231",
+      "name": "尋找盜賊史燕之七",
+      "tip": "賭：賭場",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010232",
+      "name": "尋找盜賊史燕之七",
+      "tip": "賭客告知玩家賭身上有多少錢",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010241",
+      "name": "江府壽宴",
+      "tip": "午時傳送自江府(沒有找到金冠)，記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(7)"
+      ],
+      "rewardId": 600273,
+      "rewards": [
+        "(20,20001023,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010245",
+      "name": "江府壽宴",
+      "tip": "江天雄開始唱名，記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(11)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010246",
+      "name": "江府壽宴",
+      "tip": "四少對四惡戰鬥過後，記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010247",
+      "name": "江府壽宴",
+      "tip": "逍遙三俠戰勝四惡過後，記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010248",
+      "name": "江府壽宴",
+      "tip": "逍遙三俠戰勝雷霆二衛過後，記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010249",
+      "name": "江府壽宴",
+      "tip": "逍遙三俠戰鬥失敗，記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010250",
+      "name": "江府壽宴",
+      "tip": "江天雄出面阻止後夜叉逃跑，記錄動畫編號用(剛才有打贏)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010251",
+      "name": "北丑情報之追蹤史燕",
+      "tip": "與北丑對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010252",
+      "name": "北丑情報之當鋪找人",
+      "tip": "與北丑對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010253",
+      "name": "北丑情報之水缸",
+      "tip": "與北丑對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010261",
+      "name": "認識史剛",
+      "tip": "在江府內與史剛對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600239,
+      "rewards": [
+        "史刚好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010262",
+      "name": "認識鑄劍莊主任劍南",
+      "tip": "在江府內與任劍南對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600233,
+      "rewards": [
+        "任剑南好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010263",
+      "name": "認識武當掌門卓人清",
+      "tip": "在江府內與卓人清對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010264",
+      "name": "認識方雲華",
+      "tip": "在郊外與方雲華對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600231,
+      "rewards": [
+        "方云华好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010265",
+      "name": "認識古實",
+      "tip": "在郊外與古實對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600268,
+      "rewards": [
+        "古实好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010266",
+      "name": "認識無色大師",
+      "tip": "在江府內與無色大師對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010267",
+      "name": "認識虛真",
+      "tip": "在江府內與虛真對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600232,
+      "rewards": [
+        "虚真好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010268",
+      "name": "認識唐冠南",
+      "tip": "在江府內與唐冠南對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600234,
+      "rewards": [
+        "唐冠南好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010269",
+      "name": "認識鞏光杰",
+      "tip": "在江府內與鞏光杰對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600236,
+      "rewards": [
+        "巩光杰好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010270",
+      "name": "認識商鶴鳴",
+      "tip": "在江府內與商賀鳴對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010271",
+      "name": "認識西門峰",
+      "tip": "在江府內與西門峰對話(已認識)",
+      "openConditions": [
+        "西门峰好感≥5"
+      ],
+      "finishConditions": [],
+      "rewardId": 600240,
+      "rewards": [
+        "西门峰好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010272",
+      "name": "認識西門峰",
+      "tip": "在江府內與西門峰對話(不認識)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600240,
+      "rewards": [
+        "西门峰好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010273",
+      "name": "認識夏侯非",
+      "tip": "在江府內與夏侯非對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600238,
+      "rewards": [
+        "夏侯非好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010274",
+      "name": "認識燕宇",
+      "tip": "在江府內與燕宇對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600235,
+      "rewards": [
+        "燕宇好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010275",
+      "name": "認識關長虹與關偉",
+      "tip": "在江府內與關長虹及關偉對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600241,
+      "rewards": [
+        "关伟好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010276",
+      "name": "認識齊麗",
+      "tip": "在江府內與齊麗對話(已認識)",
+      "openConditions": [
+        "齐丽好感≥5"
+      ],
+      "finishConditions": [],
+      "rewardId": 600242,
+      "rewards": [
+        "齐丽好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010277",
+      "name": "認識齊麗",
+      "tip": "在江府內與齊麗對話(不認識)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600242,
+      "rewards": [
+        "齐丽好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010278",
+      "name": "認識江天雄",
+      "tip": "在江府內與江天雄對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600267,
+      "rewards": [
+        "(20,20001024,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010281",
+      "name": "酒館內搜索酒罈",
+      "tip": "紀錄動畫用(M0001)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010282",
+      "name": "買到水缸",
+      "tip": "紀錄動畫用(M0001)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010283",
+      "name": "用水缸裝水",
+      "tip": "紀錄動畫用(M0003)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010284",
+      "name": "二入洛陽之盜賊史燕",
+      "tip": "紀錄動畫用(M0001)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010285",
+      "name": "用水缸裝水(已經先買好水桶)",
+      "tip": "紀錄動畫用(M0001)；已經先買水缸才跑去找水桶",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010286",
+      "name": "採藥驗收",
+      "tip": "給藥鋪老闆冬蟲夏草",
+      "openConditions": [],
+      "finishConditions": [
+        "交付冬虫夏草×1"
+      ],
+      "rewardId": 600332,
+      "rewards": [
+        "圆月弯刀图×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010287",
+      "name": "給李三錢",
+      "tip": "給李三錢",
+      "openConditions": [
+        "金钱≥2000"
+      ],
+      "finishConditions": [
+        "支付2000钱"
+      ],
+      "rewardId": 600333,
+      "rewards": [
+        "金线弓×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010291",
+      "name": "見齊老頭",
+      "tip": "到野球門與齊老頭說話",
+      "openConditions": [
+        "已完成M00010013(野球拳門人)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010292",
+      "name": "不賣藝的傳聞",
+      "tip": "與擂台上的跳繩女童說話",
+      "openConditions": [
+        "已完成M00010013(野球拳門人)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010293",
+      "name": "認識商仲仁",
+      "tip": "在洛陽與商仲仁對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600237,
+      "rewards": [
+        "商仲仁好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010294",
+      "name": "認識華山掌門曹岱",
+      "tip": "在江府內與曹岱對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010295",
+      "name": "格鬥場",
+      "tip": "格鬥場賺錢",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010296",
+      "name": "與吃戰鬥",
+      "tip": "與吃戰鬥",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010297",
+      "name": "認識西門玄",
+      "tip": "認識西門玄",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010298",
+      "name": "打鐵驗收",
+      "tip": "給礦工",
+      "openConditions": [],
+      "finishConditions": [
+        "交付黄晶矿×1"
+      ],
+      "rewardId": 600330,
+      "rewards": [
+        "九环刀×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010299",
+      "name": "打獵驗收",
+      "tip": "給老王熊掌",
+      "openConditions": [],
+      "finishConditions": [
+        "交付熊掌×1"
+      ],
+      "rewardId": 600331,
+      "rewards": [
+        "莲花剑图×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010300",
+      "name": "江府壽宴",
+      "tip": "江天雄出面阻止後夜叉逃跑，記錄動畫編號用(剛才打輸了)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010501",
+      "name": "傳聞中的野球門",
+      "tip": "和齊老對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010506",
+      "name": "李微之對聯之一",
+      "tip": "和李微之對話(超過午時)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010511",
+      "name": "李微之對聯之一",
+      "tip": "和李微之對話(午時前)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010512",
+      "name": "李微之對聯之一",
+      "tip": "午時和李微之對話",
+      "openConditions": [],
+      "finishConditions": [
+        "指定时辰(0)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010521",
+      "name": "小蝦米雕像",
+      "tip": "遇見徐子易(動畫編號紀錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010526",
+      "name": "初見五嶽四龍",
+      "tip": "第一次見五嶽四龍",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600303,
+      "rewards": [
+        "(20,10529001,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010527",
+      "name": "初見五嶽四龍",
+      "tip": "打贏",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010528",
+      "name": "初見五嶽四龍",
+      "tip": "打輸",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010529",
+      "name": "初見五嶽四龍",
+      "tip": "進入戰鬥(動畫編號紀錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010531",
+      "name": "陸少臨事件",
+      "tip": "陸少臨對上郝虎巴隆(動畫編號紀錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010532",
+      "name": "陸少臨事件",
+      "tip": "打贏(動畫編號紀錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010536",
+      "name": "天劍門事件",
+      "tip": "燕宇與西門峰(動畫編號紀錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010537",
+      "name": "天劍門事件",
+      "tip": "打贏(動畫編號紀錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010538",
+      "name": "天劍門事件",
+      "tip": "打輸(動畫編號紀錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010539",
+      "name": "武當派事件",
+      "tip": "和方雲華等人以武會友",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010540",
+      "name": "武當派事件",
+      "tip": "和方雲華等人以武會友(打贏)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010541",
+      "name": "毒人事件",
+      "tip": "江府壽宴過後(動畫編號記錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010542",
+      "name": "毒人事件",
+      "tip": "毒人遊戲成功(動畫編號記錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010543",
+      "name": "毒人事件",
+      "tip": "毒人遊戲結束(動畫編號記錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010544",
+      "name": "毒人事件",
+      "tip": "毒人遊戲失敗(動畫編號記錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010545",
+      "name": "毒人事件",
+      "tip": "查詢事件真相(動畫編號記錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010546",
+      "name": "江府壽宴",
+      "tip": "離開江府(動畫編號記錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600303,
+      "rewards": [
+        "(20,10529001,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010547",
+      "name": "一入洛陽",
+      "tip": "一入洛陽(動畫編號記錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010548",
+      "name": "一入洛陽",
+      "tip": "時間到摳江府壽宴(動畫編號記錄用)",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(11)"
+      ],
+      "rewardId": 600307,
+      "rewards": [
+        "(20,10548001,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010550",
+      "name": "客棧吃飯",
+      "tip": "逍遙三俠客棧吃飯(動畫編號紀錄用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010561",
+      "name": "客棧吃飯",
+      "tip": "武當弟子在客棧吃飯",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010562",
+      "name": "客棧吃飯",
+      "tip": "天劍門人在客棧吃飯",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010571",
+      "name": "北丑情報之一",
+      "tip": "鏢局間的恩怨",
+      "openConditions": [
+        "金钱≥1000"
+      ],
+      "finishConditions": [
+        "支付1000钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010572",
+      "name": "北丑情報之二",
+      "tip": "武當掌門之事",
+      "openConditions": [
+        "金钱≥1000"
+      ],
+      "finishConditions": [
+        "支付1000钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010573",
+      "name": "北丑情報之三",
+      "tip": "洛陽小偷",
+      "openConditions": [
+        "金钱≥1000"
+      ],
+      "finishConditions": [
+        "支付1000钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010573",
+      "name": "北丑情報之四",
+      "tip": "江府壽宴",
+      "openConditions": [
+        "金钱≥1000"
+      ],
+      "finishConditions": [
+        "支付1000钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010581",
+      "name": "介紹洛陽風情之二",
+      "tip": "介紹江府",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010582",
+      "name": "介紹洛陽風情之三",
+      "tip": "介紹天劍門",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010601",
+      "name": "玄冥下酒後續",
+      "tip": "酒館老闆認出主角",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010605",
+      "name": "新版一入洛陽",
+      "tip": "一入洛陽(動畫編號記錄用)比M00010547還新",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010611",
+      "name": "江府壽宴之一",
+      "tip": "時辰未到與江瑜對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600269,
+      "rewards": [
+        "江瑜好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00010612",
+      "name": "江府壽宴之二",
+      "tip": "時辰未到與江天雄對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00010620",
+      "name": "江天雄賀禮",
+      "tip": "給江天雄自敘帖",
+      "openConditions": [],
+      "finishConditions": [
+        "交付自叙帖×1"
+      ],
+      "rewardId": 600338,
+      "rewards": [
+        "名声+50"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00011001",
+      "name": "幫許媛找虹鯉",
+      "tip": "幫許媛找虹鯉",
+      "openConditions": [],
+      "finishConditions": [
+        "交付虹鲤×2"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011002",
+      "name": "拜鬼的老太婆",
+      "tip": "拜鬼的老太婆",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011003",
+      "name": "給釋迦摩尼佛畫像",
+      "tip": "給釋迦摩尼佛畫像",
+      "openConditions": [],
+      "finishConditions": [
+        "交付释迦牟尼画像×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011004",
+      "name": "銀貂皮任務",
+      "tip": "天山派女要貂皮x3",
+      "openConditions": [],
+      "finishConditions": [
+        "交付貂皮×3"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011005",
+      "name": "古玩店老闆要",
+      "tip": "要龍泉青釉壺",
+      "openConditions": [
+        "持有龙泉青釉壶×1"
+      ],
+      "finishConditions": [
+        "交付龙泉青釉壶×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011006",
+      "name": "聽說曹岱喜歡畫",
+      "tip": "從華山弟子處得知",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011007",
+      "name": "畫舖老闆說潑墨仙人畫",
+      "tip": "在古玩店裡面",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011008",
+      "name": "給曹岱潑墨仙人畫",
+      "tip": "要從華山弟子處得知",
+      "openConditions": [
+        "持有泼墨仙人×1"
+      ],
+      "finishConditions": [
+        "交付泼墨仙人×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011009",
+      "name": "西門玄提到玉魚龍",
+      "tip": "西門玄說",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011010",
+      "name": "給卓人清玉魚龍",
+      "tip": "要先從西門玄得知",
+      "openConditions": [
+        "持有玉鱼龙×1"
+      ],
+      "finishConditions": [
+        "交付玉鱼龙×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011011",
+      "name": "關長虹掉遠宦帖",
+      "tip": "給關長虹遠宦帖",
+      "openConditions": [
+        "持有远宦帖×1"
+      ],
+      "finishConditions": [
+        "交付远宦帖×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011012",
+      "name": "關長虹重複對話",
+      "tip": "關長虹重複對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00011013",
+      "name": "無色要金剛經",
+      "tip": "無色要金剛經",
+      "openConditions": [
+        "持有金刚经×1"
+      ],
+      "finishConditions": [
+        "交付金刚经×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011014",
+      "name": "靈相問佛",
+      "tip": "悟性>50",
+      "openConditions": [
+        "悟性≥50",
+        "道德≥60"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011015",
+      "name": "靈相問佛空任務",
+      "tip": "靈相問佛空任務",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00011016",
+      "name": "茶館老頭講到當鋪",
+      "tip": "茶館老頭講到當鋪",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00013001",
+      "name": "龍王線_收服江府",
+      "tip": "收服江府了",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00013002",
+      "name": "龍王線_收服天劍門",
+      "tip": "收服天劍門了",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00013003",
+      "name": "龍王線_認識齊麗",
+      "tip": "一次性對話",
+      "openConditions": [
+        "齐丽好感≥50"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00013004",
+      "name": "龍王線_殺掉張強",
+      "tip": "把張強給D了",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00015001",
+      "name": "東廠線/大忠線-豆漿小白",
+      "tip": "與小白交談；有解完江府壽宴小白任務",
+      "openConditions": [
+        "已完成M00010070(代訂購孝母餐點之三)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00015002",
+      "name": "東廠線/大忠線-豆漿小白",
+      "tip": "與小白交談；名聲>200；有解完江府壽宴小白任務",
+      "openConditions": [
+        "名声≥200",
+        "已完成M00010070(代訂購孝母餐點之三)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00015003",
+      "name": "東廠線/大忠線-小白的妻子1",
+      "tip": "與小白交談(要求人參*1)；有解過紅娘任務",
+      "openConditions": [
+        "已完成M00010090(小白找媳婦之四)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00015004",
+      "name": "東廠線/大忠線-小白的妻子2",
+      "tip": "與小白交談(繳交人參*1)",
+      "openConditions": [
+        "持有人参×1"
+      ],
+      "finishConditions": [
+        "交付人参×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00015006",
+      "name": "東廠線/大忠線-小白的妻子阿婉",
+      "tip": "與阿婉交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00015011",
+      "name": "東廠線/大忠線-白馬寺芳姨的煩惱",
+      "tip": "與芳姨交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00015021",
+      "name": "東廠線/大忠線-救救孩子",
+      "tip": "與爆氣居民交談(400106)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00015031",
+      "name": "東廠線/大忠線-洛陽大俠的為難",
+      "tip": "與江天雄交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00030001",
+      "name": "洛陽牡丹",
+      "tip": "洛陽花卉說明",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600001,
+      "rewards": [
+        "花卉+5",
+        "图鉴/配方:牡丹花"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00030002",
+      "name": "礦工的挖礦教學",
+      "tip": "與礦工交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600050,
+      "rewards": [
+        "挖矿+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00030003",
+      "name": "初遇易老翁",
+      "tip": "0",
+      "openConditions": [],
+      "finishConditions": [
+        "需完成M00030011(初遇易老翁之二)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00030004",
+      "name": "黃金獸首戒之一",
+      "tip": "身上沒有橘中密時跟小童講話",
+      "openConditions": [],
+      "finishConditions": [
+        "交付橘中秘×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00030005",
+      "name": "繳回黃金獸首戒",
+      "tip": "繳交戒指給獵人和紀玟",
+      "openConditions": [],
+      "finishConditions": [
+        "交付黄金兽首戒×1"
+      ],
+      "rewardId": 600023,
+      "rewards": [
+        "黄桦弓×1",
+        "箭枝×200",
+        "道德+5",
+        "纪玟好感+20",
+        "打猎+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00030006",
+      "name": "不繳回黃金獸首戒",
+      "tip": "不繳交戒指給獵人和紀玟",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600024,
+      "rewards": [
+        "道德+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00030007",
+      "name": "打獵教學",
+      "tip": "獵人李三的打獵教學",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600048,
+      "rewards": [
+        "打猎+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00030008",
+      "name": "鐵匠工",
+      "tip": "告知玩家獵人沉迷賭博的事情",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00030009",
+      "name": "挖礦教學",
+      "tip": "完成獵人任務後才會觸發",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00030010",
+      "name": "初遇徐子騏",
+      "tip": "看徐子騏打拳，午時觸發動畫",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00030011",
+      "name": "初遇易老翁之二",
+      "tip": "身上有即墨老酒時",
+      "openConditions": [
+        "持有即墨老酒×1"
+      ],
+      "finishConditions": [
+        "交付即墨老酒×1"
+      ],
+      "rewardId": 600033,
+      "rewards": [
+        "钓鱼+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00030012",
+      "name": "黃金獸首戒之二",
+      "tip": "身上有橘中密時跟小童講話",
+      "openConditions": [
+        "持有橘中秘×1"
+      ],
+      "finishConditions": [
+        "交付橘中秘×1"
+      ],
+      "rewardId": 600022,
+      "rewards": [
+        "黄金兽首戒×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00030013",
+      "name": "採藥教學",
+      "tip": "與採藥人交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600064,
+      "rewards": [
+        "采药+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00030101",
+      "name": "尋找盜賊史燕之八",
+      "tip": "找到史燕(嫖)；記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00030102",
+      "name": "尋找盜賊史燕終章",
+      "tip": "物歸原主；記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600271,
+      "rewards": [
+        "鹰形金冠饰×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00030103",
+      "name": "尋找盜賊史燕終章",
+      "tip": "主角與嫖的戰鬥失敗；記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00030104",
+      "name": "尋找盜賊史燕終章",
+      "tip": "谷月軒戰勝嫖；記錄動畫編號用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    }
+  ],
+  "hangzhou": [
+    {
+      "id": "M00130001",
+      "name": "一入杭州-字癡之一",
+      "tip": "與字癡搭話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130002",
+      "name": "一入杭州-字癡之二",
+      "tip": "字癡問答",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130003",
+      "name": "一入杭州-算命問卦",
+      "tip": "算命問卦",
+      "openConditions": [
+        "金钱≥1000"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130004",
+      "name": "一入杭州-算命問卦",
+      "tip": "算命問卦，給1000",
+      "openConditions": [],
+      "finishConditions": [
+        "支付1000钱"
+      ],
+      "rewardId": 300002,
+      "rewards": [
+        "金钱+1000"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130005",
+      "name": "一入杭州-算命問卦",
+      "tip": "算命問卦，給500",
+      "openConditions": [],
+      "finishConditions": [
+        "支付500钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130006",
+      "name": "一入杭州-洛陽書生李微之",
+      "tip": "認識李微之知道他動向",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130007",
+      "name": "一入杭州-與李微之對聯",
+      "tip": "與李微之對聯",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130008",
+      "name": "一入杭州-與李微之對聯",
+      "tip": "與李微之對聯回答正確",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 600024,
+      "rewards": [
+        "道德+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130009",
+      "name": "一入杭州-噁心的水蛭",
+      "tip": "和水蛭小孩交談(不認識藍婷)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130010",
+      "name": "一入杭州-噁心的水蛭",
+      "tip": "和水蛭小孩交談(認識藍婷)",
+      "openConditions": [
+        "已完成M00130015(一入杭州-遺失金髮簪之一)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130011",
+      "name": "一入杭州-噁心的水蛭",
+      "tip": "給水蛭小孩酸梅(拿到水蛭)",
+      "openConditions": [],
+      "finishConditions": [
+        "交付蜜饯×1"
+      ],
+      "rewardId": 300062,
+      "rewards": [
+        "水蛭×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130012",
+      "name": "一入杭州-徐子騏",
+      "tip": "與徐子騏交談(不認識徐子騏)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130013",
+      "name": "一入杭州-徐子騏",
+      "tip": "與徐子騏交談(認識徐子琪)",
+      "openConditions": [
+        "徐子骐好感≥5"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130014",
+      "name": "一入杭州-唐伯虎的真跡",
+      "tip": "與徐子騏交談-檢查身上有沒有唐伯虎的真跡",
+      "openConditions": [
+        "持有临水芙蓉图×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130015",
+      "name": "一入杭州-遺失金髮簪之一",
+      "tip": "得知金髮簪遺失-初遇藍婷",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130016",
+      "name": "一入杭州-遺失金髮簪之二",
+      "tip": "給藍婷髮簪(拿到青龍散/親密度+5)",
+      "openConditions": [
+        "持有金发簪×1"
+      ],
+      "finishConditions": [
+        "交付金发簪×1"
+      ],
+      "rewardId": 300061,
+      "rewards": [
+        "青龙散×1",
+        "蓝婷好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130017",
+      "name": "一入杭州-噁心的水蛭之一",
+      "tip": "與正在抓水蛭的藍婷說話",
+      "openConditions": [
+        "蓝婷好感≥5"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130018",
+      "name": "一入杭州-噁心的水蛭之二",
+      "tip": "送水蛭給藍婷",
+      "openConditions": [
+        "持有水蛭×1"
+      ],
+      "finishConditions": [
+        "交付水蛭×1"
+      ],
+      "rewardId": 300063,
+      "rewards": [
+        "紫金蟾蜍×1",
+        "蓝婷好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130019",
+      "name": "一入杭州-懷孕不適之一",
+      "tip": "絲綢店老闆娘說他身體不適",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130020",
+      "name": "一入杭州-懷孕不適之二",
+      "tip": "給絲綢店老闆娘梅子",
+      "openConditions": [
+        "持有酸梅×1"
+      ],
+      "finishConditions": [
+        "交付酸梅×1"
+      ],
+      "rewardId": 300058,
+      "rewards": [
+        "紫色丝绸×6"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130021",
+      "name": "一入杭州-無顛大師之一",
+      "tip": "與無顛交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130023",
+      "name": "一入杭州-無顛大師之二",
+      "tip": "與無顛交談-替無顛帶來吃的",
+      "openConditions": [],
+      "finishConditions": [
+        "交付肉包子×1",
+        "交付丹阳封缸酒×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130024",
+      "name": "一入杭州-五嶽四龍",
+      "tip": "認識五嶽四龍(播放21300005動畫)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300070,
+      "rewards": [
+        "(20,21300005,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130025",
+      "name": "認識之前打輸五嶽四龍",
+      "tip": "認識之前打輸五嶽四龍",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130026",
+      "name": "一入杭州-五嶽四龍",
+      "tip": "不認識五嶽四龍(播放21300007動畫)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300071,
+      "rewards": [
+        "(20,21300005,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130027",
+      "name": "一入杭州-五嶽四龍",
+      "tip": "打贏五嶽四龍之後",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130028",
+      "name": "一入杭州-禁止見香兒",
+      "tip": "禁止見香兒",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130029",
+      "name": "一入杭州-唐伯虎聽曲",
+      "tip": "認識唐伯虎聽曲",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130030",
+      "name": "一入杭州-不認識唐伯虎聽曲",
+      "tip": "不認識唐伯虎聽曲",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130031",
+      "name": "一入杭州-可疑的人",
+      "tip": "與可疑的人交談(拿到丹陽封缸酒)",
+      "openConditions": [
+        "眼功≥30"
+      ],
+      "finishConditions": [],
+      "rewardId": 300008,
+      "rewards": [
+        "丹阳封缸酒×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130032",
+      "name": "我乃正人君子",
+      "tip": "我乃正人君子",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130033",
+      "name": "一入杭州-七點回怡春院",
+      "tip": "七點回怡春院(杭州/龍井村/靈隱寺)",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(11)"
+      ],
+      "rewardId": 300011,
+      "rewards": [
+        "(20,21300017,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130034",
+      "name": "一入杭州-轉交酸梅",
+      "tip": "替扇子店老闆送酸梅給在絲綢店的媳婦",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300060,
+      "rewards": [
+        "酸梅×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130101",
+      "name": "一入杭州-誠王進城",
+      "tip": "一入杭州動畫(紀錄動畫編號用及任務編號)-杭州的任務起始都用該任務作檢查",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130111",
+      "name": "一入杭州-遇見蕭遙",
+      "tip": "認識蕭遙",
+      "openConditions": [
+        "萧遥好感≥5"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130112",
+      "name": "一入杭州-遇見蕭遙",
+      "tip": "不認識蕭遙",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130116",
+      "name": "一入杭州-誠王與燕宇",
+      "tip": "茶鋪內",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130121",
+      "name": "一入杭州-誠王與錦衣衛",
+      "tip": "解救誠王(紀錄動畫編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130122",
+      "name": "一入杭州-誠王與錦衣衛",
+      "tip": "解救誠王之戰鬥結束(紀錄動畫編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130126",
+      "name": "一入杭州-唐伯虎市集畫傘",
+      "tip": "唐伯虎市集畫傘(紀錄動畫編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130131",
+      "name": "一入杭州-伯虎不開心",
+      "tip": "與唐夫人對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130136",
+      "name": "一入杭州-麻將教學之麻將的由來",
+      "tip": "與夏香對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300021,
+      "rewards": [
+        "悟性+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130137",
+      "name": "一入杭州-麻將教學之麻將的牌組",
+      "tip": "與蘭香對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300021,
+      "rewards": [
+        "悟性+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130138",
+      "name": "一入杭州-麻將教學之麻將的基礎",
+      "tip": "與秋香對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300021,
+      "rewards": [
+        "悟性+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130141",
+      "name": "一入杭州-金風運鏢之一",
+      "tip": "第一次與鏢師對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130142",
+      "name": "一入杭州-金風運鏢之二",
+      "tip": "第二次與鏢師對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130143",
+      "name": "一入杭州-金風運鏢之三",
+      "tip": "第三次與鏢師對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130145",
+      "name": "一入杭州-西湖醋魚之一",
+      "tip": "民宅外聞到西湖醋魚香味(記錄動畫編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130146",
+      "name": "一入杭州-西湖醋魚之二",
+      "tip": "西湖醋魚香味",
+      "openConditions": [],
+      "finishConditions": [
+        "交付草鱼×4",
+        "交付蜂蜜×1",
+        "交付吴酒×1"
+      ],
+      "rewardId": 300022,
+      "rewards": [
+        "图鉴/配方:西湖醋鱼"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130147",
+      "name": "一入杭州-可憐的婆婆之一",
+      "tip": "與婆婆對話",
+      "openConditions": [
+        "金钱≥500"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130148",
+      "name": "一入杭州-可憐的婆婆之二",
+      "tip": "給婆婆五百元(拿到膏藥*5/道德+5)",
+      "openConditions": [],
+      "finishConditions": [
+        "支付500钱"
+      ],
+      "rewardId": 300023,
+      "rewards": [
+        "膏药×5",
+        "道德+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130149",
+      "name": "一入杭州-學習龍井蝦仁之一",
+      "tip": "流浪廚師(收集龍井蝦仁材料)",
+      "openConditions": [
+        "持有龙井虾仁×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130150",
+      "name": "一入杭州-學習龍井蝦仁之收集螃蟹",
+      "tip": "魚販(幫忙送螃蟹)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300029,
+      "rewards": [
+        "一笼螃蟹×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130151",
+      "name": "一入杭州-學習龍井蝦仁之收集螃蟹",
+      "tip": "養蠶人(送螃蟹)",
+      "openConditions": [
+        "持有一笼螃蟹×1"
+      ],
+      "finishConditions": [
+        "交付一笼螃蟹×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130152",
+      "name": "一入杭州-學習龍井蝦仁之收集螃蟹",
+      "tip": "魚販(答謝)",
+      "openConditions": [
+        "已完成M00130151(一入杭州-學習龍井蝦仁之收集螃蟹)"
+      ],
+      "finishConditions": [],
+      "rewardId": 300030,
+      "rewards": [
+        "一袋新鲜虾仁×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130153",
+      "name": "一入杭州-學習龍井蝦仁之龍井",
+      "tip": "採茶大嬸(打三個鯛肉給他)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130154",
+      "name": "一入杭州-學習龍井蝦仁之龍井",
+      "tip": "採茶大嬸(打三個鯛肉給他)",
+      "openConditions": [],
+      "finishConditions": [
+        "交付蛇肉×3"
+      ],
+      "rewardId": 300032,
+      "rewards": [
+        "龙井嫩叶×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130155",
+      "name": "一入杭州-學習龍井蝦仁之龍井",
+      "tip": "採茶大嬸(答謝)",
+      "openConditions": [
+        "已完成M00130154(一入杭州-學習龍井蝦仁之龍井)"
+      ],
+      "finishConditions": [],
+      "rewardId": 300032,
+      "rewards": [
+        "龙井嫩叶×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130156",
+      "name": "一入杭州-學習龍井蝦仁之終章",
+      "tip": "流浪廚師傳授龍井蝦仁",
+      "openConditions": [],
+      "finishConditions": [
+        "交付龙井嫩叶×1",
+        "交付一袋新鲜虾仁×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130201",
+      "name": "一入杭州-工作後遺症",
+      "tip": "主角醫術70以上與養蜂人對話(龍井村)",
+      "openConditions": [
+        "医术≥70"
+      ],
+      "finishConditions": [],
+      "rewardId": 300028,
+      "rewards": [
+        "蜂蜜×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130202",
+      "name": "一入杭州-工作後遺症",
+      "tip": "主角身上有膏藥與養蜂人對話(龍井村)",
+      "openConditions": [
+        "持有膏药×1"
+      ],
+      "finishConditions": [
+        "交付膏药×1"
+      ],
+      "rewardId": 300028,
+      "rewards": [
+        "蜂蜜×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130250",
+      "name": "一入杭州-杭州迷案起始",
+      "tip": "徐子易告知杭州迷案(紀錄動畫編號)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130251",
+      "name": "一入杭州-杭州迷案",
+      "tip": "到衙門找史剛談話(拿六扇門巡捕令牌)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300048,
+      "rewards": [
+        "六扇门巡捕令牌×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130252",
+      "name": "一入杭州-杭州迷案-破案(拿到七條線索)",
+      "tip": "與史剛談話",
+      "openConditions": [
+        "持有线索一×1",
+        "持有线索二×1",
+        "持有线索三×1",
+        "持有线索四×1",
+        "持有线索五×1",
+        "持有线索六×1",
+        "持有线索七×1"
+      ],
+      "finishConditions": [],
+      "rewardId": 300049,
+      "rewards": [
+        "阴阳棍×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130253",
+      "name": "一入杭州-杭州迷案-破案(未拿到七條線索)",
+      "tip": "與史剛談話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130261",
+      "name": "一入杭州-杭州迷案-審問獲得線索1",
+      "tip": "與仵作談話",
+      "openConditions": [
+        "持有六扇门巡捕令牌×1"
+      ],
+      "finishConditions": [],
+      "rewardId": 300041,
+      "rewards": [
+        "线索一×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130262",
+      "name": "一入杭州-杭州迷案-審問獲得線索2",
+      "tip": "與西門氏談話",
+      "openConditions": [
+        "持有六扇门巡捕令牌×1"
+      ],
+      "finishConditions": [],
+      "rewardId": 300042,
+      "rewards": [
+        "线索二×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130263",
+      "name": "一入杭州-杭州迷案-審問獲得線索3",
+      "tip": "與當鋪老板賈二談話",
+      "openConditions": [
+        "持有六扇门巡捕令牌×1"
+      ],
+      "finishConditions": [],
+      "rewardId": 300043,
+      "rewards": [
+        "线索三×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130264",
+      "name": "一入杭州-杭州迷案-審問獲得線索4",
+      "tip": "與薛山談話",
+      "openConditions": [
+        "持有六扇门巡捕令牌×1"
+      ],
+      "finishConditions": [],
+      "rewardId": 300044,
+      "rewards": [
+        "线索四×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130265",
+      "name": "一入杭州-杭州迷案-審問獲得線索5",
+      "tip": "與王兆南談話",
+      "openConditions": [
+        "持有六扇门巡捕令牌×1"
+      ],
+      "finishConditions": [],
+      "rewardId": 300045,
+      "rewards": [
+        "线索五×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130266",
+      "name": "一入杭州-杭州迷案-審問獲得線索6",
+      "tip": "與小乞丐談話",
+      "openConditions": [
+        "持有六扇门巡捕令牌×1"
+      ],
+      "finishConditions": [],
+      "rewardId": 300046,
+      "rewards": [
+        "线索六×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130267",
+      "name": "一入杭州-杭州迷案-審問獲得線索7",
+      "tip": "與雜貨商談話",
+      "openConditions": [
+        "持有六扇门巡捕令牌×1"
+      ],
+      "finishConditions": [],
+      "rewardId": 300047,
+      "rewards": [
+        "线索七×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130281",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與當鋪老板賈二談話-只拿到線索1",
+      "openConditions": [
+        "已完成M00130263(一入杭州-杭州迷案-審問獲得線索3)",
+        "持有线索一×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130282",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與當鋪老板賈二談話-只拿到線索2",
+      "openConditions": [
+        "已完成M00130263(一入杭州-杭州迷案-審問獲得線索3)",
+        "持有线索二×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130283",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與當鋪老板賈二談話-只拿到線索3",
+      "openConditions": [
+        "已完成M00130263(一入杭州-杭州迷案-審問獲得線索3)",
+        "持有线索三×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130284",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與當鋪老板賈二談話-只拿到線索4",
+      "openConditions": [
+        "已完成M00130263(一入杭州-杭州迷案-審問獲得線索3)",
+        "持有线索四×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130285",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與當鋪老板賈二談話-只拿到線索5",
+      "openConditions": [
+        "已完成M00130263(一入杭州-杭州迷案-審問獲得線索3)",
+        "持有线索五×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130286",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與當鋪老板賈二談話-只拿到線索6",
+      "openConditions": [
+        "已完成M00130263(一入杭州-杭州迷案-審問獲得線索3)",
+        "持有线索六×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130287",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與當鋪老板賈二談話-只拿到線索7",
+      "openConditions": [
+        "已完成M00130263(一入杭州-杭州迷案-審問獲得線索3)",
+        "持有线索七×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130291",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與西門氏談話-只拿到線索1",
+      "openConditions": [
+        "已完成M00130262(一入杭州-杭州迷案-審問獲得線索2)",
+        "持有线索一×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130292",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與西門氏談話-只拿到線索2",
+      "openConditions": [
+        "已完成M00130262(一入杭州-杭州迷案-審問獲得線索2)",
+        "持有线索二×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130293",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與西門氏談話-只拿到線索3",
+      "openConditions": [
+        "已完成M00130262(一入杭州-杭州迷案-審問獲得線索2)",
+        "持有线索三×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130294",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與西門氏談話-只拿到線索4",
+      "openConditions": [
+        "已完成M00130262(一入杭州-杭州迷案-審問獲得線索2)",
+        "持有线索四×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130295",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與西門氏談話-只拿到線索5",
+      "openConditions": [
+        "已完成M00130262(一入杭州-杭州迷案-審問獲得線索2)",
+        "持有线索五×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130296",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與西門氏談話-只拿到線索6",
+      "openConditions": [
+        "已完成M00130262(一入杭州-杭州迷案-審問獲得線索2)",
+        "持有线索六×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130297",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與西門氏談話-只拿到線索7",
+      "openConditions": [
+        "已完成M00130262(一入杭州-杭州迷案-審問獲得線索2)",
+        "持有线索七×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130301",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與薛山談話-只拿到線索1",
+      "openConditions": [
+        "已完成M00130264(一入杭州-杭州迷案-審問獲得線索4)",
+        "持有线索一×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130302",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與薛山談話-只拿到線索2",
+      "openConditions": [
+        "已完成M00130264(一入杭州-杭州迷案-審問獲得線索4)",
+        "持有线索二×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130303",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與薛山談話-只拿到線索3",
+      "openConditions": [
+        "已完成M00130264(一入杭州-杭州迷案-審問獲得線索4)",
+        "持有线索三×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130304",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與薛山談話-只拿到線索4",
+      "openConditions": [
+        "已完成M00130264(一入杭州-杭州迷案-審問獲得線索4)",
+        "持有线索四×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130305",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與薛山談話-只拿到線索5",
+      "openConditions": [
+        "已完成M00130264(一入杭州-杭州迷案-審問獲得線索4)",
+        "持有线索五×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130306",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與薛山談話-只拿到線索6",
+      "openConditions": [
+        "已完成M00130264(一入杭州-杭州迷案-審問獲得線索4)",
+        "持有线索六×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130307",
+      "name": "一入杭州-杭州迷案-冤案路線(未滿7條線索)",
+      "tip": "與薛山談話-只拿到線索7",
+      "openConditions": [
+        "已完成M00130264(一入杭州-杭州迷案-審問獲得線索4)",
+        "持有线索七×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130311",
+      "name": "一入杭州-杭州迷案-結案(破案)",
+      "tip": "西門氏對話(真兇)(任務完成後對話)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130312",
+      "name": "一入杭州-杭州迷案-結案(破案)",
+      "tip": "賈二對話(任務完成後對話)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130316",
+      "name": "一入杭州-杭州迷案-結案(冤案)",
+      "tip": "西門氏對話(任務完成後對話)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130317",
+      "name": "一入杭州-杭州迷案-結案(冤案)",
+      "tip": "賈二對話(被冤枉)(任務完成後對話)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130319",
+      "name": "一入杭州-杭州迷案-結案(破案)",
+      "tip": "選擇西門氏是兇手",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130320",
+      "name": "一入杭州-杭州迷案-結案(冤案)",
+      "tip": "選擇賈二是兇手",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130351",
+      "name": "一入杭州-開寶箱教學-起始任務",
+      "tip": "與徐子易交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130352",
+      "name": "一入杭州-開寶箱教學-找到史燕",
+      "tip": "與史燕交談，委託找寶物",
+      "openConditions": [
+        "已完成M00130351(一入杭州-開寶箱教學-起始任務)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130353",
+      "name": "一入杭州-開寶箱教學-找到寶物",
+      "tip": "與史燕交談，找到/獲得寶物(鷹形金冠)；交給史燕",
+      "openConditions": [
+        "持有鹰形金冠饰×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130354",
+      "name": "一入杭州-開寶箱教學-找到寶物",
+      "tip": "與史燕交談，找到/獲得寶物(鷹形金冠)；選擇不交給史燕",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130355",
+      "name": "一入杭州-決定幫史燕找寶箱",
+      "tip": "與史燕交談，委託找寶物",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300069,
+      "rewards": [
+        "图鉴/配方:宝箱",
+        "史燕好感+10",
+        "铁箱钥匙×5",
+        "(18,21307,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130361",
+      "name": "一入杭州-躲貓貓起始",
+      "tip": "與婷婷交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130362",
+      "name": "一入杭州-躲貓貓起始",
+      "tip": "與婷婷交談；答應幫忙找人",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130363",
+      "name": "一入杭州-躲貓貓結束",
+      "tip": "找完所有人後與婷婷交談",
+      "openConditions": [
+        "已完成M00130366(一入杭州-躲貓貓找人)",
+        "已完成M00130367(一入杭州-躲貓貓找人)",
+        "已完成M00130368(一入杭州-躲貓貓找人)",
+        "已完成M00130369(一入杭州-躲貓貓找人)",
+        "已完成M00130370(一入杭州-躲貓貓找人)"
+      ],
+      "finishConditions": [],
+      "rewardId": 300064,
+      "rewards": [
+        "奇异的珠子×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130366",
+      "name": "一入杭州-躲貓貓找人",
+      "tip": "找到阿三並且交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130367",
+      "name": "一入杭州-躲貓貓找人",
+      "tip": "找到阿軒並且交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130368",
+      "name": "一入杭州-躲貓貓找人",
+      "tip": "找到廷義並且交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130369",
+      "name": "一入杭州-躲貓貓找人",
+      "tip": "找到廷齊並且交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130370",
+      "name": "一入杭州-躲貓貓找人",
+      "tip": "找到阿赫並且交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130374",
+      "name": "一入杭州-酒館猜謎",
+      "tip": "找小二問猜謎規則",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130375",
+      "name": "一入杭州-酒館猜謎",
+      "tip": "跟小二確定參加猜謎",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300050,
+      "rewards": [
+        "谜语一×1",
+        "谜语二×1",
+        "谜语三×1",
+        "谜语四×1",
+        "谜语五×1",
+        "谜语六×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130376",
+      "name": "一入杭州-酒館猜謎-謎語一",
+      "tip": "解謎；找到鐵匠(雙溝大麴)",
+      "openConditions": [
+        "持有双沟大曲×1"
+      ],
+      "finishConditions": [
+        "交付双沟大曲×1"
+      ],
+      "rewardId": 300051,
+      "rewards": [
+        "信物×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130377",
+      "name": "一入杭州-酒館猜謎-謎語二",
+      "tip": "解謎；釣叟(吳酒)",
+      "openConditions": [
+        "持有吴酒×1"
+      ],
+      "finishConditions": [
+        "交付吴酒×1"
+      ],
+      "rewardId": 300051,
+      "rewards": [
+        "信物×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130378",
+      "name": "一入杭州-酒館猜謎-謎語三",
+      "tip": "解謎；傘舖老闆(惠泉酒)",
+      "openConditions": [
+        "持有惠泉酒×1"
+      ],
+      "finishConditions": [
+        "交付惠泉酒×1"
+      ],
+      "rewardId": 300051,
+      "rewards": [
+        "信物×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130379",
+      "name": "一入杭州-酒館猜謎-謎語四",
+      "tip": "解謎；菜販(茅台)",
+      "openConditions": [
+        "持有茅台×1"
+      ],
+      "finishConditions": [
+        "交付茅台×1"
+      ],
+      "rewardId": 300051,
+      "rewards": [
+        "信物×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130380",
+      "name": "一入杭州-酒館猜謎-謎語五",
+      "tip": "解謎；扇子舖老闆(丹陽封缸酒)",
+      "openConditions": [
+        "持有丹阳封缸酒×1"
+      ],
+      "finishConditions": [
+        "交付丹阳封缸酒×1"
+      ],
+      "rewardId": 300051,
+      "rewards": [
+        "信物×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130381",
+      "name": "一入杭州-酒館猜謎-謎語六",
+      "tip": "解謎；魚舖老闆(江西麻姑酒)",
+      "openConditions": [
+        "持有江西麻姑酒×1"
+      ],
+      "finishConditions": [
+        "交付江西麻姑酒×1"
+      ],
+      "rewardId": 300051,
+      "rewards": [
+        "信物×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130386",
+      "name": "一入杭州-酒館猜謎-謎語一",
+      "tip": "找小二繳交信物(1個)-拿到千錘百鍊丹*1",
+      "openConditions": [
+        "持有信物×1"
+      ],
+      "finishConditions": [
+        "交付信物×1"
+      ],
+      "rewardId": 300052,
+      "rewards": [
+        "千锤百炼丹×1"
+      ],
+      "repeatable": true
+    },
+    {
+      "id": "M00130387",
+      "name": "一入杭州-酒館猜謎-謎語二",
+      "tip": "找小二繳交信物(2個)-拿到千錘百鍊丹*2",
+      "openConditions": [
+        "持有信物×2"
+      ],
+      "finishConditions": [
+        "交付信物×2"
+      ],
+      "rewardId": 300053,
+      "rewards": [
+        "千锤百炼丹×2"
+      ],
+      "repeatable": true
+    },
+    {
+      "id": "M00130388",
+      "name": "一入杭州-酒館猜謎-謎語三",
+      "tip": "找小二繳交信物(3個)-拿到千錘百鍊丹*3",
+      "openConditions": [
+        "持有信物×3"
+      ],
+      "finishConditions": [
+        "交付信物×3"
+      ],
+      "rewardId": 300054,
+      "rewards": [
+        "千锤百炼丹×3"
+      ],
+      "repeatable": true
+    },
+    {
+      "id": "M00130389",
+      "name": "一入杭州-酒館猜謎-謎語四",
+      "tip": "找小二繳交信物(4個)-拿到千錘百鍊丹*4",
+      "openConditions": [
+        "持有信物×4"
+      ],
+      "finishConditions": [
+        "交付信物×4"
+      ],
+      "rewardId": 300055,
+      "rewards": [
+        "千锤百炼丹×4"
+      ],
+      "repeatable": true
+    },
+    {
+      "id": "M00130390",
+      "name": "一入杭州-酒館猜謎-謎語五",
+      "tip": "找小二繳交信物(5個)-拿到千錘百鍊丹*5",
+      "openConditions": [
+        "持有信物×5"
+      ],
+      "finishConditions": [
+        "交付信物×5"
+      ],
+      "rewardId": 300056,
+      "rewards": [
+        "千锤百炼丹×5"
+      ],
+      "repeatable": true
+    },
+    {
+      "id": "M00130391",
+      "name": "一入杭州-酒館猜謎-謎語六",
+      "tip": "找小二繳交信物(6個)-拿到千錘百鍊丹*6",
+      "openConditions": [],
+      "finishConditions": [
+        "交付信物×6"
+      ],
+      "rewardId": 300057,
+      "rewards": [
+        "一百年金古无双×1",
+        "谜语一×-1",
+        "谜语二×-1",
+        "谜语三×-1",
+        "谜语四×-1",
+        "谜语五×-1",
+        "谜语六×-1"
+      ],
+      "repeatable": true
+    },
+    {
+      "id": "M00130396",
+      "name": "一入杭州-挑布",
+      "tip": "與杭州居民對話-拿到早春圖",
+      "openConditions": [
+        "持有紫色丝绸×1"
+      ],
+      "finishConditions": [
+        "交付紫色丝绸×1"
+      ],
+      "rewardId": 300059,
+      "rewards": [
+        "早春图×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130397",
+      "name": "一入杭州-挑布",
+      "tip": "與杭州居民對話-拿到早春圖-之後對話(記錄對話編號)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130401",
+      "name": "一入杭州文化-油紙傘",
+      "tip": "與市集的傘舖老闆交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130402",
+      "name": "一入杭州文化-扇子",
+      "tip": "與扇子店老闆交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130403",
+      "name": "一入杭州文化-絲綢",
+      "tip": "與布店老闆交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130404",
+      "name": "一入杭州文化-民間故事",
+      "tip": "白蛇傳",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130405",
+      "name": "一入杭州文化-民間故事",
+      "tip": "金牛出水(西湖)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130406",
+      "name": "一入杭州地理指引",
+      "tip": "介紹杭州城內位置",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130407",
+      "name": "一入杭州-失物招領",
+      "tip": "與金風鏢局的呂鏢師交談",
+      "openConditions": [
+        "持有夜明珠×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130408",
+      "name": "一入杭州-失物招領",
+      "tip": "與金風鏢局的呂鏢師交談-歸還",
+      "openConditions": [],
+      "finishConditions": [
+        "交付夜明珠×1"
+      ],
+      "rewardId": 300066,
+      "rewards": [
+        "乌蚕背心×1",
+        "百草美酒×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130409",
+      "name": "一入杭州-失物招領",
+      "tip": "與金風鏢局的呂鏢師交談-不歸還",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300065,
+      "rewards": [
+        "道德+-5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130411",
+      "name": "一入杭州-青城捉拿叛徒",
+      "tip": "與燕宇交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130412",
+      "name": "一入杭州-青城捉拿叛徒",
+      "tip": "申時靈隱寺觸發捉拿叛徒(紀錄動畫編號)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130413",
+      "name": "一入杭州-青城捉拿叛徒",
+      "tip": "申時靈隱寺觸發捉拿叛徒(紀錄動畫編號)-戰鬥結束後",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130414",
+      "name": "一入杭州-唐寅真跡傘",
+      "tip": "與傘鋪老闆交談-需鑑定50(可買到唐寅真跡傘)",
+      "openConditions": [
+        "鉴定≥50"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130415",
+      "name": "一入杭州-五嶽四龍",
+      "tip": "拿到金髮簪了！(紀錄任務編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130416",
+      "name": "一入杭州-五嶽四龍",
+      "tip": "用來判斷之前認不認識五嶽四龍！(紀錄任務編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130501",
+      "name": "一入杭州-見香兒",
+      "tip": "琴棋書畫均30以上！(紀錄動畫編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130502",
+      "name": "一入杭州-見香兒",
+      "tip": "接續；午時見香兒！(紀錄動畫編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130510",
+      "name": "一入杭州-見香兒",
+      "tip": "與香兒仕女對話(紀錄動畫編號用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130511",
+      "name": "一入杭州-見香兒",
+      "tip": "與香兒仕女對話；琴棋書畫滿30",
+      "openConditions": [
+        "已完成M00130033(一入杭州-七點回怡春院)",
+        "乐理≥30",
+        "棋艺≥30",
+        "书法≥30",
+        "绘画≥30"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130512",
+      "name": "一入杭州-見香兒",
+      "tip": "與香兒仕女對話；琴棋書畫滿30；考試通過",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300081,
+      "rewards": [
+        "(20,21300014,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130513",
+      "name": "一入杭州-見香兒",
+      "tip": "與香兒仕女對話；琴棋書畫滿30；考試未通過",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300012,
+      "rewards": [
+        "(31,0,72)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130514",
+      "name": "一入杭州-見香兒",
+      "tip": "與香兒仕女對話；琴棋書畫滿30；不想作答(直接回養成)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300012,
+      "rewards": [
+        "(31,0,72)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130516",
+      "name": "一入杭州-見香兒",
+      "tip": "與香兒仕女對話；琴棋書畫未滿30",
+      "openConditions": [
+        "已完成M00130033(一入杭州-七點回怡春院)"
+      ],
+      "finishConditions": [],
+      "rewardId": 300012,
+      "rewards": [
+        "(31,0,72)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130599",
+      "name": "一入杭州-見香兒",
+      "tip": "跟水果嬸講話(只是測試用)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300503,
+      "rewards": [
+        "乐理+50",
+        "棋艺+50",
+        "绘画+50",
+        "书法+50"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130701",
+      "name": "新版杭州-藍婷掉金釵",
+      "tip": "藍婷說自己的金釵掉了",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130702",
+      "name": "新版杭州-街頭小孩證言",
+      "tip": "街頭小孩說金釵被撿走",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130703",
+      "name": "新版杭州-敗四龍去當鋪",
+      "tip": "得知金釵被典當了",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130704",
+      "name": "新版杭州-贖回金釵交還",
+      "tip": "是否將金釵交還藍婷",
+      "openConditions": [
+        "持有金发簪×1"
+      ],
+      "finishConditions": [
+        "交付金发簪×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130705",
+      "name": "新版杭州-藍婷消失",
+      "tip": "藍婷離開了",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130706",
+      "name": "新版杭州-當鋪老板",
+      "tip": "鑑定30以上鑑定真品",
+      "openConditions": [
+        "鉴定≥30"
+      ],
+      "finishConditions": [
+        "支付10000钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130707",
+      "name": "新版杭州-當鋪老板",
+      "tip": "鑑定30以下鑑定贗品",
+      "openConditions": [],
+      "finishConditions": [
+        "支付10000钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130708",
+      "name": "新版杭州-假的金髮釵",
+      "tip": "假的金髮釵",
+      "openConditions": [
+        "持有金发簪×1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130709",
+      "name": "新版杭州-偶遇秦紅殤",
+      "tip": "偶遇秦紅殤",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130710",
+      "name": "新版杭州-偶遇秦紅殤2",
+      "tip": "聽到秦紅殤喜歡玉器",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130711",
+      "name": "新版杭州-偶遇秦紅殤3",
+      "tip": "給她200319禪地玉冊",
+      "openConditions": [
+        "持有禅地玉册×1"
+      ],
+      "finishConditions": [
+        "交付禅地玉册×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130712",
+      "name": "新版杭州-偶遇秦紅殤4",
+      "tip": "移除三人",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130713",
+      "name": "新版杭州-鞏光傑好感高",
+      "tip": "鞏光傑好感>10",
+      "openConditions": [
+        "巩光杰好感≥10"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130714",
+      "name": "新版杭州-鞏光傑好感低",
+      "tip": "鞏光傑好感<10",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130715",
+      "name": "新版杭州-鞏光傑藥草事件",
+      "tip": "鞏光傑要藥草",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130716",
+      "name": "新版杭州-鞏光傑藥草事件",
+      "tip": "黃精人參延胡索x5",
+      "openConditions": [],
+      "finishConditions": [
+        "交付肉桂×5",
+        "交付柏子仁×5",
+        "交付黄耆×5"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130717",
+      "name": "新版杭州-虛真做半身銅人甲",
+      "tip": "虛真作半身銅人甲",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130718",
+      "name": "新版杭州-虛真做半身銅人甲",
+      "tip": "給虛真材料黃晶5 白晶5",
+      "openConditions": [],
+      "finishConditions": [
+        "交付黄晶矿×5",
+        "交付白晶矿×5"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130719",
+      "name": "新版杭州-給徐子易10個殘章",
+      "tip": "給徐子易十個殘章",
+      "openConditions": [
+        "持有武林轶闻残章×10"
+      ],
+      "finishConditions": [
+        "交付武林轶闻残章×10"
+      ],
+      "rewardId": 920263,
+      "rewards": [
+        "武林通鉴×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00130720",
+      "name": "新版杭州-徐子易講英雄事蹟",
+      "tip": "打打打打打",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00130721",
+      "name": "新版杭州-前往破廟商議",
+      "tip": "前往破廟",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130722",
+      "name": "新版杭州-有約香兒",
+      "tip": "有約香兒",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130723",
+      "name": "新版杭州-大戰靈隱寺",
+      "tip": "靈隱寺種人",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130724",
+      "name": "新版杭州-大戰海鯊幫",
+      "tip": "港口大戰",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130725",
+      "name": "新版杭州-靈隱寺擋門",
+      "tip": "入杭州給,靈隱寺整修不給入",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130726",
+      "name": "新版杭州-龍井村擋門",
+      "tip": "入杭州給,7點過後設擋牆",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130727",
+      "name": "港口線的靈隱寺擋門",
+      "tip": "選打海鯊幫擋住靈隱寺",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130728",
+      "name": "新版杭州-前往破廟商議",
+      "tip": "秦紅殤對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130729",
+      "name": "新版杭州-前往破廟商議",
+      "tip": "幫眾對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00130730",
+      "name": "新版杭州-火焰極刑",
+      "tip": "控制火焰的消失",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00131001",
+      "name": "杭州金風鏢局事件（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00131002",
+      "name": "杭州金風鏢局事件2（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00131003",
+      "name": "杭州金風鏢局事件3（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00131004",
+      "name": "破廟找李堂主（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00131005",
+      "name": "與金風鏢局對峙（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00131006",
+      "name": "破廟柯降龍加入（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00131007",
+      "name": "搭船前往寶藏島（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00131008",
+      "name": "搭船前往寶藏島2（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00135001",
+      "name": "東廠線-陸少臨",
+      "tip": "完成後，在東廠線杭州才會遇到陸少臨(渡口)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00135002",
+      "name": "東廠線-前進寶藏島",
+      "tip": "在杭州渡口與陸少臨說話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300501,
+      "rewards": [
+        "(20,131001003,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00139001",
+      "name": "大忠線-陸少臨",
+      "tip": "完成後，在大忠線杭州才會遇到陸少臨(金風鏢局)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00139002",
+      "name": "大忠線-李浩",
+      "tip": "完成後，在大忠線杭州才會遇到李浩(渡口)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 300502,
+      "rewards": [
+        "(20,131001008,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00250001",
+      "name": "聽阿都的心事",
+      "tip": "聽阿都的心事",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 250001,
+      "rewards": [
+        "荷花扇×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00250002",
+      "name": "幫阿都送禮",
+      "tip": "幫阿都送禮；和阿春交談",
+      "openConditions": [
+        "持有荷花扇×1"
+      ],
+      "finishConditions": [
+        "交付荷花扇×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00250003",
+      "name": "回報阿都",
+      "tip": "回報阿都",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 250002,
+      "rewards": [
+        "玉兰花六瓣壶×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00251001",
+      "name": "成都找燕宇（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00251002",
+      "name": "破廟燕宇被圍攻（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00251003",
+      "name": "解救燕宇（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280001",
+      "name": "靈隱寺事件1（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280002",
+      "name": "靈隱寺事件2（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280003",
+      "name": "靈隱寺事件3（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280004",
+      "name": "靈隱寺事件4（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280005",
+      "name": "靈隱寺事件5（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280006",
+      "name": "靈隱寺事件6（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280007",
+      "name": "靈隱寺事件7（東廠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280008",
+      "name": "靈隱寺追蕭遙1（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280009",
+      "name": "靈隱寺追蕭遙2（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00280010",
+      "name": "靈隱寺追蕭遙3（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00281001",
+      "name": "靈隱寺會見陳公公",
+      "tip": "龍王線任務",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    }
+  ],
+  "chengdu": [
+    {
+      "id": "M00190000",
+      "name": "初到成都的紀錄點",
+      "tip": "用來觸發初到成都的後續任務用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190002",
+      "name": "初到成都-天山女弟子",
+      "tip": "與天山女弟子交談-名聲>50",
+      "openConditions": [
+        "名声≥200"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190003",
+      "name": "到芙蓉坊打探情報",
+      "tip": "到芙蓉坊打探情報",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190005",
+      "name": "再次跟驛站老闆對話",
+      "tip": "再次跟驛站老闆對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190006",
+      "name": "初到成都-芙蓉花的緣由",
+      "tip": "芙蓉花的緣由(書生王栩)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190007",
+      "name": "初到成都-徐子騏",
+      "tip": "與徐子騏對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190008",
+      "name": "初到成都-獸皮店",
+      "tip": "與獸皮店老闆交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190009",
+      "name": "成都城木刀小孩",
+      "tip": "成都城木刀小孩",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190010",
+      "name": "吃宮保雞丁",
+      "tip": "吃宮保雞丁",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400001,
+      "rewards": [
+        "厨艺+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190012",
+      "name": "吃回鍋肉",
+      "tip": "吃回鍋肉",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400002,
+      "rewards": [
+        "厨艺+3"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190013",
+      "name": "天府酒樓客人",
+      "tip": "天府酒樓客人",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190014",
+      "name": "初到成都-擔擔麵",
+      "tip": "與麵攤老闆交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400051,
+      "rewards": [
+        "(20,190201001,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190015",
+      "name": "初到成都-冬蟲夏草豬肝粥",
+      "tip": "與藥膳老闆交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400052,
+      "rewards": [
+        "(20,190202001,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190016",
+      "name": "初到成都-蜀錦的由來",
+      "tip": "與蜀錦老闆交談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190017",
+      "name": "主角名聲＞100拜會拜會夏侯城",
+      "tip": "主角名聲＞100拜會拜會夏侯城",
+      "openConditions": [
+        "名声≥100"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190018",
+      "name": "主角拿到洛陽花會冠軍拜會夏侯城",
+      "tip": "主角拿到洛陽花會冠軍拜會夏侯城",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400005,
+      "rewards": [
+        "红色神奇花卉×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190019",
+      "name": "以上兩者皆得拜會",
+      "tip": "以上兩者皆得拜會",
+      "openConditions": [
+        "名声≥100"
+      ],
+      "finishConditions": [],
+      "rewardId": 400005,
+      "rewards": [
+        "红色神奇花卉×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190020",
+      "name": "若主角名聲＜100且未得花王冠軍",
+      "tip": "若主角名聲＜100且未得花王冠軍",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190021",
+      "name": "夏侯非的煩惱(1)",
+      "tip": "第一次與夏侯非對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190022",
+      "name": "夏侯非的煩惱(2)",
+      "tip": "第二次與夏侯非對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190023",
+      "name": "夏侯非的煩惱(3)",
+      "tip": "第三次與夏侯非對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190024",
+      "name": "打探芙蓉的煩惱(1)",
+      "tip": "幫夏侯非打探年芙蓉的近況",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190025",
+      "name": "打探芙蓉的煩惱(未成功)",
+      "tip": "與夏侯非對談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190026",
+      "name": "打探芙蓉的煩惱(成功)",
+      "tip": "與夏侯非對談",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400006,
+      "rewards": [
+        "金钱+1200"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190027",
+      "name": "代送冬蟲夏草豬肝粥(1)",
+      "tip": "找藥膳老闆買粥",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190028",
+      "name": "代送冬蟲夏草豬肝粥(2)",
+      "tip": "給藥膳老闆冬蟲夏草",
+      "openConditions": [],
+      "finishConditions": [
+        "交付冬虫夏草×3"
+      ],
+      "rewardId": 400004,
+      "rewards": [
+        "厨艺+3",
+        "冬虫夏草猪肉粥×3",
+        "图鉴/配方:冬虫夏草猪肝粥"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190029",
+      "name": "代送冬蟲夏草豬肝粥(3)",
+      "tip": "拿豬肝粥給夏侯非",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 920133,
+      "rewards": [
+        "夏侯非好感+5",
+        "噬日刀图×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190030",
+      "name": "代送冬蟲夏草豬肝粥(4)",
+      "tip": "轉交豬肝粥給年芙蓉",
+      "openConditions": [],
+      "finishConditions": [
+        "交付冬虫夏草猪肉粥×2"
+      ],
+      "rewardId": 400007,
+      "rewards": [
+        "夏侯非好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190031",
+      "name": "跟徐子麒講蓉城",
+      "tip": "跟徐子麒講蓉城",
+      "openConditions": [
+        "已完成M00190016(初到成都-蜀錦的由來)",
+        "已完成M00190006(初到成都-芙蓉花的緣由)"
+      ],
+      "finishConditions": [
+        "需完成M00190016(初到成都-蜀錦的由來)",
+        "需完成M00190006(初到成都-芙蓉花的緣由)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190032",
+      "name": "給徐子麒木牛",
+      "tip": "給徐子麒木牛",
+      "openConditions": [
+        "持有鎏木流马×1"
+      ],
+      "finishConditions": [
+        "交付鎏木流马×1"
+      ],
+      "rewardId": 400008,
+      "rewards": [
+        "甜白瓷茶壶×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190033",
+      "name": "蓋碗茶",
+      "tip": "蓋碗茶",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190034",
+      "name": "初到成都-問候燕宇",
+      "tip": "向燕宇問候(燕宇)-親密度>30",
+      "openConditions": [
+        "燕宇好感≥30"
+      ],
+      "finishConditions": [],
+      "rewardId": 410003,
+      "rewards": [
+        "燕宇好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190035",
+      "name": "料理學習-夫妻肺片的緣由",
+      "tip": "向徐子易請教",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 410001,
+      "rewards": [
+        "徐子易好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190036",
+      "name": "料理學習-學習夫妻肺片",
+      "tip": "向徐子易請教",
+      "openConditions": [
+        "徐子易好感≥30",
+        "厨艺≥60"
+      ],
+      "finishConditions": [],
+      "rewardId": 410002,
+      "rewards": [
+        "徐子易好感+5",
+        "图鉴/配方:夫妻肺片"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190037",
+      "name": "找樂姐問豆腐",
+      "tip": "找樂姐問豆腐",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190038",
+      "name": "找浣花樓老闆娘問豆腐",
+      "tip": "找浣花樓老闆娘問豆腐",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190039",
+      "name": "找小女孩詢問百里香",
+      "tip": "找小女孩詢問百里香",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190040",
+      "name": "給小女孩毽子",
+      "tip": "拿到百里香",
+      "openConditions": [
+        "持有毽子×1"
+      ],
+      "finishConditions": [
+        "交付毽子×1"
+      ],
+      "rewardId": 400010,
+      "rewards": [
+        "百里香×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190041",
+      "name": "初到成都-冬蟲夏草豬肝粥",
+      "tip": "與藥膳老闆交談(接續)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190041",
+      "name": "給老闆娘百里香",
+      "tip": "給老闆娘百里香",
+      "openConditions": [],
+      "finishConditions": [
+        "交付百里香×1"
+      ],
+      "rewardId": 400011,
+      "rewards": [
+        "丝绸豆腐×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190042",
+      "name": "向肉攤老闆問成華豬脊肉",
+      "tip": "向肉攤老闆問成華豬脊肉",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190043",
+      "name": "認識紀玟並且好感度>80",
+      "tip": "認識紀玟並且好感度>80",
+      "openConditions": [
+        "纪玟好感≥60"
+      ],
+      "finishConditions": [],
+      "rewardId": 400012,
+      "rewards": [
+        "成华猪脊肉×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190044",
+      "name": "認識紀玟但好感度<80",
+      "tip": "認識紀玟但好感度<80",
+      "openConditions": [
+        "纪玟好感≥1"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190045",
+      "name": "不認識紀玟",
+      "tip": "不認識紀玟",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190046",
+      "name": "向藥鋪老闆要粉紅兔",
+      "tip": "向藥鋪老闆要粉紅兔",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190047",
+      "name": "給老闆仙鶴草",
+      "tip": "給老闆仙鶴草",
+      "openConditions": [
+        "持有仙鹤草×10"
+      ],
+      "finishConditions": [
+        "交付仙鹤草×10"
+      ],
+      "rewardId": 400013,
+      "rewards": [
+        "990061×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190048",
+      "name": "給紀玟粉紅兔",
+      "tip": "給紀玟粉紅兔",
+      "openConditions": [
+        "持有990061×1"
+      ],
+      "finishConditions": [
+        "交付990061×1"
+      ],
+      "rewardId": 400012,
+      "rewards": [
+        "成华猪脊肉×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190049",
+      "name": "給紀玟粉紅兔後再次與他對話",
+      "tip": "給紀玟粉紅兔後再次與他對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190050",
+      "name": "詢問老闆有沒有月藍草",
+      "tip": "詢問老闆有沒有月藍草",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190051",
+      "name": "與鞏光傑好感>50詢問月藍草",
+      "tip": "與鞏光傑好感>50詢問月藍草",
+      "openConditions": [
+        "巩光杰好感≥50"
+      ],
+      "finishConditions": [],
+      "rewardId": 400014,
+      "rewards": [
+        "月蓝草×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190052",
+      "name": "與鞏光傑好感<50詢問月藍草",
+      "tip": "與鞏光傑好感<50詢問月藍草",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190053",
+      "name": "給鞏光傑1000錢拿到月藍草",
+      "tip": "給鞏光傑1000錢拿到月藍草",
+      "openConditions": [
+        "金钱≥0"
+      ],
+      "finishConditions": [
+        "支付1000钱"
+      ],
+      "rewardId": 400014,
+      "rewards": [
+        "月蓝草×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190054",
+      "name": "找大嬸詢問土紅椒",
+      "tip": "找大嬸詢問土紅椒",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190055",
+      "name": "跟趙五玩猜謎遊戲",
+      "tip": "跟趙五玩猜謎遊戲",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190056",
+      "name": "全部答對拿到土紅椒",
+      "tip": "全部答對拿到土紅椒",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400015,
+      "rewards": [
+        "辣椒×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190057",
+      "name": "有答錯拿不到土辣椒",
+      "tip": "有答錯拿不到土紅椒",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190058",
+      "name": "被老闆嘲笑",
+      "tip": "被老闆嘲笑",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190059",
+      "name": "初到成都-到百草門問候",
+      "tip": "到百草門問候(鞏光傑)-親密度>10",
+      "openConditions": [
+        "巩光杰好感≥10"
+      ],
+      "finishConditions": [],
+      "rewardId": 920130,
+      "rewards": [
+        "(20,190000010,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190060",
+      "name": "初到成都-到百草門問候",
+      "tip": "到百草門問候(鞏光傑)-親密度<10",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 920130,
+      "rewards": [
+        "(20,190000010,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190061",
+      "name": "看到毒龍教與百草門吵架",
+      "tip": "看到毒龍教與百草門吵架",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190062",
+      "name": "毒術>50與百草門弟子對話",
+      "tip": "毒術>50與百草門弟子對話",
+      "openConditions": [
+        "毒术≥50"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190063",
+      "name": "毒術<50但好感度>50與百草門弟子對話",
+      "tip": "毒術<50但好感度>50與百草門弟子對話",
+      "openConditions": [
+        "巩光杰好感≥50"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190064",
+      "name": "毒術<50且好感度<50與百草門弟子對話",
+      "tip": "毒術<50且好感度<50與百草門弟子對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190065",
+      "name": "好感度>50找鞏光傑求救",
+      "tip": "好感度>50找鞏光傑求救",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400017,
+      "rewards": [
+        "生龙活虎丸×1",
+        "仙鹤草×5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190066",
+      "name": "好感度<50與鞏光傑求救",
+      "tip": "好感度<50與鞏光傑求救",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400017,
+      "rewards": [
+        "生龙活虎丸×1",
+        "仙鹤草×5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190067",
+      "name": "自己幫弟子解毒",
+      "tip": "自己幫弟子解毒",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400017,
+      "rewards": [
+        "生龙活虎丸×1",
+        "仙鹤草×5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190068",
+      "name": "準備去找驛站老闆打聽",
+      "tip": "準備去找驛站老闆打聽",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400019,
+      "rewards": [
+        "(20,21900006,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190069",
+      "name": "午時被拉去吃飯",
+      "tip": "午時被拉去吃飯",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(7)"
+      ],
+      "rewardId": 400018,
+      "rewards": [
+        "(20,21900005,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190070",
+      "name": "拿到四種材料",
+      "tip": "拿到四種材料",
+      "openConditions": [
+        "持有丝绸豆腐×1",
+        "持有成华猪脊肉×1",
+        "持有辣椒×1",
+        "持有月蓝草×1"
+      ],
+      "finishConditions": [
+        "交付丝绸豆腐×1",
+        "交付成华猪脊肉×1",
+        "交付辣椒×1",
+        "交付月蓝草×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190071",
+      "name": "到申時還沒找到材料",
+      "tip": "到申時還沒找到材料",
+      "openConditions": [],
+      "finishConditions": [
+        "限时到达(10)"
+      ],
+      "rewardId": 400020,
+      "rewards": [
+        "(20,21900007,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190072",
+      "name": "初到成都-到唐門問候",
+      "tip": "到唐門問候(唐飛)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190073",
+      "name": "查看小鳥",
+      "tip": "查看小鳥",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400021,
+      "rewards": [
+        "中毒的鸟×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190074",
+      "name": "查看死乞丐拿到毽子",
+      "tip": "查看死乞丐拿到毽子",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400009,
+      "rewards": [
+        "毽子×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190103",
+      "name": "初到成都-到唐門問候",
+      "tip": "到唐門問候(唐冠南)-親密度>30",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190104",
+      "name": "初到成都-到唐門問候",
+      "tip": "到唐門問候(唐冠南)-親密度<30",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190105",
+      "name": "初到成都-到唐門問候",
+      "tip": "到唐門問候(唐中慧)-親密度>30",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190106",
+      "name": "初到成都-到唐門問候",
+      "tip": "到唐門問候(唐中慧)-親密度<30",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190111",
+      "name": "初到成都-到絕刀門問候",
+      "tip": "到絕刀門問候(夏侯城)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190113",
+      "name": "初到成都-到絕刀門問候",
+      "tip": "到絕刀門問候(夏侯非)-親密度>30",
+      "openConditions": [
+        "夏侯非好感≥30"
+      ],
+      "finishConditions": [],
+      "rewardId": 400007,
+      "rewards": [
+        "夏侯非好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190114",
+      "name": "初到成都-到絕刀門問候",
+      "tip": "到絕刀門問候(夏侯非)-親密度<30",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 400007,
+      "rewards": [
+        "夏侯非好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190141",
+      "name": "初到成都",
+      "tip": "向燕宇問候(燕宇)-親密度<30(認識認識)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 410003,
+      "rewards": [
+        "燕宇好感+5"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00190201",
+      "name": "第一次吃擔擔麵",
+      "tip": "記錄吃擔擔麵動畫編號",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00190202",
+      "name": "第一次吃冬蟲夏草豬肝粥",
+      "tip": "記錄吃冬蟲夏草豬肝粥動畫編號",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191001",
+      "name": "收服了絕刀門",
+      "tip": "收服絕刀門",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191002",
+      "name": "跟天山派女子交歡",
+      "tip": "交歡任務",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191003",
+      "name": "已經收服唐門",
+      "tip": "收服唐門顯示",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191004",
+      "name": "準備去找唐門",
+      "tip": "唐飛等人出現",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191005",
+      "name": "找到唐冠男跟唐飛",
+      "tip": "找到二人",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191006",
+      "name": "鞏光傑吃藥",
+      "tip": "給鞏光傑吃藥",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191007",
+      "name": "修羅宮救了鞏光傑",
+      "tip": "鞏光傑出現",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191008",
+      "name": "龍王線_收服各派",
+      "tip": "收服各派開關",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191009",
+      "name": "去過毒龍教",
+      "tip": "準備跟鞏光傑要神木王鼎",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191010",
+      "name": "百草門人說鞏不在",
+      "tip": "百草門人說鞏光傑被抓了",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191011",
+      "name": "阻擋入各大門派",
+      "tip": "在收服各派任務後移除",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191012",
+      "name": "滅海鯊幫",
+      "tip": "滅海鯊幫",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191013",
+      "name": "滅天山派",
+      "tip": "滅天山派",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191014",
+      "name": "逼方雲華吃藥",
+      "tip": "逼方雲華吃藥",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191015",
+      "name": "幫陳公殺乞丐",
+      "tip": "殺死流竄的乞丐",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191016",
+      "name": "收服長虹鏢局",
+      "tip": "大地圖攔截長虹鏢局",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191017",
+      "name": "收服毒龍教",
+      "tip": "玄冥子幹黃娟",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191018",
+      "name": "收服青城派",
+      "tip": "讓紫陽子知道厲害",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191019",
+      "name": "收服鑄劍山莊",
+      "tip": "收服鑄劍山莊",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191020",
+      "name": "收服各派後找玄冥子",
+      "tip": "準備去逍遙派殺人",
+      "openConditions": [],
+      "finishConditions": [
+        "需完成M00013001(龍王線_收服江府)",
+        "需完成M00013002(龍王線_收服天劍門)",
+        "需完成M00191001(收服了絕刀門)",
+        "需完成M00191003(已經收服唐門)",
+        "需完成M00191006(鞏光傑吃藥)",
+        "需完成M00191012(滅海鯊幫)",
+        "需完成M00191013(滅天山派)",
+        "需完成M00191014(逼方雲華吃藥)",
+        "需完成M00191015(幫陳公殺乞丐)",
+        "需完成M00191016(收服長虹鏢局)",
+        "需完成M00191017(收服毒龍教)",
+        "需完成M00191018(收服青城派)",
+        "需完成M00191019(收服鑄劍山莊)",
+        "需完成M00191026(幫陳公殺乞丐_成都)",
+        "需完成M00191027(幫陳公殺乞丐_杭州)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191021",
+      "name": "拿到蠱王後找玄冥子",
+      "tip": "準備觸發裝清俊任務",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191022",
+      "name": "拿到七彩蠱王",
+      "tip": "殺死了怪醫少女",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191024",
+      "name": "殺死龍王後問藍婷",
+      "tip": "將五毒寶典交給藍婷",
+      "openConditions": [],
+      "finishConditions": [
+        "交付五毒宝典×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191025",
+      "name": "蒐集五毒寶典",
+      "tip": "搜到了五毒寶典",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191026",
+      "name": "幫陳公殺乞丐_成都",
+      "tip": "殺死流竄的乞丐",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191027",
+      "name": "幫陳公殺乞丐_杭州",
+      "tip": "殺死流竄的乞丐",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191028",
+      "name": "龍王線_禁入少林",
+      "tip": "再也不能入少林",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191029",
+      "name": "龍王線_荊棘對曹表白",
+      "tip": "在華山荊棘表白",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00191030",
+      "name": "龍王線_阻擋進入華山",
+      "tip": "阻擋進入華山",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192001",
+      "name": "成都城擋大門",
+      "tip": "不能離開成都",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192002",
+      "name": "成都城擋其他路",
+      "tip": "一定要先去芙蓉坊",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192003",
+      "name": "跟年老說話",
+      "tip": "說完話去拜會三大掌門",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192004",
+      "name": "跟年老說話2",
+      "tip": "已拜會三大掌門",
+      "openConditions": [
+        "已完成M00190111(初到成都-到絕刀門問候)",
+        "已完成M00190072(初到成都-到唐門問候)",
+        "已完成M00192005(跟鞏光傑說過話)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192005",
+      "name": "跟鞏光傑說過話",
+      "tip": "純紀錄",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192006",
+      "name": "準備開始找食材",
+      "tip": "夏侯非任務強制結束",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192007",
+      "name": "小師妹在練習",
+      "tip": "小師妹練習",
+      "openConditions": [],
+      "finishConditions": [
+        "需完成M00192027(熊肉任務標記)",
+        "需完成M00192008(拿稻香米)",
+        "交付百里香×1",
+        "交付辣椒×1",
+        "交付月蓝草×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192008",
+      "name": "拿稻香米",
+      "tip": "米店老闆直接送",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 920136,
+      "rewards": [
+        "稻香米×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00192009",
+      "name": "拿辣椒",
+      "tip": "土紅椒任務",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192010",
+      "name": "用兩千買辣椒",
+      "tip": "土紅椒任務-2000元",
+      "openConditions": [],
+      "finishConditions": [
+        "支付2000钱"
+      ],
+      "rewardId": 920137,
+      "rewards": [
+        "辣椒×1"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00192011",
+      "name": "當辣椒的試驗品",
+      "tip": "土紅椒任務-100氣血",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 920138,
+      "rewards": [
+        "辣椒×1",
+        "气血+-300"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00192012",
+      "name": "肉店老闆提到紀玟",
+      "tip": "紀紋好感>10",
+      "openConditions": [
+        "纪玟好感≥10"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192013",
+      "name": "肉店老闆提到紀玟",
+      "tip": "紀紋好感<10",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192014",
+      "name": "紀玟放打獵",
+      "tip": "認識紀玟紀玟放你打獵",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192015",
+      "name": "紀玟不放打獵",
+      "tip": "不認識紀玟,偷偷打烈",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192016",
+      "name": "鞏光傑好感高給月蘭草",
+      "tip": "鞏光傑好感夠高",
+      "openConditions": [
+        "已完成M00190059(初到成都-到百草門問候)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192017",
+      "name": "鞏光傑好感低不給月蘭草",
+      "tip": "鞏光傑好感不夠高",
+      "openConditions": [
+        "已完成M00190060(初到成都-到百草門問候)"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192018",
+      "name": "用兩千買月蘭草",
+      "tip": "月蘭草任務-2000元",
+      "openConditions": [],
+      "finishConditions": [
+        "支付2000钱"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192019",
+      "name": "決定用幹的或者沒錢",
+      "tip": "月蘭草任務靠史燕",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192020",
+      "name": "蕭遙出現在破廟",
+      "tip": "記錄用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192021",
+      "name": "史燕出現在破廟",
+      "tip": "記錄用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192022",
+      "name": "破廟跟史燕說話",
+      "tip": "公孫堅出現",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192023",
+      "name": "破廟跟蕭遙說話",
+      "tip": "公孫堅出現",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192024",
+      "name": "看見唐冠男殺鳥",
+      "tip": "記錄用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192025",
+      "name": "被唐冠男毒死的屍體",
+      "tip": "記錄用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 920279,
+      "rewards": [
+        "(20,21900010,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00192026",
+      "name": "觸發唐門事件",
+      "tip": "記得他媽要關",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00192027",
+      "name": "熊肉任務標記",
+      "tip": "拿到熊肉了",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00193001",
+      "name": "成都找燕宇1（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00193002",
+      "name": "成都找燕宇2（大忠線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196001",
+      "name": "找紀玟拿射雕弓（盟主線）",
+      "tip": "一次性對話",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196002",
+      "name": "叫主角去打獵（盟主線）",
+      "tip": "從動畫中給",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196003",
+      "name": "打獵成功，給射雕弓（盟主線）",
+      "tip": "0",
+      "openConditions": [],
+      "finishConditions": [
+        "交付熊掌×5",
+        "交付熊胆×5",
+        "交付虎鞭×5",
+        "交付银虎皮×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196004",
+      "name": "夏侯非的報恩",
+      "tip": "0",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196005",
+      "name": "獲得尚方鹹魚寶劍",
+      "tip": "記錄用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196006",
+      "name": "絕刀亂舞陣",
+      "tip": "挑戰陣法成功",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196007",
+      "name": "說書人前置",
+      "tip": "拿西方極樂",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196008",
+      "name": "說書人判斷",
+      "tip": "拿西方極樂",
+      "openConditions": [],
+      "finishConditions": [
+        "交付冬虫夏草猪肉粥×1"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196009",
+      "name": "絕刀弟子報位置",
+      "tip": "開經歷",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": 500024,
+      "rewards": [
+        "(18,60012,0)"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "M00196010",
+      "name": "百草門跳跳成功",
+      "tip": "記錄用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196011",
+      "name": "饕客拜師",
+      "tip": "給食物",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00196012",
+      "name": "饕客之後對話",
+      "tip": "說話用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    }
+  ],
+  "leshan": [
+    {
+      "id": "M00160001",
+      "name": "佛劍魔刀，開始任務",
+      "tip": "佛劍魔刀，開始任務",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160002",
+      "name": "佛劍魔刀，幫荊棘",
+      "tip": "佛劍魔刀，幫荊棘",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160003",
+      "name": "佛劍魔刀，不幫荊棘",
+      "tip": "佛劍魔刀，不幫荊棘",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160004",
+      "name": "刀劍門之爭，開始任務",
+      "tip": "刀劍門之爭，開始任務(用來擋門)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160005",
+      "name": "刀劍門之爭，整合成功",
+      "tip": "刀劍門之爭，統一成功(讓Mapicon判定顯示兩老)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160006",
+      "name": "刀劍門之爭，整合失敗",
+      "tip": "刀劍門之爭，統一失敗(讓Mapicon判定顯示兩小)很多種原因會失敗，要怎麼設?",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160007",
+      "name": "刀劍合一，整合成功_天劍門",
+      "tip": "邀請參加武林大會",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160008",
+      "name": "刀劍合一，整合成功_絕刀門",
+      "tip": "邀請參加武林大會",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160009",
+      "name": "刀劍合一，整合成功_凌雲窟守門放行",
+      "tip": "判定能不能進窟內(Box設進行中，會往回走)，完成通知刀劍兩派任務，就可以進入。盟主線進大地圖前的對話~記得開啟這個任務~塞給主角。",
+      "openConditions": [],
+      "finishConditions": [
+        "需完成M00160007(刀劍合一，整合成功_天劍門)",
+        "需完成M00160008(刀劍合一，整合成功_絕刀門)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00160010",
+      "name": "刀劍合一，整合成功_通知兩老",
+      "tip": "一次性通知",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160011",
+      "name": "刀劍合一，整合成功，條件滿足_陪練",
+      "tip": "主角刀劍悟性滿足，開啟是否陪練對話。(戰鬥1：贏接成功，輸接失敗對話)",
+      "openConditions": [
+        "悟性≥50",
+        "剑法≥70",
+        "刀法≥70"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00160012",
+      "name": "刀劍合一，整合成功，條件不足_陪練",
+      "tip": "主角刀劍悟性不足，開啟是否陪練對話。(戰鬥2：不管輸贏，接失敗對話)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00160013",
+      "name": "刀劍合一，整合成功，合一成功",
+      "tip": "兩老，刀劍合一成功。",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160014",
+      "name": "刀劍合一，整合成功_滅門",
+      "tip": "時間到未成功，天龍教滅門(如果玩家在凌雲窟，待到時間過了，才觸發完成任務…有檢查日期的嗎?ex.每天00:00會說一天又過了，重新loading地圖)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160015",
+      "name": "刀劍合一，整合失敗_天劍門",
+      "tip": "邀請參加武林大會",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160016",
+      "name": "刀劍合一，整合失敗_絕刀門",
+      "tip": "邀請參加武林大會",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160017",
+      "name": "刀劍合一，整合失敗_芙蓉坊",
+      "tip": "請出妹子，夏侯非入隊",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160018",
+      "name": "刀劍合一，整合失敗_兩派和好",
+      "tip": "到刀劍門，兩派和好",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160019",
+      "name": "刀劍合一，整合失敗_凌雲窟守門放行",
+      "tip": "整合成功和失敗兩種，EventCube要怎麼設……",
+      "openConditions": [],
+      "finishConditions": [
+        "需完成M00160018(刀劍合一，整合失敗_兩派和好)"
+      ],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00160020",
+      "name": "刀劍合一，整合失敗_通知兩小",
+      "tip": "一次性通知",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160021",
+      "name": "刀劍合一，整合失敗，條件滿足_陪練",
+      "tip": "主角刀劍悟性滿足，開啟是否陪練對話。(戰鬥1：贏接成功，輸接失敗對話)",
+      "openConditions": [
+        "悟性≥50",
+        "剑法≥80",
+        "刀法≥80"
+      ],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00160022",
+      "name": "刀劍合一，整合失敗，條件不足_陪練",
+      "tip": "主角刀劍悟性不足，開啟是否陪練對話。(戰鬥2：不管輸贏，接失敗對話)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": true
+    },
+    {
+      "id": "M00160023",
+      "name": "刀劍合一，整合失敗_合一成功",
+      "tip": "兩小，刀劍合一成功。",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160024",
+      "name": "刀劍合一，整合失敗_滅門",
+      "tip": "時間到未成功，天龍教滅門(如果玩家在凌雲窟，待到時間過了，才觸發完成任務…有檢查日期的嗎?ex.每天00:00會說一天又過了，重新loading地圖)",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160025",
+      "name": "荊棘獲得佛劍魔刀",
+      "tip": "判斷用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    },
+    {
+      "id": "M00160026",
+      "name": "刀劍合一（盟主線）",
+      "tip": "判斷用",
+      "openConditions": [],
+      "finishConditions": [],
+      "rewardId": null,
+      "rewards": [],
+      "repeatable": false
+    }
+  ],
+  "lotusButtons": [
+    {
+      "btnId": 50001,
+      "name": "樂理(100039)",
+      "phyCost": 3
+    },
+    {
+      "btnId": 50002,
+      "name": "棋藝(100041)",
+      "phyCost": 3
+    },
+    {
+      "btnId": 50003,
+      "name": "毒術(100042)",
+      "phyCost": 3
+    },
+    {
+      "btnId": 50004,
+      "name": "醫術(100043)",
+      "phyCost": 3
+    },
+    {
+      "btnId": 50005,
+      "name": "繪畫(100044)",
+      "phyCost": 3
+    },
+    {
+      "btnId": 50006,
+      "name": "書法(100045)",
+      "phyCost": 3
+    },
+    {
+      "btnId": 50007,
+      "name": "酒藝(100087)",
+      "phyCost": 3
+    },
+    {
+      "btnId": 50008,
+      "name": "花卉(100031)",
+      "phyCost": 3
+    }
+  ],
+  "companions": [
+    {
+      "charId": 10001401,
+      "name": "东方未明",
+      "rank": "黄",
+      "hp": 1280,
+      "mp": 1280,
+      "sources": [
+        {
+          "rewardId": 990073,
+          "callers": [
+            {
+              "type": "reward_id",
+              "rewardId": 990073
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10002104,
+      "name": "王蓉",
+      "rank": "玄",
+      "hp": 4000,
+      "mp": 2800,
+      "sources": [
+        {
+          "rewardId": 920306,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99002102",
+              "npc": "王蓉"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10002903,
+      "name": "仙音",
+      "rank": "地",
+      "hp": 5000,
+      "mp": 3000,
+      "sources": [
+        {
+          "rewardId": 500062,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99801136",
+              "npc": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10003303,
+      "name": "怪医少女",
+      "rank": "地",
+      "hp": 3800,
+      "mp": 1900,
+      "sources": [
+        {
+          "rewardId": 920397,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99003302",
+              "npc": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10003503,
+      "name": "沈湘芸",
+      "rank": "玄",
+      "hp": 2800,
+      "mp": 2600,
+      "sources": [
+        {
+          "rewardId": 920308,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99003502",
+              "npc": "沈湘芸"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10003604,
+      "name": "古实",
+      "rank": "地",
+      "hp": 5800,
+      "mp": 4500,
+      "sources": [
+        {
+          "rewardId": 920300,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99003602",
+              "npc": "古实"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99003605",
+              "npc": "古实"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10004304,
+      "name": "虚真",
+      "rank": "天",
+      "hp": 5100,
+      "mp": 4200,
+      "sources": [
+        {
+          "rewardId": 920301,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99004302",
+              "npc": "虚真"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99801133",
+              "npc": "杨云"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10004802,
+      "name": "无戒",
+      "rank": "玄",
+      "hp": 3600,
+      "mp": 1400,
+      "sources": [
+        {
+          "rewardId": 920319,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99004802",
+              "npc": "无戒"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10005403,
+      "name": "任清璇",
+      "rank": "玄",
+      "hp": 3800,
+      "mp": 2600,
+      "sources": [
+        {
+          "rewardId": 920312,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99005402",
+              "npc": "任清璇"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10005502,
+      "name": "赵雅儿",
+      "rank": "玄",
+      "hp": 2600,
+      "mp": 1800,
+      "sources": [
+        {
+          "rewardId": 920307,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99005502",
+              "npc": "赵雅儿"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10005603,
+      "name": "纪玟",
+      "rank": "地",
+      "hp": 4400,
+      "mp": 2600,
+      "sources": [
+        {
+          "rewardId": 920311,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99005602",
+              "npc": "纪玟"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99005604",
+              "npc": "纪玟"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10005703,
+      "name": "秦红殇",
+      "rank": "地",
+      "hp": 3800,
+      "mp": 2600,
+      "sources": [
+        {
+          "rewardId": 920305,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99005702",
+              "npc": "秦红殇"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10005803,
+      "name": "蓝婷",
+      "rank": "地",
+      "hp": 3700,
+      "mp": 2200,
+      "sources": [
+        {
+          "rewardId": 920310,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99005802",
+              "npc": "蓝婷"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99005804",
+              "npc": "蓝婷"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10005902,
+      "name": "史燕",
+      "rank": "玄",
+      "hp": 2600,
+      "mp": 2300,
+      "sources": [
+        {
+          "rewardId": 920314,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99005902",
+              "npc": "史燕"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10006003,
+      "name": "齐丽",
+      "rank": "地",
+      "hp": 3600,
+      "mp": 3000,
+      "sources": [
+        {
+          "rewardId": 920313,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99006002",
+              "npc": "齐丽"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10006103,
+      "name": "风吹雪",
+      "rank": "地",
+      "hp": 4000,
+      "mp": 3400,
+      "sources": [
+        {
+          "rewardId": 920309,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99006102",
+              "npc": "风吹雪"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99006104",
+              "npc": "风吹雪"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10006603,
+      "name": "史义",
+      "rank": "地",
+      "hp": 4800,
+      "mp": 2500,
+      "sources": [
+        {
+          "rewardId": 509021,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0009",
+              "sceneName": "黑风寨",
+              "groupId": 20900027,
+              "groupName": "放史義"
+            },
+            {
+              "type": "movie",
+              "scene": "M0009",
+              "sceneName": "黑风寨",
+              "groupId": 20900035,
+              "groupName": "放史義2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10007203,
+      "name": "西门峰",
+      "rank": "地",
+      "hp": 4600,
+      "mp": 1800,
+      "sources": [
+        {
+          "rewardId": 920297,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99007202",
+              "npc": "西门峰"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99007204",
+              "npc": "西门峰"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10007803,
+      "name": "关伟",
+      "rank": "玄",
+      "hp": 4600,
+      "mp": 1680,
+      "sources": [
+        {
+          "rewardId": 920304,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99007802",
+              "npc": "关伟"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99007804",
+              "npc": "关伟"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10008103,
+      "name": "唐冠南",
+      "rank": "地",
+      "hp": 4000,
+      "mp": 2300,
+      "sources": [
+        {
+          "rewardId": 920317,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99008102",
+              "npc": "唐冠南"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10008202,
+      "name": "唐中慧",
+      "rank": "地",
+      "hp": 3400,
+      "mp": 1800,
+      "sources": [
+        {
+          "rewardId": 920315,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99008202",
+              "npc": "唐中慧"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10008503,
+      "name": "夏侯非",
+      "rank": "地",
+      "hp": 5200,
+      "mp": 2200,
+      "sources": [
+        {
+          "rewardId": 920298,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99008502",
+              "npc": "夏侯非"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99008504",
+              "npc": "夏侯非"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10008903,
+      "name": "商仲仁",
+      "rank": "地",
+      "hp": 4300,
+      "mp": 2600,
+      "sources": [
+        {
+          "rewardId": 920318,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99008902",
+              "npc": "商仲仁"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10009103,
+      "name": "杨云",
+      "rank": "玄",
+      "hp": 5300,
+      "mp": 3600,
+      "sources": [
+        {
+          "rewardId": 920296,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99009102",
+              "npc": "杨云"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10009204,
+      "name": "傅剑寒",
+      "rank": "地",
+      "hp": 5200,
+      "mp": 3800,
+      "sources": [
+        {
+          "rewardId": 920295,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99009202",
+              "npc": "傅剑寒"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10009403,
+      "name": "任剑南",
+      "rank": "地",
+      "hp": 3800,
+      "mp": 2700,
+      "sources": [
+        {
+          "rewardId": 920299,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99009402",
+              "npc": "任剑南"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99009404",
+              "npc": "任剑南"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10009603,
+      "name": "巩光杰",
+      "rank": "地",
+      "hp": 4000,
+      "mp": 2800,
+      "sources": [
+        {
+          "rewardId": 920316,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99009602",
+              "npc": "巩光杰"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99009604",
+              "npc": "巩光杰"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "99009606",
+              "npc": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10009803,
+      "name": "萧遥",
+      "rank": "地",
+      "hp": 4600,
+      "mp": 3000,
+      "sources": [
+        {
+          "rewardId": 920302,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99009802",
+              "npc": "萧遥"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10010903,
+      "name": "黑无常",
+      "rank": "玄",
+      "hp": 4300,
+      "mp": 2000,
+      "sources": [
+        {
+          "rewardId": 920320,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99010902",
+              "npc": "黑无常"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10011003,
+      "name": "白无常",
+      "rank": "玄",
+      "hp": 4300,
+      "mp": 2000,
+      "sources": [
+        {
+          "rewardId": 920321,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99011002",
+              "npc": "黑无常"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10029703,
+      "name": "陆少临",
+      "rank": "玄",
+      "hp": 4300,
+      "mp": 2800,
+      "sources": [
+        {
+          "rewardId": 920303,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99029702",
+              "npc": "陆少临"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10029902,
+      "name": "燕宇",
+      "rank": "玄",
+      "hp": 2800,
+      "mp": 1800,
+      "sources": [
+        {
+          "rewardId": 518008,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0018",
+              "sceneName": "青城派",
+              "groupId": 21800005,
+              "groupName": "打贏了"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10029903,
+      "name": "燕宇",
+      "rank": "地",
+      "hp": 4500,
+      "mp": 3200,
+      "sources": [
+        {
+          "rewardId": 920294,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "21800027",
+              "npc": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 10041903,
+      "name": "花痴",
+      "rank": "地",
+      "hp": 3900,
+      "mp": 1800,
+      "sources": [
+        {
+          "rewardId": 920324,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "99041902",
+              "npc": "花痴"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 36003201,
+      "name": "小猴子",
+      "rank": "黄",
+      "hp": 2300,
+      "mp": 1500,
+      "sources": [
+        {
+          "rewardId": 501016,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "23100019",
+              "npc": "小猴子"
+            },
+            {
+              "type": "map_talk",
+              "talkGroup": "360032006",
+              "npc": "小猴子"
+            },
+            {
+              "type": "movie",
+              "scene": "M0031",
+              "sceneName": "忘忧谷",
+              "groupId": 23100019,
+              "groupName": "小猴子入隊"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 91000402,
+      "name": "佬二",
+      "rank": "玄",
+      "hp": 5000,
+      "mp": 2000,
+      "sources": [
+        {
+          "rewardId": 501018,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "910004012",
+              "npc": "鳄鱼"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 91000601,
+      "name": "小黑狼",
+      "rank": "玄",
+      "hp": 2500,
+      "mp": 1000,
+      "sources": [
+        {
+          "rewardId": 501014,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "910006002",
+              "npc": "小黑狼"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 91000701,
+      "name": "白狼",
+      "rank": "玄",
+      "hp": 3600,
+      "mp": 1800,
+      "sources": [
+        {
+          "rewardId": 501013,
+          "callers": [
+            {
+              "type": "map_talk",
+              "talkGroup": "910007002",
+              "npc": "白狼"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "charId": 91001202,
+      "name": "鸡师傅",
+      "rank": "黄",
+      "hp": 1800,
+      "mp": 2600,
+      "sources": [
+        {
+          "rewardId": 501015,
+          "callers": [
+            {
+              "type": "movie",
+              "scene": "M0005",
+              "sceneName": "杜康村",
+              "groupId": 10510001,
+              "groupName": "雞戰鬥"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

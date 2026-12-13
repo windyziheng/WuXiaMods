@@ -1,0 +1,730 @@
+{
+  "_meta": {
+    "gameVersion": "1.0.3.1",
+    "source": "Tale of Wuxia vanilla TextFiles + 33 scene movie dumps",
+    "generator": "Common/tools/intel/extract-codex.js",
+    "generatedAt": "2026-12-13"
+  },
+  "count": 16,
+  "items": [
+    {
+      "id": 12001,
+      "name": "三才剑阵",
+      "desc": "剑系队员随机获得一个状态",
+      "cost": 3,
+      "targetFaction": 1,
+      "targetType": 2,
+      "targetWeapon": 4,
+      "targetWeaponName": "剑",
+      "conditions": [
+        {
+          "id": 500052,
+          "name": "連擊",
+          "desc": "一定機率可再攻擊一次"
+        },
+        {
+          "id": 500045,
+          "name": "大識破",
+          "desc": "人物暴擊提升80%"
+        },
+        {
+          "id": 500047,
+          "name": "大橫練",
+          "desc": "人物防禦提升1000點，並反彈100%傷害"
+        },
+        {
+          "id": 500046,
+          "name": "大反手",
+          "desc": "人物反擊提升80%"
+        },
+        {
+          "id": 500015,
+          "name": "左右互搏",
+          "desc": "75%機率攻擊兩次"
+        },
+        {
+          "id": 500048,
+          "name": "氣匯百川",
+          "desc": "恢復30%~50%氣血與內力"
+        },
+        {
+          "id": 600021,
+          "name": "狂怒",
+          "desc": "人物攻擊加倍"
+        },
+        {
+          "id": 500084,
+          "name": "連斬",
+          "desc": "每擊殺一個敵人，可再次行動"
+        },
+        {
+          "id": 500044,
+          "name": "大閃避",
+          "desc": "人物閃避提升80%"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002101,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合45~140(2年5月底~3年12月底)"
+        ],
+        "unlockEventId": 6000301,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "剑法≥100",
+          "方云华好感≥60",
+          "西门峰好感≥60",
+          "燕宇好感≥60",
+          "前置事件6002101已完成"
+        ],
+        "battleId": 900011
+      }
+    },
+    {
+      "id": 12002,
+      "name": "四象刀阵",
+      "desc": "刀系队员随机获得一个状态",
+      "cost": 3,
+      "targetFaction": 1,
+      "targetType": 2,
+      "targetWeapon": 5,
+      "targetWeaponName": "刀",
+      "conditions": [
+        {
+          "id": 500052,
+          "name": "連擊",
+          "desc": "一定機率可再攻擊一次"
+        },
+        {
+          "id": 500045,
+          "name": "大識破",
+          "desc": "人物暴擊提升80%"
+        },
+        {
+          "id": 500047,
+          "name": "大橫練",
+          "desc": "人物防禦提升1000點，並反彈100%傷害"
+        },
+        {
+          "id": 500046,
+          "name": "大反手",
+          "desc": "人物反擊提升80%"
+        },
+        {
+          "id": 500015,
+          "name": "左右互搏",
+          "desc": "75%機率攻擊兩次"
+        },
+        {
+          "id": 500048,
+          "name": "氣匯百川",
+          "desc": "恢復30%~50%氣血與內力"
+        },
+        {
+          "id": 600021,
+          "name": "狂怒",
+          "desc": "人物攻擊加倍"
+        },
+        {
+          "id": 500084,
+          "name": "連斬",
+          "desc": "每擊殺一個敵人，可再次行動"
+        },
+        {
+          "id": 500044,
+          "name": "大閃避",
+          "desc": "人物閃避提升80%"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002102,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合45~140(2年5月底~3年12月底)"
+        ],
+        "unlockEventId": 6000401,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "刀法≥100",
+          "夏侯非好感≥60",
+          "商仲仁好感≥60",
+          "陆少临好感≥60",
+          "前置事件6002102已完成"
+        ],
+        "battleId": 900012
+      }
+    },
+    {
+      "id": 12003,
+      "name": "五行拳阵",
+      "desc": "拳系队员随机获得一个状态",
+      "cost": 3,
+      "targetFaction": 1,
+      "targetType": 2,
+      "targetWeapon": 1,
+      "targetWeaponName": "拳套",
+      "conditions": [
+        {
+          "id": 500052,
+          "name": "連擊",
+          "desc": "一定機率可再攻擊一次"
+        },
+        {
+          "id": 500045,
+          "name": "大識破",
+          "desc": "人物暴擊提升80%"
+        },
+        {
+          "id": 500047,
+          "name": "大橫練",
+          "desc": "人物防禦提升1000點，並反彈100%傷害"
+        },
+        {
+          "id": 500046,
+          "name": "大反手",
+          "desc": "人物反擊提升80%"
+        },
+        {
+          "id": 500015,
+          "name": "左右互搏",
+          "desc": "75%機率攻擊兩次"
+        },
+        {
+          "id": 500048,
+          "name": "氣匯百川",
+          "desc": "恢復30%~50%氣血與內力"
+        },
+        {
+          "id": 600021,
+          "name": "狂怒",
+          "desc": "人物攻擊加倍"
+        },
+        {
+          "id": 500084,
+          "name": "連斬",
+          "desc": "每擊殺一個敵人，可再次行動"
+        },
+        {
+          "id": 500044,
+          "name": "大閃避",
+          "desc": "人物閃避提升80%"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002103,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合45~140(2年5月底~3年12月底)"
+        ],
+        "unlockEventId": 6000501,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "拳掌≥100",
+          "古实好感≥60",
+          "江瑜好感≥60",
+          "前置事件6002103已完成"
+        ],
+        "battleId": 900013
+      }
+    },
+    {
+      "id": 12004,
+      "name": "六合棍阵",
+      "desc": "棍系队员随机获得一个状态",
+      "cost": 3,
+      "targetFaction": 1,
+      "targetType": 2,
+      "targetWeapon": 6,
+      "targetWeaponName": "棍",
+      "conditions": [
+        {
+          "id": 500052,
+          "name": "連擊",
+          "desc": "一定機率可再攻擊一次"
+        },
+        {
+          "id": 500045,
+          "name": "大識破",
+          "desc": "人物暴擊提升80%"
+        },
+        {
+          "id": 500047,
+          "name": "大橫練",
+          "desc": "人物防禦提升1000點，並反彈100%傷害"
+        },
+        {
+          "id": 500046,
+          "name": "大反手",
+          "desc": "人物反擊提升80%"
+        },
+        {
+          "id": 500015,
+          "name": "左右互搏",
+          "desc": "75%機率攻擊兩次"
+        },
+        {
+          "id": 500048,
+          "name": "氣匯百川",
+          "desc": "恢復30%~50%氣血與內力"
+        },
+        {
+          "id": 600021,
+          "name": "狂怒",
+          "desc": "人物攻擊加倍"
+        },
+        {
+          "id": 500084,
+          "name": "連斬",
+          "desc": "每擊殺一個敵人，可再次行動"
+        },
+        {
+          "id": 500044,
+          "name": "大閃避",
+          "desc": "人物閃避提升80%"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002104,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合45~140(2年5月底~3年12月底)",
+          "史义好感≥10"
+        ],
+        "unlockEventId": 6000601,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "棍法≥100",
+          "史义好感≥60",
+          "虚真好感≥60",
+          "前置事件6002104已完成"
+        ],
+        "battleId": 900014
+      }
+    },
+    {
+      "id": 12005,
+      "name": "七星镖阵",
+      "desc": "暗器系队员随机获得一个状态",
+      "cost": 3,
+      "targetFaction": 1,
+      "targetType": 2,
+      "targetWeapon": 8,
+      "targetWeaponName": "暗器",
+      "conditions": [
+        {
+          "id": 500052,
+          "name": "連擊",
+          "desc": "一定機率可再攻擊一次"
+        },
+        {
+          "id": 500045,
+          "name": "大識破",
+          "desc": "人物暴擊提升80%"
+        },
+        {
+          "id": 500047,
+          "name": "大橫練",
+          "desc": "人物防禦提升1000點，並反彈100%傷害"
+        },
+        {
+          "id": 500046,
+          "name": "大反手",
+          "desc": "人物反擊提升80%"
+        },
+        {
+          "id": 500015,
+          "name": "左右互搏",
+          "desc": "75%機率攻擊兩次"
+        },
+        {
+          "id": 500048,
+          "name": "氣匯百川",
+          "desc": "恢復30%~50%氣血與內力"
+        },
+        {
+          "id": 600021,
+          "name": "狂怒",
+          "desc": "人物攻擊加倍"
+        },
+        {
+          "id": 500084,
+          "name": "連斬",
+          "desc": "每擊殺一個敵人，可再次行動"
+        },
+        {
+          "id": 500044,
+          "name": "大閃避",
+          "desc": "人物閃避提升80%"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002105,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合102~140(3年5月上旬~3年12月底)",
+          "已完成收集10019002(幫過唐中慧)"
+        ],
+        "unlockEventId": 6000701,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "暗器≥100",
+          "唐冠南好感≥60",
+          "唐中慧好感≥60",
+          "前置事件6002105已完成"
+        ],
+        "battleId": 900015
+      }
+    },
+    {
+      "id": 12006,
+      "name": "明察秋毫",
+      "desc": "全体队员获得大识破状态，提升重击率80%",
+      "cost": 4,
+      "targetFaction": 1,
+      "targetType": 0,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [
+        {
+          "id": 500045,
+          "name": "大識破",
+          "desc": "人物暴擊提升80%"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002106,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合99~140(3年4月下旬~3年12月底)",
+          "前置事件9008508已完成",
+          "史燕好感≥30"
+        ],
+        "unlockEventId": 6000801,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "鉴定≥100",
+          "史燕好感≥60",
+          "赵雅儿好感≥60",
+          "前置事件6002106已完成"
+        ],
+        "battleId": 900016
+      }
+    },
+    {
+      "id": 12007,
+      "name": "庖丁解牛",
+      "desc": "全体队员获得连斩",
+      "cost": 6,
+      "targetFaction": 1,
+      "targetType": 0,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [
+        {
+          "id": 500084,
+          "name": "連斬",
+          "desc": "每擊殺一個敵人，可再次行動"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002107,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合94~140(3年3月下旬~3年12月底)",
+          "前置事件8004012已完成",
+          "王蓉好感≥30"
+        ],
+        "unlockEventId": 6000901,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "厨艺≥100",
+          "萧遥好感≥60",
+          "王蓉好感≥60",
+          "前置事件6002107已完成"
+        ],
+        "battleId": 900017
+      }
+    },
+    {
+      "id": 12008,
+      "name": "动如脱兔",
+      "desc": "全体队员获得大闪躲状态，提升闪避率80%",
+      "cost": 4,
+      "targetFaction": 1,
+      "targetType": 0,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [
+        {
+          "id": 500044,
+          "name": "大閃避",
+          "desc": "人物閃避提升80%"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002108,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合45~140(2年5月底~3年12月底)",
+          "前置事件9009203已完成"
+        ],
+        "unlockEventId": 6001001,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合135~170(3年11月底~4年6月底)",
+          "打猎≥100",
+          "关伟好感≥60",
+          "纪玟好感≥60",
+          "前置事件6002108已完成"
+        ],
+        "battleId": 900018
+      }
+    },
+    {
+      "id": 12009,
+      "name": "铜墙铁壁",
+      "desc": "全体队员获得大横练状态，提升防御力1000并反弹伤害",
+      "cost": 4,
+      "targetFaction": 1,
+      "targetType": 0,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [
+        {
+          "id": 500047,
+          "name": "大橫練",
+          "desc": "人物防禦提升1000點，並反彈100%傷害"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002109,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合45~140(2年5月底~3年12月底)",
+          "秦红殇好感≥30",
+          "前置事件9002002已完成"
+        ],
+        "unlockEventId": 6001101,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "挖矿≥100",
+          "打铁≥100",
+          "老胡好感≥60",
+          "秦红殇好感≥60",
+          "前置事件6002109已完成"
+        ],
+        "battleId": 900019
+      }
+    },
+    {
+      "id": 12010,
+      "name": "愿者上钩",
+      "desc": "全体队员，获得大反手状态，提升反击率80%",
+      "cost": 4,
+      "targetFaction": 1,
+      "targetType": 0,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [
+        {
+          "id": 500046,
+          "name": "大反手",
+          "desc": "人物反擊提升80%"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002110,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合45~140(2年5月底~3年12月底)"
+        ],
+        "unlockEventId": 6001201,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "钓鱼≥100",
+          "花痴好感≥60",
+          "醉仙好感≥60",
+          "前置事件6002110已完成"
+        ],
+        "battleId": 900020
+      }
+    },
+    {
+      "id": 12011,
+      "name": "左右开弓",
+      "desc": "全体队员，当回合获得左右互搏状态",
+      "cost": 8,
+      "targetFaction": 1,
+      "targetType": 0,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [
+        {
+          "id": 500015,
+          "name": "左右互搏",
+          "desc": "75%機率攻擊兩次"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002111,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合45~140(2年5月底~3年12月底)"
+        ],
+        "unlockEventId": 6001301,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合140~170(3年12月底~4年6月底)",
+          "乐理≥100",
+          "棋艺≥100",
+          "绘画≥100",
+          "书法≥100",
+          "橘叟好感≥60",
+          "仙音好感≥60",
+          "书生好感≥60",
+          "丹青好感≥60",
+          "前置事件6002111已完成"
+        ],
+        "battleId": 900021
+      }
+    },
+    {
+      "id": 12012,
+      "name": "气汇百川",
+      "desc": "全体获得大聚气状态，恢复气血内力最高30%",
+      "cost": 4,
+      "targetFaction": 1,
+      "targetType": 0,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [
+        {
+          "id": 500048,
+          "name": "氣匯百川",
+          "desc": "恢復30%~50%氣血與內力"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002113,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合45~140(2年5月底~3年12月底)"
+        ],
+        "unlockEventId": 6001501,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合100~170(3年4月底~4年6月底)",
+          "采药≥100",
+          "炼丹≥100",
+          "医术≥100",
+          "沈湘芸好感≥60",
+          "神医好感≥60",
+          "前置事件6002113已完成"
+        ],
+        "battleId": 900023
+      }
+    },
+    {
+      "id": 12013,
+      "name": "唯我毒尊",
+      "desc": "全体敌人中剧毒",
+      "cost": 8,
+      "targetFaction": 2,
+      "targetType": 0,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [
+        {
+          "id": 500049,
+          "name": "劇毒",
+          "desc": "攻擊、防禦、暴擊、閃避降低20%，氣血、內 / 力每回合損失10%，持續5回合。"
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002112,
+        "preludePool": "紧急事件",
+        "preludeConditions": [
+          "回合101~140(3年5月初~3年12月底)",
+          "蓝婷好感≥30",
+          "前置事件2073099已完成",
+          "事件7910001未完成"
+        ],
+        "unlockEventId": 6001401,
+        "unlockPool": "紧急事件",
+        "unlockConditions": [
+          "回合128~158(3年10月中旬~4年4月中旬)",
+          "毒术≥100",
+          "蓝婷好感≥60",
+          "前置事件6002112已完成",
+          "事件7910001未完成"
+        ],
+        "battleId": 900022
+      }
+    },
+    {
+      "id": 12014,
+      "name": "惺惺相惜",
+      "desc": "呼喊一个同伴进场帮忙",
+      "cost": 6,
+      "targetFaction": 3,
+      "targetType": 1,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [
+        {
+          "id": 911,
+          "name": "911",
+          "desc": ""
+        }
+      ],
+      "unlock": {
+        "preludeEventId": 6002114,
+        "preludePool": "主线/链式",
+        "preludeConditions": [],
+        "unlockEventId": 6001601,
+        "unlockPool": "主线/链式",
+        "unlockConditions": [],
+        "battleId": 900024,
+        "note": "v1.0.3.1中6002114/6001601在DevelopQuestData为iType=0且无Plot/闲逛入口（未接入紧急池，需核对实际触发入口或确认原版是否遗漏）"
+      }
+    },
+    {
+      "id": 12015,
+      "name": "使用道具",
+      "desc": "可以使用道具一次",
+      "cost": 2,
+      "targetFaction": 1,
+      "targetType": 3,
+      "targetWeapon": 1,
+      "targetWeaponName": "拳套",
+      "conditions": [],
+      "unlock": {
+        "note": "早期教学对话(Talk 2022001)解锁"
+      }
+    },
+    {
+      "id": 12016,
+      "name": "转换心法",
+      "desc": "更换运行的功体",
+      "cost": 2,
+      "targetFaction": 4,
+      "targetType": 4,
+      "targetWeapon": 0,
+      "targetWeaponName": "全体/通用",
+      "conditions": [],
+      "unlock": {
+        "note": "默认内置基础策略"
+      }
+    }
+  ]
+}

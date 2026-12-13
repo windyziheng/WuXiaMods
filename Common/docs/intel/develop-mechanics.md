@@ -229,7 +229,7 @@ LoadFile 尾部分发（il-DevelopQuestDataManager.txt）：
 
 ### 4.3 回合推进
 
-- `OnRoundEnd`（L10869–11003）：延迟 1 秒后 **m_iPlotRound++**（L10888–10893）；m_iMonthInterval=(interval+1>4)?0:interval+1（L10894–10907）；interval==0 时月份+1（12→1 且年份+1，L10908–10934）；季节按月份 1–3/4–6/7–9/10–12（L10935–10994）；SetYearMonthTime/SetMood/SetPhysical 后**再次 SetPlot**（L10995–11002）。每月 4 回合（初/上旬/中旬/下旬，String_table 100064–100067，L56–59）。
+- `OnRoundEnd`（L10869–11003）：延迟 1 秒后 **m_iPlotRound++**（L10888–10893）；m_iMonthInterval=(interval+1>4)?0:interval+1（L10894–10907）；interval==0 时月份+1（12→1 且年份+1，L10908–10934）；季节按月份 1–3/4–6/7–9/10–12（L10935–10994）；SetYearMonthTime/SetMood/SetPhysical 后**再次 SetPlot**（L10995–11002）。每月 **5 回合**（0=初 / 1=上旬 / 2=中旬 / 3=下旬 / 4=底，String_table 100064–100068），全养成 36 个月共 **180 回合**（1年9月初 ~ 4年8月底）。
 - `ReposeOnClick`（休息，L4197–4241）：m_iMood=min(mood+physical,5)、m_iPhysical+=10、提示 200003「你的体力增加了！」、**m_bRoundEnd=true** 结束回合。
 - Update（L10320 起）：m_bOnEven→OnEven()；m_bMsgRoundEnd→OnRoundEnd()。
 - `OnEven`（L10618–10670）：按钮演出动画结束（iLoopSwitch=0 等动画播完；=1 等 3 秒）→OnEvenEnd。
