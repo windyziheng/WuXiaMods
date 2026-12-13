@@ -34,19 +34,21 @@ namespace WanderPicker
         static int openFrame;
         static bool pendingEscClose;
 
-        // 设计空间度量（沿用 ManagerUI 相机实测公式）
+        // 设计空间度量（沿用 ManagerUI 相机实测公式，同时跟踪物理分辨率变化）
         static float Wd = 1920f, Hd = 1080f;
         static float builtW, builtH;
+        static int builtScreenW, builtScreenH;
         static int uiLayer;
         static object uiFont;
         static WidgetStyle style;
 
-        // 布局常量（以 1920x1080 基准空间构建，非 16:9 等比缩放零变形）
+        // 布局常量（固定浮窗基准尺寸 1360x786，切地点高度严格恒定；不同分辨率下按安全视口等比适配）
         const int ModalW = 1360;
+        const int FixedModalH = 786;
         const int CardW = 614;
-        const int CardH = 162;
+        const int CardH = 174;
         const int ColGap = 20;
-        const int RowGap = 16;
+        const int RowGap = 14;
         const int TopPad = 14;
         const int BotPad = 14;
         const int FooterH = 54;
@@ -106,6 +108,27 @@ namespace WanderPicker
         static readonly Color TagAffBg = new Color(0.11f, 0.26f, 0.30f, 0.90f);
         static readonly Color TagAffBd = new Color(0.44f, 0.74f, 0.78f, 0.86f);
         static readonly Color TagAffTx = new Color(0.86f, 0.97f, 0.98f, 1f);
+
+        // 剩余回合紧迫度 5 级色板（朱红预警 / 琥珀橙 / 鎏金 / 雾青 / 淡灰青长期有效）
+        static readonly Color RemCritBg = new Color(0.64f, 0.12f, 0.10f, 0.96f);
+        static readonly Color RemCritBd = new Color(1.00f, 0.44f, 0.36f, 1.00f);
+        static readonly Color RemCritTx = new Color(1.00f, 0.96f, 0.90f, 1.00f);
+
+        static readonly Color RemUrgBg = new Color(0.56f, 0.24f, 0.06f, 0.95f);
+        static readonly Color RemUrgBd = new Color(1.00f, 0.62f, 0.26f, 0.98f);
+        static readonly Color RemUrgTx = new Color(1.00f, 0.95f, 0.84f, 1.00f);
+
+        static readonly Color RemSoonBg = new Color(0.40f, 0.28f, 0.08f, 0.92f);
+        static readonly Color RemSoonBd = new Color(0.92f, 0.78f, 0.40f, 0.92f);
+        static readonly Color RemSoonTx = new Color(1.00f, 0.96f, 0.84f, 1.00f);
+
+        static readonly Color RemNormBg = new Color(0.08f, 0.24f, 0.28f, 0.88f);
+        static readonly Color RemNormBd = new Color(0.30f, 0.68f, 0.74f, 0.82f);
+        static readonly Color RemNormTx = new Color(0.86f, 0.96f, 0.98f, 1.00f);
+
+        static readonly Color RemPermBg = new Color(0.06f, 0.14f, 0.17f, 0.78f);
+        static readonly Color RemPermBd = new Color(0.24f, 0.44f, 0.48f, 0.62f);
+        static readonly Color RemPermTx = new Color(0.66f, 0.78f, 0.80f, 0.94f);
 
         // ---------------------------------------------------------------- form-open 契约（P17 防穿透）
 
@@ -255,13 +278,14 @@ namespace WanderPicker
             IList hn = FormNames();
             if (hn != null && !hn.Contains(FormName)) hn.Add(FormName);
 
-            // 分辨率/窗口缩放热变化时重建
+            // 分辨率/窗口缩放热变化时立即重建适配
             Transform urTr = Util.UiRootTransform();
             GameObject uiRoot = urTr != null ? urTr.gameObject : null;
             if (uiRoot != null)
             {
                 MeasureDesignSpace(uiRoot);
-                if (Mathf.Abs(Wd - builtW) > 1f || Mathf.Abs(Hd - builtH) > 1f)
+                if (Mathf.Abs(Wd - builtW) > 1f || Mathf.Abs(Hd - builtH) > 1f ||
+                    Screen.width != builtScreenW || Screen.height != builtScreenH)
                 {
                     Rebuild();
                     return;
@@ -350,6 +374,7 @@ namespace WanderPicker
 
             MeasureDesignSpace(uiRoot);
             builtW = Wd; builtH = Hd;
+            builtScreenW = Screen.width; builtScreenH = Screen.height;
 
             int depthBase = ComputeDepthBase(uiRoot);
             int prevOffset = Ngui.DepthOffset;
@@ -420,21 +445,27 @@ namespace WanderPicker
             bool showTabs = Config.QuickLocTabs && locTabs.Count > 1;
             int headerH = showTabs ? 124 : 78;
 
-            // 自适应浮窗高度：1~2条紧凑、3~4条两行、5~6条三行、7+条固定高度滚动
+            // 固定浮窗基准高度（切换任意地点不跳动），内部滚动区与多分辨率安全区自动等比适配
             int count = currentCandidates.Count;
             int rows = (count + 1) / 2;
             int totalContentH = TopPad + rows * CardH + Math.Max(0, rows - 1) * RowGap + BotPad;
-            int maxScrollViewH = showTabs ? 604 : 648;
-            int scrollH = totalContentH <= maxScrollViewH ? totalContentH : maxScrollViewH;
-            if ((scrollH & 1) != 0) scrollH++;
-            int modalH = headerH + scrollH + FooterH;
-            if ((modalH & 1) != 0) modalH++;
+            int modalH = FixedModalH;
+            int scrollH = modalH - headerH - FooterH;
+            if ((scrollH & 1) != 0) scrollH--;
 
-            // 居中浮窗容器（略上移避开底部养成工具栏，非 16:9 时等比缩放）
-            float scale = Mathf.Min(Wd / 1920f, Hd / 1080f);
-            if (scale > 1.05f) scale = 1.05f;
-            if (scale < 0.65f) scale = 0.65f;
-            GameObject modal = Ngui.Node("ModalBox", root.transform, new Vector3(0f, 40f * scale, 0f));
+            // 按当前真实视口可用安全区等比缩放（左右/顶部留边与底部养成工具栏高度均按 Hd/Wd 等比换算，全分辨率与长宽比零裁切）
+            float sidePad = Mathf.Max(24f, Wd * (40f / 1920f));
+            float topSafePad = Mathf.Max(24f, Hd * (45f / 1080f));
+            float botBarPad = Mathf.Max(90f, Hd * (165f / 1080f));
+            float usableW = Mathf.Max(320f, Wd - sidePad * 2f);
+            float usableH = Mathf.Max(240f, Hd - topSafePad - botBarPad);
+            float scale = Mathf.Min(usableW / ModalW, usableH / modalH);
+            if (scale > 1.0f) scale = 1.0f;
+            if (scale < 0.40f) scale = 0.40f;
+            float topSafe = Hd * 0.5f - topSafePad;
+            float botSafe = -Hd * 0.5f + botBarPad;
+            float modalY = (topSafe + botSafe) * 0.5f;
+            GameObject modal = Ngui.Node("ModalBox", root.transform, new Vector3(0f, modalY, 0f));
             modal.transform.localScale = new Vector3(scale, scale, 1f);
 
             // 浮窗外投影 + 主体圆角底板 + 吞点击碰撞体
@@ -499,6 +530,29 @@ namespace WanderPicker
             // 右上角「返回」按钮
             UiKit.GhostButton(modal.transform, "BtnReturn", new Vector3(rightEdge - 68f, row1Y, 0f), 136, 40,
                 "返回  ESC", 19, TealBright, Ivory, delegate { Close(); }, uiFont, style);
+
+            // 顶栏当前历法与回合胶囊（开启剩余回合显示时展示，与左侧统计胶囊与右侧返回钮保留安全间距）
+            if (Config.ShowRemainingRounds && currentUid != null)
+            {
+                int curR = WanderHook.GetCurrentRound(currentUid);
+                int maxR = WanderHook.GetMaxCultivationRound();
+                string dateTxt = WanderHook.FormatCurrentDate(currentUid);
+                string roundStr = (string.IsNullOrEmpty(dateTxt) ? "" : (dateTxt + "  ·  ")) +
+                                  "第 " + curR + " / " + maxR + " 回合";
+                int roundW = MakeEven(Mathf.RoundToInt(EstimateTextWidth(roundStr, 17)) + 28);
+                float roundRight = rightEdge - 136f - 16f;
+                float statRight = statX + statW;
+                if (roundRight - roundW > statRight + 16f)
+                {
+                    float roundCX = roundRight - roundW * 0.5f;
+                    UiKit.RoundSolid(modal.transform, "RoundBg", new Vector3(roundCX, row1Y, 0f), roundW, 30, 14,
+                        new Color(0.03f, 0.10f, 0.13f, 0.82f), 5);
+                    UiKit.RoundFrame(modal.transform, "RoundBd", new Vector3(roundCX, row1Y, 0f), roundW, 30, 14, 1,
+                        new Color(0.18f, 0.58f, 0.64f, 0.66f), 6);
+                    Ngui.Label(Ngui.Node("RoundLbl", modal.transform, new Vector3(roundCX, row1Y, 0f)),
+                        uiFont, roundStr, 17, MistText, 7, "Center", "Center", false, 0);
+                }
+            }
 
             // ---- 顶栏第二行：快捷切地点横排胶囊 ----
             if (showTabs)
@@ -645,16 +699,16 @@ namespace WanderPicker
             bool hasSubAvatars = avs.Length > 1;
 
             float primX = -CardW * 0.5f + 69f; // -238
-            float primY = 10f;
+            float primY = 14f;
             BuildAvatarBox(card.transform, "PrimaryAv", new Vector3(primX, primY, 0f), 108,
                 avs.Length > 0 ? avs[0] : null,
                 new Rect(0.02f, 0.04f, 0.96f, 0.94f),
                 isEnd ? Gold : TealBright, 2, 12, 4);
 
-            // 主人物名签胶囊（锚定在大头像正下方）
+            // 主人物名签胶囊（锚定在大头像正下方，与右侧底行时间条严格同一基线 y=-60）
             if (!string.IsNullOrEmpty(meta.PrimaryName))
             {
-                float nameY = -58f;
+                float nameY = -60f;
                 UiKit.RoundSolid(card.transform, "PNameBg", new Vector3(primX, nameY, 0f), 104, 24, 8,
                     new Color(0.020f, 0.052f, 0.070f, 0.94f), 6);
                 UiKit.RoundFrame(card.transform, "PNameBd", new Vector3(primX, nameY, 0f), 104, 24, 8, 1,
@@ -670,9 +724,9 @@ namespace WanderPicker
             {
                 int subCount = Math.Min(3, avs.Length - 1);
                 float subX = -CardW * 0.5f + 154f; // -153
-                int subSize = subCount == 1 ? 52 : (subCount == 2 ? 48 : 42);
-                float pitch = subCount == 2 ? 56f : 46f;
-                float startY = subCount == 1 ? 10f : (subCount == 2 ? 32f : 46f);
+                int subSize = subCount == 1 ? 52 : (subCount == 2 ? 48 : 44);
+                float pitch = subCount == 2 ? 58f : 49f;
+                float startY = subCount == 1 ? 14f : (subCount == 2 ? 36f : 50f);
 
                 for (int s = 0; s < subCount; s++)
                 {
@@ -684,29 +738,30 @@ namespace WanderPicker
                 }
             }
 
-            // ---- 右侧信息区（大号醒目标题 + 多标签胶囊 + 简述）----
+            // ---- 右侧信息区（全宽大号标题 + 多标签胶囊 + 简述 + 底部剩余回合与截止时间条）----
             float textLeft = hasSubAvatars ? (-CardW * 0.5f + 190f) : (-CardW * 0.5f + 138f);
             float textRight = CardW * 0.5f - 18f;
             int textW = (int)(textRight - textLeft);
 
-            // 醒目标题（27px 暖白/鎏金阴影 + 单行自适应缩放防截断）
+            // 醒目标题独占全宽（26px 暖白/鎏金阴影 + 单行自适应缩放防截断，彻底避免与时间标签挤占）
             string titleText = string.IsNullOrEmpty(meta.Title) ? ("闲逛事件 #" + cand.EventId) : meta.Title;
             Color titleCol = hasWarn ? new Color(1.00f, 0.88f, 0.72f, 1f) : (isEnd ? new Color(1.00f, 0.94f, 0.72f, 1f) : Ivory);
-            object titleLbl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(textLeft, 50f, 0f)),
-                uiFont, titleText, 27, titleCol, 7, "Left", "Left", false, 0);
-            FitSingleLine(titleLbl, textW, 38);
+            object titleLbl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(textLeft, 58f, 0f)),
+                uiFont, titleText, 26, titleCol, 7, "Left", "Left", false, 0);
+            FitSingleLine(titleLbl, textW, 36);
             ApplyTitleShadow(titleLbl, isEnd);
 
             // 多标签圆角胶囊（支持 1~2 行自动排布）
-            float nextY = 12f;
+            float nextY = 20f;
+            int usedTagRows = 0;
             if (meta.Tags != null && meta.Tags.Length > 0)
             {
                 float curX = textLeft;
-                float tagY = 8f;
+                float tagY = 22f;
                 int tagRows = 1;
-                const int tagH = 26;
+                const int tagH = 24;
                 const int tagGapX = 8;
-                const int tagGapY = 30;
+                const int tagGapY = 28;
 
                 for (int t = 0; t < meta.Tags.Length; t++)
                 {
@@ -729,8 +784,8 @@ namespace WanderPicker
                     GetTagColors(kind, out tBg, out tBd, out tTx);
 
                     float tx = curX + tw * 0.5f;
-                    UiKit.RoundSolid(card.transform, "TagBg_" + t, new Vector3(tx, tagY, 0f), tw, tagH, 12, tBg, 5);
-                    UiKit.RoundFrame(card.transform, "TagBd_" + t, new Vector3(tx, tagY, 0f), tw, tagH, 12, 1, tBd, 6);
+                    UiKit.RoundSolid(card.transform, "TagBg_" + t, new Vector3(tx, tagY, 0f), tw, tagH, 11, tBg, 5);
+                    UiKit.RoundFrame(card.transform, "TagBd_" + t, new Vector3(tx, tagY, 0f), tw, tagH, 11, 1, tBd, 6);
                     if (isWarnTag)
                     {
                         UiKit.Circle(Ngui.Node("TagWarnDot_" + t, card.transform, new Vector3(curX + 13f, tagY, 0f)),
@@ -748,25 +803,64 @@ namespace WanderPicker
 
                     curX += tw + tagGapX;
                 }
-                nextY = tagY - 22f;
+                usedTagRows = tagRows;
+                nextY = tagY - 19f;
             }
             else
             {
-                // 无标签事件：简述居中下沉，视觉均衡无大段空白
-                nextY = 14f;
+                // 无标签事件：简述居上留白均衡
+                nextY = 24f;
             }
 
-            // 简述 / 条件提示（最多两行，不碰底边）
+            // 简述 / 条件提示（最多两行；2 行标签且开启底部时间条时收为 1 行，确保零碰撞）
             if (Config.ShowSubtitle && !string.IsNullOrEmpty(meta.Note))
             {
+                int maxNoteLines = (usedTagRows >= 2 && Config.ShowRemainingRounds) ? 1 : (nextY < -10f ? 1 : 2);
                 object subLbl = Ngui.Label(Ngui.Node("Note", card.transform, new Vector3(textLeft, nextY, 0f)),
-                    uiFont, meta.Note, 17, MistText, 7, "TopLeft", "Left", true, textW - 6);
-                Ngui.Set(subLbl, "mMaxLineCount", nextY < -10f ? 1 : 2);
+                    uiFont, meta.Note, 16, MistText, 7, "TopLeft", "Left", true, textW - 6);
+                Ngui.Set(subLbl, "mMaxLineCount", maxNoteLines);
                 Ngui.MarkChanged(subLbl);
             }
 
-            // 悬停右下角触发提示（闲置隐藏，避免文字干扰；叶节点 SetActive 严格合规 P18）
-            GameObject hoverCue = Ngui.Node("HoverCue", card.transform, new Vector3(textRight, -64f, 0f));
+            // 底部时间条（与左侧主人物名签 y=-60 同一水平基线）：剩余回合紧迫胶囊 + 截止历法回合文本
+            if (Config.ShowRemainingRounds)
+            {
+                float timeY = -60f;
+                string remText, dlText;
+                Color rBg, rBd, rTx, dlCol;
+                bool isLastTurn = !cand.IsPermanent && cand.RemainingRounds <= 1;
+                GetRemainingBadgeStyle(cand, out remText, out dlText, out rBg, out rBd, out rTx, out dlCol);
+
+                int dotExtra = isLastTurn ? 14 : 0;
+                int remW = MakeEven(Mathf.Max(78, Mathf.RoundToInt(EstimateTextWidth(remText, 15)) + 20 + dotExtra));
+                float remCX = textLeft + remW * 0.5f;
+                UiKit.RoundSolid(card.transform, "RemBg", new Vector3(remCX, timeY, 0f), remW, 24, 11, rBg, 6);
+                UiKit.RoundFrame(card.transform, "RemBd", new Vector3(remCX, timeY, 0f), remW, 24, 11, isLastTurn ? 2 : 1, rBd, 7);
+                if (isLastTurn)
+                {
+                    UiKit.Circle(Ngui.Node("RemDot", card.transform, new Vector3(textLeft + 13f, timeY, 0f)),
+                        new Color(1.00f, 0.86f, 0.36f, 1.0f), 8, 8);
+                    Ngui.Label(Ngui.Node("RemLbl", card.transform, new Vector3(remCX + 6f, timeY, 0f)),
+                        uiFont, remText, 15, rTx, 8, "Center", "Center", false, 0);
+                }
+                else
+                {
+                    Ngui.Label(Ngui.Node("RemLbl", card.transform, new Vector3(remCX, timeY, 0f)),
+                        uiFont, remText, 15, rTx, 8, "Center", "Center", false, 0);
+                }
+
+                if (!string.IsNullOrEmpty(dlText))
+                {
+                    float dlX = textLeft + remW + 10f;
+                    int dlMaxW = Math.Max(80, (int)(textRight - dlX - 88f)); // 右侧为悬停「点击触发 ▶」预留安全间距
+                    object dlLbl = Ngui.Label(Ngui.Node("DeadlineLbl", card.transform, new Vector3(dlX, timeY, 0f)),
+                        uiFont, dlText, 15, dlCol, 7, "Left", "Left", false, 0);
+                    FitSingleLine(dlLbl, dlMaxW, 22);
+                }
+            }
+
+            // 悬停右下角触发提示（闲置隐藏，与时间条同基线、右对齐不重叠；叶节点 SetActive 严格合规 P18）
+            GameObject hoverCue = Ngui.Node("HoverCue", card.transform, new Vector3(textRight, -60f, 0f));
             Ngui.Label(hoverCue, uiFont, "点击触发 ▶", 14, Gold, 8, "Right", "Right", false, 0);
             hoverCue.SetActive(false);
 
@@ -876,6 +970,44 @@ namespace WanderPicker
                     bg = TagAffBg; bd = TagAffBd; tx = TagAffTx; break;
                 default:
                     bg = TagHeroBg; bd = TagHeroBd; tx = TagHeroTx; break;
+            }
+        }
+
+        static void GetRemainingBadgeStyle(Candidate cand, out string text, out string deadlineText,
+            out Color bg, out Color bd, out Color tx, out Color dlCol)
+        {
+            string dl = (cand != null && !string.IsNullOrEmpty(cand.DeadlineText)) ? cand.DeadlineText : "第四年八月底";
+            if (cand == null || cand.IsPermanent || cand.RemainingRounds <= 0)
+            {
+                text = "长期有效";
+                deadlineText = "持续至" + dl;
+                bg = RemPermBg; bd = RemPermBd; tx = RemPermTx;
+                dlCol = MutedText;
+                return;
+            }
+            deadlineText = "截止：" + dl;
+            if (cand.RemainingRounds <= 1)
+            {
+                text = "最后1回合";
+                bg = RemCritBg; bd = RemCritBd; tx = RemCritTx;
+                dlCol = new Color(1.00f, 0.72f, 0.64f, 1.0f);
+                return;
+            }
+            text = "剩 " + cand.RemainingRounds + " 回合";
+            if (cand.RemainingRounds <= 3)
+            {
+                bg = RemUrgBg; bd = RemUrgBd; tx = RemUrgTx;
+                dlCol = new Color(1.00f, 0.80f, 0.54f, 1.0f);
+            }
+            else if (cand.RemainingRounds <= 8)
+            {
+                bg = RemSoonBg; bd = RemSoonBd; tx = RemSoonTx;
+                dlCol = new Color(0.95f, 0.87f, 0.60f, 0.98f);
+            }
+            else
+            {
+                bg = RemNormBg; bd = RemNormBd; tx = RemNormTx;
+                dlCol = MistText;
             }
         }
 

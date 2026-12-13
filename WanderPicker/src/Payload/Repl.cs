@@ -41,7 +41,7 @@ namespace WanderPicker
                     return "reloaded config (" + Config.Summary() + ") + catalog (" + EventCatalog.Count + " events)";
                 case "set":
                     {
-                        if (p.Length < 4) return "usage: wander set <enabled|ending_first|skip_single|quick_loc_tabs|show_subtitle|log> <0|1>";
+                        if (p.Length < 4) return "usage: wander set <enabled|ending_first|skip_single|quick_loc_tabs|show_subtitle|show_remaining_rounds|log> <0|1>";
                         string k = p[2].ToLowerInvariant();
                         string v = (p[3] == "1" || p[3].Equals("true", StringComparison.OrdinalIgnoreCase)) ? "1" : "0";
                         Config.SetKey(k, v);
@@ -50,7 +50,7 @@ namespace WanderPicker
                     }
                 case "reset":
                     {
-                        string[] keys = new string[] { "enabled", "ending_first", "skip_single", "quick_loc_tabs", "show_subtitle", "log" };
+                        string[] keys = new string[] { "enabled", "ending_first", "skip_single", "quick_loc_tabs", "show_subtitle", "show_remaining_rounds", "log" };
                         int n = 0;
                         for (int i = 0; i < keys.Length; i++) if (Config.RemoveKey(keys[i])) n++;
                         if (PickerUI.IsOpen) PickerUI.Refresh();
@@ -78,7 +78,7 @@ namespace WanderPicker
                 "wander close              - 关闭自选浮窗",
                 "wander scroll <dy>        - 滚动当前浮窗（正数向下翻页）",
                 "wander reload             - 热重载 config.txt 与 events.txt",
-                "wander set <key> <0|1>    - 动态改配置（ending_first/skip_single/quick_loc_tabs/show_subtitle）",
+                "wander set <key> <0|1>    - 动态改配置（ending_first/skip_single/quick_loc_tabs/show_subtitle/show_remaining_rounds）",
                 "wander reset              - 重置全部配置项回默认",
                 "wander selftest           - 全量自检（目录校验/反射/头像加载/挂钩往返）"
             });
@@ -96,7 +96,9 @@ namespace WanderPicker
                           (PickerUI.IsOpen && PickerUI.CurrentLoc != null ? (" (" + PickerUI.CurrentLoc.Name + ", " + PickerUI.CurrentCandidateCount + " items)") : ""));
             if (uid != null)
             {
-                sb.AppendLine("  cFormDevelop=ACTIVE  physical=" + WanderHook.GetCurrentPhysical(uid) +
+                sb.AppendLine("  cFormDevelop=ACTIVE  date=" + WanderHook.FormatCurrentDate(uid) +
+                              " round=" + WanderHook.GetCurrentRound(uid) + "/" + WanderHook.GetMaxCultivationRound() +
+                              "  physical=" + WanderHook.GetCurrentPhysical(uid) +
                               "/10  busy=" + WanderHook.IsUIDevelopBusy(uid));
             }
             else
@@ -131,8 +133,9 @@ namespace WanderPicker
                     Candidate c = cands[j];
                     EventEntry m = c.Meta;
                     string tags = (m != null && m.Tags.Length > 0) ? (" [" + string.Join(",", m.Tags) + "]") : "";
+                    string rem = c.IsPermanent ? " [长期有效]" : (" [剩" + c.RemainingRounds + "回合 截止:" + c.DeadlineText + "]");
                     string avs = (m != null && m.Avatars.Length > 0) ? (" av=" + string.Join(",", m.Avatars)) : "";
-                    sb.AppendLine("  #" + c.EventId + " " + (m != null ? m.Title : "?") + tags + avs);
+                    sb.AppendLine("  #" + c.EventId + " " + (m != null ? m.Title : "?") + rem + tags + avs);
                 }
             }
             sb.Append("total=" + total + " eligible stroll events");
@@ -213,6 +216,12 @@ namespace WanderPicker
             string refNote;
             bool refOk = WanderHook.ResolveTypes(out refNote);
             Check(sb, ref pass, ref warn, ref fail, "UIDevelop/Game/UIEventListener 反射解析", refOk, refNote, false);
+
+            bool calOk = WanderHook.FormatRoundDate(1) == "第一年九月初" &&
+                         WanderHook.FormatRoundDate(12) == "第一年十一月上旬" &&
+                         WanderHook.FormatRoundDate(180) == "第四年八月底";
+            Check(sb, ref pass, ref warn, ref fail, "养成历法换算校验（1/12/180回合）", calOk,
+                "R1=" + WanderHook.FormatRoundDate(1) + " R12=" + WanderHook.FormatRoundDate(12) + " R180=" + WanderHook.FormatRoundDate(180), false);
 
             bool bundleOk = EventCatalog.IsBundleReady();
             Texture2D sample = bundleOk ? EventCatalog.LoadQHead("100021_02") : null;

@@ -38,6 +38,12 @@ namespace WanderPicker
         public object QuestNode;
         public EventEntry Meta;
         public int OriginalIndex;
+        // 剩余回合元数据（基于 UIDevelop.m_iPlotRound + 1 与 cond 7 闭区间截止回合精确计算）
+        public int CurrentRound;
+        public int EndRound;         // 0 表示无回合窗上限
+        public int RemainingRounds;  // -1 表示长期有效（无 cond 7 或截止回合 ≥ 养成最大回合）
+        public bool IsPermanent;
+        public string DeadlineText;  // 如 "2年2月底"，长期有效为空
     }
 
     public class WanderDriver : MonoBehaviour
@@ -419,6 +425,138 @@ namespace WanderPicker
             return v is int ? (int)v : 6;
         }
 
+        // ---------------------------------------------------------------- 养成历法与剩余回合计算（IL 实证：每月5旬，共180回合）
+
+        static readonly string[] YearNames = new string[] { "", "第一年", "第二年", "第三年", "第四年", "第五年" };
+        static readonly string[] MonthNames = new string[]
+        {
+            "", "一月", "二月", "三月", "四月", "五月", "六月",
+            "七月", "八月", "九月", "十月", "十一月", "十二月"
+        };
+        static readonly string[] IntervalNames = new string[] { "初", "上旬", "中旬", "下旬", "底" };
+
+        // 读取当前 1-based 养成回合（与 UIDevelop.DevelopQuestDataOpenClick 中 m_iPlotRound + 1 口径完全一致）
+        public static int GetCurrentRound(Component uid)
+        {
+            if (uid == null) return 1;
+            object v = Ngui.Get(uid, "m_iPlotRound");
+            int r0 = v is int ? (int)v : 0;
+            return r0 + 1;
+        }
+
+        // 读取养成总回合上限（Game.DevelopPlot.m_PlotNodeList.Count，默认 180）
+        public static int GetMaxCultivationRound()
+        {
+            try
+            {
+                object plotMgr = GetGameStaticProp("DevelopPlot");
+                if (plotMgr != null)
+                {
+                    IList list = Ngui.Get(plotMgr, "m_PlotNodeList") as IList;
+                    if (list != null && list.Count > 0) return list.Count;
+                }
+            }
+            catch { }
+            return 180;
+        }
+
+        static string FormatCalendar(int year, int month, int interval)
+        {
+            string ys = (year >= 1 && year < YearNames.Length) ? YearNames[year] : ("第" + year + "年");
+            string ms = (month >= 1 && month < MonthNames.Length) ? MonthNames[month] : (month + "月");
+            string ivs = (interval >= 0 && interval < IntervalNames.Length) ? IntervalNames[interval] : "";
+            return ys + ms + ivs;
+        }
+
+        // 将 1-based 回合号换算为中文养成历法日期（第1回合=第一年九月初，第180回合=第四年八月底）
+        public static string FormatRoundDate(int round)
+        {
+            if (round < 1) return "";
+            int idx = round - 1;
+            int monthOff = idx / 5;
+            int iv = idx % 5;
+            int absMonth = 8 + monthOff; // 0-based: 8=九月
+            int year = 1 + (absMonth / 12);
+            int month = (absMonth % 12) + 1;
+            return FormatCalendar(year, month, iv);
+        }
+
+        // 读取当前养成历法展示文本（优先用 UIDevelop 实机字段，回退按回合换算）
+        public static string FormatCurrentDate(Component uid)
+        {
+            if (uid != null)
+            {
+                object yObj = Ngui.Get(uid, "m_iYear");
+                object mObj = Ngui.Get(uid, "m_iMonth");
+                object iObj = Ngui.Get(uid, "m_iMonthInterval");
+                if (yObj is int && mObj is int && iObj is int)
+                {
+                    int y = (int)yObj, m = (int)mObj, iv = (int)iObj;
+                    if (y >= 1 && m >= 1 && m <= 12 && iv >= 0 && iv < IntervalNames.Length)
+                        return FormatCalendar(y, m, iv);
+                }
+            }
+            return FormatRoundDate(GetCurrentRound(uid));
+        }
+
+        // 解析事件节点的 cond==7 闭区间，计算精确剩余回合（含本回合；1=最后1回合；-1=长期有效）
+        public static void PopulateRemainingRounds(Candidate cand, int currentRound, int maxRound)
+        {
+            if (cand == null) return;
+            cand.CurrentRound = currentRound;
+            cand.EndRound = 0;
+            cand.RemainingRounds = -1;
+            cand.IsPermanent = true;
+            cand.DeadlineText = "";
+
+            if (cand.QuestNode == null) return;
+            try
+            {
+                IList conds = Ngui.Get(cand.QuestNode, "m_OpenConditionNodeList") as IList;
+                if (conds == null || conds.Count == 0) return;
+
+                int tightestEnd = int.MaxValue;
+                bool hasCond7 = false;
+                for (int i = 0; i < conds.Count; i++)
+                {
+                    object cn = conds[i];
+                    if (cn == null) continue;
+                    object cObj = Ngui.Get(cn, "m_iOpenCondition");
+                    if (!(cObj is int) || (int)cObj != 7) continue;
+
+                    string v2 = Ngui.Get(cn, "m_strOpenConditionValue2") as string;
+                    int endR;
+                    if (!string.IsNullOrEmpty(v2) && int.TryParse(v2.Trim(), out endR) && endR > 0)
+                    {
+                        hasCond7 = true;
+                        if (endR < tightestEnd) tightestEnd = endR;
+                    }
+                }
+
+                if (!hasCond7 || tightestEnd == int.MaxValue)
+                {
+                    cand.DeadlineText = FormatRoundDate(maxRound);
+                    return;
+                }
+                cand.EndRound = tightestEnd;
+                if (tightestEnd >= maxRound)
+                {
+                    cand.IsPermanent = true;
+                    cand.RemainingRounds = -1;
+                    cand.DeadlineText = FormatRoundDate(maxRound);
+                }
+                else
+                {
+                    int rem = tightestEnd - currentRound + 1;
+                    if (rem < 1) rem = 1;
+                    cand.IsPermanent = false;
+                    cand.RemainingRounds = rem;
+                    cand.DeadlineText = FormatRoundDate(tightestEnd);
+                }
+            }
+            catch { }
+        }
+
         static bool BoolField(object o, string name)
         {
             object v = Ngui.Get(o, name);
@@ -459,6 +597,8 @@ namespace WanderPicker
                 if (openClick == null) return result;
 
                 IList doneList = GetDoneQuestList();
+                int curRound = GetCurrentRound(uid);
+                int maxRound = GetMaxCultivationRound();
 
                 for (int i = 0; i < rawList.Count; i++)
                 {
@@ -478,6 +618,7 @@ namespace WanderPicker
                     c.QuestNode = node;
                     c.Meta = EventCatalog.GetOrFallback(eventId, node);
                     c.OriginalIndex = result.Count;
+                    PopulateRemainingRounds(c, curRound, maxRound);
                     result.Add(c);
                 }
 
@@ -488,6 +629,9 @@ namespace WanderPicker
                         int ta = a.Meta != null ? a.Meta.SortTier() : 2;
                         int tb = b.Meta != null ? b.Meta.SortTier() : 2;
                         if (ta != tb) return ta.CompareTo(tb);
+                        int ra = (!a.IsPermanent && a.RemainingRounds > 0) ? a.RemainingRounds : int.MaxValue;
+                        int rb = (!b.IsPermanent && b.RemainingRounds > 0) ? b.RemainingRounds : int.MaxValue;
+                        if (ra != rb) return ra.CompareTo(rb);
                         return a.OriginalIndex.CompareTo(b.OriginalIndex);
                     });
                 }

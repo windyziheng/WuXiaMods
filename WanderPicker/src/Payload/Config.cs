@@ -14,6 +14,7 @@ namespace WanderPicker
         public static bool SkipSingle = false;
         public static bool QuickLocTabs = true;
         public static bool ShowSubtitle = true;
+        public static bool ShowRemainingRounds = true;
         public static bool Verbose = true;
 
         public static string Path
@@ -32,10 +33,12 @@ namespace WanderPicker
                 SkipSingle = ConfigFile.Bool(kv, "skip_single", false);
                 QuickLocTabs = ConfigFile.Bool(kv, "quick_loc_tabs", true);
                 ShowSubtitle = ConfigFile.Bool(kv, "show_subtitle", true);
+                ShowRemainingRounds = ConfigFile.Bool(kv, "show_remaining_rounds", true);
                 Verbose = ConfigFile.Bool(kv, "log", true);
                 Log.Line("config: enabled=" + Enabled + " ending_first=" + EndingFirst +
                          " skip_single=" + SkipSingle + " quick_loc_tabs=" + QuickLocTabs +
-                         " show_subtitle=" + ShowSubtitle);
+                         " show_subtitle=" + ShowSubtitle +
+                         " show_remaining_rounds=" + ShowRemainingRounds);
             }
             catch (Exception e)
             {
@@ -65,6 +68,7 @@ namespace WanderPicker
                    " skip_single=" + (SkipSingle ? "1" : "0") +
                    " quick_loc_tabs=" + (QuickLocTabs ? "1" : "0") +
                    " show_subtitle=" + (ShowSubtitle ? "1" : "0") +
+                   " show_remaining_rounds=" + (ShowRemainingRounds ? "1" : "0") +
                    " log=" + (Verbose ? "1" : "0");
         }
 
@@ -79,6 +83,7 @@ namespace WanderPicker
                     "skip_single=0\r\n" +
                     "quick_loc_tabs=1\r\n" +
                     "show_subtitle=1\r\n" +
+                    "show_remaining_rounds=1\r\n" +
                     "log=1\r\n",
                     Encoding.UTF8);
             }
