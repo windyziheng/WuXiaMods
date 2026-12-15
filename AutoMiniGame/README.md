@@ -22,7 +22,7 @@
 | 花卉 Flower | 逐次挑值为 1 的正确养护事件（水/虫/肥/歌），次数耗尽交 `EndGame()` 发花礼 | **选花卡** |
 | 拼图 Puzzle | 读 `PuzzleAnswer.m_iAnswerID` 把两盘 24 块摆成正确块，交游戏 `ClickEnd()` 判赢；多轮（`m_iIndex` 9→12）逐轮解 | 无（养成模式自动点"确定"开局） |
 | 针灸提示 Acupuncture | 养成模式只把正确穴位指示点染绿（**纯视觉提示，绝不代点击**） | 无（仅提示） |
-| **挖矿/打猎加速** | 局内推进 `Time.timeScale` 把整局实时耗时压到 20/10/5 秒（挖矿同步 `UITweener.ignoreTimeScale`，否则动画仍按真实时间跑→产出缩水）；`SpeedGuard` 常驻守卫在停用/暂停时还原 | 无（默认关闭） |
+| **挖矿/打猎/采药加速** | 局内推进 `Time.timeScale` 把整局实时耗时压到 20/10/5 秒（挖矿/采药同步 `UITweener.ignoreTimeScale`，否则动画仍按真实时间跑→产出缩水）；`SpeedGuard` 常驻守卫在停用/暂停时还原 | 无（默认关闭） |
 
 > 结算面板统一在出现后 **3 秒**自动关闭（`autoclose=1`），且**每个界面实例只关一次**；
 > 玩家自己提前关闭则取消延时、不再重复点击（`CloseGate`，按实例绑定生命周期）。
@@ -78,9 +78,11 @@ fish=1                  # 钓鱼
 fish_amount=10          # 钓鱼每局结算条数（每条消耗 1 个鱼饵）
 acupuncture=1           # 针灸正确穴位绿色提示（纯视觉、不代点击）
 acupuncture_color=00FF00  # 针灸提示颜色
+herbs=1                 # 采药
+herbs_speed_enabled=0   # 采药加速开关（0=关闭，1=开启；仅 herbs=1 时生效）
+herbs_duration=原版     # 采药加速时长（原版 / 20秒 / 10秒 / 5秒；原版 60 秒+采药技能×0.5）
 
 # ---- 其它小游戏（无子选项）----
-herbs=1          # 采药
 treasure=1       # 开宝箱
 alchemy=1        # 打铁 / 炼丹（同一个 UIAlchemy）
 cooking=1        # 厨艺
@@ -110,7 +112,7 @@ debug_hunt_autostart=0  # 调试：打猎自动开局（正常游玩保持 0）
 | 命令 | 作用 |
 |---|---|
 | `auto mining\|herbs\|hunt\|fish\|treasure\|alchemy\|cooking\|flower\|puzzle\|acupuncture\|all on\|off\|status` | 手动开关（`puzzle` 与 `acupuncture` 同在此表） |
-| `speed [status\|on\|off\|reset\|mining <on\|off\|原版\|20\|10\|5>\|hunt <on\|off\|原版\|20\|10\|5>]` | 挖矿/打猎各自加速开关与即时切档 |
+| `speed [status\|on\|off\|reset\|mining <on\|off\|原版\|20\|10\|5>\|hunt <on\|off\|原版\|20\|10\|5>\|herbs <on\|off\|原版\|20\|10\|5>]` | 挖矿/打猎/采药各自加速开关与即时切档 |
 | `mock hunt\|flower\|alchemy [配方序号]\|cooking\|herbs\|mining` | 仅测试：模拟玩家前置选择，触发对应驱动（正常游玩仍等玩家） |
 | `bag [limit]` / `books [limit] [filter]` | 背包 / 能力书列表 |
 | `call Game LoadScene Mining` | 直接打开小游戏（仅测试；正式游玩请走游戏内入口） |
@@ -126,7 +128,7 @@ Mods\AutoMiniGame\
   config.txt / mode.txt   运行配置 / 入口分支
   build-all.ps1           包装 Common 构建管线（负载+共用入口）
   payload\Payload.dll     托管负载（公共 src + 本 Mod src 编译产物）
-  src\Payload\            Bootstrap(薄壳)/AutoPlay/SpeedControl(挖矿打猎加速+常驻还原守卫)/9 类驱动/AcupunctureHint(针灸提示)/AutoPuzzle(拼图)/CloseGate/Commands(专属命令)
+  src\Payload\            Bootstrap(薄壳)/AutoPlay/SpeedControl(挖矿打猎采药加速+常驻还原守卫)/9 类驱动/AcupunctureHint(针灸提示)/AutoPuzzle(拼图)/CloseGate/Commands(专属命令)
                           （MiniGameUtil 助手类在 AutoHerbs.cs 内）
   tools\Send-Cmd.ps1      包装公共 REPL 客户端
   ..\Common\docs\intel\minigames.md   小游戏机制资料（公共情报库）

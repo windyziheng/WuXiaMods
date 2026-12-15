@@ -47,8 +47,8 @@ Cooking / Flower / Liquor / PuzzleGame` 这些名字会走 `PrefabSmallGame` 直
 - `PlayResult()`：`m_iOneSelect == -1` 时建立目标，否则 `m_bCheckItem = 1`。
 - `CheckItem()`：两者 `m_iItemID` 相同则 `m_iRightCount++`，随后 `PlayAlphaOut()` 重置一轮。
 
-实现：建目标时选"剩余最多"的药材；配对时点同类；间隔 0.55 秒等动画。
-**所有洞都挖完（`m_BtnHerbsList` 无可用按钮）→ 0.6 秒后调游戏自己的 `EndGame()` 结算**；没挖完不提前结束。
+实现：建目标时选"剩余最多"的药材；配对时点同类；间隔 0.55 **游戏秒**等动画（`Time.time` 计拍，与采药加速同源提速，1.0x 时等同现实 0.55 秒）。
+**所有洞都挖完（`m_BtnHerbsList` 无可用按钮）→ 0.6 游戏秒后调游戏自己的 `EndGame()` 结算**；没挖完不提前结束。
 
 ---
 
@@ -252,14 +252,16 @@ Cooking / Flower / Liquor / PuzzleGame` 这些名字会走 `PrefabSmallGame` 直
 
 ---
 
-## 11. 挖矿与打猎整体加速（`SpeedControl.cs`）
+## 11. 挖矿、打猎与采药整体加速（`SpeedControl.cs`）
 
-不修改游戏原版倒计时公式、刷怪规则或结算逻辑，仅在局内按 `初始剩余时长 / 目标时长` 推进 Unity `Time.timeScale`，将整局真实耗时等比压缩至 `20秒` / `10秒` / `5秒`（默认 `speed_enabled=0`、两项均为 `原版`），单位游戏时间收益保持一致：
+不修改游戏原版倒计时公式、刷怪规则或结算逻辑，仅在局内按 `初始剩余时长 / 目标时长` 推进 Unity `Time.timeScale`，将整局真实耗时等比压缩至 `20秒` / `10秒` / `5秒`（默认各项 `*_speed_enabled=0`、时长均为 `原版`），单位游戏时间收益保持一致：
 
-- **生效前提**：总开关 `enabled=1` + `speed_enabled=1` + 对应玩法自动化开启（`mining=1` / `hunt=1`）+ 对应时长非 `原版`。
+- **生效前提**：总开关 `enabled=1` + 对应 `*_speed_enabled=1` + 对应玩法自动化开启（`mining=1` / `hunt=1` / `herbs=1`）+ 对应时长非 `原版`。
 - **挖矿同步**：`UIMining` 总时长 `60 + 挖矿技能×0.1`（60~72 秒），地鼠与锤子动画使用 NGUI `UITweener`（默认 `ignoreTimeScale=true`）。开局时将 `UIMining`（排除结算面板 `m_EndBackground`）下 `UITweener` 暂置 `ignoreTimeScale=false` 与 `Time.timeScale` 同步加速；`AutoMining` 兜底超时改用 `Time.time` 并按单帧步长保护防跳帧断连击；倒计时归零后的收尾段维持加速最多 2 现实秒直至 `SetEnd()`。
 - **打猎同步**：`UIHunt` 固定 90 秒，选弓前保持 `1.0x`，玩家选弓开局（`m_bStart=true`）后生效；`AutoHunt` 的射箭冷却 `nextShot` 与超时改用 `Time.time` 与游戏时钟同源加速。
+- **采药同步**：`UIHerbs` 总时长 `60 + 采药技能×0.5`（`SetHerbsGameStart`，技能 `GetPropert(3,3)`），锄头/按钮/药材/洞/缩放整条动画链均为 NGUI `UITweener`，开局时同样将 `UIHerbs`（排除 `m_EndBackground`）下 `UITweener` 暂置 `ignoreTimeScale=false`；`AutoHerbs` 的按压间隔 `nextPress`（0.55s）与挖完防抖 `emptySince`（0.6s）改用 `Time.time` 同源加速。`EndGame()` **同步**置 `m_bEnd` 并弹结算面板（倒计时归零由游戏触发、挖满 50 洞由驱动提前触发），无挖矿式动画收尾段，故**无需 tail guard**，结束当帧即还原。
 - **零残留还原**：独立常驻组件 `SpeedGuard`（`DontDestroyOnLoad`，不受 `Runner` 门控挂起影响）每帧核验状态并在结算弹出、离开界面、F9 打开、Mod 停用、外部 `timeScale==0` 或退出时立即精确还原 `Time.timeScale = 1.0f` 与全部被修改的 `UITweener.ignoreTimeScale`。结算后 3 秒自动关闭（`CloseGate`）始终按现实原速计时。
+- **已知上限**：有效倍率受 `Time.maximumDeltaTime` 限制（PerfBoost `physics_guard=1` 时压至 0.06s，60fps 下约 3.6x 封顶），三项加速同样适用；档位为压缩目标上限，`speed status` 的 `maxDt` 可查。
 
 ---
 
@@ -350,6 +352,7 @@ UI 打开 → PlayerStatus.GetBookIDList(kind, type)
 | 花卉 | `mock flower`：answers=4、正确事件、结算关闭 ✓ |
 | 针灸（养成模式） | 真实存档：`correctId=9 matched=1 marker=UISprite orig=红tint`，正确穴位红点改绿、其余不变；纯视觉不代点击 ✓ |
 | 拼图（忘忧谷-丹青） | 真实存档：自动点确定→摆满正确块→`ClickEnd`→`m_iGameResult=1`、结算 `dismissed once` ✓（单轮；多轮逻辑已实现未实测） |
+| 挖矿/打猎/采药加速 | 标题界面端到端实测通过（见下"加速实测"）：整局压至目标档位、收益不变、零残留还原 ✓ |
 
 ### 边界用例（本轮新增验证）
 
@@ -366,3 +369,18 @@ UI 打开 → PlayerStatus.GetBookIDList(kind, type)
 | 挖矿无限循环 | **已修复**：上一条的"未开局就自动开局"兜底，会在计时到点 `m_bStart` 落下、但 `SetNext→SetEnd` 还没弹结算的空档反复重开（每次 `CheckOverTiem` 把 `m_fOverTime` 重置为 now+60）→ 无限刷。兜底加守卫 **`m_iAllGet==0` 才开局**：已采到矿(`m_iAllGet>0`)说明本局已打过、正等结算，绝不重开；`ReSetData` 关闭时清零 `m_iAllGet`，真实重进又是新局。受控状态验证：棋盘开+`m_bStart=false`+`m_iAllGet=7` → 驱动不再调开局 ✓（整局需真实存档，标题界面 `CheckOverTiem` 无挖矿数据无法跑满） |
 
 > **养成模式真实存档自测（用户实测，2026-11-26）**：基本全部通过。日志显示厨艺/采药/炼丹均为"单次 `dismissed once`＋玩家主动重进才 `re-armed`"，花卉单次关闭，无无限循环。上述三处修复（花卉信号、养成自动开局、挖矿开局守卫）在真实存档下成立。
+
+### 加速实测（2026-12-15，标题界面，采药加速新增后全量回归）
+
+| 用例 | 结果 |
+|---|---|
+| 采药 10秒档 | 第1局 `base=60.0s scale=6.00x tweens=300`、`elapsed=9.97s`、presses=50；第2局技能升 12 后 `base=66.0s scale=6.60x`、`elapsed=9.14s`、`m_iRightCount=25`（全对），结算面板采药 12→24、医术 5→10、6 种药材发奖 ✓ |
+| 采药基准随技能动态 | 第3局技能 24 → `base=72.0s scale=7.20x`（`60+技能×0.5` 实时读取）✓ |
+| F9 让出/恢复 | 局内 `mgr open` → `restored reason=ModManager open`；`mgr close` → 重新 apply 且基准保留 ✓ |
+| 局内开关 | `speed off` → `restored reason=config disabled`；`speed on` → 重新接管（门控复位后基准按剩余时长重读，与挖矿/打猎同语义）✓ |
+| 采药原版（加速关） | 全程无 apply、无 tween 补丁，实测 63.6s（对比加速局 ~10s，约 6.4x 压缩）；挖完即结算路径 1x 正常 ✓ |
+| 挖矿回归 | `base=60.0s scale=6.00x tweens=40`、命中 factor 0.48~0.49、`elapsed=10.14s` 还原 ✓ |
+| 打猎回归 | `mock hunt` → `base=90.0s scale=9.00x`、箭耗尽由游戏结束、`elapsed=2.34s` 还原；测后 `DebugAutoStart` 复位＋`reload` ✓ |
+| 零残留 | 终态 `timeScale=1.00 patchedTweens=0`；`health` errors=0、chain=8 mod=8 ✓ |
+
+> 本机标题界面帧率极高（Runner ~1000 ticks/s），`maxDt=0.060`（PerfBoost physics_guard）未构成瓶颈，实测耗时与目标档位吻合；低帧率机器有效倍率仍受 `Time.maximumDeltaTime` 封顶（见 §11）。

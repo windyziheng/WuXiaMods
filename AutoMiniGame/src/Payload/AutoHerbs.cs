@@ -13,6 +13,10 @@
 //
 // So the answer is: find the item id shown at m_iOneSelect, then press the hole
 // whose item id matches it.
+//
+// Pacing (nextPress / emptySince) uses game Time.time, so SpeedControl's herbs
+// speedup accelerates the presses in lockstep with the round clock and the
+// UITweener animation chain; at 1.0x this is identical to real-time pacing.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -148,14 +152,16 @@ namespace Payload
                 }
                 if (check) return;
 
-                // pace the presses: each pick has to finish its animation
-                if (Time.realtimeSinceStartup < nextPress) return;
+                // pace the presses in GAME time: each pick has to finish its animation,
+                // and under SpeedControl the game clock/tweens run fast, so the cadence
+                // accelerates in lockstep (same approach as AutoHunt's nextShot)
+                if (Time.time < nextPress) return;
 
                 // every hole dug: finish the round ourselves (do not end early otherwise)
                 if (!checkItem && ActiveButtons(layer) == 0)
                 {
-                    if (emptySince < 0f) emptySince = Time.realtimeSinceStartup;
-                    else if (Time.realtimeSinceStartup - emptySince > 0.6f && mEndGame != null)
+                    if (emptySince < 0f) emptySince = Time.time;
+                    else if (Time.time - emptySince > 0.6f && mEndGame != null)
                     {
                         emptySince = -1f;
                         mEndGame.Invoke(layer, null);
@@ -175,7 +181,7 @@ namespace Payload
 
                 mClick.Invoke(layer, new object[] { button });
                 presses++;
-                nextPress = Time.realtimeSinceStartup + 0.55f;
+                nextPress = Time.time + 0.55f;
             }
             catch (Exception e)
             {

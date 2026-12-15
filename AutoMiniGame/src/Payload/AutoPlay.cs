@@ -83,13 +83,18 @@ namespace Payload
                 string hDur;
                 SpeedControl.HuntTargetSeconds = kv.TryGetValue("hunt_duration", out hDur)
                     ? SpeedControl.ParseDuration(hDur) : 0;
+                SpeedControl.HerbsSpeedEnabled = ConfigFile.Bool(kv, "herbs_speed_enabled", false);
+                string bDur;
+                SpeedControl.HerbsTargetSeconds = kv.TryGetValue("herbs_duration", out bDur)
+                    ? SpeedControl.ParseDuration(bDur) : 0;
                 SpeedControl.OnConfigChanged();
                 Log.Line("config: master=" + Master + " mining=" + Mining + " herbs=" + Herbs +
                          " hunt=" + Hunt + " fish=" + Fish + " treasure=" + Treasure +
                          " alchemy=" + Alchemy + " cooking=" + Cooking + " flower=" + Flower +
                          " acupuncture=" + Acupuncture + " puzzle=" + Puzzle +
                          " speed=(mining:" + SpeedControl.MiningSpeedEnabled + "/" + SpeedControl.FormatDuration(SpeedControl.MiningTargetSeconds) +
-                         ", hunt:" + SpeedControl.HuntSpeedEnabled + "/" + SpeedControl.FormatDuration(SpeedControl.HuntTargetSeconds) + ")" +
+                         ", hunt:" + SpeedControl.HuntSpeedEnabled + "/" + SpeedControl.FormatDuration(SpeedControl.HuntTargetSeconds) +
+                         ", herbs:" + SpeedControl.HerbsSpeedEnabled + "/" + SpeedControl.FormatDuration(SpeedControl.HerbsTargetSeconds) + ")" +
                          " verbose=" + Verbose + " fishAmount=" + AutoFish.AmountPerRound + " huntCap=" + AutoHunt.PointCap);
             }
             catch (Exception e)

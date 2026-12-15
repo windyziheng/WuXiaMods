@@ -43,7 +43,7 @@ namespace Payload
             return string.Join("\n", new string[] {
                 "-- AutoMiniGame --",
                 "auto mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|acupuncture|puzzle|all on|off|status",
-                "speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>]",
+                "speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>|herbs <on|off|原版|20|10|5>]",
                 "acupuncture (针灸) is a VISUAL-ONLY hint: recolors the correct point green, never clicks",
                 "mock hunt|flower|alchemy [index]|cooking|herbs|mining - test only: simulate the player's prerequisite choice",
                 "bag [limit]               - dump the player's backpack",
@@ -143,6 +143,7 @@ namespace Payload
             {
                 SpeedControl.MiningSpeedEnabled = true;
                 SpeedControl.HuntSpeedEnabled = true;
+                SpeedControl.HerbsSpeedEnabled = true;
                 SpeedControl.OnConfigChanged();
                 return SpeedControl.Status();
             }
@@ -150,6 +151,7 @@ namespace Payload
             {
                 SpeedControl.MiningSpeedEnabled = false;
                 SpeedControl.HuntSpeedEnabled = false;
+                SpeedControl.HerbsSpeedEnabled = false;
                 SpeedControl.OnConfigChanged();
                 return SpeedControl.Status();
             }
@@ -176,7 +178,16 @@ namespace Payload
                 SpeedControl.OnConfigChanged();
                 return SpeedControl.Status();
             }
-            return "usage: speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>]";
+            if (sub == "herbs" && p.Length > 2)
+            {
+                string val = p[2].ToLowerInvariant();
+                if (val == "on") SpeedControl.HerbsSpeedEnabled = true;
+                else if (val == "off") SpeedControl.HerbsSpeedEnabled = false;
+                else SpeedControl.HerbsTargetSeconds = SpeedControl.ParseDuration(p[2]);
+                SpeedControl.OnConfigChanged();
+                return SpeedControl.Status();
+            }
+            return "usage: speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>|herbs <on|off|原版|20|10|5>]";
         }
 
         // ---------------------------------------------------------------- game data dumps

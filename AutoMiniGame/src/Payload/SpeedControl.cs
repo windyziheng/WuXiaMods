@@ -1,11 +1,13 @@
-// SpeedControl.cs - 挖矿（UIMining）与打猎（UIHunt）整体流程加速控制与常驻安全还原守卫。
+// SpeedControl.cs - 挖矿（UIMining）、打猎（UIHunt）与采药（UIHerbs）整体流程加速控制与常驻安全还原守卫。
 //
 // 原理：
 //   - 不改动游戏原版流程、刷怪、奖励或倒计时公式；仅在局内推进 Time.timeScale，
 //     将整局真实耗时压缩到目标档位（20秒 / 10秒 / 5秒），保持单位游戏时间收益一致。
-//   - 挖矿额外同步：NGUI UITweener 默认 ignoreTimeScale=true，若不改为 false 会导致
-//     地鼠/锤子动画仍按真实时间跑、产出大幅缩水；开局时将 UIMining（排除结算面板）
-//     下 UITweener 暂置 ignoreTimeScale=false，局末/还原时逐一恢复原值。
+//   - 挖矿/采药额外同步：NGUI UITweener 默认 ignoreTimeScale=true，若不改为 false 会导致
+//     地鼠/锤子、锄头/药材等动画仍按真实时间跑、产出大幅缩水；开局时将 UIMining / UIHerbs
+//     （各自排除结算面板）下 UITweener 暂置 ignoreTimeScale=false，局末/还原时逐一恢复原值。
+//   - 采药 EndGame() 同步置 m_bEnd 并弹结算面板（无挖矿 SetNext->SetEnd 的动画收尾段），
+//     故无需 tail guard：倒计时归零或驱动挖完提前 EndGame 都在当帧还原。
 //   - 常驻守卫（SpeedGuard）：沿用 MapSpeed/PhysicalTune/WindowScale 范式，独立
 //     MonoBehaviour 自读 manager.txt 门控，防止在 F9 停用本 Mod 时因 Runner 挂起而
 //     导致 Time.timeScale 残留。同时在 F9 面板打开或外部 timeScale==0 时自动让出控制。
@@ -24,8 +26,10 @@ namespace Payload
         // 配置项（由 AutoPlay.LoadConfig / REPL 写入）
         public static bool MiningSpeedEnabled = false;
         public static bool HuntSpeedEnabled = false;
+        public static bool HerbsSpeedEnabled = false;
         public static int MiningTargetSeconds = 0;   // 0 = 原版，20 / 10 / 5
         public static int HuntTargetSeconds = 0;     // 0 = 原版，20 / 10 / 5
+        public static int HerbsTargetSeconds = 0;    // 0 = 原版，20 / 10 / 5
 
         const BindingFlags InstFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         const BindingFlags StatFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
@@ -35,7 +39,7 @@ namespace Payload
         // 运行态
         static bool applied;
         static float appliedScale = 1f;
-        static string activeGame = "";               // "mining" / "hunt" / ""
+        static string activeGame = "";               // "mining" / "hunt" / "herbs" / ""
         static float activeBaseDuration;
         static int activeTargetSeconds;
         static float roundRealStart;
@@ -51,15 +55,21 @@ namespace Payload
         static bool huntInRound;
         static float huntBaseDuration = 90f;
 
-        // 挖矿 UITweener.ignoreTimeScale 备份与还原
+        // 采药局跟踪
+        static object herbsLayer;
+        static bool herbsInRound;
+        static float herbsBaseDuration = 60f;
+
+        // 挖矿/采药 UITweener.ignoreTimeScale 备份与还原
         static readonly Dictionary<Component, bool> patchedTweens = new Dictionary<Component, bool>();
         static object tweensLayer;
 
         // 反射缓存（延迟初始化）
         static bool reflReady;
-        static Type miningType, huntType, tweenType;
+        static Type miningType, huntType, herbsType, tweenType;
         static FieldInfo mStart, mEnd, mOverTime, mAllGet, mEndBg;
         static FieldInfo hStart, hEnd, hOverTime, hLessTime, hEndBg;
+        static FieldInfo bStart, bEnd, bOverTime, bEndBg;
         static FieldInfo fIgnoreTimeScale;
         static PropertyInfo pIgnoreTimeScale;
 
@@ -93,6 +103,7 @@ namespace Payload
         {
             return "speed: mining=" + (MiningSpeedEnabled ? "on" : "off") + "/" + FormatDuration(MiningTargetSeconds) +
                    " hunt=" + (HuntSpeedEnabled ? "on" : "off") + "/" + FormatDuration(HuntTargetSeconds) +
+                   " herbs=" + (HerbsSpeedEnabled ? "on" : "off") + "/" + FormatDuration(HerbsTargetSeconds) +
                    " active=" + (applied ? activeGame : "none") +
                    " scale=" + CurrentScale.ToString("F2", CultureInfo.InvariantCulture) + "x" +
                    " timeScale=" + Time.timeScale.ToString("F2", CultureInfo.InvariantCulture) +
@@ -104,7 +115,8 @@ namespace Payload
         public static void OnConfigChanged()
         {
             bool anyActive = (MiningSpeedEnabled && MiningTargetSeconds > 0) ||
-                             (HuntSpeedEnabled && HuntTargetSeconds > 0);
+                             (HuntSpeedEnabled && HuntTargetSeconds > 0) ||
+                             (HerbsSpeedEnabled && HerbsTargetSeconds > 0);
             if (!anyActive) Restore("config disabled");
         }
 
@@ -125,8 +137,8 @@ namespace Payload
                 return;
             }
 
-            // 门控关闭 / 总开关关闭 / 两个加速开关均关闭 → 立即还原并清局跟踪
-            if (!gateEnabled || !AutoPlay.Master || (!MiningSpeedEnabled && !HuntSpeedEnabled))
+            // 门控关闭 / 总开关关闭 / 三个加速开关均关闭 → 立即还原并清局跟踪
+            if (!gateEnabled || !AutoPlay.Master || (!MiningSpeedEnabled && !HuntSpeedEnabled && !HerbsSpeedEnabled))
             {
                 ResetRoundTracking();
                 if (applied || patchedTweens.Count > 0) Restore("disabled");
@@ -157,6 +169,11 @@ namespace Payload
                 wantGame = "hunt";
                 wantTarget = HuntTargetSeconds;
             }
+            else if (CheckHerbs(out wantLayer, out wantBase))
+            {
+                wantGame = "herbs";
+                wantTarget = HerbsTargetSeconds;
+            }
 
             if (wantGame.Length == 0 || wantTarget <= 0)
             {
@@ -180,10 +197,14 @@ namespace Payload
                 return;
             }
 
-            // 挖矿需同步 UITweener.ignoreTimeScale=false；切到打猎时确保清理旧 tween 补丁
+            // 挖矿/采药需同步 UITweener.ignoreTimeScale=false；切到打猎时确保清理旧 tween 补丁
             if (wantGame == "mining")
             {
-                PatchMiningTweens(wantLayer);
+                PatchLayerTweens(wantLayer, mEndBg);
+            }
+            else if (wantGame == "herbs")
+            {
+                PatchLayerTweens(wantLayer, bEndBg);
             }
             else if (patchedTweens.Count > 0)
             {
@@ -209,7 +230,7 @@ namespace Payload
                              " base=" + wantBase.ToString("F1", CultureInfo.InvariantCulture) + "s" +
                              " target=" + wantTarget + "s" +
                              " scale=" + scale.ToString("F2", CultureInfo.InvariantCulture) + "x" +
-                             (wantGame == "mining" ? " tweens=" + patchedTweens.Count : ""));
+                             (wantGame == "mining" || wantGame == "herbs" ? " tweens=" + patchedTweens.Count : ""));
                 }
             }
         }
@@ -247,6 +268,7 @@ namespace Payload
             miningInRound = false;
             miningTailUntil = -1f;
             huntInRound = false;
+            herbsInRound = false;
         }
 
         // ---------------------------------------------------------------- 小游戏状态检测
@@ -364,9 +386,55 @@ namespace Payload
             return true;
         }
 
-        // ---------------------------------------------------------------- 挖矿 UITweener 同步
+        static bool CheckHerbs(out object outLayer, out float outBase)
+        {
+            outLayer = null;
+            outBase = 0f;
 
-        static void PatchMiningTweens(object layer)
+            // 仅在采药自动化与采药加速均开启且配置了加速档位时生效
+            if (!HerbsSpeedEnabled || !AutoPlay.Herbs || !AutoHerbs.Enabled || HerbsTargetSeconds <= 0 || herbsType == null || bStart == null || bEnd == null)
+            {
+                herbsInRound = false;
+                return false;
+            }
+
+            object layer = Util.GetLayer(herbsType);
+            if (layer == null)
+            {
+                herbsLayer = null;
+                herbsInRound = false;
+                return false;
+            }
+
+            bool groupActive = MiniGameUtil.GroupActive(layer);
+            bool ended = (bool)bEnd.GetValue(layer) || (bEndBg != null && MiniGameUtil.PanelActive(layer, bEndBg));
+            bool started = (bool)bStart.GetValue(layer);
+
+            // EndGame() 同步置 m_bEnd（倒计时归零由游戏触发、挖完由驱动触发），
+            // 无挖矿式动画收尾段，故结束即还原、不需要 tail guard
+            if (!groupActive || ended || !started)
+            {
+                herbsInRound = false;
+                return false;
+            }
+
+            if (!herbsInRound || !ReferenceEquals(herbsLayer, layer))
+            {
+                // SetHerbsGameStart: m_fOverTime = Time.time + 60 + 采药技能×0.5
+                float rem = bOverTime != null ? ((float)bOverTime.GetValue(layer) - Time.time) : 60f;
+                herbsBaseDuration = (rem >= 30f && rem <= 120f) ? rem : 60f;
+                herbsLayer = layer;
+                herbsInRound = true;
+            }
+
+            outLayer = layer;
+            outBase = herbsBaseDuration;
+            return true;
+        }
+
+        // ---------------------------------------------------------------- 挖矿/采药 UITweener 同步
+
+        static void PatchLayerTweens(object layer, FieldInfo endBgField)
         {
             if (layer == null || tweenType == null || (fIgnoreTimeScale == null && pIgnoreTimeScale == null)) return;
             if (ReferenceEquals(tweensLayer, layer) && patchedTweens.Count > 0) return;
@@ -377,9 +445,9 @@ namespace Payload
             if (layerComp == null) return;
 
             Transform endBgTr = null;
-            if (mEndBg != null)
+            if (endBgField != null)
             {
-                GameObject endGo = Util.ControlGo(mEndBg.GetValue(layer));
+                GameObject endGo = Util.ControlGo(endBgField.GetValue(layer));
                 if (endGo != null) endBgTr = endGo.transform;
             }
 
@@ -449,6 +517,7 @@ namespace Payload
             if (reflReady) return;
             miningType = Util.Find("Heluo.Wulin.UI.UIMining");
             huntType = Util.Find("Heluo.Wulin.UI.UIHunt");
+            herbsType = Util.Find("Heluo.Wulin.UI.UIHerbs");
             tweenType = Util.Find("UITweener");
 
             if (miningType != null)
@@ -467,13 +536,20 @@ namespace Payload
                 hLessTime = Field(huntType, "m_fLessTime");
                 hEndBg = Field(huntType, "m_EndBackground");
             }
+            if (herbsType != null)
+            {
+                bStart = Field(herbsType, "m_bStart");
+                bEnd = Field(herbsType, "m_bEnd");
+                bOverTime = Field(herbsType, "m_fOverTime");
+                bEndBg = Field(herbsType, "m_EndBackground");
+            }
             if (tweenType != null)
             {
                 fIgnoreTimeScale = Field(tweenType, "ignoreTimeScale");
                 if (fIgnoreTimeScale == null) pIgnoreTimeScale = tweenType.GetProperty("ignoreTimeScale", InstFlags);
             }
 
-            reflReady = miningType != null && huntType != null;
+            reflReady = miningType != null && huntType != null && herbsType != null;
         }
 
         static bool IsModManagerOpen()
