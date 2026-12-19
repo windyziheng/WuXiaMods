@@ -49,7 +49,7 @@ namespace WuxiaCodex
             }
             CodexUI.BuildFilterToolbar(tl.ToArray(), tv.ToArray(), "", delegate(string v)
             {
-                if (v == "__refresh") { SnapshotEngine.Get(true); CodexUI.RefreshBody(true); return; }
+                if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
                 CodexUI.Navigate(v, true);
             }, 0, 1, null);
 
@@ -96,6 +96,7 @@ namespace WuxiaCodex
 
                 object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
                     CodexUI.UiFont, showName, 26, CodexUI.Gold, 6, "Left", "Left", false, 0);
+                Ngui.Set(nl, "mEncoding", false);
                 UiKit.Shadow(nl);
 
                 float xCur = lx + CodexUI.EstimateTextWidth(showName, 26) + 16f;
@@ -153,6 +154,8 @@ namespace WuxiaCodex
                     object xl = Ngui.Label(Ngui.Node("XuNote", card.transform, new Vector3(lx, textY, 0f)),
                         CodexUI.UiFont, xu, 16, CodexUI.ProgTx, 5, "TopLeft", "Left", true, cw - 176);
                     Ngui.Set(xl, "mEncoding", false);
+                    Ngui.Set(xl, "mMaxLineCount", 3);
+                    Ngui.MarkChanged(xl);
                     textY -= (xuLines * 25 + 12);
                 }
                 if (showBoth || string.IsNullOrEmpty(xu))
@@ -160,6 +163,8 @@ namespace WuxiaCodex
                     object bl = Ngui.Label(Ngui.Node("Bio", card.transform, new Vector3(lx, textY, 0f)),
                         CodexUI.UiFont, (showBoth ? "【原版生平】" : "") + bio, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 176);
                     Ngui.Set(bl, "mEncoding", false);
+                    Ngui.Set(bl, "mMaxLineCount", 3);
+                    Ngui.MarkChanged(bl);
                 }
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
@@ -348,6 +353,7 @@ namespace WuxiaCodex
                     if (ln.Length == 0) continue;
                     object el = Ngui.Label(Ngui.Node("E_" + i, card.transform, new Vector3(lx, topY - 28f - i * 25f, 0f)),
                         CodexUI.UiFont, "• " + ln, 16, CodexUI.Ivory, 5, "Left", "Left", false, 0);
+                    Ngui.Set(el, "mEncoding", false);
                     CodexUI.FitSingleLine(el, cw - 114, 24);
                 }
 
@@ -382,8 +388,9 @@ namespace WuxiaCodex
                 }
 
                 float topY = h * 0.5f - 28f;
-                Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
+                object rn = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
                     CodexUI.UiFont, routineName, 20, CodexUI.Gold, 6, "Left", "Left", false, 0);
+                Ngui.Set(rn, "mEncoding", false);
 
                 float nw = CodexUI.EstimateTextWidth(routineName, 20) + 14f;
                 if (!string.IsNullOrEmpty(wType))
@@ -416,7 +423,7 @@ namespace WuxiaCodex
                     float ry = topY - 38f - i * 36f;
                     UiKit.RoundSolid(card.transform, "MvBg_" + i, new Vector3(0f, ry, 0f), cw - 36, 30, 6, new Color(0.016f, 0.050f, 0.068f, 0.88f), 4);
                     float mvTextX = -cw * 0.5f + 28f;
-                    if (!string.IsNullOrEmpty(mIcon))
+                    if (!string.IsNullOrEmpty(mIcon) && mIcon != "0" && CodexData.HasBattleSprite(mIcon))
                     {
                         CodexUI.DrawBattleSprite(card.transform, -cw * 0.5f + 36f, ry, 26, mIcon, "", bd, 5);
                         mvTextX = -cw * 0.5f + 56f;
@@ -424,17 +431,20 @@ namespace WuxiaCodex
                     string leftTxt = (i < ord.Length ? ord[i] : ("第" + (i + 1) + "式")) + " · " + mName;
                     object ml = Ngui.Label(Ngui.Node("MvN_" + i, card.transform, new Vector3(mvTextX, ry, 0f)),
                         CodexUI.UiFont, leftTxt, 16, CodexUI.Ivory, 6, "Left", "Left", false, 0);
+                    Ngui.Set(ml, "mEncoding", false);
                     CodexUI.FitSingleLine(ml, 218, 24);
 
                     string statTxt = "伤害 " + mDmg + " | 耗内 " + mAp + " | CD " + mCd + " | " + mRng;
                     object sl = Ngui.Label(Ngui.Node("MvS_" + i, card.transform, new Vector3(-cw * 0.5f + 286f, ry, 0f)),
                         CodexUI.UiFont, statTxt, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                    Ngui.Set(sl, "mEncoding", false);
                     CodexUI.FitSingleLine(sl, 480, 24);
 
                     string effShow = "效果：" + (string.IsNullOrEmpty(mEff) ? "纯伤直击" : mEff);
                     Color effCol = (string.IsNullOrEmpty(mEff) || mEff == "纯伤直击") ? CodexUI.MutedText : CodexUI.Gold;
                     object el = Ngui.Label(Ngui.Node("MvE_" + i, card.transform, new Vector3(cw * 0.5f - 28f, ry, 0f)),
                         CodexUI.UiFont, effShow, 16, effCol, 6, "Right", "Right", false, 0);
+                    Ngui.Set(el, "mEncoding", false);
                     CodexUI.FitSingleLine(el, Math.Max(220, cw - 800), 24);
                 }
 
@@ -454,13 +464,15 @@ namespace WuxiaCodex
                 UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, cw, h, 10, CodexUI.CardBg, 2);
                 UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 10, 1, CodexUI.Teal, 3);
 
-                Ngui.Label(Ngui.Node("T", card.transform, new Vector3(-cw * 0.5f + 20f, 18f, 0f)),
+                object gt = Ngui.Label(Ngui.Node("T", card.transform, new Vector3(-cw * 0.5f + 20f, 18f, 0f)),
                     CodexUI.UiFont, "送礼偏好速查（" + g.Group + "）", 18, CodexUI.Gold, 6, "Left", "Left", false, 0);
+                Ngui.Set(gt, "mEncoding", false);
                 CodexUI.DrawActionLink(card.transform, cw * 0.5f - 20f, 18f, "送礼全表 →", "codex://guide/gift/" + g.NpcId, 6);
 
                 string line = "最爱高好感礼物：" + g.TopGifts + (string.IsNullOrEmpty(g.AvoidGifts) ? "" : ("   |   避雷：" + g.AvoidGifts));
                 object dl = Ngui.Label(Ngui.Node("D", card.transform, new Vector3(-cw * 0.5f + 20f, -18f, 0f)),
                     CodexUI.UiFont, line, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                Ngui.Set(dl, "mEncoding", false);
                 CodexUI.FitSingleLine(dl, cw - 40, 24);
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);

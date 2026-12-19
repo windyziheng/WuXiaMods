@@ -24,7 +24,7 @@ namespace WuxiaCodex
                     route.Filter ?? "",
                     delegate(string v)
                     {
-                        if (v == "__refresh") { SnapshotEngine.Get(true); CodexUI.RefreshBody(true); return; }
+                        if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
                         NavRoute nr = route.Clone(); nr.Filter = v;
                         CodexUI.NavigateRoute(nr, false);
                     }, 0, 1, null);
@@ -37,7 +37,7 @@ namespace WuxiaCodex
                     route.Filter ?? "",
                     delegate(string v)
                     {
-                        if (v == "__refresh") { SnapshotEngine.Get(true); CodexUI.RefreshBody(true); return; }
+                        if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
                         NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
                         CodexUI.NavigateRoute(nr, false);
                     }, 0, 1, null);
@@ -45,12 +45,12 @@ namespace WuxiaCodex
             else if (key == "art")
             {
                 CodexUI.BuildFilterToolbar(
-                    new string[] { "凌波微步", "辟邪剑法", "六脉神剑", "降龙十八掌", "无敌极限流", "小无相功", "大地图三神功", "刷新快照" },
-                    new string[] { "60013", "70052", "70012", "70007", "10709", "60010", "60014", "__refresh" },
+                    new string[] { "凌波微步", "辟邪剑法", "六脉神剑", "降龙掌", "无敌流", "情意七剑", "野球拳", "小无相", "三神功", "刷新" },
+                    new string[] { "60013", "70052", "70012", "70007", "10709", "70013", "70002", "60010", "60014", "__refresh" },
                     route.FocusId ?? "",
                     delegate(string v)
                     {
-                        if (v == "__refresh") { SnapshotEngine.Get(true); CodexUI.RefreshBody(true); return; }
+                        if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
                         NavRoute nr = route.Clone(); nr.FocusId = v;
                         CodexUI.NavigateRoute(nr, false);
                     }, 0, 1, null);
@@ -61,7 +61,7 @@ namespace WuxiaCodex
                     new string[] { "立即刷新存档快照（读档后自动同步）" },
                     new string[] { "__refresh" },
                     "",
-                    delegate { SnapshotEngine.Get(true); CodexUI.RefreshBody(true); },
+                    delegate { CodexUI.ReloadSnapshotAndRefresh(true); },
                     0, 1, null);
             }
 
@@ -69,7 +69,7 @@ namespace WuxiaCodex
             {
                 CodexUI.RenderEmptyNotice("请先进入游戏或加载存档后查看实时进度",
                     "「二 · 关键进度预览」会实时读取你当前存档的回合、属性、NPC 好感度、养成/收集标记与互斥状态。\n\n" +
-                    "你现在可以先点击顶栏「一 · 攻略情报」提前查阅杜康/洛阳/杭州/成都及终局大地图攻略，或切换至左侧「8. 圣堂与9天赋」查看跨周目云存档进度！");
+                    "你现在可以先点击顶栏「一 · 攻略情报」提前查阅杜康/洛阳/杭州/成都及终局大地图攻略，或切换至左侧「圣堂与天赋」查看跨周目云存档进度！");
                 return;
             }
 
@@ -130,6 +130,7 @@ namespace WuxiaCodex
             {
                 RenderFullProgressCard(cards[i], route.FocusId);
             }
+            if (!string.IsNullOrEmpty(route.FocusId)) CodexUI.RequestImmediateFocusFlush();
         }
 
         // 双列紧凑好感卡片行（再世孟尝 15 位男好友一屏尽览，极度直观！）
@@ -195,10 +196,11 @@ namespace WuxiaCodex
 
             CodexUI.EnqueueRender(delegate
             {
+                bool hideSpoiler = c.IsSpoiler && !isFocus && !CodexUI.SpoilerOverride;
                 int w = CodexUI.WorkW - 56;
-                int condRows = (c.Conds.Count + 1) / 2;
-                bool hasEndArt = !string.IsNullOrEmpty(c.EndingImage);
-                int headerH = 94;
+                int condRows = hideSpoiler ? 0 : (c.Conds.Count + 1) / 2;
+                bool hasEndArt = !hideSpoiler && !string.IsNullOrEmpty(c.EndingImage);
+                int headerH = hideSpoiler ? 116 : 94;
                 int condH = condRows * 38;
                 int minEndH = hasEndArt ? 156 : 0;
                 int h = CodexUI.MakeEven(Math.Max(minEndH, headerH + condH + (condRows > 0 ? 16 : 8)));
@@ -256,8 +258,11 @@ namespace WuxiaCodex
                     CodexUI.DrawPill(card.transform, badgeRight - bdgW * 0.5f, topY + 20f, bdgW, 28, c.Badge, sBg, sBd, sTx, 6);
                 }
                 if (!string.IsNullOrEmpty(c.RatioText))
-                    Ngui.Label(Ngui.Node("RatioTx", card.transform, new Vector3(badgeRight - bdgW - 14f, topY + 20f, 0f)),
+                {
+                    object rLbl = Ngui.Label(Ngui.Node("RatioTx", card.transform, new Vector3(badgeRight - bdgW - 14f, topY + 20f, 0f)),
                         CodexUI.UiFont, c.RatioText, 16, sTx, 6, "Right", "Right", false, 0);
+                    Ngui.Set(rLbl, "mEncoding", false);
+                }
                 if (actW > 0)
                     CodexUI.DrawActionLink(card.transform, w * 0.5f - 16f, topY + 20f, c.ActionLabel, c.ActionUri, 6);
 
@@ -267,8 +272,9 @@ namespace WuxiaCodex
                 Ngui.Set(tl, "mEncoding", false);
                 CodexUI.FitSingleLine(tl, Math.Max(160, w - leftReserve - rightUsed), 30);
 
+                string sumText = hideSpoiler ? "此条目含后期剧情剧透，条件明细与结局画卷已默认折叠。" : c.Summary;
                 object sum = Ngui.Label(Ngui.Node("Sum", card.transform, new Vector3(lx, topY - 12f, 0f)),
-                    CodexUI.UiFont, c.Summary, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                    CodexUI.UiFont, sumText, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
                 Ngui.Set(sum, "mEncoding", false);
                 CodexUI.FitSingleLine(sum, w - leftReserve, 24);
 
@@ -277,8 +283,21 @@ namespace WuxiaCodex
                                 (c.OverallState == CondState.Failed ? CodexUI.FailBd : CodexUI.Gold);
                 CodexUI.DrawProgressBar(card.transform, lx, topY - 34f, w - leftReserve, 8, c.ProgressRatio, barFill, 5);
 
+                if (hideSpoiler)
+                {
+                    GameObject spBtn = Ngui.Node("SpoilerBtn", card.transform, new Vector3(lx + 86f, topY - 58f, 0f));
+                    UiKit.RoundSolid(spBtn.transform, "Bg", Vector3.zero, 172, 28, 7, CodexUI.ProgBg, 6);
+                    UiKit.RoundFrame(spBtn.transform, "Bd", Vector3.zero, 172, 28, 7, 1, CodexUI.Gold, 7);
+                    object spTx = Ngui.Label(Ngui.Node("Tx", spBtn.transform, Vector3.zero),
+                        CodexUI.UiFont, "展开防剧透 →", 16, CodexUI.ProgTx, 8, "Center", "Center", false, 0);
+                    Ngui.Set(spTx, "mEncoding", false);
+                    Ngui.Box(spBtn, 172, 28, CodexUI.Style.Trigger);
+                    CodexUI.WireMainScroll(spBtn);
+                    Ngui.Click(spBtn, delegate { CodexUI.SpoilerOverride = true; CodexUI.RefreshBody(false); });
+                }
+
                 // 双列条件明细网格（带立轴画卷时条件区同样优雅避让左侧画卷！）
-                if (c.Conds.Count > 0)
+                if (!hideSpoiler && c.Conds.Count > 0)
                 {
                     float startY = topY - 64f;
                     float condLeftX = hasEndArt ? lx : (-w * 0.5f + 22f);

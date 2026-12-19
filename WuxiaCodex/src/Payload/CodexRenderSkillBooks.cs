@@ -60,6 +60,7 @@ namespace WuxiaCodex
             public RoundRef Bg;
             public RoundRef Bd;
             public GameObject Spine;
+            public object NameLbl;
         }
 
         // 当前活跃阅览会话状态（随 CustomWorkspace 销毁而自动重建）
@@ -97,6 +98,9 @@ namespace WuxiaCodex
             leftScrollContent = null;
             leftScrollBar = null;
             leftMaxScrollY = 0f;
+            curSlips.Clear();
+            rightFolioContainer = null;
+            curSnap = null;
         }
 
         static void WireLeftScroll(GameObject node)
@@ -214,13 +218,14 @@ namespace WuxiaCodex
 
             int W = CodexUI.WorkW;
             int H = CodexUI.MakeEven(Mathf.RoundToInt(CodexUI.ContentHeight));
-            int shelfH = 98;
             int pad = 6;
             int usableW = W - pad * 2;
+            bool compactShelf = usableW < 1180;
+            int shelfH = compactShelf ? 130 : 98;
             float shelfCy = H * 0.5f - shelfH * 0.5f - 2f;
 
-            // ── 1. 顶部双排「营生百工 / 雅艺风流」典籍书签架 ───────────────────────────
-            BuildCategoryShelf(customRoot, usableW, shelfH, shelfCy, catId, unlockMode,
+            // ── 1. 顶部多排「营生百工 / 雅艺风流」典籍书签架 ───────────────────────────
+            BuildCategoryShelf(customRoot, usableW, shelfH, shelfCy, compactShelf, catId, unlockMode,
                 all.Count, totalUnlocked, scopeTotal, scopeGot, hasSave, catTotal, catUnlocked);
 
             // ── 2. 下部双栏「古籍阅览台」：左 45.5% 卷目签 + 右 53.5% 线装展卷台 ────────
@@ -241,7 +246,7 @@ namespace WuxiaCodex
 
         // ---------------------------------------------------------------- 顶部双排书签架
 
-        static void BuildCategoryShelf(Transform parent, int w, int h, float cy,
+        static void BuildCategoryShelf(Transform parent, int w, int h, float cy, bool compactShelf,
             int activeCat, string unlockMode, int allTotal, int allGot, int scopeTotal, int scopeGot, bool hasSave,
             Dictionary<int, int> catTotal, Dictionary<int, int> catUnlocked)
         {
@@ -250,11 +255,12 @@ namespace WuxiaCodex
             UiKit.RoundFrame(shelf.transform, "Bd", Vector3.zero, w, h, 11, 1, new Color(0.16f, 0.52f, 0.56f, 0.72f), 3);
 
             // Row 1: 营生百工（全部 + 9门）
-            float row1Y = 22f;
+            float row1Y = compactShelf ? 38f : 22f;
             float x1 = -w * 0.5f + 16f;
-            Ngui.Label(Ngui.Node("Grp1", shelf.transform, new Vector3(x1, row1Y, 0f)),
+            object grp1 = Ngui.Label(Ngui.Node("Grp1", shelf.transform, new Vector3(x1, row1Y, 0f)),
                 CodexUI.UiFont, "营生百工", 16, CodexUI.Gold, 5, "Left", "Left", false, 0);
-            x1 += 80f;
+            Ngui.Set(grp1, "mEncoding", false);
+            x1 += 78f;
 
             x1 = AddCatChip(shelf.transform, x1, row1Y, "全部(" + allTotal + ")", 0, activeCat == 0,
                 hasSave && allGot > 0, hasSave && allGot == allTotal, unlockMode);
@@ -267,11 +273,12 @@ namespace WuxiaCodex
             }
 
             // Row 2: 雅艺风流（9门）
-            float row2Y = -22f;
+            float row2Y = compactShelf ? 0f : -22f;
             float x2 = -w * 0.5f + 16f;
-            Ngui.Label(Ngui.Node("Grp2", shelf.transform, new Vector3(x2, row2Y, 0f)),
+            object grp2 = Ngui.Label(Ngui.Node("Grp2", shelf.transform, new Vector3(x2, row2Y, 0f)),
                 CodexUI.UiFont, "雅艺风流", 16, CodexUI.Gold, 5, "Left", "Left", false, 0);
-            x2 += 80f;
+            Ngui.Set(grp2, "mEncoding", false);
+            x2 += 78f;
 
             for (int i = 0; i < ArtCats.Length; i++)
             {
@@ -281,30 +288,38 @@ namespace WuxiaCodex
                     hasSave && u > 0, hasSave && t > 0 && u >= t, unlockMode);
             }
 
-            // 右上：全典收录总览徽章
+            // 右上/第三排：全典收录总览徽章 + 解锁筛选开关（窄屏自动独立第三排零碰撞）
             float rx = w * 0.5f - 16f;
+            float sumY = compactShelf ? -38f : row1Y;
+            float filterY = compactShelf ? -38f : row2Y;
+            if (compactShelf)
+            {
+                object grp3 = Ngui.Label(Ngui.Node("Grp3", shelf.transform, new Vector3(-w * 0.5f + 16f, filterY, 0f)),
+                    CodexUI.UiFont, "解锁筛选", 16, CodexUI.Gold, 5, "Left", "Left", false, 0);
+                Ngui.Set(grp3, "mEncoding", false);
+            }
             string sumTxt = hasSave ? ("全典已录 " + allGot + " / " + allTotal) : ("共收录 " + allTotal + " 卷技艺书");
             int sumW = CodexUI.MakeEven(Mathf.Max(148, Mathf.RoundToInt(CodexUI.EstimateTextWidth(sumTxt, 16)) + 26));
-            CodexUI.DrawPill(shelf.transform, rx - sumW * 0.5f, row1Y, sumW, 30, sumTxt,
+            CodexUI.DrawPill(shelf.transform, rx - sumW * 0.5f, sumY, sumW, 30, sumTxt,
                 hasSave ? CodexUI.DoneBg : CodexUI.LockBg,
                 hasSave ? CodexUI.DoneBd : CodexUI.TealBright,
                 hasSave ? CodexUI.DoneTx : CodexUI.Ivory, 6);
 
-            // 右下：当前范围三态解锁筛选（全部 / 已解锁 / 未解锁）
+            // 解锁三态筛选（全部 / 已解锁 / 未解锁）
             string[] uLbls = new string[] {
                 "全部(" + scopeTotal + ")",
                 "已解锁" + (hasSave ? "(" + scopeGot + ")" : ""),
                 "未解锁" + (hasSave ? "(" + (scopeTotal - scopeGot) + ")" : "")
             };
             string[] uVals = new string[] { "all", "got", "miss" };
-            float ux = rx;
+            float ux = compactShelf ? (rx - sumW - 14f) : rx;
             for (int i = uVals.Length - 1; i >= 0; i--)
             {
                 string lbl = uLbls[i];
                 string val = uVals[i];
                 bool act = string.Equals(unlockMode, val, StringComparison.OrdinalIgnoreCase);
                 int cw = CodexUI.MakeEven(Mathf.Max(82, Mathf.RoundToInt(CodexUI.EstimateTextWidth(lbl, 16)) + 22));
-                GameObject btn = Ngui.Node("UChip_" + val, shelf.transform, new Vector3(ux - cw * 0.5f, row2Y, 0f));
+                GameObject btn = Ngui.Node("UChip_" + val, shelf.transform, new Vector3(ux - cw * 0.5f, filterY, 0f));
                 Color bgN = act ? (val == "got" ? CodexUI.DoneBg : new Color(0.11f, 0.34f, 0.38f, 0.96f))
                                 : new Color(0.03f, 0.08f, 0.11f, 0.84f);
                 Color bgH = act ? bgN : new Color(0.07f, 0.21f, 0.25f, 0.92f);
@@ -312,8 +327,9 @@ namespace WuxiaCodex
                 Color txC = act ? (val == "got" ? CodexUI.DoneTx : CodexUI.Gold) : CodexUI.MistText;
                 RoundRef bgR = UiKit.RoundSolid(btn.transform, "Bg", Vector3.zero, cw, 32, 15, bgN, 4);
                 RoundRef bdR = UiKit.RoundFrame(btn.transform, "Bd", Vector3.zero, cw, 32, 15, 1, bdN, 5);
-                Ngui.Label(Ngui.Node("Lbl", btn.transform, Vector3.zero),
+                object uLbl = Ngui.Label(Ngui.Node("Lbl", btn.transform, Vector3.zero),
                     CodexUI.UiFont, lbl, 16, txC, 6, "Center", "Center", false, 0);
+                Ngui.Set(uLbl, "mEncoding", false);
                 Ngui.Box(btn, cw, 32, CodexUI.Style.Trigger);
                 UiKit.AddRoundHover(btn, bgR, bgN, bgH, bdR, bdN, CodexUI.Gold);
                 int capCat = activeCat;
@@ -331,7 +347,7 @@ namespace WuxiaCodex
         static float AddCatChip(Transform parent, float x, float y, string label, int catId, bool active,
             bool hasAnyUnlocked, bool allUnlocked, string unlockMode)
         {
-            int cw = CodexUI.MakeEven(Mathf.Max(64, Mathf.RoundToInt(CodexUI.EstimateTextWidth(label, 16)) + (hasAnyUnlocked ? 30 : 22)));
+            int cw = CodexUI.MakeEven(Mathf.Max(58, Mathf.RoundToInt(CodexUI.EstimateTextWidth(label, 16)) + (hasAnyUnlocked ? 24 : 18)));
             GameObject chip = Ngui.Node("Cat_" + catId, parent, new Vector3(x + cw * 0.5f, y, 0f));
             Color bgN = active ? new Color(0.12f, 0.35f, 0.38f, 0.96f) : new Color(0.03f, 0.08f, 0.11f, 0.78f);
             Color bgH = active ? bgN : new Color(0.07f, 0.21f, 0.25f, 0.92f);
@@ -341,15 +357,17 @@ namespace WuxiaCodex
 
             if (hasAnyUnlocked)
             {
-                UiKit.Circle(Ngui.Node("Dot", chip.transform, new Vector3(-cw * 0.5f + 12f, 0f, 0f)),
-                    allUnlocked ? CodexUI.Gold : CodexUI.DoneBd, 8, 6);
-                Ngui.Label(Ngui.Node("Lbl", chip.transform, new Vector3(5f, 0f, 0f)),
+                UiKit.Circle(Ngui.Node("Dot", chip.transform, new Vector3(-cw * 0.5f + 10f, 0f, 0f)),
+                    allUnlocked ? CodexUI.Gold : CodexUI.DoneBd, 7, 6);
+                object cl = Ngui.Label(Ngui.Node("Lbl", chip.transform, new Vector3(5f, 0f, 0f)),
                     CodexUI.UiFont, label, 16, active ? CodexUI.Gold : CodexUI.Ivory, 6, "Center", "Center", false, 0);
+                Ngui.Set(cl, "mEncoding", false);
             }
             else
             {
-                Ngui.Label(Ngui.Node("Lbl", chip.transform, Vector3.zero),
+                object cl = Ngui.Label(Ngui.Node("Lbl", chip.transform, Vector3.zero),
                     CodexUI.UiFont, label, 16, active ? CodexUI.Gold : CodexUI.MistText, 6, "Center", "Center", false, 0);
+                Ngui.Set(cl, "mEncoding", false);
             }
 
             Ngui.Box(chip, cw, 32, CodexUI.Style.Trigger);
@@ -362,7 +380,7 @@ namespace WuxiaCodex
                 nr.Filter = BuildFilter(capCat, capU);
                 CodexUI.NavigateRoute(nr, false);
             });
-            return x + cw + 6f;
+            return x + cw + 5f;
         }
 
         // ---------------------------------------------------------------- 左栏：独立滚动「典籍卷目签」
@@ -510,6 +528,7 @@ namespace WuxiaCodex
             vis.Bg = bgR;
             vis.Bd = bdR;
             vis.Spine = spine;
+            vis.NameLbl = nl;
             curSlips.Add(vis);
 
             Ngui.Box(slip, w, h, CodexUI.Style.Trigger);
@@ -549,6 +568,11 @@ namespace WuxiaCodex
                     if (sv.Bg != null) sv.Bg.SetColor(SlipBgColor(sel, sv.Unlocked));
                     if (sv.Bd != null) sv.Bd.SetColor(SlipBdColor(sel, sv.Unlocked));
                     if (sv.Spine != null) sv.Spine.SetActive(sel);
+                    if (sv.NameLbl != null)
+                    {
+                        Ngui.Set(sv.NameLbl, "color", sel ? CodexUI.Gold : (sv.Unlocked ? CodexUI.DoneTx : CodexUI.Ivory));
+                        Ngui.MarkChanged(sv.NameLbl);
+                    }
                 }
             }
 
@@ -673,13 +697,15 @@ namespace WuxiaCodex
 
             object titleL = Ngui.Label(Ngui.Node("BookTitle", ft, new Vector3(metaX, my, 0f)),
                 CodexUI.UiFont, b.Name, 26, unlocked ? CodexUI.DoneTx : CodexUI.Gold, 7, "Left", "Left", false, 0);
+            Ngui.Set(titleL, "mEncoding", false);
             UiKit.Shadow(titleL);
             CodexUI.FitSingleLine(titleL, metaW, 34);
 
             my -= 36f;
-            Ngui.Label(Ngui.Node("BookMeta", ft, new Vector3(metaX, my, 0f)),
+            object metaL = Ngui.Label(Ngui.Node("BookMeta", ft, new Vector3(metaX, my, 0f)),
                 CodexUI.UiFont, "技艺卷号 #" + b.Id + "  ·  当前筛选第 " + (curSelectedIdx + 1) + " / " + curShown.Count + " 卷",
                 16, CodexUI.MistText, 6, "Left", "Left", false, 0);
+            Ngui.Set(metaL, "mEncoding", false);
 
             my -= 30f;
             string statusLine = !hasSave
@@ -699,20 +725,23 @@ namespace WuxiaCodex
                 int cnt = curSnap.ItemCount(b.ItemId);
                 bool eq = curSnap.IsEquipped(b.ItemId);
                 string bagTxt = eq ? "● 当前已穿戴在身" : (cnt > 0 ? ("● 当前背包持有：×" + cnt) : "○ 当前背包持有：0");
-                Ngui.Label(Ngui.Node("BagInfo", ft, new Vector3(metaX, my, 0f)),
+                object bagL = Ngui.Label(Ngui.Node("BagInfo", ft, new Vector3(metaX, my, 0f)),
                     CodexUI.UiFont, bagTxt, 16, (eq || cnt > 0) ? CodexUI.Gold : CodexUI.MutedText, 6, "Left", "Left", false, 0);
+                Ngui.Set(bagL, "mEncoding", false);
                 my -= 28f;
             }
 
+            float actionBottomY = my + 4f;
             if (!string.IsNullOrEmpty(b.LinkUri))
             {
                 string linkLbl = b.CatId == 28 ? "查看天书前置追踪 →" : "查看对应神兵详情 →";
                 int lw = CodexUI.MakeEven(Mathf.Max(148, Mathf.RoundToInt(CodexUI.EstimateTextWidth(linkLbl, 16)) + 28));
                 CodexUI.DrawActionLink(ft, metaX + lw, my - 6f, linkLbl, b.LinkUri, 7);
+                actionBottomY = my - 22f;
             }
 
             // ── 中下部：暖古籍宣纸感「原典释义」全文阅读匣（完整无截断） ──────────────
-            float scrollTopY = heroCy - illuSize * 0.5f - 18f;
+            float scrollTopY = Math.Min(heroCy - illuSize * 0.5f - 18f, actionBottomY - 12f);
             float footY = -fh * 0.5f + 28f;
             int readBoxH = CodexUI.MakeEven(Mathf.Max(140, Mathf.RoundToInt(scrollTopY - (footY + 34f))));
             float readBoxCy = scrollTopY - readBoxH * 0.5f;

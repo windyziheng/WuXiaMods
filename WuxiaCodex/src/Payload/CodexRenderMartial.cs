@@ -45,6 +45,19 @@ namespace WuxiaCodex
             string[] tLbls, string[] tVals, string flt)
         {
             string focus = route.FocusId ?? "";
+            if (!string.IsNullOrEmpty(focus))
+            {
+                for (int i = 0; i < all.Count; i++)
+                {
+                    TongjianRoutineInfo m = all[i];
+                    if (string.Equals(m.Name, focus, StringComparison.OrdinalIgnoreCase) || m.Id.ToString() == focus)
+                    {
+                        if (!m.PlayerUsable && flt == "rt_player") flt = "rt_npc";
+                        else if (m.PlayerUsable && flt == "rt_npc") flt = "rt_player";
+                        break;
+                    }
+                }
+            }
             List<TongjianRoutineInfo> shown = new List<TongjianRoutineInfo>();
             int focusIdx = -1;
 
@@ -159,6 +172,7 @@ namespace WuxiaCodex
                 float lx = -cw * 0.5f + 88f;
                 object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
                     CodexUI.UiFont, m.Name, 22, learned ? CodexUI.DoneTx : CodexUI.Gold, 6, "Left", "Left", false, 0);
+                Ngui.Set(nl, "mEncoding", false);
                 UiKit.Shadow(nl);
 
                 float xCur = lx + CodexUI.EstimateTextWidth(m.Name, 22) + 14f;
@@ -178,8 +192,15 @@ namespace WuxiaCodex
 
                 if (m.PlayerUsable && !string.IsNullOrEmpty(m.Scaling))
                 {
-                    Ngui.Label(Ngui.Node("Sc", card.transform, new Vector3(xCur + ownW + 14f, topY, 0f)),
-                        CodexUI.UiFont, "加成：" + m.Scaling, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                    float scRight = cw * 0.5f - (string.IsNullOrEmpty(m.LinkUri) ? 20f : 162f);
+                    int scMaxW = (int)(scRight - (xCur + ownW + 14f));
+                    if (scMaxW > 60)
+                    {
+                        object scL = Ngui.Label(Ngui.Node("Sc", card.transform, new Vector3(xCur + ownW + 14f, topY, 0f)),
+                            CodexUI.UiFont, "加成：" + m.Scaling, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                        Ngui.Set(scL, "mEncoding", false);
+                        CodexUI.FitSingleLine(scL, scMaxW, 24);
+                    }
                 }
 
                 if (!string.IsNullOrEmpty(m.LinkUri))
@@ -188,6 +209,7 @@ namespace WuxiaCodex
                 // 来源 / 代表使用者行
                 object srcL = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(lx, topY - 28f, 0f)),
                     CodexUI.UiFont, (m.PlayerUsable ? "获取途径：" : "") + m.Sources, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                Ngui.Set(srcL, "mEncoding", false);
                 CodexUI.FitSingleLine(srcL, cw - 114, 24);
 
                 // 合并原版「武艺书」功法总纲介绍（暖古籍金边摘录条，绝不截断）
@@ -224,23 +246,26 @@ namespace WuxiaCodex
 
                     UiKit.RoundSolid(card.transform, "MvBg_" + i, new Vector3(0f, rowCy, 0f), cw - 36, mh, 6, new Color(0.015f, 0.048f, 0.066f, 0.88f), 4);
                     float mvTextX = -cw * 0.5f + 28f;
-                    if (!string.IsNullOrEmpty(mIcon))
+                    if (!string.IsNullOrEmpty(mIcon) && mIcon != "0" && CodexData.HasBattleSprite(mIcon))
                     {
                         CodexUI.DrawBattleSprite(card.transform, -cw * 0.5f + 36f, topLineY, 26, mIcon, "", bd, 5);
                         mvTextX = -cw * 0.5f + 56f;
                     }
                     object ml = Ngui.Label(Ngui.Node("MvN_" + i, card.transform, new Vector3(mvTextX, topLineY, 0f)),
                         CodexUI.UiFont, (i < ord.Length ? ord[i] : ("式" + (i + 1))) + "·" + mName, 16, CodexUI.Ivory, 6, "Left", "Left", false, 0);
+                    Ngui.Set(ml, "mEncoding", false);
                     CodexUI.FitSingleLine(ml, 214, 24);
 
                     object sl = Ngui.Label(Ngui.Node("MvS_" + i, card.transform, new Vector3(-cw * 0.5f + 282f, topLineY, 0f)),
                         CodexUI.UiFont, "伤害 " + mDmg + " | 内力 " + mAp + " | CD " + mCd + " | " + mRng,
                         16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                    Ngui.Set(sl, "mEncoding", false);
                     CodexUI.FitSingleLine(sl, 476, 24);
 
                     bool hasEff = !string.IsNullOrEmpty(mEff) && mEff != "纯伤直击";
                     object el = Ngui.Label(Ngui.Node("MvE_" + i, card.transform, new Vector3(cw * 0.5f - 28f, topLineY, 0f)),
                         CodexUI.UiFont, "状态：" + (hasEff ? mEff : "无附加状态"), 16, hasEff ? CodexUI.Gold : CodexUI.MutedText, 6, "Right", "Right", false, 0);
+                    Ngui.Set(el, "mEncoding", false);
                     CodexUI.FitSingleLine(el, Math.Max(220, cw - 792), 24);
 
                     if (!string.IsNullOrEmpty(mLore))
@@ -262,6 +287,19 @@ namespace WuxiaCodex
             string[] tLbls, string[] tVals, string flt)
         {
             string focus = route.FocusId ?? "";
+            if (!string.IsNullOrEmpty(focus))
+            {
+                for (int i = 0; i < all.Count; i++)
+                {
+                    TongjianNeigongInfo n = all[i];
+                    if (string.Equals(n.Name, focus, StringComparison.OrdinalIgnoreCase) || n.Id.ToString() == focus)
+                    {
+                        if (!n.PlayerUsable && flt == "ng_player") flt = "ng_npc";
+                        else if (n.PlayerUsable && flt == "ng_npc") flt = "ng_player";
+                        break;
+                    }
+                }
+            }
             List<TongjianNeigongInfo> shown = new List<TongjianNeigongInfo>();
             int focusIdx = -1;
 
@@ -348,6 +386,7 @@ namespace WuxiaCodex
                 float lx = -cw * 0.5f + 94f;
                 object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
                     CodexUI.UiFont, n.Name, 22, (active || learned) ? CodexUI.DoneTx : CodexUI.Gold, 6, "Left", "Left", false, 0);
+                Ngui.Set(nl, "mEncoding", false);
                 UiKit.Shadow(nl);
 
                 float xCur = lx + CodexUI.EstimateTextWidth(n.Name, 22) + 14f;
@@ -362,8 +401,15 @@ namespace WuxiaCodex
 
                 if (n.PlayerUsable && !string.IsNullOrEmpty(n.MaxGain))
                 {
-                    Ngui.Label(Ngui.Node("Gain", card.transform, new Vector3(xCur + ownW + 14f, topY, 0f)),
-                        CodexUI.UiFont, "满级总增：" + n.MaxGain, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                    float gRight = cw * 0.5f - (string.IsNullOrEmpty(n.LinkUri) ? 20f : 162f);
+                    int gMaxW = (int)(gRight - (xCur + ownW + 14f));
+                    if (gMaxW > 60)
+                    {
+                        object gL = Ngui.Label(Ngui.Node("Gain", card.transform, new Vector3(xCur + ownW + 14f, topY, 0f)),
+                            CodexUI.UiFont, "满级总增：" + n.MaxGain, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                        Ngui.Set(gL, "mEncoding", false);
+                        CodexUI.FitSingleLine(gL, gMaxW, 24);
+                    }
                 }
 
                 if (!string.IsNullOrEmpty(n.LinkUri))
@@ -393,12 +439,14 @@ namespace WuxiaCodex
                     if (ln.Length == 0) continue;
                     object el = Ngui.Label(Ngui.Node("Ef_" + i, card.transform, new Vector3(lx, ey, 0f)),
                         CodexUI.UiFont, "• " + ln, 16, CodexUI.Ivory, 5, "Left", "Left", false, 0);
+                    Ngui.Set(el, "mEncoding", false);
                     CodexUI.FitSingleLine(el, cw - 114, 24);
                     ey -= 26f;
                 }
 
                 object srcL = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(lx, -h * 0.5f + 18f, 0f)),
                     CodexUI.UiFont, (n.PlayerUsable ? "获取途径：" : "") + n.Sources, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                Ngui.Set(srcL, "mEncoding", false);
                 CodexUI.FitSingleLine(srcL, cw - 114, 24);
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);

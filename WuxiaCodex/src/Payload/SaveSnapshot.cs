@@ -252,6 +252,7 @@ namespace WuxiaCodex
                 case "M0031": return "忘忧谷";
                 case "M0032": return "黄骆家";
                 case "M0033": return "洛阳地牢";
+                case "M0035": return "唐府密室";
                 case "M0039": return "豹房";
                 default: return code;
             }
@@ -279,7 +280,7 @@ namespace WuxiaCodex
         static Type tPS, tGG, tGame, tRound;
         static FieldInfo fPsInst, fGgDevelop;
         static FieldInfo fGuid, fName, fLastName, fScene, fYear, fMonth, fIntv, fRound, fMoney, fPhy, fMood;
-        static FieldInfo fTal1, fTal2, fTal3, fAtk, fDef, fHp, fMp, fCrit, fDodge, fEqCrit, fEqDodge, fEqCounter, fActiveNg, fActiveRout;
+        static FieldInfo fTal1, fTal2, fTal3, fAtk, fDef, fHp, fMp, fCrit, fDodge, fBaseCounter, fEqCrit, fEqDodge, fEqCounter, fActiveNg, fActiveRout;
         static FieldInfo fRoutines, fNeigongs, fBackpack, fWeap, fEquip, fAcc;
         static FieldInfo fDevQuests, fCollections, fQuests, fAbilities, fMartialBooks, fChests, fTitles, fTeam;
         static FieldInfo fBookTypeNodeList, fBookTypeIdList, fBookNodeId;
@@ -330,6 +331,7 @@ namespace WuxiaCodex
                     fMp = tPS.GetField("m_iNowMp", BF);
                     fCrit = tPS.GetField("m_iCritical", BF);
                     fDodge = tPS.GetField("m_iDodge", BF);
+                    fBaseCounter = tPS.GetField("m_iConter", BF) ?? tPS.GetField("m_iCounter", BF);
                     fEqCrit = tPS.GetField("m_iEquipAddCritical", BF);
                     fEqDodge = tPS.GetField("m_iEquipAddDodge", BF);
                     fEqCounter = tPS.GetField("m_iEquipAddConter", BF);
@@ -528,7 +530,7 @@ namespace WuxiaCodex
                 s.MaxMp = ReadInt(fMp, ps);
                 s.Crit = ReadInt(fCrit, ps) + ReadInt(fEqCrit, ps);
                 s.Dodge = ReadInt(fDodge, ps) + ReadInt(fEqDodge, ps);
-                s.Counter = ReadInt(fEqCounter, ps);
+                s.Counter = ReadInt(fBaseCounter, ps) + ReadInt(fEqCounter, ps);
                 s.ActiveNeigongId = ReadInt(fActiveNg, ps);
                 s.ActiveRoutineId = ReadInt(fActiveRout, ps);
 
@@ -551,6 +553,8 @@ namespace WuxiaCodex
                         }
                     }
                 }
+                if (s.Prop(0, 5) > 0) s.MaxHp = s.Prop(0, 5);
+                if (s.Prop(0, 6) > 0) s.MaxMp = s.Prop(0, 6);
 
                 // 养成标记 / 收集 / 进行中任务 / 宝箱
                 CopyStrSet(ReadList(fDevQuests, ps), s.DevFlags);

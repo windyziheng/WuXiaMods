@@ -59,7 +59,7 @@ namespace WuxiaCodex
 
             CodexUI.BuildFilterToolbar(tLbls, tVals, activeChip, delegate(string v)
             {
-                if (v == "__refresh") { SnapshotEngine.Get(true); CodexUI.RefreshBody(true); return; }
+                if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
                 if (v == "player") { CodexUI.Navigate("codex://tongjian/player", false); return; }
                 NavRoute nr = CodexUI.ParseUri("codex://tongjian/rank");
                 if (v == "top10") nr.Filter = "top10";
@@ -88,13 +88,14 @@ namespace WuxiaCodex
             while (idx < shown.Count)
             {
                 KofuLiveRow cur = shown[idx];
-                bool isFocusCur = (!string.IsNullOrEmpty(focusName) && string.Equals(cur.Name, focusName, StringComparison.OrdinalIgnoreCase));
+                bool isFocusCur = !string.IsNullOrEmpty(focusName) &&
+                    (string.Equals(cur.Name, focusName, StringComparison.OrdinalIgnoreCase) || (cur.NpcId > 0 && cur.NpcId.ToString() == focusName));
                 bool isFullRow = cur.Rank <= 10;
 
                 if (isFullRow)
                 {
                     bool scrollHere = (jumpToPlayer && cur.IsPlayer) || isFocusCur;
-                    RenderFullWidthRankRow(cur, scrollHere, snap);
+                    RenderFullWidthRankRow(cur, scrollHere, isFocusCur, snap);
                     idx++;
                 }
                 else
@@ -109,7 +110,8 @@ namespace WuxiaCodex
                     }
                     else
                     {
-                        bool isFocusNext = (!string.IsNullOrEmpty(focusName) && string.Equals(next.Name, focusName, StringComparison.OrdinalIgnoreCase));
+                        bool isFocusNext = !string.IsNullOrEmpty(focusName) &&
+                            (string.Equals(next.Name, focusName, StringComparison.OrdinalIgnoreCase) || (next.NpcId > 0 && next.NpcId.ToString() == focusName));
                         bool scrollRow = scrollCur || (jumpToPlayer && next.IsPlayer) || isFocusNext;
                         RenderRankPairRow(cur, next, isFocusCur, isFocusNext, scrollRow, snap);
                         idx += 2;
@@ -213,7 +215,7 @@ namespace WuxiaCodex
         }
 
         // 全宽尊荣卡（专供：武林前十 #1~#10）
-        static void RenderFullWidthRankRow(KofuLiveRow r, bool scrollFocus, SaveSnapshot snap)
+        static void RenderFullWidthRankRow(KofuLiveRow r, bool scrollFocus, bool isFocus, SaveSnapshot snap)
         {
             CodexUI.EnqueueRender(delegate
             {
@@ -228,6 +230,11 @@ namespace WuxiaCodex
                 Color bg, bd, tx, medalCol;
                 string tierBadge;
                 GetTierVisual(r, out bg, out bd, out tx, out medalCol, out tierBadge);
+                if (isFocus)
+                {
+                    bg = CodexUI.CardFocusBg;
+                    bd = CodexUI.CardFocusBd;
+                }
 
                 UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, w, h, 11, bg, 2);
                 UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, w, h, 11, 2, bd, 3);

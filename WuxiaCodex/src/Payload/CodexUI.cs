@@ -35,7 +35,10 @@ namespace WuxiaCodex
         {
             if (Module == 3) return "codex://search/" + SearchQuery;
             string m = Module == 4 ? "tongjian" : (Module == 0 ? "guide" : (Module == 1 ? "progress" : "collect"));
-            string uri = "codex://" + m + "/" + SubKey;
+            string sub = (SubKey != null && SubKey.StartsWith("scene:", StringComparison.Ordinal))
+                ? ("scene/" + SubKey.Substring(6))
+                : (SubKey ?? "");
+            string uri = "codex://" + m + "/" + sub;
             if (!string.IsNullOrEmpty(FocusId)) uri += "/" + FocusId;
             return uri;
         }
@@ -95,6 +98,7 @@ namespace WuxiaCodex
         // 运行时节点与状态
         static GameObject root;
         static GameObject topBarNode;
+        static GameObject topBarDynamicNode;
         static GameObject sidebarRoot;
         static GameObject sideScrollContent;
         static ScrollBarRef sideScrollBar;
@@ -112,8 +116,10 @@ namespace WuxiaCodex
 
         static object searchInputComp;
         static object searchPlaceholderLbl;
+        static RoundRef searchBoxBdRef;
         static string lastPolledSearch = "";
         static float searchDebounceTimer = -1f;
+        static int stripSlashFrames = 0;
 
         static NavRoute curRoute = DefaultRoute();
         static readonly List<NavRoute> history = new List<NavRoute>();
@@ -233,6 +239,7 @@ namespace WuxiaCodex
             if (root != null) { root.SetActive(false); UnityEngine.Object.Destroy(root); }
             root = null;
             topBarNode = null;
+            topBarDynamicNode = null;
             sidebarRoot = null;
             sideScrollContent = null;
             sideScrollBar = null;
@@ -242,12 +249,17 @@ namespace WuxiaCodex
             mainScrollContent = null;
             mainScrollBar = null;
             footerLeftLbl = null;
+            footerHintLbl = null;
             searchInputComp = null;
             searchPlaceholderLbl = null;
+            searchBoxBdRef = null;
+            lastPolledSearch = "";
+            searchDebounceTimer = -1f;
+            stripSlashFrames = 0;
             CodexRenderSkillBooks.ClearScrollRefs();
 
             Ngui.CleanHandlers();
-            if (Config.CacheMode == "off" || MemProbe.Poll(false) == MemHeadroom.Tight)
+            if (Config.CacheMode == "off" || (Config.CacheMode != "on" && MemProbe.Poll(false) == MemHeadroom.Tight))
                 CodexData.ClearCaches();
 
             RegisterForm(false);
@@ -271,6 +283,28 @@ namespace WuxiaCodex
             if (next != null) NavigateRoute(next, pushHistory);
         }
 
+        public static void ReloadSnapshotAndRefresh(bool resetScroll)
+        {
+            currentSnap = SnapshotEngine.Get(true);
+            if (IsOpen) RefreshBody(resetScroll);
+        }
+
+        static void ClearSearchBoxState()
+        {
+            lastPolledSearch = "";
+            searchDebounceTimer = -1f;
+            if (searchInputComp != null)
+            {
+                try { Ngui.Set(searchInputComp, "value", ""); } catch { }
+            }
+            if (searchPlaceholderLbl != null)
+            {
+                Component c = searchPlaceholderLbl as Component;
+                if (c != null && !c.gameObject.activeSelf && !IsSearchInputFocused())
+                    c.gameObject.SetActive(true);
+            }
+        }
+
         public static void NavigateRoute(NavRoute next, bool pushHistory)
         {
             if (next == null) return;
@@ -286,6 +320,9 @@ namespace WuxiaCodex
             allowSpoilerOverride = false;
             currentSnap = SnapshotEngine.Get(false);
 
+            if (curRoute.Module != 3)
+                ClearSearchBoxState();
+
             if (!IsOpen) { Open(null); return; }
             RefreshBody(true);
         }
@@ -297,6 +334,8 @@ namespace WuxiaCodex
             history.RemoveAt(history.Count - 1);
             curRoute = prev;
             currentSnap = SnapshotEngine.Get(false);
+            if (curRoute.Module != 3)
+                ClearSearchBoxState();
             if (IsOpen) RefreshBody(true);
         }
 
@@ -419,16 +458,21 @@ namespace WuxiaCodex
             bool inputFocused = IsSearchInputFocused();
             try
             {
-                if (!inputFocused && HotkeyClient.RawKeyDown(KeyCode.Slash)) FocusSearchInput();
+                if (!inputFocused && HotkeyClient.RawKeyDown(KeyCode.Slash))
+                {
+                    stripSlashFrames = 2;
+                    FocusSearchInput();
+                }
                 else if (HotkeyClient.RawKeyDown(KeyCode.Escape))
                 {
+                    HotkeyClient.ConsumeRightClickEsc();
                     if (inputFocused) BlurSearchInput();
                     else pendingEscClose = true;
                 }
                 else if (inputFocused && (HotkeyClient.RawKeyDown(KeyCode.Return) || HotkeyClient.RawKeyDown(KeyCode.KeypadEnter)))
                 {
                     searchDebounceTimer = -1f;
-                    string val = ReadSearchText();
+                    string val = ReadSearchText().Trim();
                     if (!string.IsNullOrEmpty(val)) Search(val);
                     BlurSearchInput();
                 }
@@ -502,6 +546,17 @@ namespace WuxiaCodex
         static void PollSearchInput()
         {
             if (searchInputComp == null) return;
+            if (stripSlashFrames > 0)
+            {
+                stripSlashFrames--;
+                string raw = ReadSearchText();
+                if (raw.StartsWith("/", StringComparison.Ordinal))
+                {
+                    string fixedStr = raw.Substring(1).TrimStart();
+                    try { Ngui.Set(searchInputComp, "value", fixedStr); } catch { }
+                    stripSlashFrames = 0;
+                }
+            }
             string cur = ReadSearchText().Trim();
             if (searchPlaceholderLbl != null)
             {
@@ -689,6 +744,64 @@ namespace WuxiaCodex
             if (topBarNode != null) { topBarNode.SetActive(false); UnityEngine.Object.Destroy(topBarNode); }
             topBarNode = Ngui.Node("TopBar", root.transform, new Vector3(0f, ribbonY, 0f));
 
+            float rightEdge = Wd * 0.5f - 26f;
+            int capW = MakeEven(Mathf.Clamp(Mathf.RoundToInt(Wd * 0.180f), 260, 344));
+            float capCx = rightEdge - capW * 0.5f;
+
+            // 持久化统一全局搜索框（独立挂载于 topBarNode，切页/防抖搜索时不销毁，确保绝不丢失输入焦点）
+            int searchW = MakeEven(Mathf.Clamp(Mathf.RoundToInt(Wd * 0.175f), 240, 336));
+            float searchCx = capCx - capW * 0.5f - 14f - searchW * 0.5f;
+            GameObject sBox = Ngui.Node("SearchBox", topBarNode.transform, new Vector3(searchCx, 0f, 0f));
+            UiKit.RoundSolid(sBox.transform, "Bg", Vector3.zero, searchW, 38, 19, new Color(0.016f, 0.044f, 0.060f, 0.94f), 10);
+            searchBoxBdRef = UiKit.RoundFrame(sBox.transform, "Bd", Vector3.zero, searchW, 38, 19, curRoute.Module == 3 ? 2 : 1,
+                curRoute.Module == 3 ? Gold : TealBright, 11);
+            Ngui.Label(Ngui.Node("Icon", sBox.transform, new Vector3(-searchW * 0.5f + 22f, 0f, 0f)),
+                UiFont, "搜", 16, Gold, 12, "Center", "Center", false, 0);
+
+            GameObject inpGo = Ngui.Node("Input", sBox.transform, new Vector3(-searchW * 0.5f + 40f, 0f, 0f));
+            object inpLbl = Ngui.Label(inpGo, UiFont, curRoute.Module == 3 ? curRoute.SearchQuery : "", 17, Ivory, 13, "Left", "Left", false, 0);
+            Ngui.Set(inpLbl, "mEncoding", false);
+            Ngui.Set(inpLbl, "mWidth", searchW - 78);
+            Ngui.Set(inpLbl, "mHeight", 30);
+            Ngui.MarkChanged(inpLbl);
+            Ngui.Box(inpGo, searchW - 70, 36f, Style.Trigger);
+            BoxCollider ibc = inpGo.GetComponent<BoxCollider>();
+            if (ibc != null) ibc.center = new Vector3((searchW - 78) * 0.5f, 0f, 0f);
+            searchInputComp = Ngui.Input(inpGo, inpLbl, "None", 28);
+            if (searchInputComp != null && curRoute.Module == 3)
+            {
+                Ngui.Set(searchInputComp, "value", curRoute.SearchQuery);
+                lastPolledSearch = curRoute.SearchQuery;
+            }
+
+            searchPlaceholderLbl = Ngui.Label(Ngui.Node("Placeholder", sBox.transform, new Vector3(-searchW * 0.5f + 42f, 0f, 0f)),
+                UiFont, "搜神兵/门派/人物/文考/攻略...", 16, MutedText, 12, "Left", "Left", false, 0);
+            FitSingleLine(searchPlaceholderLbl, searchW - 76, 26);
+            if (curRoute.Module == 3 && !string.IsNullOrEmpty(curRoute.SearchQuery))
+                ((Component)searchPlaceholderLbl).gameObject.SetActive(false);
+
+            GameObject clrBtn = Ngui.Node("ClearSearch", sBox.transform, new Vector3(searchW * 0.5f - 18f, 0f, 0f));
+            Ngui.Label(clrBtn, UiFont, "×", 20, MutedText, 13, "Center", "Center", false, 0);
+            Ngui.Box(clrBtn, 26, 26, Style.Trigger);
+            Ngui.Click(clrBtn, delegate
+            {
+                ClearSearchBoxState();
+                if (curRoute.Module == 3)
+                {
+                    if (history.Count > 0) GoBack();
+                    else Navigate("codex://tongjian/rank", false);
+                }
+            });
+
+            BuildTopBarDynamic();
+        }
+
+        static void BuildTopBarDynamic()
+        {
+            if (topBarNode == null) return;
+            if (topBarDynamicNode != null) { topBarDynamicNode.SetActive(false); UnityEngine.Object.Destroy(topBarDynamicNode); }
+            topBarDynamicNode = Ngui.Node("Dynamic", topBarNode.transform, Vector3.zero);
+
             float leftEdge = -Wd * 0.5f + 26f;
             float rightEdge = Wd * 0.5f - 26f;
 
@@ -696,7 +809,7 @@ namespace WuxiaCodex
             bool canBack = history.Count > 0;
             Color backBd = canBack ? Gold : new Color(0.22f, 0.36f, 0.40f, 0.55f);
             Color backTx = canBack ? Gold : MutedText;
-            GameObject backBtn = UiKit.GhostButton(topBarNode.transform, "BtnBack", new Vector3(leftEdge + 46f, 0f, 0f), 92, 38,
+            GameObject backBtn = UiKit.GhostButton(topBarDynamicNode.transform, "BtnBack", new Vector3(leftEdge + 46f, 0f, 0f), 92, 38,
                 "← 返回", 17, backBd, backTx, delegate { if (history.Count > 0) GoBack(); }, UiFont, Style);
             if (!canBack)
             {
@@ -720,7 +833,7 @@ namespace WuxiaCodex
                 int modId = tabMods[i];
                 bool active = (curRoute.Module == modId);
                 float cx = tabStartX + i * (tabW + 12f);
-                GameObject tab = Ngui.Node("MainTab_" + modId, topBarNode.transform, new Vector3(cx, 0f, 0f));
+                GameObject tab = Ngui.Node("MainTab_" + modId, topBarDynamicNode.transform, new Vector3(cx, 0f, 0f));
                 Color bgN = active ? new Color(0.09f, 0.28f, 0.33f, 0.96f) : new Color(0.03f, 0.08f, 0.11f, 0.72f);
                 Color bgH = active ? bgN : new Color(0.07f, 0.20f, 0.24f, 0.88f);
                 Color bdN = active ? Gold : new Color(0.14f, 0.48f, 0.54f, 0.62f);
@@ -742,11 +855,11 @@ namespace WuxiaCodex
                 });
             }
 
-            // 右侧：存档/排名上下文胶囊 + 统一全局搜索框
+            // 右侧：存档/排名上下文胶囊
             bool hasSave = currentSnap != null && currentSnap.HasSave;
             int capW = MakeEven(Mathf.Clamp(Mathf.RoundToInt(Wd * 0.180f), 260, 344));
             float capCx = rightEdge - capW * 0.5f;
-            GameObject ctxGo = Ngui.Node("SaveCapsule", topBarNode.transform, new Vector3(capCx, 0f, 0f));
+            GameObject ctxGo = Ngui.Node("SaveCapsule", topBarDynamicNode.transform, new Vector3(capCx, 0f, 0f));
             Color ctxBg = hasSave ? new Color(0.05f, 0.17f, 0.16f, 0.92f) : new Color(0.04f, 0.09f, 0.12f, 0.82f);
             Color ctxBd = hasSave ? DoneBd : LockBd;
             RoundRef ctxBgR = UiKit.RoundSolid(ctxGo.transform, "Bg", Vector3.zero, capW, 38, 19, ctxBg, 10);
@@ -768,52 +881,11 @@ namespace WuxiaCodex
                 else RefreshBody(true);
             });
 
-            // 统一全局搜索框（位于存档胶囊左侧）
-            int searchW = MakeEven(Mathf.Clamp(Mathf.RoundToInt(Wd * 0.175f), 240, 336));
-            float searchCx = capCx - capW * 0.5f - 14f - searchW * 0.5f;
-            GameObject sBox = Ngui.Node("SearchBox", topBarNode.transform, new Vector3(searchCx, 0f, 0f));
-            UiKit.RoundSolid(sBox.transform, "Bg", Vector3.zero, searchW, 38, 19, new Color(0.016f, 0.044f, 0.060f, 0.94f), 10);
-            UiKit.RoundFrame(sBox.transform, "Bd", Vector3.zero, searchW, 38, 19, curRoute.Module == 3 ? 2 : 1,
-                curRoute.Module == 3 ? Gold : TealBright, 11);
-            Ngui.Label(Ngui.Node("Icon", sBox.transform, new Vector3(-searchW * 0.5f + 22f, 0f, 0f)),
-                UiFont, "搜", 16, Gold, 12, "Center", "Center", false, 0);
-
-            GameObject inpGo = Ngui.Node("Input", sBox.transform, new Vector3(-searchW * 0.5f + 40f, 0f, 0f));
-            object inpLbl = Ngui.Label(inpGo, UiFont, curRoute.Module == 3 ? curRoute.SearchQuery : "", 17, Ivory, 13, "Left", "Left", false, 0);
-            Ngui.Set(inpLbl, "mEncoding", false);
-            Ngui.Set(inpLbl, "mWidth", searchW - 78);
-            Ngui.Set(inpLbl, "mHeight", 30);
-            Ngui.MarkChanged(inpLbl);
-            Ngui.Box(inpGo, searchW - 70, 36f, Style.Trigger);
-            BoxCollider ibc = inpGo.GetComponent<BoxCollider>();
-            if (ibc != null) ibc.center = new Vector3((searchW - 78) * 0.5f, 0f, 0f);
-            searchInputComp = Ngui.Input(inpGo, inpLbl, "None", 28);
-            if (searchInputComp != null && curRoute.Module == 3)
+            if (searchBoxBdRef != null)
             {
-                Ngui.Set(searchInputComp, "value", curRoute.SearchQuery);
-                lastPolledSearch = curRoute.SearchQuery;
+                Color sCol = curRoute.Module == 3 ? Gold : TealBright;
+                searchBoxBdRef.SetColor(sCol);
             }
-
-            searchPlaceholderLbl = Ngui.Label(Ngui.Node("Placeholder", sBox.transform, new Vector3(-searchW * 0.5f + 42f, 0f, 0f)),
-                UiFont, "搜神兵/门派/人物/排名/攻略...", 16, MutedText, 12, "Left", "Left", false, 0);
-            FitSingleLine(searchPlaceholderLbl, searchW - 76, 26);
-            if (curRoute.Module == 3 && !string.IsNullOrEmpty(curRoute.SearchQuery))
-                ((Component)searchPlaceholderLbl).gameObject.SetActive(false);
-
-            GameObject clrBtn = Ngui.Node("ClearSearch", sBox.transform, new Vector3(searchW * 0.5f - 18f, 0f, 0f));
-            Ngui.Label(clrBtn, UiFont, "×", 20, MutedText, 13, "Center", "Center", false, 0);
-            Ngui.Box(clrBtn, 26, 26, Style.Trigger);
-            Ngui.Click(clrBtn, delegate
-            {
-                lastPolledSearch = "";
-                searchDebounceTimer = -1f;
-                if (searchInputComp != null) Ngui.Set(searchInputComp, "value", "");
-                if (curRoute.Module == 3)
-                {
-                    if (history.Count > 0) GoBack();
-                    else Navigate("codex://guide/scene/dukang", false);
-                }
-            });
         }
 
         static void BuildFooter()
@@ -873,6 +945,7 @@ namespace WuxiaCodex
                 return sc != null ? sc.Name : k;
             }
             if (k == "ref") return "必看专题";
+            if (k == "quiz") return "英雄会文考";
             if (k == "cond") return "状态效果";
             if (k == "ma") return "武功招式";
             if (k == "ng") return "内功心法";
@@ -903,8 +976,10 @@ namespace WuxiaCodex
             cursorY = 0f;
             scrollFocusY = -1f;
             immediateFocusFlush = false;
+            currentSnap = SnapshotEngine.Get(false);
+            Ngui.CleanHandlers();
 
-            if (rebuildTopBar) BuildTopBar();
+            if (rebuildTopBar) BuildTopBarDynamic();
             BuildSidebar();
             BuildWorkspaceShell();
 
@@ -968,14 +1043,15 @@ namespace WuxiaCodex
                     SceneInfo sc = scs[i];
                     string key = "scene:" + sc.Id;
                     string badge = sc.Group == "终局大地图" ? "终局" : (sc.Steps.Count + "项");
-                    if (hasSave && !string.IsNullOrEmpty(sc.MapCodes) && sc.MapCodes.IndexOf(currentSnap.SceneCode, StringComparison.OrdinalIgnoreCase) >= 0)
+                    if (hasSave && IsSceneCodeMatch(sc.MapCodes, currentSnap.SceneCode))
                         badge = "当前";
                     AddSideItem(ref y, sc.Name, badge, curRoute.Module == 0 && curRoute.SubKey == key,
                         "codex://guide/scene/" + sc.Id);
                 }
                 y -= 8f;
                 AddSideHeader(ref y, "实操机制与速查");
-                AddSideItem(ref y, "必看专题", "5篇", curRoute.Module == 0 && curRoute.SubKey == "ref", "codex://guide/ref");
+                AddSideItem(ref y, "必看专题", CodexData.RefGuides().Count + "篇", curRoute.Module == 0 && curRoute.SubKey == "ref", "codex://guide/ref");
+                AddSideItem(ref y, "英雄会文考", CodexData.HeroQuiz().Count + "题", curRoute.Module == 0 && curRoute.SubKey == "quiz", "codex://guide/quiz");
                 AddSideItem(ref y, "状态效果", CodexData.Conditions().Count + "种", curRoute.Module == 0 && curRoute.SubKey == "cond", "codex://guide/cond");
                 AddSideItem(ref y, "天赋一览", "25", curRoute.Module == 0 && curRoute.SubKey == "tal", "codex://guide/tal");
                 AddSideItem(ref y, "商店货单", "67", curRoute.Module == 0 && curRoute.SubKey == "store", "codex://guide/store");
@@ -996,12 +1072,12 @@ namespace WuxiaCodex
             else if (curRoute.Module == 2)
             {
                 AddSideHeader(ref y, "游戏收集一览");
-                AddSideItem(ref y, "武功招式", hasSave ? (currentSnap.RoutineLevels.Count + "/60") : "60", curRoute.SubKey == "ma", "codex://collect/ma");
-                AddSideItem(ref y, "内功心法", hasSave ? (currentSnap.NeigongLevels.Count + "/14") : "14", curRoute.SubKey == "ng", "codex://collect/ng");
+                AddSideItem(ref y, "武功招式", CountOwnedMaBadge(currentSnap), curRoute.SubKey == "ma", "codex://collect/ma");
+                AddSideItem(ref y, "内功心法", CountOwnedNgBadge(currentSnap), curRoute.SubKey == "ng", "codex://collect/ng");
                 AddSideItem(ref y, "神兵装备", CountOwnedEquipBadge(currentSnap), curRoute.SubKey == "eq", "codex://collect/eq");
                 AddSideItem(ref y, "十四天书", CountOwnedTacticBadge(currentSnap), curRoute.SubKey == "tactic", "codex://collect/tactic");
-                AddSideItem(ref y, "大地图宝箱", hasSave ? (currentSnap.Chests.Count + "/111") : "111", curRoute.SubKey == "chest", "codex://collect/chest");
-                AddSideItem(ref y, "江湖称号", hasSave ? (currentSnap.Titles.Count + "/42") : "42", curRoute.SubKey == "title", "codex://collect/title");
+                AddSideItem(ref y, "大地图宝箱", CountOwnedChestBadge(currentSnap), curRoute.SubKey == "chest", "codex://collect/chest");
+                AddSideItem(ref y, "江湖称号", CountOwnedTitleBadge(currentSnap), curRoute.SubKey == "title", "codex://collect/title");
                 AddSideItem(ref y, "同伴与动物", CountOwnedCompBadge(currentSnap), curRoute.SubKey == "comp", "codex://collect/comp");
                 AddSideItem(ref y, "成就与历练", CountAchiBadge(currentSnap), curRoute.SubKey == "achi", "codex://collect/achi");
             }
@@ -1009,6 +1085,51 @@ namespace WuxiaCodex
             float contentH = (h * 0.5f - y) + 20f;
             sideMaxScrollY = Mathf.Max(0f, contentH - h);
             if (sideScrollBar != null) sideScrollBar.Sync(0f, sideMaxScrollY);
+        }
+
+        static bool IsSceneCodeMatch(string mapCodes, string curCode)
+        {
+            if (string.IsNullOrEmpty(mapCodes) || string.IsNullOrEmpty(curCode)) return false;
+            string[] toks = mapCodes.Split(',');
+            for (int i = 0; i < toks.Length; i++)
+                if (string.Equals(toks[i].Trim(), curCode, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        static string CountOwnedMaBadge(SaveSnapshot s)
+        {
+            List<MartialArtInfo> all = CodexData.MartialArts();
+            if (s == null || !s.HasSave) return all.Count.ToString();
+            int c = 0;
+            for (int i = 0; i < all.Count; i++) if (s.RoutineLv(all[i].Id) > 0) c++;
+            return c + "/" + all.Count;
+        }
+
+        static string CountOwnedNgBadge(SaveSnapshot s)
+        {
+            List<NeigongInfo> all = CodexData.Neigongs();
+            if (s == null || !s.HasSave) return all.Count.ToString();
+            int c = 0;
+            for (int i = 0; i < all.Count; i++) if (s.NeigongLv(all[i].Id) > 0) c++;
+            return c + "/" + all.Count;
+        }
+
+        static string CountOwnedChestBadge(SaveSnapshot s)
+        {
+            List<ChestInfo> all = CodexData.Chests();
+            if (s == null || !s.HasSave) return all.Count.ToString();
+            int c = 0;
+            for (int i = 0; i < all.Count; i++) if (s.HasChest(all[i].BoxId)) c++;
+            return c + "/" + all.Count;
+        }
+
+        static string CountOwnedTitleBadge(SaveSnapshot s)
+        {
+            List<TitleInfo> all = CodexData.Titles();
+            if (s == null || !s.HasSave) return all.Count.ToString();
+            int c = 0;
+            for (int i = 0; i < all.Count; i++) if (s.HasTitle(all[i].Id)) c++;
+            return c + "/" + all.Count;
         }
 
         static string CountOwnedEquipBadge(SaveSnapshot s)
@@ -1524,9 +1645,9 @@ namespace WuxiaCodex
             GameObject box = Ngui.Node("Sp_" + spriteName, parent, new Vector3(cx, cy, 0f));
             UiKit.RoundSolid(box.transform, "Pedestal", Vector3.zero, size, size, r, new Color(0.016f, 0.046f, 0.062f, 0.94f), depth);
 
-            object atlas = CodexData.BattleUIAtlas();
-            if (atlas != null && !string.IsNullOrEmpty(spriteName))
+            if (CodexData.HasBattleSprite(spriteName))
             {
+                object atlas = CodexData.BattleUIAtlas();
                 GameObject sp = Ngui.Node("Spr", box.transform, Vector3.zero);
                 Ngui.Sprite(sp, atlas, spriteName, size - 6, size - 6, depth + 1);
             }
@@ -1625,10 +1746,19 @@ namespace WuxiaCodex
 
             if (kind == "sprite")
             {
-                object atlas = CodexData.BattleUIAtlas();
-                int spSz = MakeEven(Math.Min(boxW, boxH) - 22);
-                if (atlas != null && !string.IsNullOrEmpty(val))
+                if (CodexData.HasBattleSprite(val))
+                {
+                    object atlas = CodexData.BattleUIAtlas();
+                    int spSz = MakeEven(Math.Min(boxW, boxH) - 22);
                     Ngui.Sprite(Ngui.Node("Spr", box.transform, Vector3.zero), atlas, val, spSz, spSz, depth + 1);
+                }
+                else
+                {
+                    string ch = string.IsNullOrEmpty(fallbackChar) ? "艺" : fallbackChar.Substring(0, 1);
+                    object l = Ngui.Label(Ngui.Node("Ch", box.transform, Vector3.zero),
+                        UiFont, ch, 40, Gold, depth + 2, "Center", "Center", false, 0);
+                    UiKit.Shadow(l);
+                }
             }
             else
             {

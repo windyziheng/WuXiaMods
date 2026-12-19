@@ -19,7 +19,7 @@ namespace WuxiaCodex
             if (!hasSave && key != "achi")
             {
                 CodexUI.BuildFilterToolbar(
-                    new string[] { "先看跨周目 164 成就", "前往第一部分查攻略" },
+                    new string[] { "先看跨周目 164 成就", "前往攻略情报查指南" },
                     new string[] { "achi", "p1" },
                     "", delegate(string v)
                     {
@@ -27,8 +27,8 @@ namespace WuxiaCodex
                         else CodexUI.Navigate("codex://guide/scene/dukang", true);
                     }, 0, 1, null);
                 CodexUI.RenderEmptyNotice("请先进入游戏或加载存档后查看实时收集一览",
-                    "「三 · 收集一览」会实时比对你的背包、穿戴栏、武功内功修为、已学打铁配方、111 个大地图宝箱开启记录与入队同伴。\n\n" +
-                    "你可以先点击左侧「成就与江湖历练」查看跨周目全 164 条成就达成率，或前往「一 · 攻略情报」浏览全图鉴。");
+                    "「收集一览」会实时比对你的背包、穿戴栏、武功内功修为、已学打铁配方、111 个大地图宝箱开启记录与入队同伴。\n\n" +
+                    "你可以先点击左侧「成就与历练」查看跨周目全 164 条成就达成率，或前往「攻略情报」浏览全指南与英雄会文考。");
                 return;
             }
 
@@ -79,7 +79,7 @@ namespace WuxiaCodex
                 new string[] { "", "got", "miss", "__refresh" },
                 filter, delegate(string v)
                 {
-                    if (v == "__refresh") { SnapshotEngine.Get(true); CodexUI.RefreshBody(true); return; }
+                    if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
                     NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = ""; nr.Page = 0;
                     CodexUI.NavigateRoute(nr, false);
                 }, page, totalPages, delegate(int p)
@@ -110,6 +110,7 @@ namespace WuxiaCodex
                     b == null ? "" : (b.SpecialAdd + " · " + CodexData.Trunc(b.Sources, 28)),
                     "查看攻略 →", b == null ? "" : ("codex://guide/ma/" + b.Id));
             }
+            if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
 
         // ── 2. 内功收集（14，含等级与收益）──────────────────────────────────────
@@ -121,12 +122,14 @@ namespace WuxiaCodex
 
             int got = 0;
             List<NeigongInfo> shown = new List<NeigongInfo>();
+            int focusIdx = -1;
             for (int i = 0; i < all.Count; i++)
             {
                 bool has = snap.NeigongLv(all[i].Id) > 0;
                 if (has) got++;
                 if (filter == "got" && !has) continue;
                 if (filter == "miss" && has) continue;
+                if (all[i].Id == focusId) focusIdx = shown.Count;
                 shown.Add(all[i]);
             }
 
@@ -135,7 +138,7 @@ namespace WuxiaCodex
                 new string[] { "", "got", "miss", "__refresh" },
                 filter, delegate(string v)
                 {
-                    if (v == "__refresh") { SnapshotEngine.Get(true); CodexUI.RefreshBody(true); return; }
+                    if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
                     NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
                     CodexUI.NavigateRoute(nr, false);
                 }, 0, 1, null);
@@ -164,6 +167,7 @@ namespace WuxiaCodex
                     b != null && !string.IsNullOrEmpty(b.LinkProgress) ? "前置追踪 →" : "查看攻略 →",
                     b == null ? "" : (string.IsNullOrEmpty(b.LinkProgress) ? ("codex://guide/ng/" + b.Id) : b.LinkProgress));
             }
+            if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
 
         // ── 3. 神兵与装备收集（209，三态：已持有 / 已学图纸可打铁 / 未收集）────
@@ -231,6 +235,7 @@ namespace WuxiaCodex
                     b == null ? "" : CodexData.Trunc(b.Stats + " · " + b.Sources, 32),
                     "查看攻略 →", b == null ? "" : ("codex://guide/eq/" + b.Id));
             }
+            if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
 
         static CondState EqState(SaveSnapshot s, EquipInfo e)
@@ -252,8 +257,14 @@ namespace WuxiaCodex
         static void RenderCollectTactics(NavRoute route, SaveSnapshot snap)
         {
             List<TacticInfo> all = CodexData.Tactics();
+            int focusId; int.TryParse(route.FocusId ?? "", out focusId);
             int got = 0;
-            for (int i = 0; i < all.Count; i++) if (snap.HasAbility(all[i].Id)) got++;
+            bool hasFocus = false;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (snap.HasAbility(all[i].Id)) got++;
+                if (all[i].Id == focusId) hasFocus = true;
+            }
 
             CodexUI.BuildFilterToolbar(
                 new string[] { "全部 14 本天书", "跳转关键进度 · 天书总控" },
@@ -272,13 +283,14 @@ namespace WuxiaCodex
                 bool ga = snap.HasAbility(a.Id);
                 bool gb = b != null && snap.HasAbility(b.Id);
                 RenderPairCollectRow(
-                    a.Id.ToString(), false, a.Icon, a.Cost + "策略点", a.Name,
+                    a.Id.ToString(), a.Id == focusId, a.Icon, a.Cost + "策略点", a.Name,
                     ga ? "已习得" : "未收集", ga ? CondState.Done : CondState.Locked,
                     a.Desc, "前置追踪 →", "codex://progress/tactic/" + a.Id,
-                    b == null ? null : b.Id.ToString(), false, b == null ? "" : b.Icon, b == null ? "" : (b.Cost + "策略点"), b == null ? "" : b.Name,
+                    b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, b == null ? "" : b.Icon, b == null ? "" : (b.Cost + "策略点"), b == null ? "" : b.Name,
                     gb ? "已习得" : "未收集", gb ? CondState.Done : CondState.Locked,
                     b == null ? "" : b.Desc, "前置追踪 →", b == null ? "" : ("codex://progress/tactic/" + b.Id));
             }
+            if (hasFocus) CodexUI.RequestImmediateFocusFlush();
         }
 
         // ── 5. 大地图宝箱收集（111，按城分计，未开神装直跳城市攻略！）────────────
@@ -363,8 +375,10 @@ namespace WuxiaCodex
         static void RenderCollectTitles(NavRoute route, SaveSnapshot snap)
         {
             List<TitleInfo> all = CodexData.Titles();
-            string filter = route.Filter ?? "";
+            int focusId; int.TryParse(route.FocusId ?? "", out focusId);
+            string filter = focusId > 0 ? "" : (route.Filter ?? "");
             int got = 0;
+            int focusIdx = -1;
             List<TitleInfo> shown = new List<TitleInfo>();
             for (int i = 0; i < all.Count; i++)
             {
@@ -372,22 +386,24 @@ namespace WuxiaCodex
                 if (has) got++;
                 if (filter == "got" && !has) continue;
                 if (filter == "miss" && has) continue;
+                if (all[i].Id == focusId) focusIdx = shown.Count;
                 shown.Add(all[i]);
             }
 
             int totalPages = Math.Max(1, (shown.Count + CodexUI.PageSize - 1) / CodexUI.PageSize);
-            int page = Math.Min(route.Page, totalPages - 1); if (page < 0) page = 0;
+            int page = focusIdx >= 0 ? (focusIdx / CodexUI.PageSize) : Math.Min(route.Page, totalPages - 1);
+            if (page < 0) page = 0;
 
             CodexUI.BuildFilterToolbar(
                 new string[] { "全部(42)", "已获得(" + got + ")", "未获得(" + (all.Count - got) + ")" },
                 new string[] { "", "got", "miss" },
                 filter, delegate(string v)
                 {
-                    NavRoute nr = route.Clone(); nr.Filter = v; nr.Page = 0;
+                    NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = ""; nr.Page = 0;
                     CodexUI.NavigateRoute(nr, false);
                 }, page, totalPages, delegate(int p)
                 {
-                    NavRoute nr = route.Clone(); nr.Page = p;
+                    NavRoute nr = route.Clone(); nr.Page = p; nr.FocusId = "";
                     CodexUI.NavigateRoute(nr, false);
                 });
 
@@ -404,13 +420,14 @@ namespace WuxiaCodex
                 bool ga = snap.HasTitle(a.Id);
                 bool gb = b != null && snap.HasTitle(b.Id);
                 RenderPairCollectRow(
-                    a.Id.ToString(), false, "", a.IsMaster ? "满百大师" : "剧情称号", a.Name,
+                    a.Id.ToString(), a.Id == focusId, "", a.IsMaster ? "满百大师" : "剧情称号", a.Name,
                     ga ? "已获得" : "未获得", ga ? CondState.Done : CondState.Locked,
                     CodexData.Trunc(a.Desc + " · " + a.Sources, 34), "", "",
-                    b == null ? null : b.Id.ToString(), false, "", b == null ? "" : (b.IsMaster ? "满百大师" : "剧情称号"), b == null ? "" : b.Name,
+                    b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, "", b == null ? "" : (b.IsMaster ? "满百大师" : "剧情称号"), b == null ? "" : b.Name,
                     gb ? "已获得" : "未获得", gb ? CondState.Done : CondState.Locked,
                     b == null ? "" : CodexData.Trunc(b.Desc + " · " + b.Sources, 34), "", "");
             }
+            if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
 
         // ── 7. 同伴与 5 只隐藏动物伙伴收集（38）─────────────────────────────────

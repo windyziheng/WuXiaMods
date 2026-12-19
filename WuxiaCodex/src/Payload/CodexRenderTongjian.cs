@@ -129,7 +129,7 @@ namespace WuxiaCodex
             if (flt == "sword") return w.Category == "剑" || w.Category == "双绝" || w.Category == "传奇";
             if (flt == "blade") return w.Category == "刀" || w.Category == "双绝";
             if (flt == "gear") return w.Category == "护甲" || w.Category == "饰品" || w.Slot == "armor" || w.Slot == "accessory";
-            if (flt == "other") return w.Category != "剑" && w.Category != "刀" && w.Category != "护甲" && w.Category != "饰品";
+            if (flt == "other") return w.Category != "剑" && w.Category != "刀" && w.Category != "护甲" && w.Category != "饰品" && w.Category != "传奇" && w.Category != "双绝";
             return true;
         }
 
@@ -275,6 +275,7 @@ namespace WuxiaCodex
             float lx = -cw * 0.5f + 86f;
             object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 54f, 0f)),
                 CodexUI.UiFont, w.Name, 20, (owned || isTopTier) ? CodexUI.Gold : CodexUI.Ivory, 6, "Left", "Left", false, 0);
+            Ngui.Set(nl, "mEncoding", false);
             CodexUI.FitSingleLine(nl, cw - 196, 28);
 
             // 右上主角可用 / 已拥有 / 装备中标
@@ -287,10 +288,12 @@ namespace WuxiaCodex
             // 品类 + 属性条
             object stL = Ngui.Label(Ngui.Node("Stat", card.transform, new Vector3(lx, 24f, 0f)),
                 CodexUI.UiFont, "[" + w.Category + "] " + w.Stats, 16, CodexUI.DoneTx, 5, "Left", "Left", false, 0);
+            Ngui.Set(stL, "mEncoding", false);
             CodexUI.FitSingleLine(stL, cw - 102, 24);
 
             object owL = Ngui.Label(Ngui.Node("Owner", card.transform, new Vector3(lx, -2f, 0f)),
                 CodexUI.UiFont, w.Tier + " · " + w.Owner, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+            Ngui.Set(owL, "mEncoding", false);
             CodexUI.FitSingleLine(owL, cw - 102, 24);
 
             // 下半暗墨获取途径/锻造配方条
@@ -305,6 +308,11 @@ namespace WuxiaCodex
             Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
             UiKit.AddRoundHover(card, bgR, bg, CodexUI.CardBgHover, bdR, bd, CodexUI.Gold);
             CodexUI.WireMainScroll(card);
+            if (!string.IsNullOrEmpty(w.LinkUri))
+            {
+                string target = w.LinkUri;
+                Ngui.Click(card, delegate { CodexUI.Navigate(target, true); });
+            }
         }
 
         // ---------------------------------------------------------------- 天下门派志（原版 30 门派徽章 + 掌门写实立绘）
@@ -386,9 +394,12 @@ namespace WuxiaCodex
                 object body = Ngui.Label(Ngui.Node("Body", card.transform, new Vector3(lx, topY - 26f, 0f)),
                     CodexUI.UiFont, s.Comment, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 190);
                 Ngui.Set(body, "mEncoding", false);
+                Ngui.Set(body, "mMaxLineCount", 4);
+                Ngui.MarkChanged(body);
 
                 object notL = Ngui.Label(Ngui.Node("Notables", card.transform, new Vector3(lx, -h * 0.5f + 18f, 0f)),
                     CodexUI.UiFont, "代表名宿：" + s.Notables, 16, CodexUI.DoneTx, 5, "Left", "Left", false, 0);
+                Ngui.Set(notL, "mEncoding", false);
                 CodexUI.FitSingleLine(notL, cw - 190, 24);
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
@@ -414,17 +425,13 @@ namespace WuxiaCodex
             string focus = route.FocusId ?? "";
             bool hasSave = snap != null && snap.HasSave;
 
-            string[] lbls = new string[] { "全部人物", "徐氏亲评", "天下三绝艳", "红颜知己", "逍遥忘忧", "正道名宿", "天龙天意", "百晓生" };
-            string[] vals = new string[] { "", "徐氏亲评", "天下三绝艳", "红颜知己", "逍遥忘忧", "正道名宿", "天龙天意", "百晓生与奇人" };
+            string[] lbls = new string[] { "全部", "徐氏亲评", "三绝艳", "红颜知己", "逍遥忘忧", "正道名宿", "天龙天意", "百晓生", "江湖群侠" };
+            string[] vals = new string[] { "", "徐氏亲评", "天下三绝艳", "红颜知己", "逍遥忘忧", "正道名宿", "天龙天意", "百晓生与奇人", "江湖群侠" };
             CodexUI.BuildFilterToolbar(lbls, vals, flt, delegate(string v)
             {
                 NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
                 CodexUI.NavigateRoute(nr, false);
             }, 0, 1, null);
-
-            CodexUI.RenderBannerCard("江湖人物志 · 人物与美人篇",
-                "徐子易亲述：「只记值得记载之人——上追小虾米，近录群侠列传与『天下三绝艳』（夜叉、干达婆、萧潇）。」点击任意人物卡片可查看完整「人物详情」（含战斗属性、功体与全招式效果）！",
-                "收录 " + all.Count + " 位人物", 1f, "");
 
             List<TongjianPersonInfo> shown = new List<TongjianPersonInfo>();
             for (int i = 0; i < all.Count; i++)
@@ -440,6 +447,10 @@ namespace WuxiaCodex
                 }
                 shown.Add(p);
             }
+
+            CodexUI.RenderBannerCard("江湖人物志 · 人物与美人篇",
+                "徐子易亲述：「只记值得记载之人——上追小虾米，近录群侠列传与『天下三绝艳』（夜叉、干达婆、萧潇）。」点击任意人物卡片可查看完整「人物详情」（含战斗属性、功体与全招式效果）！",
+                string.IsNullOrEmpty(flt) ? ("收录 " + all.Count + " 位") : ("筛选 " + shown.Count + " / " + all.Count), 1f, "");
 
             if (shown.Count == 0)
             {
@@ -538,6 +549,8 @@ namespace WuxiaCodex
                 object body = Ngui.Label(Ngui.Node("Body", card.transform, new Vector3(lx, topY - 26f, 0f)),
                     CodexUI.UiFont, text, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 138);
                 Ngui.Set(body, "mEncoding", false);
+                Ngui.Set(body, "mMaxLineCount", 4);
+                Ngui.MarkChanged(body);
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
                 UiKit.AddRoundHover(card, bgR, bg, CodexUI.CardBgHover, bdR, bd, CodexUI.Gold);

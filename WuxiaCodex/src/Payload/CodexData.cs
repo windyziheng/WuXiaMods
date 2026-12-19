@@ -6,6 +6,7 @@
 //   3. 全局搜索索引在首次执行搜索时懒构建，支持中文关键词、拼音首字母简拼与 ID 匹配，
 //      一次性聚合 Part 1（攻略/情报）、Part 2（关键进度）、Part 3（收集一览）结果。
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -171,6 +172,15 @@ namespace WuxiaCodex
         public string Name, Pinyin, Icon, Kind, Turns, Desc, Related;
     }
 
+    public sealed class HeroQuizInfo
+    {
+        public int Id, GroupId, QIndex, CorrectIndex;
+        public string Category, Topic, Pinyin, AnswerHint, Analysis, LinkUri;
+        public string Question, CorrectAnswer;
+        public string[] Options = new string[0];
+        public bool LiveLoaded;
+    }
+
     public sealed class SearchHit
     {
         public int Module;       // 4=武林通鉴(第一部分), 0=攻略情报(第二部分), 1=关键进度(第三部分), 2=收集一览(第四部分)
@@ -214,6 +224,8 @@ namespace WuxiaCodex
         static List<ConditionInfo> conditions;
         static List<AbilityBookInfo> abilityBooks;
         static Dictionary<int, AbilityBookInfo> abilityBookById;
+        static List<HeroQuizInfo> heroQuiz;
+        static bool heroQuizLiveBound;
 
         // 写实立绘 & 原生游戏图标缓存（BigHead / MapHead / Item / Neigong / AbilityBook / BattleUIAtlas）
         static readonly Dictionary<string, Texture2D> portraitCache =
@@ -944,6 +956,230 @@ namespace WuxiaCodex
             return (abilityBookById != null && abilityBookById.TryGetValue(id, out b)) ? b : null;
         }
 
+        public static List<HeroQuizInfo> HeroQuiz()
+        {
+            if (heroQuiz == null)
+            {
+                heroQuiz = new List<HeroQuizInfo>();
+                List<string[]> rows = ReadTsv("hero_quiz.tsv");
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    string[] r = rows[i];
+                    HeroQuizInfo q = new HeroQuizInfo();
+                    q.Id = ColInt(r, 0, i + 1);
+                    q.GroupId = ColInt(r, 1, 1200002);
+                    q.QIndex = ColInt(r, 2, i);
+                    q.Category = Col(r, 3);
+                    q.Topic = Col(r, 4);
+                    q.Pinyin = Col(r, 5);
+                    q.AnswerHint = Col(r, 6);
+                    q.Analysis = Col(r, 7);
+                    q.LinkUri = Col(r, 8);
+                    q.CorrectIndex = -1;
+                    q.Question = "";
+                    q.CorrectAnswer = q.AnswerHint;
+                    heroQuiz.Add(q);
+                }
+            }
+            if (!heroQuizLiveBound && heroQuiz.Count > 0)
+            {
+                heroQuizLiveBound = TryBindLiveHeroQuiz(heroQuiz);
+            }
+            return heroQuiz;
+        }
+
+        public static HeroQuizInfo FindHeroQuiz(int id)
+        {
+            List<HeroQuizInfo> list = HeroQuiz();
+            for (int i = 0; i < list.Count; i++)
+                if (list[i].Id == id) return list[i];
+            return null;
+        }
+
+        static string CleanQuizRuntimeText(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            string t = s.Replace("\r", "").Replace("\n", "").Trim();
+            // 去除可能存在的 NGUI 颜色前缀
+            while (t.Length >= 8 && t[0] == '[' && t[7] == ']') t = t.Substring(8);
+            if (t.EndsWith("[-]", StringComparison.Ordinal)) t = t.Substring(0, t.Length - 3);
+            return t.Trim();
+        }
+
+        static object ReadMemberObj(object obj, string name)
+        {
+            if (obj == null) return null;
+            const BindingFlags BF = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            Type t = obj.GetType();
+            FieldInfo f = t.GetField(name, BF);
+            if (f != null) return f.GetValue(obj);
+            PropertyInfo p = t.GetProperty(name, BF);
+            if (p != null) return p.GetValue(obj, null);
+            return null;
+        }
+
+        static bool TryBindLiveHeroQuiz(List<HeroQuizInfo> list)
+        {
+            const BindingFlags BF = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            try
+            {
+                // 1. 优先直读内存中 QuestionDataManager 单例（与游戏运行时 100% 同源，自动兼容数据 Mod）
+                Type mgrT = Util.Find("QuestionDataManager");
+                object mgr = null;
+                if (mgrT != null)
+                {
+                    FieldInfo fi = mgrT.GetField("m_Instance", BF) ?? mgrT.GetField("instance", BF);
+                    if (fi != null) mgr = fi.GetValue(null);
+                    if (mgr == null)
+                    {
+                        PropertyInfo pi = mgrT.GetProperty("Instance", BF) ?? mgrT.GetProperty("m_Instance", BF);
+                        if (pi != null) mgr = pi.GetValue(null, null);
+                    }
+                    if (mgr == null) mgr = Util.GetSingleton(mgrT);
+                    if (mgr == null)
+                    {
+                        Type gt = Util.Find("Game");
+                        PropertyInfo gp = gt != null ? gt.GetProperty("QuestionData", BF) : null;
+                        if (gp != null) mgr = gp.GetValue(null, null);
+                    }
+                }
+
+                if (mgr != null)
+                {
+                    IList groups = ReadMemberObj(mgr, "m_QuestionGroupNodeeList") as IList;
+                    if (groups == null) groups = ReadMemberObj(mgr, "m_QuestionGroupNodeList") as IList;
+                    if (groups != null)
+                    {
+                        for (int gi = 0; gi < groups.Count; gi++)
+                        {
+                            object grp = groups[gi];
+                            if (grp == null) continue;
+                            object gidObj = ReadMemberObj(grp, "m_iQuestionGroupID");
+                            int gid = gidObj is int ? (int)gidObj : 0;
+                            if (gid != 1200002) continue;
+                            IList qNodes = ReadMemberObj(grp, "m_QuestionNodeList") as IList;
+                            if (qNodes == null || qNodes.Count == 0) continue;
+
+                            int bound = 0;
+                            for (int i = 0; i < list.Count; i++)
+                            {
+                                HeroQuizInfo hq = list[i];
+                                if (hq.QIndex < 0 || hq.QIndex >= qNodes.Count) continue;
+                                object qn = qNodes[hq.QIndex];
+                                if (qn == null) continue;
+                                string msg = CleanQuizRuntimeText(ReadMemberObj(qn, "m_strQuestionMsg") as string);
+                                IList btns = ReadMemberObj(qn, "m_QuestionBtnList") as IList;
+                                if (string.IsNullOrEmpty(msg) || btns == null || btns.Count == 0) continue;
+
+                                string[] opts = new string[btns.Count];
+                                int corIdx = -1;
+                                string corTxt = "";
+                                for (int bi = 0; bi < btns.Count; bi++)
+                                {
+                                    object bn = btns[bi];
+                                    string optTxt = CleanQuizRuntimeText(bn != null ? (ReadMemberObj(bn, "m_strBtnName") as string) : "");
+                                    opts[bi] = optTxt;
+                                    object ansType = bn != null ? ReadMemberObj(bn, "m_iAnswerType") : null;
+                                    if (ansType is int && (int)ansType == 1 && corIdx < 0)
+                                    {
+                                        corIdx = bi;
+                                        corTxt = optTxt;
+                                    }
+                                }
+                                hq.Question = msg;
+                                hq.Options = opts;
+                                hq.CorrectIndex = corIdx;
+                                if (!string.IsNullOrEmpty(corTxt)) hq.CorrectAnswer = corTxt;
+                                hq.LiveLoaded = true;
+                                bound++;
+                            }
+                            if (bound > 0)
+                            {
+                                Log.Line("hero_quiz bound via QuestionDataManager: " + bound + "/" + list.Count);
+                                return true;
+                            }
+                        }
+                    }
+                }
+
+                // 2. 兜底：若管理器尚未初始化但 Game.ExtractTextFile 可调用，直接读 QuestionData 文本
+                Type gameT = Util.Find("Game");
+                if (gameT != null)
+                {
+                    MethodInfo em = null;
+                    MethodInfo[] ms = gameT.GetMethods(BF);
+                    for (int i = 0; i < ms.Length; i++)
+                    {
+                        if (ms[i].Name == "ExtractTextFile" && ms[i].GetParameters().Length == 1)
+                        {
+                            em = ms[i];
+                            break;
+                        }
+                    }
+                    FieldInfo gInstF = gameT.GetField("m_Instance", BF) ?? gameT.GetField("instance", BF);
+                    object gInst = gInstF != null ? gInstF.GetValue(null) : null;
+                    if (em != null && (em.IsStatic || gInst != null))
+                    {
+                        object res = em.Invoke(em.IsStatic ? null : gInst, new object[] { "QuestionData" });
+                        string[] lines = res as string[];
+                        if (lines == null && res is string)
+                            lines = ((string)res).Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                        if (lines != null && lines.Length > 0)
+                        {
+                            List<string[]> qRows = new List<string[]>();
+                            for (int li = 0; li < lines.Length; li++)
+                            {
+                                string ln = lines[li];
+                                if (string.IsNullOrEmpty(ln) || ln[0] == '#') continue;
+                                if (!ln.StartsWith("1200002\t", StringComparison.Ordinal)) continue;
+                                qRows.Add(ln.Split('\t'));
+                            }
+                            int bound = 0;
+                            for (int i = 0; i < list.Count; i++)
+                            {
+                                HeroQuizInfo hq = list[i];
+                                if (hq.QIndex < 0 || hq.QIndex >= qRows.Count) continue;
+                                string[] cols = qRows[hq.QIndex];
+                                if (cols.Length < 4) continue;
+                                string msg = CleanQuizRuntimeText(cols[1]);
+                                int optCount = (cols.Length - 2) / 2;
+                                string[] opts = new string[optCount];
+                                int corIdx = -1;
+                                string corTxt = "";
+                                for (int oi = 0; oi < optCount; oi++)
+                                {
+                                    string ot = CleanQuizRuntimeText(cols[2 + oi * 2]);
+                                    opts[oi] = ot;
+                                    int at;
+                                    if (int.TryParse(cols[3 + oi * 2].Trim(), out at) && at == 1 && corIdx < 0)
+                                    {
+                                        corIdx = oi;
+                                        corTxt = ot;
+                                    }
+                                }
+                                hq.Question = msg;
+                                hq.Options = opts;
+                                hq.CorrectIndex = corIdx;
+                                if (!string.IsNullOrEmpty(corTxt)) hq.CorrectAnswer = corTxt;
+                                hq.LiveLoaded = true;
+                                bound++;
+                            }
+                            if (bound > 0)
+                            {
+                                Log.Line("hero_quiz bound via ExtractTextFile: " + bound + "/" + list.Count);
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Line("TryBindLiveHeroQuiz error: " + ex.Message);
+            }
+            return false;
+        }
+
         // ---------------------------------------------------------------- 写实立绘 & 原生道具/内功/招式/状态图标加载
 
         static void ResolvePortraitBundles()
@@ -1002,12 +1238,35 @@ namespace WuxiaCodex
             return null;
         }
 
+        static MethodInfo miAtlasGetSprite;
+        static bool atlasGetSpriteResolved;
+
         public static object BattleUIAtlas()
         {
             if (battleAtlasResolved && battleAtlasCache != null) return battleAtlasCache;
             battleAtlasResolved = true;
             battleAtlasCache = Ngui.FindAtlas("BattleUIAtlas");
             return battleAtlasCache;
+        }
+
+        public static bool HasBattleSprite(string spriteName)
+        {
+            if (string.IsNullOrEmpty(spriteName) || spriteName == "0") return false;
+            object atlas = BattleUIAtlas();
+            if (atlas == null) return false;
+            try
+            {
+                if (!atlasGetSpriteResolved)
+                {
+                    atlasGetSpriteResolved = true;
+                    miAtlasGetSprite = atlas.GetType().GetMethod("GetSprite",
+                        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance,
+                        null, new Type[] { typeof(string) }, null);
+                }
+                if (miAtlasGetSprite == null) return true;
+                return miAtlasGetSprite.Invoke(atlas, new object[] { spriteName }) != null;
+            }
+            catch { return false; }
         }
 
         static string ExtractBasePortraitId(string raw)
@@ -1276,7 +1535,7 @@ namespace WuxiaCodex
                 new string[] { "情圣结局与全14红颜进度", "qsjjqhy", "情圣 后宫 女主 好感 夜叉 沈澜 薇霓 仙音", "codex://progress/heroine/summary", "红颜进度" },
                 new string[] { "再世孟尝（15位男性好友好感）", "zsmc", "孟尝 男好友 15人 酒馆 毒龙教", "codex://progress/mengchang", "孟尝进度" },
                 new string[] { "凌波微步获取进度（11项硬前置）", "lbwb", "凌波 微步 小无相功 忘忧七贤 60013", "codex://progress/art/60013", "绝学进度" },
-                new string[] { "辟邪剑法获取进度（12红颜红线）", "pxjf", "辟邪 自宫 铸剑 70052", "codex://progress/art/70052", "绝学进度" },
+                new string[] { "辟邪剑法获取进度（13项红颜红线）", "pxjf", "辟邪 自宫 铸剑 70052", "codex://progress/art/70052", "绝学进度" },
                 new string[] { "六脉神剑获取进度（6基本功全满）", "lmsj", "六脉 剑湖宫 蓝婷 少商剑法 70012", "codex://progress/art/70012", "绝学进度" },
                 new string[] { "降龙十八掌 / 无敌极限流 / 情意七剑 / 野球拳", "xlsbzwdjxlqyqjyqq", "降龙 无敌 情意 野球 小无相 九阳 北冥 洗髓", "codex://progress/art/70007", "绝学进度" },
                 new string[] { "十四天书策略总控（含唯我毒尊互斥）", "sstswwdz", "天书 唯我毒尊 沈澜 互斥 策略", "codex://progress/tactic", "天书进度" },
@@ -1315,6 +1574,32 @@ namespace WuxiaCodex
                     h.Subtitle = s.Timing + " · " + s.Steps.Count + "个必做要点";
                     h.Uri = "codex://guide/scene/" + s.Id;
                     h.Score = sc + 10;
+                    hits.Add(h);
+                }
+            }
+
+            // --- 攻略情报：少年英雄会文考（支持题干、选项、正解、解析与简拼实时搜题） ---
+            List<HeroQuizInfo> qzList = HeroQuiz();
+            for (int i = 0; i < qzList.Count; i++)
+            {
+                HeroQuizInfo qz = qzList[i];
+                string qTitle = !string.IsNullOrEmpty(qz.Question) ? qz.Question : qz.Topic;
+                string ansText = !string.IsNullOrEmpty(qz.CorrectAnswer) ? qz.CorrectAnswer : qz.AnswerHint;
+                string optJoined = (qz.Options != null && qz.Options.Length > 0) ? string.Join(" ", qz.Options) : "";
+                string extra = qz.Topic + " " + qz.Category + " " + optJoined + " " + qz.Analysis + " " + (i + 1) + " 英雄会 文考";
+                int sc = MatchScore(q, qTitle, qz.Pinyin, extra);
+                if (!string.IsNullOrEmpty(ansText) && ansText.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0)
+                    sc = Math.Max(sc, 82);
+                if (sc >= 35)
+                {
+                    SearchHit h = new SearchHit();
+                    h.Module = 0; h.Badge = "英雄会文考";
+                    h.Title = "#" + qz.Id + " " + Trunc(qTitle, 34);
+                    h.Subtitle = "正解：" + ansText + " · " + qz.Category + " · " + Trunc(qz.Analysis, 30);
+                    h.Uri = "codex://guide/quiz/" + qz.Id;
+                    h.LiveTag = qz.Category;
+                    h.LiveState = 1;
+                    h.Score = sc + 4;
                     hits.Add(h);
                 }
             }

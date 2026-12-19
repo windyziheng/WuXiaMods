@@ -141,7 +141,7 @@ namespace WuxiaCodex
             int ethics = s.Prop(0, 2);
 
             banner = new ProgressSummaryBanner();
-            banner.Title = "六大主线结局";
+            banner.Title = "五大主线结局";
             banner.Subtitle = "当前名声 " + fame + " · 道德 " + ethics + " · 悟性 " + s.Prop(0, 4) + "（所有结局门槛均由 v1.0.3.1 源码实测）";
             banner.CounterText = s.InDevelop ? ("第 " + s.Round + "/180 回合") : s.SceneCn;
             banner.Ratio = Math.Min(1f, s.Round / 180f);
@@ -250,7 +250,7 @@ namespace WuxiaCodex
             new HeroineDef { NpcId=100011, Name="夜叉", QHead="100011_01", EndingImg="Achi10012", Flag="7800041", NextHint="森林初遇(7800003)→洛阳正确对白→地宫幽会(7800037)→胜战(7800041)", IsCol=false, IsSpecial=true },
             new HeroineDef { NpcId=100033, Name="沈澜", QHead="100033_01", EndingImg="Achi10032", Flag="7910058", NextHint="怪医试毒五毒赤焰功→未拿唯我毒尊→朝廷线豹房选①「因为我是个傻蛋」", IsCol=false, IsSpecial=true },
             new HeroineDef { NpcId=990031, Name="薇霓公主", QHead="990031_03", EndingImg="Achi22008", Flag="7900083", NextHint="湖边纸鸢(7900065)+徐子骐≥50+萧遥≥80→朝廷线西域使节(M99000169)", IsCol=false, IsSpecial=true },
-            new HeroineDef { NpcId=100029, Name="仙音", QHead="100029_01", EndingImg="Achi21013", Flag="M99000166", NextHint="乐理100+持百鸟朝凤+零其他红颜→天王线西域盲眼3-1-3-2(M99000166)", IsCol=true, IsSpecial=true }
+            new HeroineDef { NpcId=100029, Name="仙音", QHead="100029_01", EndingImg="Achi21013", Flag="M99000166", NextHint="乐理100+持百鸟朝凤+零其他红颜→天王线西域盲眼女子3-1-3-2(M99000166)", IsCol=true, IsSpecial=true }
         };
 
         public static List<ProgressCard> EvalHeroines(SaveSnapshot s, out ProgressSummaryBanner banner)
@@ -309,9 +309,9 @@ namespace WuxiaCodex
                 if (h.NpcId == 100011) card.Conds.Add(FlagCond(s, "森林初遇硬前置(7800003)", "7800003", 60, ""));
                 if (h.NpcId == 100033)
                 {
-                    bool hasVenomBook = s.HasAbility(12007);
+                    bool hasVenomBook = s.HasAbility(12013);
                     card.Conds.Add(hasVenomBook
-                        ? MakeCond("互斥：毒天书唯我毒尊", "已学唯我毒尊·与沈澜冲突！", CondState.Failed, -1f, "codex://progress/tactic/12007")
+                        ? MakeCond("互斥：毒天书唯我毒尊", "已学唯我毒尊·与沈澜冲突！", CondState.Failed, -1f, "codex://progress/tactic/12013")
                         : MakeCond("互斥：毒天书唯我毒尊", "未学唯我毒尊（安全）", CondState.Done, -1f, ""));
                     List<string> others = FindTriggeredHeroines(s, "7910058");
                     card.Conds.Add(others.Count > 0
@@ -447,7 +447,7 @@ namespace WuxiaCodex
 
             banner = new ProgressSummaryBanner();
             banner.Title = "顶级绝学前置";
-            banner.Subtitle = "追踪凌波微步(11前置)、辟邪剑法(12红颜红线)、六脉神剑(6基本功)及 6 门高人气易漏神功。";
+            banner.Subtitle = "追踪凌波微步(11前置)、辟邪剑法(13项红颜红线)、六脉神剑(6基本功)及 6 门高人气易漏神功。";
             banner.CounterText = "已习 " + learned + " / 9 组";
             banner.Ratio = learned / 9f;
 
@@ -478,21 +478,21 @@ namespace WuxiaCodex
             if (hasLb) { lb.OverallState = CondState.Done; lb.ProgressRatio = 1f; lb.RatioText = "已习得"; }
             list.Add(lb);
 
-            // 2. 辟邪剑法 (70052) — 12 红颜零攻略红线
+            // 2. 辟邪剑法 (70052) — 13 项红颜零攻略红线
             ProgressCard px = new ProgressCard();
             px.Id = "70052"; px.Title = "辟邪剑法";
             bool hasPx = s.RoutineLv(70052) > 0;
             px.Badge = hasPx ? ("已习 Lv." + s.RoutineLv(70052)) : "4年7月七夕自宫";
-            px.Summary = "连击连斩天花板！源码 M0004 20400007 实测：12 项红颜标记任一为真即锁死（独追仙音 M99000166 不在12项内，可兼容）。";
+            px.Summary = "连击连斩天花板！源码 M0004 20400007 实测：13 项红颜标记任一为真即锁死（独追仙音 M99000166 不在其中，可兼容）。";
             px.AvatarQHead = "100094_01"; px.AvatarChar = "辟"; px.IconSpec = RoutineIconSpec(70052);
             px.ActionLabel = "查看武功详情 →"; px.ActionUri = "codex://guide/ma/70052";
             List<string> blockers = FindTriggeredHeroines(s, "");
             px.Conds.Add(blockers.Count > 0
-                ? MakeCond("12 项红颜零攻略红线", "已锁死！冲突：" + string.Join("、", blockers.ToArray()), CondState.Failed, -1f, "codex://progress/heroine/summary")
-                : MakeCond("12 项红颜零攻略红线", "全未触发 · 满足自宫条件", CondState.Done, -1f, ""));
+                ? MakeCond("13 项红颜零攻略红线", "已锁死！冲突：" + string.Join("、", blockers.ToArray()), CondState.Failed, -1f, "codex://progress/heroine/summary")
+                : MakeCond("13 项红颜零攻略红线", "全未触发 · 满足自宫条件", CondState.Done, -1f, ""));
             bool hasSword = s.OwnsItem(600053);
             px.Conds.Add(MakeCond("持有铸剑「辟邪」剑", hasSword ? "已持有" : "闲逛铸剑求剑(7920002)选辟邪", hasSword ? CondState.Done : CondState.InProgress, -1f, "codex://collect/eq/600053"));
-            px.Conds.Add(PropCond(s, "剑法修为参考", 2, 3, 70, ""));
+            px.Conds.Add(PropCond(s, "铸剑求剑硬门槛·剑法≥70", 2, 3, 70, ""));
             px.Conds.Add(PropCond(s, "花卉修为(引出七夕/铸剑)", 4, 7, 50, ""));
             FinalizeCardRatio(px);
             if (hasPx) { px.OverallState = CondState.Done; px.ProgressRatio = 1f; px.RatioText = "已习得"; }
@@ -547,30 +547,45 @@ namespace WuxiaCodex
             if (hasWd) { wd.OverallState = CondState.Done; wd.ProgressRatio = 1f; wd.RatioText = "已习得"; }
             list.Add(wd);
 
-            // 6. 情意七剑 (70013) & 野球拳 (70002)
+            // 6. 情意七剑 (70013)
             ProgressCard qy = new ProgressCard();
-            qy.Id = "70013"; qy.Title = "情意七剑 & 野球拳";
-            bool hasQy = s.RoutineLv(70013) > 0, hasYq = s.RoutineLv(70002) > 0;
-            qy.Badge = (hasQy && hasYq) ? "双绝全习" : "红颜关联绝学";
-            qy.Summary = "情意七剑走任清璇七夕线（受花卉加成）；野球拳由齐丽攻略线赠予拳谱（需实战≥150）！";
-            qy.AvatarQHead = "100054_02"; qy.AvatarChar = "剑"; qy.IconSpec = RoutineIconSpec(70013);
-            qy.ActionLabel = "查看情意七剑 →"; qy.ActionUri = "codex://guide/ma/70013";
-            qy.Conds.Add(MakeCond("《情意七剑》状态", hasQy ? ("已习 Lv." + s.RoutineLv(70013)) : "需任清璇线 4年7月七夕选择", hasQy ? CondState.Done : CondState.InProgress, -1f, "codex://progress/heroine/100054"));
-            qy.Conds.Add(PropCond(s, "情意七剑加成·花卉", 4, 7, 100, ""));
-            qy.Conds.Add(MakeCond("《野球拳》状态", hasYq ? ("已习 Lv." + s.RoutineLv(70002)) : "齐丽攻略标记(8054072)后得拳谱", hasYq ? CondState.Done : CondState.InProgress, -1f, "codex://progress/heroine/100060"));
-            qy.Conds.Add(PropCond(s, "野球拳学习门槛·实战≥150", 0, 0, 150, ""));
+            qy.Id = "70013"; qy.Title = "情意七剑";
+            bool hasQy = s.RoutineLv(70013) > 0;
+            qy.Badge = hasQy ? ("已习 Lv." + s.RoutineLv(70013)) : "任清璇七夕线";
+            qy.Summary = "最强情感续航剑法！需走完任清璇路线并在 4 年 7 月七夕赴忘忧谷/修罗宫择剑习得（受花卉加成）。";
+            qy.AvatarQHead = "100054_02"; qy.AvatarChar = "情"; qy.IconSpec = RoutineIconSpec(70013);
+            qy.ActionLabel = "查看武功详情 →"; qy.ActionUri = "codex://guide/ma/70013";
+            qy.Conds.Add(MakeCond("《情意七剑》状态", hasQy ? ("已习 Lv." + s.RoutineLv(70013)) : "待七夕抉择后习得", hasQy ? CondState.Done : CondState.InProgress, -1f, "codex://progress/heroine/100054"));
+            qy.Conds.Add(FlagCond(s, "任清璇攻略线(9101053)", "9101053", hasQy ? 0 : 172, "codex://progress/heroine/100054"));
+            qy.Conds.Add(PropCond(s, "情意七剑加成·花卉≥100", 4, 7, 100, ""));
             FinalizeCardRatio(qy);
+            if (hasQy) { qy.OverallState = CondState.Done; qy.ProgressRatio = 1f; qy.RatioText = "已习得"; }
             list.Add(qy);
 
-            // 7. 小无相功 vs 日月神功（42回合分水岭）
+            // 7. 野球拳 (70002)
+            ProgressCard yq = new ProgressCard();
+            yq.Id = "70002"; yq.Title = "野球拳";
+            bool hasYq = s.RoutineLv(70002) > 0;
+            yq.Badge = hasYq ? ("已习 Lv." + s.RoutineLv(70002)) : "齐丽七夕赠谱";
+            yq.Summary = "高爆发传承神掌！需先完成齐丽攻略线，再于 4 年 7 月七夕拜访齐丽获赠《野球拳谱》（920015），满足实战≥150 研读习得。";
+            yq.AvatarQHead = "100060_02"; yq.AvatarChar = "拳"; yq.IconSpec = RoutineIconSpec(70002);
+            yq.ActionLabel = "查看武功详情 →"; yq.ActionUri = "codex://guide/ma/70002";
+            yq.Conds.Add(MakeCond("《野球拳》状态", hasYq ? ("已习 Lv." + s.RoutineLv(70002)) : (s.OwnsItem(920015) ? "已持拳谱待研读" : "齐丽线4年7月七夕拜访赠谱"), hasYq ? CondState.Done : CondState.InProgress, -1f, "codex://progress/heroine/100060"));
+            yq.Conds.Add(FlagCond(s, "齐丽攻略线(8054072)", "8054072", hasYq ? 0 : 172, "codex://progress/heroine/100060"));
+            yq.Conds.Add(PropCond(s, "研读门槛·实战≥150", 0, 0, 150, ""));
+            FinalizeCardRatio(yq);
+            if (hasYq) { yq.OverallState = CondState.Done; yq.ProgressRatio = 1f; yq.RatioText = "已习得"; }
+            list.Add(yq);
+
+            // 8. 小无相功 vs 日月神功（42回合分水岭）
             ProgressCard xw = new ProgressCard();
             xw.Id = "60010"; xw.Title = "小无相功 vs 日月神功";
             bool hasXw = s.NeigongLv(60010) > 0, hasRy = s.NeigongLv(60002) > 0;
             xw.Badge = hasXw ? "已习小无相功" : (hasRy ? "已习日月神功" : (s.Round <= 42 ? ("距42回合剩 " + (42 - s.Round) + " 回合") : "已过第42回合"));
-            xw.Summary = "2年5月上旬（第42回合）无瑕子传功：六项基本功全≥60 习《小无相功》（凌波微步唯一硬前置！），否则习《日月神功》。";
+            xw.Summary = "2年5月上旬（第42回合）无瑕子传功：眼、耳、软、硬、轻五项基本功全≥60 习《小无相功》（凌波微步唯一硬前置，不含内功！），否则习《日月神功》。";
             xw.AvatarQHead = "100017_01"; xw.AvatarChar = "相"; xw.IconSpec = NeigongIconSpec(60010);
             xw.ActionLabel = "查看小无相功 →"; xw.ActionUri = "codex://guide/ng/60010";
-            for (int i = 0; i < 6; i++) xw.Conds.Add(PropCond(s, bNames[i] + "≥60", 1, i, 60, ""));
+            for (int i = 0; i < 5; i++) xw.Conds.Add(PropCond(s, bNames[i] + "≥60", 1, i, 60, ""));
             FinalizeCardRatio(xw);
             if (hasXw) { xw.OverallState = CondState.Done; xw.ProgressRatio = 1f; xw.RatioText = "已习小无相功"; }
             else if (hasRy) { xw.OverallState = CondState.Failed; xw.RatioText = "已转为日月神功"; }
@@ -602,7 +617,7 @@ namespace WuxiaCodex
 
             banner = new ProgressSummaryBanner();
             banner.Title = "十四天书总控";
-            banner.Subtitle = "传闻前置(60021xx) → 对应技能满 100 且关联好友≥60 → 回合 140~170 夺宝战。";
+            banner.Subtitle = "传闻前置(60021xx) → 对应技能满 100 且关联好友≥60 → 3年末~4年中（毒术R128~158/打猎R135~170/医术R100~170）夺宝战。";
             banner.CounterText = "已习 " + gotCount + " / " + all.Count;
             banner.Ratio = all.Count > 0 ? (float)gotCount / all.Count : 0f;
             if (s.HasFlag("7910001")) banner.WarningText = "【互斥警告】检测到已触发沈澜五毒宝典(7910001)，毒天书「唯我毒尊」已互斥锁定！";
@@ -612,25 +627,38 @@ namespace WuxiaCodex
                 TacticInfo t = all[i];
                 bool got = s.HasAbility(t.Id);
                 bool conflict = !string.IsNullOrEmpty(t.ConflictFlag) && s.HasFlag(t.ConflictFlag);
+                bool isUnmounted = (t.Id == 12014);
+                int endLimit = t.Id == 12013 ? 158 : 170;
 
                 ProgressCard c = new ProgressCard();
                 c.Id = t.Id.ToString();
                 c.Title = t.Name;
-                c.Badge = got ? "已习得" : (conflict ? "互斥锁死" : (t.Cost + "策略点"));
+                c.Badge = got ? "已习得" : (conflict ? "互斥锁死" : (isUnmounted ? "原版未挂载" : (t.Cost + "策略点")));
                 c.Summary = t.Desc + " · " + t.NpcText;
                 c.AvatarChar = t.Name.Substring(0, 1);
                 c.IconSpec = t.Icon;
                 c.ActionLabel = "天书收集 →"; c.ActionUri = "codex://collect/tactic/" + t.Id;
 
+                if (isUnmounted && !got)
+                    c.Conds.Add(MakeCond("原版 v1.0.3.1 数据表异常", "6002114/6001601 为 iType=0，纯原版常规无法刷出", CondState.Locked, -1f, ""));
                 if (conflict && !got)
                     c.Conds.Add(MakeCond("互斥检测：沈澜五毒宝典(7910001)", "已触发沈澜线·本档不可拿唯我毒尊！", CondState.Failed, -1f, "codex://progress/heroine/100033"));
                 if (t.PreludeId > 0)
-                    c.Conds.Add(FlagCond(s, "传闻前置(" + t.PreludeId + ")", t.PreludeId.ToString(), got ? 0 : 140, ""));
+                    c.Conds.Add(FlagCond(s, "传闻前置(" + t.PreludeId + ")", t.PreludeId.ToString(), (got || isUnmounted) ? 0 : endLimit, ""));
                 if (t.SkillGroup >= 0 && t.SkillIdx >= 0)
                     c.Conds.Add(PropCond(s, t.SkillName + "修为", t.SkillGroup, t.SkillIdx, t.SkillNeed, ""));
-                if (t.Id == 12008) c.Conds.Add(PropCond(s, "打铁修为", 3, 5, 100, ""));
-                if (t.Id == 12011) c.Conds.Add(PropCond(s, "炼丹修为", 3, 4, 100, ""));
-                if (t.Id == 12014) c.Conds.Add(PropCond(s, "茶道修为", 4, 8, 100, ""));
+                if (t.Id == 12009) c.Conds.Add(PropCond(s, "打铁修为", 3, 5, 100, ""));
+                if (t.Id == 12011)
+                {
+                    c.Conds.Add(PropCond(s, "棋艺修为", 4, 1, 100, ""));
+                    c.Conds.Add(PropCond(s, "绘画修为", 4, 4, 100, ""));
+                    c.Conds.Add(PropCond(s, "书法修为", 4, 5, 100, ""));
+                }
+                if (t.Id == 12012)
+                {
+                    c.Conds.Add(PropCond(s, "炼丹修为", 3, 4, 100, ""));
+                    c.Conds.Add(PropCond(s, "医术修为", 4, 3, 100, ""));
+                }
 
                 int npcOk = 0;
                 for (int k = 0; k < t.NpcIds.Length; k++)
@@ -645,79 +673,99 @@ namespace WuxiaCodex
                 FinalizeCardRatio(c);
                 if (got) { c.OverallState = CondState.Done; c.ProgressRatio = 1f; c.RatioText = "已习得"; }
                 else if (conflict) { c.OverallState = CondState.Failed; c.RatioText = "互斥锁死"; }
+                else if (isUnmounted) { c.OverallState = CondState.Locked; c.RatioText = "原版未挂载"; }
                 list.Add(c);
             }
             return list;
         }
 
-        // ── 组 6 · 经典组合子结局 ───────────────────────────────────────────────
+        // ── 组 6 · 经典组合子结局（6 大子结局严格对齐 ChildEndData）─────────────────
         public static List<ProgressCard> EvalCombos(SaveSnapshot s, out ProgressSummaryBanner banner)
         {
             List<ProgressCard> list = new List<ProgressCard>();
             banner = new ProgressSummaryBanner();
             banner.Title = "组合子结局";
-            banner.Subtitle = "追踪合家团圆、共饮杜康、济世救人、东瀛浪客、欢喜冤家、剑侠情缘 6 大组合结局。";
-            banner.CounterText = "6 组追踪";
-            banner.Ratio = 0.5f;
+            banner.Subtitle = "严格对齐原版 ChildEndData：追踪合家团圆、共饮杜康、济世救人、东瀛浪客、欢喜冤家、剑侠情缘 6 大组合结局。";
 
-            // 1. 合家团圆
+            bool inTw = s.HasFlag("6014034");
+            bool inMz = s.HasFlag("6014030");
+
+            // 1. 合家团圆 (CE 74)
             ProgressCard hj = new ProgressCard();
-            hj.Id = "hejia"; hj.Title = "合家团圆"; hj.Badge = "逍遥五人";
-            hj.Summary = "无瑕子、谷月轩、荆棘、老胡、王蓉好感度全部达到 100。";
+            hj.Id = "hejia"; hj.Title = "合家团圆"; hj.Badge = "逍遥五人 · 天王线";
+            hj.Summary = "无瑕子、谷月轩、荆棘、老胡、王蓉好感度全部达到 100（且须完成天王线 6014034）。";
             hj.AvatarQHead = "100015_01"; hj.AvatarChar = "家"; hj.EndingImage = "Achi22007";
             hj.Conds.Add(AffCond(s, "无瑕子好感", 100017, 100));
             hj.Conds.Add(AffCond(s, "谷月轩好感", 100015, 100));
             hj.Conds.Add(AffCond(s, "荆棘好感", 100016, 100));
             hj.Conds.Add(AffCond(s, "老胡好感", 100019, 100));
             hj.Conds.Add(AffCond(s, "王蓉好感", 100021, 100));
+            hj.Conds.Add(MakeCond("主线要求：天王归来(6014034)", inTw ? "已触发" : "须走天王线通关结算", inTw ? CondState.Done : CondState.InProgress, -1f, "codex://progress/ending/tianwang"));
             FinalizeCardRatio(hj); list.Add(hj);
 
-            // 2. 共饮杜康
+            // 2. 共饮杜康 (CE 46 / CE 47)
             ProgressCard dk = new ProgressCard();
-            dk.Id = "dukang_drink"; dk.Title = "共饮杜康"; dk.Badge = "酒友三人";
-            dk.Summary = "醉仙、傅剑寒、杨云好感全满 100 并完成共饮杜康前置(7900003)。";
-            dk.AvatarQHead = "100026_01"; dk.AvatarChar = "酒"; dk.EndingImage = "Achi22006";
-            dk.Conds.Add(FlagCond(s, "共饮杜康剧情(7900003)", "7900003", 175, ""));
-            dk.Conds.Add(AffCond(s, "醉仙好感", 100026, 100));
-            dk.Conds.Add(AffCond(s, "傅剑寒好感", 100092, 100));
+            dk.Id = "dukang_drink"; dk.Title = "共饮杜康"; dk.Badge = "酒剑三人 · 盟主/天王";
+            dk.Summary = "杨云、傅剑寒、任剑南三人好感全满 100，完成共饮杜康事件(7900003)并于盟主或天王线通关。";
+            dk.AvatarQHead = "100092_01"; dk.AvatarChar = "酒"; dk.EndingImage = "Achi22006";
+            dk.Conds.Add(FlagCond(s, "共饮杜康事件(7900003)", "7900003", 175, ""));
             dk.Conds.Add(AffCond(s, "杨云好感", 100091, 100));
+            dk.Conds.Add(AffCond(s, "傅剑寒好感", 100092, 100));
+            dk.Conds.Add(AffCond(s, "任剑南好感", 100094, 100));
+            dk.Conds.Add(MakeCond("主线要求：盟主或天王线", (inTw || inMz) ? "已进入兼容路线" : "须走盟主(6014030)或天王(6014034)线", (inTw || inMz) ? CondState.Done : CondState.InProgress, -1f, ""));
             FinalizeCardRatio(dk); list.Add(dk);
 
-            // 3. 济世救人
+            // 3. 济世救人 (CE 71)
             ProgressCard js = new ProgressCard();
-            js.Id = "jishi"; js.Title = "济世救人"; js.Badge = "杏林双沈";
-            js.Summary = "医术达到 100、沈湘芸与怪医沈澜好感均满 100 并完成关键事件(2073007)。";
+            js.Id = "jishi"; js.Title = "济世救人"; js.Badge = "杏林双沈 · 天王线";
+            js.Summary = "医术达到 100、沈湘芸与怪医沈澜好感均满 100、完成关键事件(2073007)并走天王线(6014034)通关。";
             js.AvatarQHead = "100035_01"; js.AvatarChar = "医"; js.EndingImage = "Achi22005";
             js.Conds.Add(PropCond(s, "医术修为", 4, 3, 100, ""));
             js.Conds.Add(AffCond(s, "沈湘芸好感", 100035, 100));
             js.Conds.Add(AffCond(s, "沈澜好感", 100033, 100));
             js.Conds.Add(FlagCond(s, "医道关键事件(2073007)", "2073007", 175, ""));
+            js.Conds.Add(MakeCond("主线要求：天王归来(6014034)", inTw ? "已触发" : "须走天王线通关结算", inTw ? CondState.Done : CondState.InProgress, -1f, "codex://progress/ending/tianwang"));
             FinalizeCardRatio(js); list.Add(js);
 
-            // 4. 东瀛浪客 / 欢喜冤家
+            // 4. 东瀛浪客 (CE 73)
             ProgressCard dy = new ProgressCard();
-            dy.Id = "dongying"; dy.Title = "东瀛浪客 / 欢喜冤家"; dy.Badge = "王蓉双线";
-            dy.Summary = "完成荒山救蓉(6002123)可走王蓉正线与东瀛浪客；错过则转为欢喜冤家分支。";
+            dy.Id = "dongying"; dy.Title = "东瀛浪客"; dy.Badge = "攻略王蓉 · 天王线";
+            dy.Summary = "攻略王蓉(好感100+厨艺终章3032009)且完成荒山救蓉(6002123)，于天王线(6014034)通关触发。";
             dy.AvatarQHead = "100021_02"; dy.AvatarChar = "蓉"; dy.EndingImage = "Achi22004";
             dy.ActionLabel = "看王蓉进度 →"; dy.ActionUri = "codex://progress/heroine/100021";
             dy.Conds.Add(AffCond(s, "王蓉好感", 100021, 100));
             dy.Conds.Add(FlagCond(s, "荒山救蓉(6002123)", "6002123", 150, ""));
             dy.Conds.Add(FlagCond(s, "小师妹厨艺终章(3032009)", "3032009", 170, ""));
+            dy.Conds.Add(MakeCond("主线要求：天王归来(6014034)", inTw ? "已触发" : "须走天王线通关结算", inTw ? CondState.Done : CondState.InProgress, -1f, "codex://progress/ending/tianwang"));
             FinalizeCardRatio(dy); list.Add(dy);
 
-            // 5. 剑侠情缘
+            // 5. 欢喜冤家 (CE 72)
+            ProgressCard hx = new ProgressCard();
+            hx.Id = "huanxi"; hx.Title = "欢喜冤家"; hx.Badge = "小师妹普通 · 天王线";
+            hx.Summary = "小师妹普通结局分支(3032008 · 未进攻略终章3032009)且走天王线(6014034)通关触发。";
+            hx.AvatarQHead = "100021_02"; hx.AvatarChar = "欢"; hx.EndingImage = "Achi22004";
+            hx.ActionLabel = "看王蓉进度 →"; hx.ActionUri = "codex://progress/heroine/100021";
+            hx.Conds.Add(FlagCond(s, "小师妹普通结局标记(3032008)", "3032008", 170, ""));
+            hx.Conds.Add(MakeCond("主线要求：天王归来(6014034)", inTw ? "已触发" : "须走天王线通关结算", inTw ? CondState.Done : CondState.InProgress, -1f, "codex://progress/ending/tianwang"));
+            FinalizeCardRatio(hx); list.Add(hx);
+
+            // 6. 剑侠情缘 (CE 48)
             ProgressCard jx = new ProgressCard();
             jx.Id = "jianxia"; jx.Title = "剑侠情缘"; jx.Badge = "傅剑寒 & 赵雅儿";
-            jx.Summary = "在森林护雅儿事件(9008501)战败由傅剑寒救场进入剑侠情缘（与攻略赵雅儿互斥）。";
+            jx.Summary = "源码实测唯一硬条件为森林护雅儿战败触发事件(9008507)，由傅剑寒救场并成全二人（与赵雅儿正线互斥）。";
             jx.AvatarQHead = "100055_01"; jx.AvatarChar = "侠"; jx.EndingImage = "Achi22001";
             jx.ActionLabel = "看赵雅儿进度 →"; jx.ActionUri = "codex://progress/heroine/100055";
-            jx.Conds.Add(AffCond(s, "傅剑寒好感", 100092, 100));
-            jx.Conds.Add(AffCond(s, "赵雅儿好感", 100055, 80));
+            jx.Conds.Add(FlagCond(s, "森林护雅儿战败事件(9008507)", "9008507", 150, ""));
             jx.Conds.Add(s.HasFlag("9008518")
-                ? MakeCond("与赵雅儿正线互斥", "已攻略赵雅儿(9008518)", CondState.Failed, -1f, "")
-                : MakeCond("分支状态", "未锁死赵雅儿正线", CondState.InProgress, -1f, ""));
+                ? MakeCond("与赵雅儿正线互斥", "已攻略赵雅儿(9008518)，本分支关闭", CondState.Failed, -1f, "")
+                : MakeCond("分支兼容性", "未进赵雅儿正线(9008518)", CondState.Done, -1f, ""));
             FinalizeCardRatio(jx); list.Add(jx);
 
+            int doneCount = 0;
+            for (int i = 0; i < list.Count; i++)
+                if (list[i].OverallState == CondState.Done) doneCount++;
+            banner.CounterText = "达标 " + doneCount + " / " + list.Count + " 组";
+            banner.Ratio = list.Count > 0 ? (float)doneCount / list.Count : 0f;
             return list;
         }
 
@@ -743,12 +791,14 @@ namespace WuxiaCodex
 
             AddMilestone(mile, r, 12, "1年光棍节 · 东方宝典(2000钱)", "codex://guide/ng/60003");
             AddMilestone(mile, r, 30, "洛阳城之行（备熊掌/虫草/3貂皮/金刚经/2万钱）", "codex://guide/scene/luoyang");
-            AddMilestone(mile, r, 42, "师父传功（6基本功全≥60→小无相功，否则日月）", "codex://progress/art/60010");
+            AddMilestone(mile, r, 42, "师父传功（五项基本功全≥60→小无相功，否则日月）", "codex://progress/art/60010");
             AddMilestone(mile, r, 72, "2年光棍节 · 万年何首乌(20000钱)", "codex://guide/store/all");
             AddMilestone(mile, r, 73, "杭州城之行（备琴棋书画≥40/鉴定≥70/3万钱）", "codex://guide/scene/hangzhou");
             AddMilestone(mile, r, 101, "成都城之行（备战唐门毒尸案/扫骨尺剑齐天棍）", "codex://guide/scene/chengdu");
             AddMilestone(mile, r, 132, "3年光棍节 · 残花宝鉴(50000钱！)", "codex://guide/ng/60004");
-            AddMilestone(mile, r, 171, "4年7月上旬 · 七夕抉择（情意七剑/辟邪剑法）", "codex://progress/art/70052");
+            AddMilestone(mile, r, 136, "3年12月初 · 少年英雄会资格选拔", "codex://guide/quiz");
+            AddMilestone(mile, r, 140, "3年12月底 · 华山少年英雄会（文试+武试夺冠）", "codex://guide/quiz");
+            AddMilestone(mile, r, 172, "4年7月上旬 · 七夕抉择（情意七剑/野球拳谱/辟邪剑法）", "codex://progress/art/70052");
             AddMilestone(mile, r, 180, "4年8月底 · 终局大地图五线分流", "codex://progress/ending/mengzhu");
             FinalizeCardRatio(mile);
             list.Add(mile);

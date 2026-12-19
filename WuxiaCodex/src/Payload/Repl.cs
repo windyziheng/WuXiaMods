@@ -65,6 +65,9 @@ namespace WuxiaCodex
 
                 case "nav":
                     if (string.IsNullOrEmpty(rest)) return "ERR usage: codex nav <uri>";
+                    NavRoute parsedNav = CodexUI.ParseUri(rest);
+                    if (parsedNav == null || string.IsNullOrEmpty(parsedNav.ToUri()))
+                        return "ERR invalid uri: " + rest;
                     CodexUI.Navigate(rest, true);
                     return "OK nav uri=" + CodexUI.CurrentRoute.ToUri() + " renderMs=" + CodexUI.LastRenderMs.ToString("F2");
 
@@ -78,7 +81,9 @@ namespace WuxiaCodex
 
                 case "scroll":
                     float dy = 240f;
-                    float.TryParse(rest, out dy);
+                    float parsedDy;
+                    if (!string.IsNullOrEmpty(rest) && float.TryParse(rest, out parsedDy))
+                        dy = parsedDy;
                     CodexUI.ScrollMain(dy);
                     return "OK scroll dy=" + dy + " maxY=" + CodexUI.MainMaxScrollY.ToString("F1");
 
@@ -111,13 +116,15 @@ namespace WuxiaCodex
         {
             StringBuilder sb = new StringBuilder();
             int pass = 0, fail = 0;
+            bool wasOpen = CodexUI.IsOpen;
 
-            // 1. 数据分片加载完整性（含第一部分武林通鉴原典数据包）
+            // 1. 数据分片加载完整性（含第一部分武林通鉴原典数据包 + 天书关键真值 + 人物去重）
             int nSc = CodexData.Scenes().Count;
             int nMa = CodexData.MartialArts().Count;
             int nNg = CodexData.Neigongs().Count;
             int nEq = CodexData.Equips().Count;
-            int nTa = CodexData.Tactics().Count;
+            List<TacticInfo> tactics = CodexData.Tactics();
+            int nTa = tactics.Count;
             int nCh = CodexData.Chests().Count;
             int nAc = CodexData.Achievements().Count;
             int nRk = CodexData.KofuRanks().Count;
@@ -125,13 +132,51 @@ namespace WuxiaCodex
             int nRt = CodexData.TongjianRoutines().Count;
             int nNgAll = CodexData.TongjianNeigongs().Count;
             int nSt = CodexData.TongjianSects().Count;
-            int nPs = CodexData.TongjianPersons().Count;
+            List<TongjianPersonInfo> persons = CodexData.TongjianPersons();
+            int nPs = persons.Count;
             int nCd = CodexData.Conditions().Count;
             int nAb = CodexData.AbilityBooks().Count;
+
+            int dupPs = 0;
+            HashSet<int> seenNpc = new HashSet<int>();
+            for (int i = 0; i < persons.Count; i++)
+                if (!seenNpc.Add(persons[i].NpcId)) dupPs++;
+
+            TacticInfo t12009 = null, t12011 = null, t12012 = null, t12014 = null;
+            for (int i = 0; i < tactics.Count; i++)
+            {
+                TacticInfo ti = tactics[i];
+                if (ti.Id == 12009) t12009 = ti;
+                else if (ti.Id == 12011) t12011 = ti;
+                else if (ti.Id == 12012) t12012 = ti;
+                else if (ti.Id == 12014) t12014 = ti;
+            }
+            bool okTactics = t12009 != null && t12009.UnlockText.IndexOf("打铁", StringComparison.Ordinal) >= 0 &&
+                             t12011 != null && t12011.UnlockText.IndexOf("绘画", StringComparison.Ordinal) >= 0 &&
+                             t12012 != null && t12012.UnlockText.IndexOf("采药", StringComparison.Ordinal) >= 0 &&
+                                               t12012.UnlockText.IndexOf("医术", StringComparison.Ordinal) >= 0 &&
+                             t12014 != null && t12014.UnlockText.IndexOf("未挂入", StringComparison.Ordinal) >= 0;
+
             bool okData = nSc == 10 && nMa == 60 && nNg == 14 && nEq >= 208 && nTa == 14 && nCh == 111 && nAc == 164 &&
-                          nRk == 113 && nWp >= 200 && nRt >= 180 && nNgAll >= 100 && nSt >= 20 && nPs >= 100 && nCd >= 300 && nAb >= 370;
+                          nRk == 113 && nWp >= 200 && nRt >= 210 && nNgAll >= 130 && nSt >= 20 && nPs == 128 &&
+                          dupPs == 0 && okTactics && nCd >= 300 && nAb >= 370;
             if (okData) pass++; else fail++;
-            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: rank=" + nRk + " wp=" + nWp + " rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + " cond=" + nCd);
+            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: rank=" + nRk + " wp=" + nWp + " rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + "(dup=" + dupPs + ") tactics=" + okTactics + " cond=" + nCd);
+
+            // 1b. 少年英雄会文考 125 题真值与解析校验
+            List<HeroQuizInfo> hq = CodexData.HeroQuiz();
+            int hqLive = 0, hqBad = 0;
+            for (int i = 0; i < hq.Count; i++)
+            {
+                HeroQuizInfo q = hq[i];
+                if (q.LiveLoaded) hqLive++;
+                if (q.Options == null || q.Options.Length != 4 || q.CorrectIndex < 0 || q.CorrectIndex > 3 ||
+                    string.IsNullOrEmpty(q.Question) || string.IsNullOrEmpty(q.Analysis))
+                    hqBad++;
+            }
+            bool okQuiz = hq.Count == 125 && hqLive == 125 && hqBad == 0;
+            if (okQuiz) pass++; else fail++;
+            sb.AppendLine((okQuiz ? "[PASS]" : "[FAIL]") + " HeroQuiz: count=" + hq.Count + " liveLoaded=" + hqLive + " bad=" + hqBad);
 
             // 2. 快照引擎性能与指纹缓存命中
             SaveSnapshot s1 = SnapshotEngine.Get(true);
@@ -140,15 +185,18 @@ namespace WuxiaCodex
             if (okSnap) pass++; else fail++;
             sb.AppendLine((okSnap ? "[PASS]" : "[FAIL]") + " Snapshot: hasSave=" + s1.HasSave + " captureMs=" + s1.CaptureMs.ToString("F2") + "ms fpHit=" + object.ReferenceEquals(s1, s2));
 
-            // 3. 统一搜索（中文 + 拼音简拼）
+            // 3. 统一搜索（中文 + 拼音简拼 + 文考题搜索）
             List<SearchHit> hLm = CodexData.SearchAll("lm", s1);
             List<SearchHit> hHz = CodexData.SearchAll("杭州", s1);
             List<SearchHit> hMc = CodexData.SearchAll("zsmc", s1);
-            bool okSearch = hLm.Count > 0 && hHz.Count > 0 && hMc.Count > 0;
+            List<SearchHit> hQz = CodexData.SearchAll("我哪知道", s1);
+            List<SearchHit> hQb = CodexData.SearchAll("七星镖阵", s1);
+            List<SearchHit> h36 = CodexData.SearchAll("367", s1);
+            bool okSearch = hLm.Count > 0 && hHz.Count > 0 && hMc.Count > 0 && hQz.Count > 0 && hQb.Count > 0 && h36.Count > 0;
             if (okSearch) pass++; else fail++;
-            sb.AppendLine((okSearch ? "[PASS]" : "[FAIL]") + " Search: lm=" + hLm.Count + " 杭州=" + hHz.Count + " zsmc=" + hMc.Count);
+            sb.AppendLine((okSearch ? "[PASS]" : "[FAIL]") + " Search: lm=" + hLm.Count + " 杭州=" + hHz.Count + " zsmc=" + hMc.Count + " 我哪知道=" + hQz.Count + " 七星镖阵=" + hQb.Count + " 367=" + h36.Count);
 
-            // 4. 四大模块 Deep-Link 打开与渲染压力检验（五字武林通鉴全篇章 + 人物详情 + 状态Buff + 进度/收集）
+            // 4. 四大模块 Deep-Link 打开与渲染压力检验（五字武林通鉴全篇章 + 英雄会文考 + 人物详情 + 状态Buff + 进度/收集）
             string[] uris = new string[] {
                 "codex://tongjian/rank",
                 "codex://tongjian/player",
@@ -161,27 +209,43 @@ namespace WuxiaCodex
                 "codex://tongjian/person/100014",
                 "codex://tongjian/person/100001",
                 "codex://guide/scene/hangzhou",
+                "codex://guide/quiz",
+                "codex://guide/quiz/107",
                 "codex://guide/cond",
                 "codex://progress/heroine",
                 "codex://progress/art/60013",
+                "codex://progress/tactic",
+                "codex://progress/combo",
                 "codex://collect/ma"
             };
             double maxMs = 0;
             bool okNav = true;
+            string navFailDetail = "";
             for (int i = 0; i < uris.Length; i++)
             {
+                NavRoute exp = CodexUI.ParseUri(uris[i]);
                 CodexUI.Open(uris[i]);
                 if (CodexUI.LastRenderMs > maxMs) maxMs = CodexUI.LastRenderMs;
-                if (!CodexUI.IsOpen) okNav = false;
+                NavRoute cur = CodexUI.CurrentRoute;
+                bool matched = CodexUI.IsOpen && cur != null && exp != null &&
+                               cur.Module == exp.Module &&
+                               string.Equals(cur.SubKey, exp.SubKey, StringComparison.OrdinalIgnoreCase);
+                if (!matched)
+                {
+                    okNav = false;
+                    navFailDetail += " [" + uris[i] + "->" + (cur != null ? cur.ToUri() : "null") + "]";
+                }
             }
             if (okNav) pass++; else fail++;
-            sb.AppendLine((okNav ? "[PASS]" : "[FAIL]") + " UI Nav(" + uris.Length + " routes): maxRenderMs=" + maxMs.ToString("F2") + "ms");
+            sb.AppendLine((okNav ? "[PASS]" : "[FAIL]") + " UI Nav(" + uris.Length + " routes): maxRenderMs=" + maxMs.ToString("F2") + "ms" + navFailDetail);
 
             // 5. 内存余量
             MemHeadroom hr = MemProbe.Poll(true);
             bool okMem = hr != MemHeadroom.Tight;
             if (okMem) pass++; else fail++;
             sb.AppendLine((okMem ? "[PASS]" : "[WARN]") + " Memory: " + MemProbe.Summary());
+
+            if (!wasOpen && CodexUI.IsOpen) CodexUI.Close();
 
             sb.Append("SelfTest Summary: " + pass + " pass, " + fail + " fail");
             return sb.ToString();
