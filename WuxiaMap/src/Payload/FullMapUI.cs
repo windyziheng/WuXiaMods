@@ -117,12 +117,8 @@ namespace WuxiaMap
 
         public static void Open()
         {
-            SceneScanResult scan = SceneScanner.Current;
-            if (scan == null || !MapData.IsExplorationScene(scan.SceneName))
-            {
-                scan = SceneScanner.ScanCurrentScene();
-                if (scan == null || !MapData.IsExplorationScene(scan.SceneName)) return;
-            }
+            SceneScanResult scan = SceneScanner.ScanCurrentScene();
+            if (scan == null || !MapData.IsExplorationScene(scan.SceneName)) return;
             SceneScanner.RefreshChestsNow();
             if (!MapCapture.HasValidMap)
                 MapCapture.CaptureCurrentScene(scan);

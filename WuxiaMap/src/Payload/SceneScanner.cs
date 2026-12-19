@@ -1101,6 +1101,7 @@ namespace WuxiaMap
                     if (c == null || !c.gameObject.activeInHierarchy) continue;
 
                     string strId = (Ngui.Get(c, "m_strNpcID") as string ?? "").Trim();
+                    if (string.IsNullOrEmpty(strId)) strId = (c.gameObject.name ?? "").Trim();
                     int rawNpcId = 0;
                     int.TryParse(strId, out rawNpcId);
                     int npcId = MapData.NormalizeNpcId(rawNpcId);
@@ -1209,6 +1210,54 @@ namespace WuxiaMap
                 }
             }
             catch (Exception e) { Errors.Record("map.scanNpcs", e); }
+        }
+
+        public static int ComputeNpcSignature()
+        {
+            int activeCount = 0, readyNodeCount = 0, questOpenCount = 0, storeCount = 0;
+            Type nt = Util.Find("NpcCollider");
+            if (nt != null)
+            {
+                try
+                {
+                    UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(nt);
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        Component c = all[i] as Component;
+                        if (c == null || !c.gameObject.activeInHierarchy) continue;
+                        activeCount++;
+                        object qObj = Ngui.Get(c, "m_bQuestOpen");
+                        if (qObj is bool && (bool)qObj) questOpenCount++;
+                        object mapNode = Ngui.Get(c, "m_MapNpcDataNode");
+                        bool hasShop = false;
+                        if (mapNode != null)
+                        {
+                            readyNodeCount++;
+                            object sid = Ngui.Get(mapNode, "m_iStoreID");
+                            if (sid is int && (int)sid > 0) hasShop = true;
+                        }
+                        if (!hasShop)
+                        {
+                            try { hasShop = string.Equals(c.gameObject.tag, "Npc_Shop", StringComparison.OrdinalIgnoreCase); } catch { }
+                        }
+                        if (hasShop) storeCount++;
+                    }
+                }
+                catch { }
+            }
+            int fre = MapData.GetMapPhaseFre();
+            int ev = MapData.GetEventCount();
+            unchecked
+            {
+                int h = 17;
+                h = h * 31 + activeCount;
+                h = h * 31 + readyNodeCount;
+                h = h * 31 + questOpenCount;
+                h = h * 31 + storeCount;
+                h = h * 31 + fre;
+                h = h * 31 + ev;
+                return h;
+            }
         }
 
         static void ScanStandaloneStores(SceneScanResult res, HashSet<int> shopIdsSeen)

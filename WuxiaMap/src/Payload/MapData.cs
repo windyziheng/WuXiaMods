@@ -76,7 +76,7 @@ namespace WuxiaMap
         static Type tGame, tGameGlobal, tPlayerStatus, tPlayerController, tTODTime;
         static PropertyInfo piMapID, piNpcData;
         static MethodInfo miGetMapName, miGetNpcName, miGetBigHeadName, miIsLoading;
-        static FieldInfo fiPsInst, fiTreasureList, fiCollectionList, fiFormNames, fiTransferPos;
+        static FieldInfo fiPsInst, fiTreasureList, fiCollectionList, fiEventList, fiFre, fiFormNames, fiTransferPos;
         static MethodInfo miCheckItemAmount, miCheckBow, miCheckRod, miCheckBait;
         static FieldInfo fiBigHeadBundle, fiMapHeadBundle;
         static MethodInfo miBundleLoad, miBundleContains;
@@ -377,6 +377,8 @@ namespace WuxiaMap
                 fiPsInst = tPlayerStatus.GetField("m_Instance", BFS);
                 fiTreasureList = tPlayerStatus.GetField("m_TreasureBoxIDList", BFI);
                 fiCollectionList = tPlayerStatus.GetField("m_CollectionList", BFI);
+                fiEventList = tPlayerStatus.GetField("m_EventList", BFI);
+                fiFre = tPlayerStatus.GetField("m_iFre", BFI);
                 fiFormNames = tPlayerStatus.GetField("m_strcFormName", BFI);
                 fiTransferPos = tPlayerStatus.GetField("m_TransferPos", BFI);
                 miCheckItemAmount = tPlayerStatus.GetMethod("CheckItemAmount", BFI, null, new Type[] { typeof(int) }, null);
@@ -421,8 +423,9 @@ namespace WuxiaMap
 
         public static bool IsGameLoading()
         {
+            // 注：GameGlobal.m_bNewLoading 在原版中是 setting/NpcDelayLoading（NPC 延迟分帧加载选项），并非切场景读条
             EnsureReflect();
-            if (GetGlobalBool("m_bLoading") || GetGlobalBool("m_bNewLoading")) return true;
+            if (GetGlobalBool("m_bLoading")) return true;
             if (miIsLoading != null)
             {
                 try { object v = miIsLoading.Invoke(null, null); if (v is bool && (bool)v) return true; }
@@ -431,20 +434,33 @@ namespace WuxiaMap
             return false;
         }
 
+        public static string BlockedReason()
+        {
+            EnsureReflect();
+            if (GetGlobalBool("m_bLoading")) return "m_bLoading";
+            if (miIsLoading != null)
+            {
+                try { object v = miIsLoading.Invoke(null, null); if (v is bool && (bool)v) return "Game.IsLoading"; }
+                catch { }
+            }
+            if (GetGlobalBool("m_bMovie")) return "m_bMovie";
+            if (GetGlobalBool("m_bPlayerTalk")) return "m_bPlayerTalk";
+            if (GetGlobalBool("m_bPlayingSmallGame")) return "m_bPlayingSmallGame";
+            if (GetGlobalBool("m_bBattle")) return "m_bBattle";
+            if (GetGlobalBool("m_bUIDevelop")) return "m_bUIDevelop";
+            if (GetGlobalBool("m_bUIStart")) return "m_bUIStart";
+            if (GetGlobalBool("m_bUIEnd")) return "m_bUIEnd";
+            if (GetGlobalBool("m_bCFormOpen")) return "m_bCFormOpen";
+            GameObject mgr = Util.FindUiChild("cFormModManager");
+            if (mgr != null && mgr.activeInHierarchy) return "cFormModManager";
+            GameObject codex = Util.FindUiChild("cFormWuxiaCodex");
+            if (codex != null && codex.activeInHierarchy) return "cFormWuxiaCodex";
+            return "";
+        }
+
         public static bool IsBlockedForMinimap()
         {
-            if (IsGameLoading()) return true;
-            if (GetGlobalBool("m_bMovie") || GetGlobalBool("m_bPlayerTalk") ||
-                GetGlobalBool("m_bPlayingSmallGame") || GetGlobalBool("m_bBattle") ||
-                GetGlobalBool("m_bBattleTalk") || GetGlobalBool("m_bUIDevelop") ||
-                GetGlobalBool("m_bUIStart") || GetGlobalBool("m_bUIEnd") ||
-                GetGlobalBool("m_bCFormOpen"))
-                return true;
-            GameObject mgr = Util.FindUiChild("cFormModManager");
-            if (mgr != null && mgr.activeInHierarchy) return true;
-            GameObject codex = Util.FindUiChild("cFormWuxiaCodex");
-            if (codex != null && codex.activeInHierarchy) return true;
-            return false;
+            return !string.IsNullOrEmpty(BlockedReason());
         }
 
         public static bool IsHouseInsideFlag()
@@ -657,6 +673,28 @@ namespace WuxiaMap
             }
             catch { }
             return false;
+        }
+
+        public static int GetMapPhaseFre()
+        {
+            object ps = GetPlayerStatusInstance();
+            if (ps == null || fiFre == null) return -1;
+            try { object v = fiFre.GetValue(ps); return v is int ? (int)v : -1; }
+            catch { return -1; }
+        }
+
+        public static int GetEventCount()
+        {
+            object ps = GetPlayerStatusInstance();
+            if (ps == null) return 0;
+            int total = 0;
+            try
+            {
+                if (fiEventList != null) { IList el = fiEventList.GetValue(ps) as IList; if (el != null) total += el.Count; }
+                if (fiCollectionList != null) { IList cl = fiCollectionList.GetValue(ps) as IList; if (cl != null) total += cl.Count; }
+            }
+            catch { }
+            return total;
         }
 
         public static void CheckSmallGameTools(string gameName, out bool ready, out string statusText)

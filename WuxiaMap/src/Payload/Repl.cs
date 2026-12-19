@@ -109,8 +109,10 @@ namespace WuxiaMap
             sb.AppendLine("tables: scenes=" + MapData.SceneCount + " chests=" + MapData.ChestMetaCount +
                           " stores=" + MapData.StoreMetaCount + " quests=" + MapData.QuestNpcMetaCount +
                           " landmarks=" + MapData.LandmarkMetaCount);
+            string blk = MapData.BlockedReason();
             sb.AppendLine("ui: minimap=" + MinimapHUD.IsVisible + " fullmap=" + FullMapUI.IsOpen +
-                          " codexAvail=" + MapData.IsCodexAvailable());
+                          " codexAvail=" + MapData.IsCodexAvailable() +
+                          " blocked=" + (string.IsNullOrEmpty(blk) ? "none" : blk));
             if (s != null)
             {
                 sb.AppendLine("scene: " + s.SceneName + " (" + s.MapTitle + ") inside=" + s.PlayerInside +

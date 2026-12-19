@@ -54,7 +54,7 @@ namespace QuickStart
 
         // GameGlobal（电影/战斗门控）
         static Type tGameGlobal;
-        static FieldInfo fGMovie, fGBattle, fGCanJump;
+        static FieldInfo fGMovie, fGBattle, fGBattleTalk, fGCanJump;
 
         // UITalk
         static Type tTalk;
@@ -160,6 +160,7 @@ namespace QuickStart
                 {
                     fGMovie = Util.FindField(tGameGlobal, "m_bMovie");
                     fGBattle = Util.FindField(tGameGlobal, "m_bBattle");
+                    fGBattleTalk = Util.FindField(tGameGlobal, "m_bBattleTalk");
                     fGCanJump = Util.FindField(tGameGlobal, "m_bCanJumpMovie");
                 }
 
@@ -276,6 +277,7 @@ namespace QuickStart
             // 终点优先：仇霸战胜利事件 10500004 已写入事件表 → 立即停手（保留战后史刚对话）
             if (EventHas(EmbaVictoryMovie))
             {
+                if (!StaticBool(fGBattle, false)) ClearBattleTalk();
                 Stage = 2;
                 Log.Line("quickstart: 仇霸 tutorial battle passed (event " + EmbaVictoryMovie + ") -> done");
                 return;
@@ -321,8 +323,9 @@ namespace QuickStart
             try
             {
                 mEndBattle.Invoke(battle, new object[] { 0 });
+                ClearBattleTalk();
                 battleEnded = true;
-                Log.Line("quickstart: EndBattle(0) -> judge player win (battle " + bid + ")");
+                Log.Line("quickstart: EndBattle(0) -> judge player win + cleared m_bBattleTalk (battle " + bid + ")");
             }
             catch (Exception e)
             {
@@ -351,6 +354,12 @@ namespace QuickStart
             Log.Line("quickstart: manual reset");
         }
 
+        static void ClearBattleTalk()
+        {
+            if (fGBattleTalk == null) return;
+            try { fGBattleTalk.SetValue(null, false); } catch { }
+        }
+
         // ── 诊断 ──
         public static string Status()
         {
@@ -363,7 +372,8 @@ namespace QuickStart
             int bid = -1;
             object b = BattleInstance();
             if (b != null && fLastBattleId != null) { try { bid = (int)fLastBattleId.GetValue(b); } catch { } }
-            sb.AppendLine("lastBattleId=" + bid + " embaVictoryEvent=" + EmbaVictoryMovie + " present=" + EventHas(EmbaVictoryMovie));
+            sb.AppendLine("lastBattleId=" + bid + " embaVictoryEvent=" + EmbaVictoryMovie + " present=" + EventHas(EmbaVictoryMovie) +
+                          " battleTalk=" + StaticBool(fGBattleTalk, false));
             return sb.ToString();
         }
 
@@ -412,16 +422,46 @@ namespace QuickStart
             return GetBool(talk, fTalkMovie);
         }
 
+        static object ActiveMovieMap()
+        {
+            if (tMovieMap == null) return null;
+            try
+            {
+                UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(tMovieMap);
+                if (all != null && all.Length > 0)
+                {
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        if (all[i] != null && GetBool(all[i], fBMoviePlaying)) return all[i];
+                    }
+                    string sc = SceneName();
+                    if (!string.IsNullOrEmpty(sc))
+                    {
+                        for (int i = 0; i < all.Length; i++)
+                        {
+                            Component c = all[i] as Component;
+                            if (c != null && c.gameObject != null &&
+                                c.gameObject.name.StartsWith(sc, StringComparison.OrdinalIgnoreCase))
+                                return all[i];
+                        }
+                    }
+                    if (all[0] != null) return all[0];
+                }
+            }
+            catch { }
+            return Util.GetLayer(tMovieMap);
+        }
+
         static void ClickTextOut()
         {
-            object map = Util.GetLayer(tMovieMap);
+            object map = ActiveMovieMap();
             if (map == null) return;
             try { if (mTextOutClick != null) mTextOutClick.Invoke(map, new object[] { null }); } catch { }
         }
 
         static bool BusyMovie()
         {
-            object map = Util.GetLayer(tMovieMap);
+            object map = ActiveMovieMap();
             if (map == null || fBMoviePlaying == null) return false;
             try { return Convert.ToBoolean(fBMoviePlaying.GetValue(map)); } catch { return false; }
         }
@@ -447,7 +487,7 @@ namespace QuickStart
         // 直接调协程绕过 Update 里的 F2 输入门控。
         static void TrySkipMovie()
         {
-            object map = Util.GetLayer(tMovieMap);
+            object map = ActiveMovieMap();
             if (map == null) return;
             if (mJumpFadeOut == null) return;
             if (!GetBool(map, fBMoviePlaying)) return;
@@ -498,7 +538,7 @@ namespace QuickStart
             nextAdvance = Time.realtimeSinceStartup + 0.25f;
             if (StaticBool(fGBattle, false)) return;
             if (!BusyMovie()) return;
-            object map = Util.GetLayer(tMovieMap);
+            object map = ActiveMovieMap();
             if (map == null || WaitingChoice(map)) return;
             if (TalkMovie()) ClickTextOut();
         }

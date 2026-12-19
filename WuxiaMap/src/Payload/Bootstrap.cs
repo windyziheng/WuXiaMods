@@ -61,9 +61,10 @@ namespace WuxiaMap
         string activeScene = "";
         bool scenePendingInit;
         float sceneReadyAt;
-        float npcWatchUntil;
-        float nextNpcWatchCheck;
-        int lastNpcChildCount = -1;
+        bool wasBlocked;
+        int lastNpcSig = int.MinValue;
+        float nextNpcCheck;
+        float pendingRescanAt;
 
         public static void Ensure()
         {
@@ -86,9 +87,10 @@ namespace WuxiaMap
             if (instance == null) return;
             instance.activeScene = scene ?? "";
             instance.scenePendingInit = false;
-            instance.lastNpcChildCount = ProbeLiveNpcCount();
-            instance.npcWatchUntil = Time.realtimeSinceStartup + 8.5f;
-            instance.nextNpcWatchCheck = Time.realtimeSinceStartup + 0.85f;
+            instance.wasBlocked = false;
+            instance.lastNpcSig = SceneScanner.ComputeNpcSignature();
+            instance.nextNpcCheck = Time.realtimeSinceStartup + 1.2f;
+            instance.pendingRescanAt = 0f;
         }
 
         public static void ForceRescanAndCapture()
@@ -101,25 +103,15 @@ namespace WuxiaMap
                 NotifyCaptured(scene);
         }
 
-        static int ProbeLiveNpcCount()
+        void RescanMarkersAndSync(float nowTs)
         {
-            try
-            {
-                GameObject go = GameObject.Find("MapNpc");
-                if (go != null) return go.transform.childCount;
-            }
-            catch { }
-            try
-            {
-                Type nt = Util.Find("NpcCollider");
-                if (nt != null)
-                {
-                    UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(nt);
-                    return all != null ? all.Length : 0;
-                }
-            }
-            catch { }
-            return 0;
+            SceneScanResult rescan = SceneScanner.ScanCurrentScene();
+            if (rescan != null && !MapCapture.HasValidMap)
+                MapCapture.CaptureCurrentScene(rescan);
+            lastNpcSig = SceneScanner.ComputeNpcSignature();
+            nextNpcCheck = nowTs + 1.2f;
+            pendingRescanAt = 0f;
+            if (FullMapUI.IsOpen) FullMapUI.OnLiveDataChanged();
         }
 
         bool IsAllowed()
@@ -185,44 +177,58 @@ namespace WuxiaMap
                     {
                         scenePendingInit = true;
                         sceneReadyAt = Time.realtimeSinceStartup + 0.55f;
-                        npcWatchUntil = 0f;
-                        lastNpcChildCount = -1;
+                        wasBlocked = false;
+                        lastNpcSig = int.MinValue;
+                        nextNpcCheck = 0f;
+                        pendingRescanAt = 0f;
                     }
                     else
                     {
                         scenePendingInit = false;
-                        npcWatchUntil = 0f;
+                        wasBlocked = false;
+                        pendingRescanAt = 0f;
                     }
                     return;
                 }
 
-                // 2. 进入探索场景且读条完毕后一次性扫描 + 航拍烘焙
+                // 2. 进入探索场景且过场/战斗/读条完毕、可自由行动后再首次扫描与航拍烘焙
                 if (scenePendingInit)
                 {
-                    if (MapData.IsGameLoading() || Time.realtimeSinceStartup < sceneReadyAt)
+                    if (MapData.IsGameLoading() || MapData.GetGlobalBool("m_bMovie") ||
+                        MapData.GetGlobalBool("m_bBattle") || Time.realtimeSinceStartup < sceneReadyAt)
                         return;
                     scenePendingInit = false;
                     SceneScanResult scan = SceneScanner.ScanCurrentScene();
                     if (scan != null) MapCapture.CaptureCurrentScene(scan);
-                    lastNpcChildCount = ProbeLiveNpcCount();
-                    npcWatchUntil = Time.realtimeSinceStartup + 8.5f;
-                    nextNpcWatchCheck = Time.realtimeSinceStartup + 0.85f;
+                    wasBlocked = MapData.IsBlockedForMinimap();
+                    lastNpcSig = SceneScanner.ComputeNpcSignature();
+                    nextNpcCheck = Time.realtimeSinceStartup + 1.2f;
+                    pendingRescanAt = 0f;
                     return;
                 }
 
                 if (!MapData.IsExplorationScene(curScene)) return;
 
-                // 2b. 城镇场景原版会通过 _StartDelayLoading 异步分批刷出 NPC：监测到数量增长时静默重扫标点（不重烘焙底图）
+                // 2b. 过场/战斗/对话结束瞬间，或城镇分帧刷出 NPC、任务旗标变更时，静默重扫标点（不重烘焙底图）
                 float nowTs = Time.realtimeSinceStartup;
-                if (npcWatchUntil > 0f && nowTs <= npcWatchUntil && nowTs >= nextNpcWatchCheck)
+                bool blockedNow = MapData.IsBlockedForMinimap();
+                if (wasBlocked && !blockedNow)
                 {
-                    nextNpcWatchCheck = nowTs + 0.85f;
-                    int cnt = ProbeLiveNpcCount();
-                    if (cnt != lastNpcChildCount && cnt > 0)
+                    pendingRescanAt = nowTs + 0.15f;
+                    nextNpcCheck = nowTs + 1.0f;
+                }
+                wasBlocked = blockedNow;
+
+                if (!blockedNow)
+                {
+                    if (pendingRescanAt > 0f && nowTs >= pendingRescanAt)
+                        RescanMarkersAndSync(nowTs);
+                    else if (nowTs >= nextNpcCheck)
                     {
-                        lastNpcChildCount = cnt;
-                        SceneScanner.ScanCurrentScene();
-                        if (FullMapUI.IsOpen) FullMapUI.OnConfigChanged(false);
+                        nextNpcCheck = nowTs + 1.2f;
+                        int sig = SceneScanner.ComputeNpcSignature();
+                        if (sig != lastNpcSig)
+                            RescanMarkersAndSync(nowTs);
                     }
                 }
 
