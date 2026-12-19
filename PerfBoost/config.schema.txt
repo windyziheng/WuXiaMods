@@ -33,5 +33,5 @@ fps_cap|enum|帧率上限（0=不限，核显本建议60）|跟随预设|跟随�
 
 # ---- 性能监控悬浮角标（默认避开原版及所有已装Mod热键）----
 show_hud|bool|显示性能监控悬浮角标（FPS/ms/VAS）|0|
-hud_key|enum|性能监控角标切换快捷键|F10|None,F1,F4,F10,F11,Insert,Home,End,PageUp,PageDown
+hud_key|hotkey|性能监控角标切换快捷键|perfboost.hud|
 log|bool|详细日志|1|

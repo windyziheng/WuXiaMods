@@ -157,6 +157,7 @@ namespace ModManager
             public ConfigField Field;
             public GameObject Node;
             public object ValueLabel;
+            public RoundRef KeyFrameRef;
             public GameObject Check;
             public object Input;
             public UiKit.SliderRef Slider;
@@ -262,14 +263,15 @@ namespace ModManager
         static bool demoLoadingActive;
         static long lastExternalStamp = -1L;
         static long lastSelectedCfgStamp = -1L;
+        static int lastHotkeyRev = -1;
         static float lastOpenMs, lastDetailMs;
         static Stopwatch openTimer;
 
-        static object feedbackDot, feedbackLabel, leftCountLabel;
+        static object feedbackDot, feedbackLabel, leftCountLabel, footerHintLabel;
         static object selNameLabel, descLabel, authorLabel, prioValLabel, prioLockedLabel;
         static GameObject prioMinusObj, prioPlusObj, prioValObj, prioLockedObj;
         static object tabCfgLabel, tabLogLabel;
-        static GameObject tabCfgBar, tabLogBar, btnLogObj, logToolsObj;
+        static GameObject tabCfgBar, tabLogBar, btnLogObj, logToolsObj, btnHotkeysObj;
         static GameObject btnReloadObj, btnLoadObj, btnManifestObj;
         static object btnManifestLabel;
         static GameObject entryBtn;
@@ -321,7 +323,10 @@ namespace ModManager
 
         public static void Tick()
         {
-            try { if (Input.GetKeyDown(ManagerConfig.Hotkey)) Toggle(); }
+            try
+            {
+                if (!HotkeyClient.IsUIOpen() && HotkeyClient.IsDown("modmanager.toggle")) Toggle();
+            }
             catch { }
 
             EnsureEntry();
@@ -345,7 +350,7 @@ namespace ModManager
 
             try
             {
-                if (Input.GetKeyDown(KeyCode.Escape))
+                if (!HotkeyClient.IsUIOpen() && !HotkeyClient.IsCapturing() && HotkeyClient.RawKeyDown(KeyCode.Escape))
                 {
                     if (importDialog != null) CloseImportDialog();
                     else if (dataOpJob == null) pendingEscClose = true;
@@ -922,6 +927,11 @@ namespace ModManager
                 Teal, Color.white, delegate { UiKit.SetScroll(rightContent, rightMaxY, rightMaxY); SyncScrollBars(); }, uiFont, style);
             logToolsObj.SetActive(false);
 
+            // 动态配置页右侧顶部快捷键管理直达按钮（与 LogTools 互斥同区）
+            btnHotkeysObj = UiKit.GhostButton(root.transform, "BtnHotkeys", new Vector3(Half - 44f - 78f * K, Y(428), 0),
+                (int)(156f * K), 36, "快捷键管理", 18, Teal, Gold,
+                delegate { HotkeyClient.OpenUI(null); }, uiFont, style);
+
             // ---- 右列概览卡片（圆润半透明深墨底 + 1px 圆角淡青边，y=+388 .. +226）----
             float cardW = ClipW - 16f;
             int cardH = (int)(162f * Hv);
@@ -997,7 +1007,7 @@ namespace ModManager
                 }, uiFont, style);
 
             prioLockedObj = Ngui.Node("PrioLocked", root.transform, new Vector3(114f * K, Y(250), 0));
-            prioLockedLabel = Ngui.Label(prioLockedObj, uiFont, "核心固定（常驻启用 · 首位加载）", 17,
+            prioLockedLabel = Ngui.Label(prioLockedObj, uiFont, "核心固定（常驻启用 · 固定加载位）", 17,
                 new Color(0.88f, 0.78f, 0.48f, 0.92f), 5, "Left", "Left", false, 0);
             prioLockedObj.SetActive(false);
 
@@ -1065,8 +1075,9 @@ namespace ModManager
             Ngui.MarkChanged(feedbackLabel);
 
             GameObject hint = Ngui.Node("Hint", root.transform, new Vector3(0.32f * Wd, Y(-472), 0));
-            Ngui.Label(hint, uiFont, "F9 / ESC 关闭 · 滚轮/拖拽滚动 · 修改即时生效", 16,
+            footerHintLabel = Ngui.Label(hint, uiFont, ManagerConfig.HotkeyDisplay + " / ESC 关闭 · 滚轮/拖拽滚动 · 修改即时生效", 16,
                 new Color(0.62f, 0.66f, 0.64f), 4, "Right", "Right", false, 0);
+            lastHotkeyRev = HotkeyClient.GetRevision();
 
             UiKit.NativeConfirmButton(root.transform, "BtnClose", new Vector3(0.425f * Wd, Y(-472), 0),
                 (int)(172f * F), 58, delegate { Close(); }, style, greenTex, uiFont);
@@ -1346,7 +1357,7 @@ namespace ModManager
             {
                 ModRecord r = all[i];
                 string folder = r.Folder;
-                bool isSelf = string.Equals(folder, Mod.Name, StringComparison.OrdinalIgnoreCase);
+                bool isCore = ManagerState.IsCoreMod(folder);
 
                 // 代码 Mod 与数据 Mod 之间插入柔和分组条
                 if (r.Kind == "data" && !dataGroupShown)
@@ -1366,7 +1377,7 @@ namespace ModManager
 
                 ModRow row = new ModRow();
                 row.Folder = folder;
-                row.IsCore = isSelf;
+                row.IsCore = isCore;
                 row.BaseBg = (i % 2 == 0) ? RowEven : RowOdd;
                 row.Node = Ngui.Node("ModRow" + i, leftContent.transform, new Vector3(0f, cursorY, 0f));
                 modNodes.Add(row.Node);
@@ -1389,7 +1400,7 @@ namespace ModManager
                 row.SelAccent.SetActive(false);
 
                 // 名称 + 胶囊徽章（不再拼〔数据〕压扁长名字）
-                bool hasBadge = r.Kind == "data" || isSelf;
+                bool hasBadge = r.Kind == "data" || isCore;
                 float nameW = hasBadge ? 270f * K : 334f * K;
                 GameObject nm = Ngui.Node("Name", row.Node.transform, new Vector3(-426f * K, 0f, 0f));
                 row.Name = Ngui.Label(nm, uiFont, r.Name, 23, Color.white, 5, "Left", "Left", false, 0);
@@ -1422,7 +1433,7 @@ namespace ModManager
                 }
 
                 // 启用复选框：核心模块使用不可点击的金色锁定勾选，禁止停用
-                if (isSelf)
+                if (isCore)
                 {
                     UiKit.LockedCheckBox(row.Node.transform, "ToggleLocked", new Vector3(-22f * K, 0f, 0f), 4);
                     row.Check = null;
@@ -1452,10 +1463,10 @@ namespace ModManager
                 row.Status = Ngui.Label(st, uiFont, r.StatusCn, 20, StatusColor(r), 5, "Center", "Center", false, 0);
 
                 // 代码 Mod 加载顺序 ▲▼（核心模块固定首位，不显示顺序按钮）
-                if (isSelf)
+                if (isCore)
                 {
                     Ngui.Label(Ngui.Node("OrderFixed", row.Node.transform, new Vector3(215f * K, 0f, 0f)), uiFont,
-                        "首位固定", 15, new Color(0.82f, 0.74f, 0.48f, 0.85f), 5, "Center", "Center", false, 0);
+                        "核心固定", 15, new Color(0.82f, 0.74f, 0.48f, 0.85f), 5, "Center", "Center", false, 0);
                 }
                 else if (r.Kind != "data")
                 {
@@ -1469,8 +1480,8 @@ namespace ModManager
 
                 // 优先级（核心模块锁定显示“固定”）
                 GameObject pr = Ngui.Node("Prio", row.Node.transform, new Vector3(344f * K, 0f, 0f));
-                row.Prio = Ngui.Label(pr, uiFont, isSelf ? "固定" : r.Priority.ToString(), isSelf ? 16 : 20,
-                    isSelf ? new Color(0.82f, 0.74f, 0.48f, 0.85f) : new Color(0.88f, 0.90f, 0.88f), 5, "Center", "Center", false, 0);
+                row.Prio = Ngui.Label(pr, uiFont, isCore ? "固定" : r.Priority.ToString(), isCore ? 16 : 20,
+                    isCore ? new Color(0.82f, 0.74f, 0.48f, 0.85f) : new Color(0.88f, 0.90f, 0.88f), 5, "Center", "Center", false, 0);
 
                 modRows.Add(row);
                 cursorY -= RowStepL;
@@ -1629,7 +1640,7 @@ namespace ModManager
         static void UpdateMetaHeader(ModRecord r)
         {
             bool isData = r.Kind == "data";
-            bool isSelf = string.Equals(r.Folder, Mod.Name, StringComparison.OrdinalIgnoreCase);
+            bool isCore = ManagerState.IsCoreMod(r.Folder);
             if (isData) logView = false;
 
             Ngui.SetText(tabCfgLabel, isData ? "数据详情" : "动态配置");
@@ -1639,21 +1650,22 @@ namespace ModManager
             if (tabLogLabel != null) Ngui.SetColor(tabLogLabel, logView ? Gold : new Color(0.66f, 0.70f, 0.68f));
             if (tabLogBar != null) tabLogBar.SetActive(!isData && logView);
             if (logToolsObj != null) logToolsObj.SetActive(!isData && logView);
+            if (btnHotkeysObj != null) btnHotkeysObj.SetActive(!(!isData && logView));
 
             Ngui.SetText(selNameLabel, r.Name + (r.Version.Length > 0 ? "  v" + r.Version : ""));
             Ngui.SetText(authorLabel, r.Author.Length > 0 ? "作者：" + r.Author : "");
             Ngui.SetText(descLabel, r.Description.Length > 0 ? r.Description : (isData ? "外部官方通道数据包（按优先级合并视图，源包只读）。" : "暂无简介"));
             Ngui.SetText(prioValLabel, r.Priority.ToString());
-            if (prioMinusObj != null) prioMinusObj.SetActive(!isSelf);
-            if (prioPlusObj != null) prioPlusObj.SetActive(!isSelf);
-            if (prioValObj != null) prioValObj.SetActive(!isSelf);
-            if (prioLockedObj != null) prioLockedObj.SetActive(isSelf);
+            if (prioMinusObj != null) prioMinusObj.SetActive(!isCore);
+            if (prioPlusObj != null) prioPlusObj.SetActive(!isCore);
+            if (prioValObj != null) prioValObj.SetActive(!isCore);
+            if (prioLockedObj != null) prioLockedObj.SetActive(isCore);
 
             if (btnReloadObj != null) btnReloadObj.SetActive(!isData && r.Loaded);
             if (btnLoadObj != null) btnLoadObj.SetActive(!isData && !r.Loaded && r.HasPayload && r.Enabled);
             if (btnManifestObj != null)
             {
-                btnManifestObj.SetActive(!isSelf);
+                btnManifestObj.SetActive(!isCore);
                 if (btnManifestLabel != null)
                 {
                     Ngui.SetText(btnManifestLabel, isData ? "移除数据Mod" : (r.InManifest ? "移出清单" : "加入清单"));
@@ -2200,6 +2212,33 @@ namespace ModManager
                 UiKit.AddRoundHover(vn, null, Color.clear, Color.clear, vfr, Teal, TealBright);
                 WireScroll(vn, false);
             }
+            else if (type == "hotkey")
+            {
+                string actionId = f != null ? f.Default : key;
+                val = HotkeyClient.GetDisplay(actionId);
+                bool hkDirty = HotkeyClient.IsDirty(actionId);
+                const float editBtnW = 74f;
+                const float gap = 8f;
+                int pillW = (int)Mathf.Max(120f, ctrlSpan - editBtnW - gap);
+                float pillCx = ctrlLeft + pillW * 0.5f;
+
+                GameObject pill = Ngui.Node("KeyPill", row.Node.transform, new Vector3(pillCx, 0f, 0f));
+                UiKit.RoundSolid(pill.transform, "Bg", Vector3.zero, pillW, 36, 8, new Color(0.025f, 0.075f, 0.095f, 0.88f), 4);
+                row.KeyFrameRef = UiKit.RoundFrame(pill.transform, "Fr", Vector3.zero, pillW, 36, 8, 2, hkDirty ? Gold : Teal, 5);
+                row.ValueLabel = Ngui.Label(Ngui.Node("KeyLbl", pill.transform, Vector3.zero), uiFont, val, 19, Color.white, 6, "Center", "Center", false, 0);
+                Ngui.Set(row.ValueLabel, "mEncoding", false);
+                Ngui.Set(row.ValueLabel, "mWidth", pillW - 14);
+                Ngui.Set(row.ValueLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
+                Ngui.MarkChanged(row.ValueLabel);
+                Ngui.Box(pill, pillW, 36, style != null && style.Trigger);
+                Ngui.Click(pill, delegate { HotkeyClient.OpenUI(actionId); });
+                WireScroll(pill, false);
+
+                GameObject editBtn = UiKit.GhostButton(row.Node.transform, "EditKey",
+                    new Vector3(ctrlRight - editBtnW * 0.5f, 0f, 0f), (int)editBtnW, 36, "修改", 18,
+                    Teal, Gold, delegate { HotkeyClient.OpenUI(actionId); }, uiFont, style);
+                WireScroll(editBtn, false);
+            }
             else
             {
                 int inW = (int)Mathf.Max(140f, ctrlSpan);
@@ -2246,7 +2285,9 @@ namespace ModManager
 
         static bool IsDirty(ConfigField f, string val)
         {
-            if (f == null || string.IsNullOrEmpty(f.Default)) return false;
+            if (f == null) return false;
+            if (f.Type == "hotkey") return HotkeyClient.IsDirty(f.Default);
+            if (string.IsNullOrEmpty(f.Default)) return false;
             string a = (val ?? "").Trim();
             string b = f.Default.Trim();
             if (f.Type == "bool") return ConfigFile.IsOn(a) != ConfigFile.IsOn(b);
@@ -2429,6 +2470,15 @@ namespace ModManager
             }
             string v;
             if (!kv.TryGetValue(row.Key, out v)) v = row.Field != null ? row.Field.Default : "";
+            if (row.Field != null && row.Field.Type == "hotkey")
+            {
+                string hkDisp = HotkeyClient.GetDisplay(row.Field.Default);
+                bool hkDirty = HotkeyClient.IsDirty(row.Field.Default);
+                Ngui.SetText(row.ValueLabel, hkDisp);
+                if (row.KeyFrameRef != null) row.KeyFrameRef.SetColor(hkDirty ? Gold : Teal);
+                UpdateDirtyVisual(row, hkDisp);
+                return;
+            }
             if (row.Field != null && row.Field.Type == "bool")
             {
                 bool on = ConfigFile.IsOn(v);
@@ -2464,7 +2514,17 @@ namespace ModManager
                 {
                     if (string.Equals(cfgRows[i].Key, key, StringComparison.OrdinalIgnoreCase))
                     {
-                        ApplyRowValue(cfgRows[i], kv);
+                        if (cfgRows[i].Field != null && cfgRows[i].Field.Type == "hotkey")
+                        {
+                            SyncCfgRowsValues(sel);
+                            lastHotkeyRev = HotkeyClient.GetRevision();
+                            if (footerHintLabel != null)
+                                Ngui.SetText(footerHintLabel, ManagerConfig.HotkeyDisplay + " / ESC 关闭 · 滚轮/拖拽滚动 · 修改即时生效");
+                        }
+                        else
+                        {
+                            ApplyRowValue(cfgRows[i], kv);
+                        }
                         break;
                     }
                 }
@@ -2490,7 +2550,17 @@ namespace ModManager
             long cfgSt = SelectedConfigStamp(sel);
             bool cfgChanged = (cfgSt != lastSelectedCfgStamp);
 
-            if (!extChanged && !cfgChanged) return;
+            int hkRev = HotkeyClient.GetRevision();
+            bool hkChanged = (hkRev != lastHotkeyRev);
+
+            if (!extChanged && !cfgChanged && !hkChanged) return;
+            if (hkChanged)
+            {
+                lastHotkeyRev = hkRev;
+                if (footerHintLabel != null)
+                    Ngui.SetText(footerHintLabel, ManagerConfig.HotkeyDisplay + " / ESC 关闭 · 滚轮/拖拽滚动 · 修改即时生效");
+                if (sel != null) SyncCfgRowsValues(sel);
+            }
             if (extChanged)
             {
                 RefreshLabels();

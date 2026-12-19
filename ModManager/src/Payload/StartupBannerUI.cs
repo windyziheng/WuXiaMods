@@ -280,7 +280,7 @@ namespace ModManager
             try
             {
                 bool isErr = activeReport.HasIssues;
-                string hk = ManagerConfig.Hotkey.ToString();
+                string hk = ManagerConfig.HotkeyDisplay;
 
                 int shownIssues = isErr ? Math.Min(4, activeReport.Issues.Count) : 0;
                 bool hasMore = isErr && activeReport.Issues.Count > 4;

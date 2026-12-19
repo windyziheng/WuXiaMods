@@ -119,24 +119,19 @@ namespace QuickBattle
 
             if (root == null) { Close(); return; }
 
-            // 键盘确认 / 取消（避开打开同帧）
+            // 键盘确认 / 取消（避开打开同帧，由统一热键引擎防录键穿透）
             if (Time.frameCount > openFrame)
             {
                 try
                 {
-                    if (Input.GetKeyDown(KeyCode.Escape))
+                    if (HotkeyClient.RawKeyDown(KeyCode.Escape))
                     {
                         pendingEscClose = true;
                         return;
                     }
-                    if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+                    if (HotkeyClient.RawKeyDown(KeyCode.Return) || HotkeyClient.RawKeyDown(KeyCode.KeypadEnter))
                     {
                         ConfirmNow();
-                        return;
-                    }
-                    if (Input.GetMouseButtonUp(1))
-                    {
-                        Close();
                         return;
                     }
                 }
@@ -177,10 +172,8 @@ namespace QuickBattle
             }
 
             MeasureDesignSpace(mount, cam);
-            string text = Config.KeyConflict
-                ? "快速战斗：快捷键冲突"
-                : ("「" + Config.KeyName(Config.WinKey) + "」战胜  ·  「" + Config.KeyName(Config.LoseKey) + "」战败");
-            string sig = text + "|" + Mathf.RoundToInt(Wd) + "x" + Mathf.RoundToInt(Hd) + "|" + Config.Version;
+            string text = "「" + HotkeyClient.GetDisplay("quickbattle.win") + "」战胜  ·  「" + HotkeyClient.GetDisplay("quickbattle.lose") + "」战败";
+            string sig = text + "|" + Mathf.RoundToInt(Wd) + "x" + Mathf.RoundToInt(Hd) + "|" + Config.Version + "|" + HotkeyClient.GetRevision();
             if (hintRoot != null && sig == hintSig) return;
 
             DestroyHint();
@@ -203,10 +196,9 @@ namespace QuickBattle
                 GameObject box = Ngui.Node("Pill", hintRoot.transform, pos);
                 box.transform.localScale = new Vector3(scale, scale, 1f);
                 UiKit.RoundSolid(box.transform, "Bg", Vector3.zero, w, h, 12, new Color(0.025f, 0.055f, 0.072f, 0.78f), 1);
-                UiKit.RoundFrame(box.transform, "Bd", Vector3.zero, w, h, 12, 1,
-                    Config.KeyConflict ? LoseOuterBd : new Color(0.16f, 0.54f, 0.58f, 0.75f), 2);
+                UiKit.RoundFrame(box.transform, "Bd", Vector3.zero, w, h, 12, 1, new Color(0.16f, 0.54f, 0.58f, 0.75f), 2);
                 object lbl = Ngui.Label(Ngui.Node("Lbl", box.transform, Vector3.zero),
-                    font, text, 16, Config.KeyConflict ? new Color(1f, 0.78f, 0.68f) : MistText, 3, "Center", "Center", false, 0);
+                    font, text, 16, MistText, 3, "Center", "Center", false, 0);
                 Ngui.Set(lbl, "mEncoding", false);
                 ApplyCrispShadow(lbl);
 
@@ -323,7 +315,7 @@ namespace QuickBattle
                 uiFont, titleText, 28, titleCol, 7, "Left", "Left", false, 0);
             ApplyTitleShadow(titleLbl, isWin);
 
-            string keyTag = Config.KeyName(isWin ? Config.WinKey : Config.LoseKey);
+            string keyTag = HotkeyClient.GetDisplay(isWin ? "quickbattle.win" : "quickbattle.lose");
             int keyW = MakeEven(Mathf.Max(56, Mathf.RoundToInt(EstimateTextWidth(keyTag, 16)) + 24));
             UiKit.RoundSolid(modal.transform, "KeyBg", new Vector3(rightX - keyW * 0.5f, headY, 0f), keyW, 28, 12,
                 new Color(0.02f, 0.05f, 0.07f, 0.86f), 5);

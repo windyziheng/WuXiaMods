@@ -30,6 +30,8 @@ namespace WuxiaMap
         static object titleLbl;
         static object orientLbl;
         static object zoomLbl;
+        static object hintLbl;
+        static int lastHotkeyRev = -1;
         static object mapTexWidget;
         static GameObject playerArrowGo;
         static GameObject waypointGo;
@@ -269,9 +271,10 @@ namespace WuxiaMap
                 UiKit.RoundSolid(frameNode.transform, "BotBg", new Vector3(0f, botY, 0f), viewS, FooterH - 2, 6, BarBg, 5);
 
                 GameObject hintGo = Ngui.Node("Hint", frameNode.transform, new Vector3(-viewS * 0.5f + 8f, botY, 0f));
-                string keyStr = Config.ToggleKey == KeyCode.None ? "点图" : Config.KeyName(Config.ToggleKey);
-                object hintL = Ngui.Label(hintGo, uiFont, keyStr + " 全图", 16, ColGold, 8, "Left", "Left", false, 0);
-                SetupCrispLabel(hintL);
+                string keyStr = HotkeyClient.IsBound("wuxiamap.toggle") ? HotkeyClient.GetDisplay("wuxiamap.toggle") : "点图";
+                hintLbl = Ngui.Label(hintGo, uiFont, keyStr + " 全图", 16, ColGold, 8, "Left", "Left", false, 0);
+                SetupCrispLabel(hintLbl);
+                lastHotkeyRev = HotkeyClient.GetRevision();
 
                 float rightX = viewS * 0.5f;
                 BuildMiniBtn(frameNode.transform, "BtnPlus", new Vector3(rightX - 16f, botY, 0f), "+", delegate { StepZoom(0.25f); });
@@ -358,6 +361,13 @@ namespace WuxiaMap
             if (titleLbl != null) Ngui.SetText(titleLbl, title);
             if (orientLbl != null) Ngui.SetText(orientLbl, Config.OrientScreen ? "屏" : "北");
             if (zoomLbl != null) Ngui.SetText(zoomLbl, Config.MinimapZoom.ToString("F1", CultureInfo.InvariantCulture) + "x");
+            int hkRev = HotkeyClient.GetRevision();
+            if (hintLbl != null && hkRev != lastHotkeyRev)
+            {
+                lastHotkeyRev = hkRev;
+                string ks = HotkeyClient.IsBound("wuxiamap.toggle") ? HotkeyClient.GetDisplay("wuxiamap.toggle") : "点图";
+                Ngui.SetText(hintLbl, ks + " 全图");
+            }
 
             // 计算主角 UV 与当前视口 UV 窗口（边界钳制，确保小地图永远满画幅无黑边）
             Vector2 pUv = MapCapture.WorldToUv(scan.PlayerDisplayPos);

@@ -85,15 +85,9 @@ namespace QuickBattle
         {
             if (!BattleEngine.IsInBattleQuick()) return;
 
-            bool winHit = Config.WinKey != KeyCode.None && Input.GetKeyDown(Config.WinKey);
-            bool loseHit = Config.LoseKey != KeyCode.None && Input.GetKeyDown(Config.LoseKey);
+            bool winHit = HotkeyClient.IsDown("quickbattle.win");
+            bool loseHit = HotkeyClient.IsDown("quickbattle.lose");
             if (!winHit && !loseHit) return;
-
-            if (Config.KeyConflict)
-            {
-                BattleEngine.ShowBattleToast("快速战斗快捷键冲突（战胜与战败相同），请在 F9 修改");
-                return;
-            }
 
             bool isWin = winHit;
 

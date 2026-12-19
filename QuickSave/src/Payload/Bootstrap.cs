@@ -20,9 +20,8 @@ namespace QuickSave
                 {
                     Config.Load();
                     Driver.Ensure();
-                    Log.Line("QuickSave ready (save=" + Config.KeyName(Config.SaveKey) +
-                             " load=" + Config.KeyName(Config.LoadKey) + " slot=" + Config.Slot +
-                             (Config.KeyConflict ? " [键位冲突!两键失效]" : "") + ")");
+                    Log.Line("QuickSave ready (save=" + HotkeyClient.GetSpec("quicksave.save") +
+                             " load=" + HotkeyClient.GetSpec("quicksave.load") + " slot=" + Config.Slot + ")");
                 },
                 Tick = null,
                 Command = Repl.Execute,

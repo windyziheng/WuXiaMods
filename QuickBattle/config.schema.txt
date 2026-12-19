@@ -1,9 +1,8 @@
-# QuickBattle 配置契约（F9 管理器自动渲染，即时热重载）
+# QuickBattle 配置契约（F9 管理器自动渲染；快捷键由 HotkeyManager 统一管理）
 # key|type|label|default|extra
-# 候选键已排除原版占用（Esc/Space/C/Q/Tab/F12）与 F9 管理器
 enabled|bool|快速战斗总开关|1|
-win_key|enum|直接战胜快捷键|F6|None,F1,F4,F5,F6,F7,F8,F10,F11,Insert,Home,End,PageUp,PageDown
-lose_key|enum|直接战败快捷键|F7|None,F1,F4,F5,F6,F7,F8,F10,F11,Insert,Home,End,PageUp,PageDown
+win_key|hotkey|直接战胜快捷键|quickbattle.win|
+lose_key|hotkey|直接战败快捷键|quickbattle.lose|
 confirm|bool|触发前弹出二次确认窗口|1|
 show_hint|bool|战斗角落显示快捷键提示|0|
 log|bool|详细日志|1|

@@ -74,6 +74,7 @@ if ($Tools) {
   & $csc /nologo "/out:$tp" (Join-Path $common 'builder\TestPayloads.cs')
   & $csc /nologo "/out:$tmgr" `
     (Join-Path $common 'src\ConfigFile.cs') `
+    (Join-Path $common 'src\Hotkey.cs') `
     (Join-Path $common 'src\ManagerState.cs') `
     (Join-Path $common 'src\ModManifest.cs') `
     (Join-Path $common 'src\ConfigSchema.cs') `

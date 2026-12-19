@@ -107,6 +107,8 @@ namespace WuxiaCodex
         static ScrollBarRef mainScrollBar;
         static float mainMaxScrollY;
         static object footerLeftLbl;
+        static object footerHintLbl;
+        static int lastHotkeyRev = -1;
 
         static object searchInputComp;
         static object searchPlaceholderLbl;
@@ -398,6 +400,7 @@ namespace WuxiaCodex
 
             GameObject mgr = Util.FindUiChild("cFormModManager");
             if (mgr != null && mgr.activeInHierarchy) { Close(); return; }
+            if (HotkeyClient.IsUIOpen()) { Close(); return; }
 
             if (pendingRenderSteps.Count > 0)
             {
@@ -416,13 +419,13 @@ namespace WuxiaCodex
             bool inputFocused = IsSearchInputFocused();
             try
             {
-                if (!inputFocused && Input.GetKeyDown(KeyCode.Slash)) FocusSearchInput();
-                else if (Input.GetKeyDown(KeyCode.Escape))
+                if (!inputFocused && HotkeyClient.RawKeyDown(KeyCode.Slash)) FocusSearchInput();
+                else if (HotkeyClient.RawKeyDown(KeyCode.Escape))
                 {
                     if (inputFocused) BlurSearchInput();
                     else pendingEscClose = true;
                 }
-                else if (inputFocused && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
+                else if (inputFocused && (HotkeyClient.RawKeyDown(KeyCode.Return) || HotkeyClient.RawKeyDown(KeyCode.KeypadEnter)))
                 {
                     searchDebounceTimer = -1f;
                     string val = ReadSearchText();
@@ -431,6 +434,14 @@ namespace WuxiaCodex
                 }
             }
             catch { }
+
+            int hkRev = HotkeyClient.GetRevision();
+            if (hkRev != lastHotkeyRev)
+            {
+                lastHotkeyRev = hkRev;
+                if (footerHintLbl != null)
+                    Ngui.SetText(footerHintLbl, HotkeyClient.GetDisplay("wuxiacodex.toggle") + " 开关 · / 搜索 · 滚轮/拖拽滚动 · ESC 关闭");
+            }
 
             if (!CFormOpen()) SetCFormOpen(true);
             IList hn = FormNames();
@@ -817,9 +828,10 @@ namespace WuxiaCodex
             UiKit.GreenButton(foot.transform, "BtnCloseFoot", new Vector3(Wd * 0.5f - 96f, 0f, 0f), 136, 42,
                 "关 闭", 19, delegate { Close(); }, UiFont, Style);
 
-            Ngui.Label(Ngui.Node("Hints", foot.transform, new Vector3(Wd * 0.5f - 186f, 0f, 0f)),
-                UiFont, Config.KeyName(Config.ToggleKey) + " 开关 · / 搜索 · 滚轮/拖拽滚动 · ESC 关闭",
+            footerHintLbl = Ngui.Label(Ngui.Node("Hints", foot.transform, new Vector3(Wd * 0.5f - 186f, 0f, 0f)),
+                UiFont, HotkeyClient.GetDisplay("wuxiacodex.toggle") + " 开关 · / 搜索 · 滚轮/拖拽滚动 · ESC 关闭",
                 16, MistText, 12, "Right", "Right", false, 0);
+            lastHotkeyRev = HotkeyClient.GetRevision();
         }
 
         static void UpdateFooterText()

@@ -64,12 +64,11 @@ namespace QuickSave
             catch (Exception e) { Errors.Record("qsl-loadstate", e); loadState = LoadState.Idle; }
 
             if (!enabled) return;
-            if (Config.KeyConflict) return;   // 冲突键位：两键失效（Load 时已警告）
 
             try
             {
-                if (Config.SaveKey != KeyCode.None && Input.GetKeyDown(Config.SaveKey)) TrySave();
-                if (Config.LoadKey != KeyCode.None && Input.GetKeyDown(Config.LoadKey)) TryLoad();
+                if (HotkeyClient.IsDown("quicksave.save")) TrySave();
+                if (HotkeyClient.IsDown("quicksave.load")) TryLoad();
             }
             catch (Exception e) { Errors.Record("qsl-keys", e); Log.Line("keys " + e.GetType().Name + ": " + e.Message); }
         }
@@ -449,8 +448,8 @@ namespace QuickSave
         {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("QuickSave 快速存档状态");
-            sb.AppendLine("  键位: save=" + Config.KeyName(Config.SaveKey) + " load=" + Config.KeyName(Config.LoadKey) +
-                          (Config.KeyConflict ? "  [冲突!两键失效]" : ""));
+            sb.AppendLine("  键位: save=" + HotkeyClient.GetDisplay("quicksave.save") +
+                          " load=" + HotkeyClient.GetDisplay("quicksave.load"));
             sb.AppendLine("  槽位: " + Config.Slot + " (Save" + (Config.Slot - 1) + ".Save)  titleload=" + Config.TitleLoad +
                           " toast=" + Config.Toast + " log=" + Config.Verbose);
             sb.AppendLine("  状态机: " + loadState + (loadState != LoadState.Idle ? " t=" + (Time.realtimeSinceStartup - loadT0).ToString("F1") + "s" : ""));
@@ -510,16 +509,13 @@ namespace QuickSave
                 else { warn++; sb.AppendLine("WARN 手动槽列表=20 - 标题/未进入游戏，跳过"); }
             }
 
-            bool keysOk = true;
-            foreach (string k in Config.AllowedKeys)
-            {
-                KeyCode parsed;
-                if (!Config.TryParseKey(k, out parsed)) { keysOk = false; break; }
-            }
-            chk(keysOk, "候选键解析", Config.AllowedKeys.Length + " 个");
-            chk(!Config.KeyConflict, "键位无冲突", Config.KeyConflict ? "save==load==" + Config.KeyName(Config.SaveKey) : null);
+            HotkeyCombo sc = HotkeyCombo.None, lc = HotkeyCombo.None;
+            bool keysOk = HotkeyCombo.TryParse(HotkeyClient.GetSpec("quicksave.save"), out sc) &&
+                          HotkeyCombo.TryParse(HotkeyClient.GetSpec("quicksave.load"), out lc);
+            chk(keysOk, "统一热键解析", "save=" + HotkeyClient.GetDisplay("quicksave.save") + " load=" + HotkeyClient.GetDisplay("quicksave.load"));
+            chk(sc.IsNone || lc.IsNone || sc != lc, "键位无冲突", null);
             chk(Config.Slot >= Config.SlotMin && Config.Slot <= Config.SlotMax, "槽位范围", "slot=" + Config.Slot);
-            chk(Config.SaveKey != KeyCode.None || Config.LoadKey != KeyCode.None, "至少一键启用", null);
+            chk(!sc.IsNone || !lc.IsNone, "至少一键启用", null);
 
             string dir = ResolveRemote();
             if (dir != null) chk(true, "存档目录解析", dir);

@@ -1,4 +1,4 @@
-// Config.cs - 《江湖舆图》(WuxiaMap) 运行时配置管理（与 F9 Mod 管理器双向同步）。
+// Config.cs - 《江湖舆图》(WuxiaMap) 运行时配置管理（快捷键已迁至 HotkeyManager 统一管理）。
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,7 +12,6 @@ namespace WuxiaMap
     public static class Config
     {
         public static bool Enabled = true;
-        public static KeyCode ToggleKey = KeyCode.M;
         public static bool ShowMinimap = true;
         public static string MinimapPos = "左上";        // 左上 / 右下 / 左下
         public static int MinimapSize = 240;             // 200 / 240 / 290（恒为偶数）
@@ -40,7 +39,6 @@ namespace WuxiaMap
                 Dictionary<string, string> kv = ConfigFile.Read(Path);
 
                 Enabled = ConfigFile.Bool(kv, "enabled", true);
-                ToggleKey = ParseKey(kv, "toggle_key", KeyCode.M);
                 ShowMinimap = ConfigFile.Bool(kv, "show_minimap", true);
 
                 string pos;
@@ -109,42 +107,6 @@ namespace WuxiaMap
             return true;
         }
 
-        static KeyCode ParseKey(Dictionary<string, string> kv, string key, KeyCode fallback)
-        {
-            string raw;
-            if (!kv.TryGetValue(key, out raw) || string.IsNullOrEmpty((raw ?? "").Trim()))
-                return fallback;
-            KeyCode parsed;
-            if (TryParseKey(raw, out parsed)) return parsed;
-            return fallback;
-        }
-
-        public static bool TryParseKey(string raw, out KeyCode key)
-        {
-            key = KeyCode.None;
-            raw = (raw ?? "").Trim();
-            if (raw.Length == 0) return false;
-            if (string.Equals(raw, "None", StringComparison.OrdinalIgnoreCase) || raw == "禁用")
-            {
-                key = KeyCode.None;
-                return true;
-            }
-            try
-            {
-                KeyCode k = (KeyCode)Enum.Parse(typeof(KeyCode), raw, true);
-                if (k == KeyCode.Escape) return false;
-                if (k >= KeyCode.Mouse0 && k <= KeyCode.Mouse6) return false;
-                key = k;
-                return true;
-            }
-            catch { return false; }
-        }
-
-        public static string KeyName(KeyCode k)
-        {
-            return k == KeyCode.None ? "禁用" : k.ToString();
-        }
-
         public static void SaveMinimapZoom(float z)
         {
             MinimapZoom = Mathf.Clamp(z, 1.0f, 3.5f);
@@ -168,9 +130,8 @@ namespace WuxiaMap
         static void SaveDefault()
         {
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("# 江湖舆图 (WuxiaMap) 配置文件");
+            sb.AppendLine("# 江湖舆图 (WuxiaMap) 配置文件（快捷键由 HotkeyManager 统一存 Mods\\hotkeys.txt）");
             sb.AppendLine("enabled=1");
-            sb.AppendLine("toggle_key=M");
             sb.AppendLine("show_minimap=1");
             sb.AppendLine("minimap_pos=左上");
             sb.AppendLine("minimap_size=中(240)");
@@ -187,7 +148,7 @@ namespace WuxiaMap
         public static string Summary()
         {
             return "enabled=" + (Enabled ? "1" : "0") +
-                   " key=" + KeyName(ToggleKey) +
+                   " key=" + HotkeyClient.GetSpec("wuxiamap.toggle") +
                    " mini=" + (ShowMinimap ? "1" : "0") +
                    " pos=" + MinimapPos +
                    " size=" + MinimapSize +

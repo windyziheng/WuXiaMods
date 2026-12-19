@@ -253,23 +253,18 @@ namespace WanderPicker
                 return;
             }
             GameObject mgr = Util.FindUiChild("cFormModManager");
-            if (mgr != null && mgr.activeInHierarchy)
+            if ((mgr != null && mgr.activeInHierarchy) || HotkeyClient.IsUIOpen())
             {
                 Close();
                 return;
             }
 
-            // ESC 延迟一帧关闭（P17），确保不穿透唤出原版 cFormSystem
+            // ESC 延迟一帧关闭（P17），确保不穿透唤出原版 cFormSystem（受统一录键状态保护）
             try
             {
-                if (Input.GetKeyDown(KeyCode.Escape))
+                if (!HotkeyClient.IsCapturing() && HotkeyClient.RawKeyDown(KeyCode.Escape))
                 {
                     pendingEscClose = true;
-                }
-                else if (Time.frameCount > openFrame && Input.GetMouseButtonUp(1))
-                {
-                    Close();
-                    return;
                 }
             }
             catch { }
@@ -594,7 +589,7 @@ namespace WanderPicker
                         LocInfo targetLoc = ti.Loc;
                         Ngui.Click(pill, delegate
                         {
-                            if (Input.GetMouseButtonUp(1)) { Close(); return; }
+                            if (Input.GetMouseButtonUp(1)) return;
                             SwitchLocation(targetLoc);
                         });
                     }
@@ -878,7 +873,7 @@ namespace WanderPicker
             LocInfo capturedLoc = CurrentLoc;
             Ngui.Click(card, delegate
             {
-                if (Input.GetMouseButtonUp(1)) { Close(); return; }
+                if (Input.GetMouseButtonUp(1)) return;
                 if (Time.frameCount <= openFrame) return;
                 WanderHook.TriggerEvent(currentUid, capturedLoc.BtnId, captured);
             });

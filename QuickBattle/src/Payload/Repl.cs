@@ -42,16 +42,13 @@ namespace QuickBattle
                     return BattleEngine.QueueOutcome(false) ? "triggered quick battle DEFEAT" : ("denied: " + BattleEngine.Probe().DenyReason);
                 case "key":
                     {
-                        if (p.Length < 4) return "usage: qb key <win|lose> <KeyCode|None>";
+                        if (p.Length < 4) return "usage: qb key <win|lose> <combo|None>";
                         string which = p[2].ToLowerInvariant();
-                        string cfgKey = which == "win" ? "win_key" : (which == "lose" ? "lose_key" : null);
-                        if (cfgKey == null) return "usage: qb key <win|lose> <KeyCode|None>";
-                        KeyCode parsed;
-                        if (!Config.TryParseKey(p[3], out parsed))
-                            return "invalid or forbidden key: " + p[3];
-                        Config.SetKey(cfgKey, parsed.ToString());
+                        string actionId = which == "win" ? "quickbattle.win" : (which == "lose" ? "quickbattle.lose" : null);
+                        if (actionId == null) return "usage: qb key <win|lose> <combo|None>";
+                        string msg = HotkeyClient.SetBinding(actionId, p[3]);
                         ConfirmUI.DestroyHint();
-                        return "set " + cfgKey + "=" + parsed.ToString() + " (" + Config.Summary() + ")";
+                        return msg + " (" + Config.Summary() + ")";
                     }
                 case "set":
                     {
@@ -68,9 +65,11 @@ namespace QuickBattle
                     return "reloaded (" + Config.Summary() + ")";
                 case "reset":
                     {
-                        string[] keys = new string[] { "enabled", "win_key", "lose_key", "confirm", "show_hint", "log" };
+                        string[] keys = new string[] { "enabled", "confirm", "show_hint", "log" };
                         int n = 0;
                         for (int i = 0; i < keys.Length; i++) if (Config.RemoveKey(keys[i])) n++;
+                        HotkeyClient.ResetBinding("quickbattle.win");
+                        HotkeyClient.ResetBinding("quickbattle.lose");
                         ConfirmUI.DestroyHint();
                         return "reset " + n + " keys (" + Config.Summary() + ")";
                     }
@@ -130,18 +129,21 @@ namespace QuickBattle
             Check(sb, ref pass, ref warn, ref fail, "BattleControl/GameControlTB/UnitControl/UINGUI 反射解析",
                 refOk, refNote, false);
 
-            KeyCode k1, k2, kBad1, kBad2, kNone;
+            HotkeyCombo k1, k2, kBad1, kBad2, kNone;
             bool keyOk =
-                Config.TryParseKey("F6", out k1) && k1 == KeyCode.F6 &&
-                Config.TryParseKey("f7", out k2) && k2 == KeyCode.F7 &&
-                Config.TryParseKey("None", out kNone) && kNone == KeyCode.None &&
-                !Config.TryParseKey("Escape", out kBad1) &&
-                !Config.TryParseKey("Mouse0", out kBad2);
-            Check(sb, ref pass, ref warn, ref fail, "快捷键解析与禁键守卫（允许F6/F7/None，禁止Escape/鼠标键）",
-                keyOk, "F6/f7/None ok; Escape/Mouse0 rejected", false);
+                HotkeyCombo.TryParse("F6", out k1) && k1.Key == (int)KeyCode.F6 &&
+                HotkeyCombo.TryParse("Alt+F7", out k2) && k2.Mods == HotkeyMods.Alt && k2.Key == (int)KeyCode.F7 &&
+                HotkeyCombo.TryParse("None", out kNone) && kNone.IsNone &&
+                !HotkeyCombo.TryParse("Escape", out kBad1) &&
+                !HotkeyCombo.TryParse("Mouse0", out kBad2);
+            Check(sb, ref pass, ref warn, ref fail, "统一快捷键解析与禁键守卫（允许F6/Alt+F7/None，禁止Escape/鼠标键）",
+                keyOk, "F6/Alt+F7/None ok; Escape/Mouse0 rejected", false);
 
+            string wSpec = HotkeyClient.GetSpec("quickbattle.win");
+            string lSpec = HotkeyClient.GetSpec("quickbattle.lose");
+            bool distinctOk = wSpec == "None" || lSpec == "None" || !string.Equals(wSpec, lSpec, StringComparison.OrdinalIgnoreCase);
             Check(sb, ref pass, ref warn, ref fail, "当前快捷键无冲突",
-                !Config.KeyConflict, "win=" + Config.WinKey + " lose=" + Config.LoseKey, false);
+                distinctOk, "win=" + wSpec + " lose=" + lSpec, false);
 
             BattleSnapshot snap = BattleEngine.Probe();
             if (snap.CanTrigger)

@@ -97,15 +97,15 @@ namespace PerfBoost
 
         static void PollHudHotkey()
         {
-            if (Config.HudKey == KeyCode.None) return;
-            if (!Input.GetKeyDown(Config.HudKey)) return;
-            // F9 管理器开启时不响应，避免干扰配置界面
+            if (!HotkeyClient.IsDown("perfboost.hud")) return;
+            // F9 / F11 管理器开启时不响应，避免干扰配置界面
+            if (HotkeyClient.IsUIOpen()) return;
             GameObject mgr = Util.FindUiChild("cFormModManager");
             if (mgr != null && mgr.activeInHierarchy) return;
 
             bool next = !Config.ShowHud;
             Config.SetAndSave("show_hud", next ? "1" : "0");
-            if (Config.Verbose) Log.Line("hud toggled by " + Config.HudKey + " -> " + (next ? "ON" : "OFF"));
+            if (Config.Verbose) Log.Line("hud toggled by " + HotkeyClient.GetSpec("perfboost.hud") + " -> " + (next ? "ON" : "OFF"));
         }
     }
 }

@@ -136,6 +136,7 @@ namespace WuxiaMap
 
         static bool IsSafeToToggleFullMap()
         {
+            if (HotkeyClient.IsUIOpen()) return false;
             if (MapData.IsBlockedForMinimap()) return false;
             // 正在输入文字时不误触 M 键
             try
@@ -228,9 +229,8 @@ namespace WuxiaMap
                 // 3. 动态同步主角朝向、巡逻 NPC 与宝箱状态
                 SceneScanner.TickDynamic();
 
-                // 4. 快捷键开关完整地图（默认 M，零冲突）
-                KeyCode key = Config.ToggleKey;
-                if (key != KeyCode.None && Input.GetKeyDown(key))
+                // 4. 统一快捷键开关完整地图（默认 M，支持多键组合）
+                if (HotkeyClient.IsDown("wuxiamap.toggle"))
                 {
                     if (FullMapUI.IsOpen)
                     {

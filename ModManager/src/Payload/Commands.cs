@@ -352,7 +352,7 @@ namespace ModManager
             return string.Join("\n", new string[] {
                 "-- ModManager --",
                 "mgr list                  - all mods: status/enabled/priority/order",
-                "mgr open|close|toggle     - the in-game panel (hotkey F9)",
+                "mgr open|close|toggle     - the in-game panel (hotkey " + ManagerConfig.HotkeyDisplay + ")",
                 "mgr cache|cacheclear|flush - 页缓存/内存余量状态、清缓存或同步完成分帧构建",
                 "mgr banner [status|show|testfail|hide|click <node>] - 主菜单启动提示弹窗状态与实机预览",
                 "mgr enable|disable <mod>  - live gate (manager.txt; tick suspended)",
@@ -462,13 +462,19 @@ namespace ModManager
             Check(sb, ref pass, ref warn, ref fail, "panel built when open", !ManagerUI.IsOpen || GameObject.Find("cFormModManager") != null,
                   "open=" + ManagerUI.IsOpen, false);
 
-            // 9. self-protection (disable / priority / order all locked for core ModManager)
+            // 9. self-protection (disable / priority / order all locked for core mods: ModManager & HotkeyManager)
             string refuseDis = ModOps.SetEnabled(Mod.Name, false);
             Check(sb, ref pass, ref warn, ref fail, "self-disable refused", refuseDis.StartsWith("refused"), refuseDis, false);
             string refusePrio = ModOps.SetPriority(Mod.Name, 0);
             Check(sb, ref pass, ref warn, ref fail, "self-priority refused", refusePrio.StartsWith("refused"), refusePrio, false);
             string refuseMove = ModOps.Move(Mod.Name, "down");
             Check(sb, ref pass, ref warn, ref fail, "self-order refused", refuseMove.StartsWith("refused"), refuseMove, false);
+            string refuseHkDis = ModOps.SetEnabled("HotkeyManager", false);
+            string refuseHkPrio = ModOps.SetPriority("HotkeyManager", 10);
+            string refuseHkMove = ModOps.Move("HotkeyManager", "down");
+            Check(sb, ref pass, ref warn, ref fail, "HotkeyManager core locked",
+                  refuseHkDis.StartsWith("refused") && refuseHkPrio.StartsWith("refused") && refuseHkMove.StartsWith("refused"),
+                  "dis/prio/order all refused", false);
 
             // 10. 数据 Mod：版本反射 + 记录/链接一致性
             string gv = ModRegistry.GameVersion();

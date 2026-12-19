@@ -5,7 +5,7 @@
 // 行格式：<folder>|<enabled 0/1>|<priority int>（写入时完整保留 # 注释与空行）。
 //
 // 解析优先级（单一事实来源，与 Shim.cs 启动门控完全一致）：
-//   1. 核心模块 ModManager 永远强制启用（缺省优先级 100）
+//   1. 核心模块（ModManager 100 / HotkeyManager 95）永远强制启用且锁定优先级
 //   2. Mods\manager.txt 中的显式用户记录（用户修改优先）
 //   3. Mods\<folder>\modinfo.txt 中的 default_enabled / default_priority（仓库默认策略）
 //   4. 缺省兜底：enabled=true, priority=0（向后兼容无 modinfo 的 Mod 与离线测试夹具）
@@ -47,9 +47,17 @@ namespace WuxiaMod
         static readonly Dictionary<string, DefaultEntry> defaultCache =
             new Dictionary<string, DefaultEntry>(StringComparer.OrdinalIgnoreCase);
 
-        static bool IsCoreManager(string folder)
+        public static bool IsCoreMod(string folder)
         {
-            return string.Equals(folder, "ModManager", StringComparison.OrdinalIgnoreCase);
+            return string.Equals(folder, "ModManager", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(folder, "HotkeyManager", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static int CorePriority(string folder)
+        {
+            if (string.Equals(folder, "ModManager", StringComparison.OrdinalIgnoreCase)) return 100;
+            if (string.Equals(folder, "HotkeyManager", StringComparison.OrdinalIgnoreCase)) return 95;
+            return 0;
         }
 
         static bool ParseBoolDefault(string raw, bool fallback)
@@ -67,9 +75,9 @@ namespace WuxiaMod
         {
             ModState def = new ModState();
             def.Folder = folder;
-            bool core = IsCoreManager(folder);
+            bool core = IsCoreMod(folder);
             def.Enabled = true;
-            def.Priority = core ? 100 : 0;
+            def.Priority = core ? CorePriority(folder) : 0;
 
             if (string.IsNullOrEmpty(modsDir) || string.IsNullOrEmpty(folder)) return def;
 
@@ -103,12 +111,12 @@ namespace WuxiaMod
                     ce.Exists == exists && ce.MtimeUtc == mtime && ce.Len == len)
                 {
                     def.Enabled = core ? true : ce.Enabled;
-                    def.Priority = ce.Priority;
+                    def.Priority = core ? CorePriority(folder) : ce.Priority;
                     return def;
                 }
 
                 bool en = true;
-                int pr = core ? 100 : 0;
+                int pr = core ? CorePriority(folder) : 0;
                 Dictionary<string, string> kv = ConfigFile.Read(infoPath);
                 string v;
                 if (!core && kv.TryGetValue("default_enabled", out v))
@@ -160,9 +168,11 @@ namespace WuxiaMod
                     ModState s = new ModState();
                     s.Folder = p[0].Trim();
                     if (s.Folder.Length == 0) continue;
-                    s.Enabled = IsCoreManager(s.Folder) ? true : (p[1].Trim() != "0");
+                    bool core = IsCoreMod(s.Folder);
+                    s.Enabled = core ? true : (p[1].Trim() != "0");
                     int pr;
-                    if (p.Length > 2 && int.TryParse(p[2].Trim(), out pr)) s.Priority = pr;
+                    if (core) s.Priority = CorePriority(s.Folder);
+                    else if (p.Length > 2 && int.TryParse(p[2].Trim(), out pr)) s.Priority = pr;
                     map[s.Folder] = s;
                 }
                 cachedPath = path;
@@ -205,8 +215,9 @@ namespace WuxiaMod
             {
                 ModState copy = new ModState();
                 copy.Folder = s.Folder;
-                copy.Enabled = IsCoreManager(folder) ? true : s.Enabled;
-                copy.Priority = s.Priority;
+                bool core = IsCoreMod(folder);
+                copy.Enabled = core ? true : s.Enabled;
+                copy.Priority = core ? CorePriority(folder) : s.Priority;
                 return copy;
             }
             return DefaultOf(modsDir, folder);
@@ -214,7 +225,7 @@ namespace WuxiaMod
 
         public static bool IsEnabled(string modsDir, string folder)
         {
-            if (IsCoreManager(folder)) return true;
+            if (IsCoreMod(folder)) return true;
             ModState s;
             if (LoadCached(modsDir).TryGetValue(folder, out s)) return s.Enabled;
             return DefaultOf(modsDir, folder).Enabled;

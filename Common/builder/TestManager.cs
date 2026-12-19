@@ -98,6 +98,100 @@ static class TestManager
             Check("ModManager core default",
                   ManagerState.IsEnabled(dir, "ModManager") && coreDef.Enabled && coreDef.Priority == 100,
                   "en=" + coreDef.Enabled + " prio=" + coreDef.Priority);
+            ManagerState.Set(dir, "HotkeyManager", false, 1);
+            ModState hkCoreDef = ManagerState.Get(dir, "HotkeyManager");
+            Check("HotkeyManager core locked",
+                  ManagerState.IsCoreMod("HotkeyManager") && ManagerState.IsEnabled(dir, "HotkeyManager") && hkCoreDef.Enabled && hkCoreDef.Priority == 95,
+                  "en=" + hkCoreDef.Enabled + " prio=" + hkCoreDef.Priority);
+
+            // ---- HotkeyCombo + HotkeyStore ----
+            HotkeyCombo hkF1, hkMulti, hkNone, hkBadEsc, hkBadMouse;
+            Check("hotkey combo parse/format",
+                  HotkeyCombo.TryParse("alt + f1", out hkMulti) && hkMulti.ToSpec() == "Alt+F1" && hkMulti.ToDisplay() == "Alt + F1" &&
+                  HotkeyCombo.TryParse("F1", out hkF1) && hkF1 != hkMulti &&
+                  HotkeyCombo.TryParse("禁用", out hkNone) && hkNone.IsNone &&
+                  !HotkeyCombo.TryParse("Escape", out hkBadEsc) &&
+                  !HotkeyCombo.TryParse("Mouse0", out hkBadMouse),
+                  "Alt+F1 distinct from F1; Esc/Mouse rejected");
+
+            List<HotkeyActionDef> hkDefs = HotkeyCatalog.BuildDefaults();
+            Dictionary<string, HotkeyCombo> hkMap = HotkeyStore.CreateDefaultMap(hkDefs);
+            HashSet<HotkeyCombo> uniq = new HashSet<HotkeyCombo>();
+            bool allUnique = true;
+            foreach (HotkeyActionDef d in hkDefs)
+                if (!hkMap[d.Id].IsNone && !uniq.Add(hkMap[d.Id])) { allUnique = false; break; }
+            Check("hotkey catalog zero defaults conflict", hkDefs.Count == 23 && allUnique, "count=" + hkDefs.Count);
+
+            // arrow key parse/format + MapMove preset switching + atomic swap with occupied keys
+            HotkeyCombo kUp = HotkeyCombo.None, kDown = HotkeyCombo.None, kLeft = HotkeyCombo.None, kRight = HotkeyCombo.None;
+            bool arrowsParsed = HotkeyCombo.TryParse("Up", out kUp) && kUp.Key == 273 && kUp.ToDisplay() == "方向键 ↑" &&
+                                HotkeyCombo.TryParse("downarrow", out kDown) && kDown.Key == 274 &&
+                                HotkeyCombo.TryParse("←", out kLeft) && kLeft.Key == 276 &&
+                                HotkeyCombo.TryParse("RightArrow", out kRight) && kRight.Key == 275;
+            Check("arrow keys parse/format", arrowsParsed, kUp.ToSpec() + "/" + kUp.ToDisplay());
+
+            // Pre-occupy Up and test switching preset to "方向键" swaps cleanly with zero conflicts
+            HotkeyStore.ApplySet(hkMap, hkDefs, "wuxiacodex.toggle", kUp);
+            int presetChg;
+            List<string> presetSwaps;
+            string normArrow = HotkeyStore.ApplyMapMovePreset(hkMap, hkDefs, "arrows", out presetChg, out presetSwaps);
+            HashSet<HotkeyCombo> postArrowUniq = new HashSet<HotkeyCombo>();
+            bool postArrowValid = true;
+            foreach (HotkeyActionDef d in hkDefs)
+                if (!hkMap[d.Id].IsNone && !postArrowUniq.Add(hkMap[d.Id])) { postArrowValid = false; break; }
+            Check("mapmove preset arrows atomic swap",
+                  normArrow == "方向键" && hkMap["mapmove.up"] == kUp && hkMap["mapmove.down"] == kDown &&
+                  hkMap["mapmove.left"] == kLeft && hkMap["mapmove.right"] == kRight &&
+                  !hkMap["wuxiacodex.toggle"].IsNone && postArrowValid,
+                  "codex->" + hkMap["wuxiacodex.toggle"].ToSpec());
+
+            int offChg;
+            List<string> offSwaps;
+            HotkeyStore.ApplyMapMovePreset(hkMap, hkDefs, "关闭", out offChg, out offSwaps);
+            Check("mapmove preset off unbinds cleanly",
+                  hkMap["mapmove.up"].IsNone && hkMap["mapmove.down"].IsNone &&
+                  hkMap["mapmove.left"].IsNone && hkMap["mapmove.right"].IsNone,
+                  "offChg=" + offChg);
+            HotkeyStore.ApplyResetAll(hkMap, hkDefs);
+
+            // legacy 19-entry hotkeys.txt upgrade test (with F1 still bound cleanly)
+            string legacyHkDir = Path.Combine(dir, "hkupgrade");
+            Directory.CreateDirectory(legacyHkDir);
+            File.WriteAllText(Path.Combine(legacyHkDir, "hotkeys.txt"), "wuxiacodex.toggle=W\r\n");
+            List<string> upNotes;
+            Dictionary<string, HotkeyCombo> upMap = HotkeyStore.LoadOrMigrate(legacyHkDir, hkDefs, out upNotes);
+            Check("hotkeys.txt 19->23 upgrade dedup",
+                  upMap["wuxiacodex.toggle"].Key == 119 && upMap["mapmove.up"].IsNone &&
+                  upMap["mapmove.down"].Key == 115 && upMap["mapmove.left"].Key == 97 && upMap["mapmove.right"].Key == 100,
+                  "upNotes=" + upNotes.Count);
+
+            // atomic swap Mod <-> Native
+            HotkeyCombo defCodex = hkMap["wuxiacodex.toggle"];
+            HotkeyCombo defStatus = hkMap["native.player_status"];
+            HotkeySwapResult sw1 = HotkeyStore.ApplySet(hkMap, hkDefs, "wuxiacodex.toggle", defStatus);
+            Check("hotkey Mod<->Native atomic swap",
+                  sw1.Success && sw1.SwappedWithId == "native.player_status" &&
+                  hkMap["wuxiacodex.toggle"] == defStatus && hkMap["native.player_status"] == defCodex,
+                  sw1.Message);
+
+            // locked Esc rejection
+            HotkeySwapResult escDeny = HotkeyStore.ApplySet(hkMap, hkDefs, "quicksave.save", HotkeyCombo.EscapeLocked);
+            Check("hotkey Esc overwrite refused", !escDeny.Success, escDeny.Message);
+
+            // roundtrip save + duplicate sanitization
+            string hkModsDir = Path.Combine(dir, "hktest");
+            Directory.CreateDirectory(hkModsDir);
+            HotkeyStore.Save(hkModsDir, hkDefs, hkMap);
+            List<string> warnNotes;
+            Dictionary<string, HotkeyCombo> loadedMap = HotkeyStore.LoadOrMigrate(hkModsDir, hkDefs, out warnNotes);
+            Check("hotkeys.txt roundtrip",
+                  loadedMap["wuxiacodex.toggle"] == defStatus && loadedMap["native.player_status"] == defCodex,
+                  "preserved swap");
+
+            HotkeySwapResult rst1 = HotkeyStore.ApplyResetOne(loadedMap, hkDefs, "wuxiacodex.toggle");
+            Check("hotkey reset triggers inverse swap",
+                  rst1.Success && loadedMap["wuxiacodex.toggle"] == defCodex && loadedMap["native.player_status"] == defStatus,
+                  "restored both");
             string libDataDir = Path.Combine(Path.Combine(dir, "Library"), "SampleDataMod");
             Directory.CreateDirectory(libDataDir);
             File.WriteAllText(Path.Combine(libDataDir, "datamod.txt"), "name=SampleData\r\n");

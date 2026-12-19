@@ -4,6 +4,7 @@
 #   - 每个 Mod 独立守卫；已停用的 Mod 在启动期直接跳过加载（状态码 9），F9 勾选时即时热载
 #   - 缺失清单时，Shim 回退扫描 Mods\*\payload\*.dll（命名空间 = DLL 文件名）
 ModManager|ModManager\payload\ModManager.dll|ModManager
+HotkeyManager|HotkeyManager\payload\HotkeyManager.dll|HotkeyManager
 WindowScale|WindowScale\payload\WindowScale.dll|WindowScale
 PerfBoost|PerfBoost\payload\PerfBoost.dll|PerfBoost
 QuickSave|QuickSave\payload\QuickSave.dll|QuickSave

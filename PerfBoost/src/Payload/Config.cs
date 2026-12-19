@@ -72,15 +72,9 @@ namespace PerfBoost
         public static string RawFpsCap = "auto";
 
         public static bool ShowHud = false;
-        public static KeyCode HudKey = KeyCode.F10;
-        public static string KeyConflictNote = "";
         public static bool Verbose = true;
 
         public static EffectiveSettings Effective = new EffectiveSettings();
-
-        static readonly KeyCode[] VanillaReserved = new KeyCode[] {
-            KeyCode.Escape, KeyCode.Space, KeyCode.C, KeyCode.Q, KeyCode.Tab, KeyCode.F2, KeyCode.F12
-        };
 
         public static string FilePath { get { return Path.Combine(Mod.Root, "config.txt"); } }
 
@@ -119,10 +113,8 @@ namespace PerfBoost
             RawFpsCap = NormFpsCap(StrVal(kv, "fps_cap", "auto"));
 
             ShowHud = BoolVal(kv, "show_hud", false);
-            HudKey = ParseKey(StrVal(kv, "hud_key", "F10"), KeyCode.F10);
             Verbose = BoolVal(kv, "log", true);
 
-            CheckKeyConflicts();
             RecomputeEffective();
         }
 
@@ -307,52 +299,6 @@ namespace PerfBoost
         }
 
         // 检测与其他已装 Mod（ModManager / QuickSave / QuickBattle）及原版保留键的冲突
-        static void CheckKeyConflicts()
-        {
-            KeyConflictNote = "";
-            if (HudKey == KeyCode.None) return;
-
-            for (int i = 0; i < VanillaReserved.Length; i++)
-            {
-                if (HudKey == VanillaReserved[i])
-                {
-                    KeyConflictNote = "与原版/Steam保留键 " + HudKey + " 冲突，建议改用 F10/F11/Insert";
-                    Log.Line("WARN hotkey conflict: " + KeyConflictNote);
-                    return;
-                }
-            }
-
-            try
-            {
-                string modsDir = Directory.GetParent(Mod.Root).FullName;
-                List<string> hits = new List<string>();
-                CheckPeerKey(modsDir, "ModManager", "hotkey", KeyCode.F9, hits);
-                CheckPeerKey(modsDir, "QuickSave", "savekey", KeyCode.F5, hits);
-                CheckPeerKey(modsDir, "QuickSave", "loadkey", KeyCode.F8, hits);
-                CheckPeerKey(modsDir, "QuickBattle", "win_key", KeyCode.F6, hits);
-                CheckPeerKey(modsDir, "QuickBattle", "lose_key", KeyCode.F7, hits);
-                if (hits.Count > 0)
-                {
-                    KeyConflictNote = "与 " + string.Join(", ", hits.ToArray()) + " 冲突 (" + HudKey + ")";
-                    Log.Line("WARN hotkey conflict: " + KeyConflictNote);
-                }
-            }
-            catch { }
-        }
-
-        static void CheckPeerKey(string modsDir, string folder, string keyName, KeyCode defKey, List<string> hits)
-        {
-            string p = Path.Combine(Path.Combine(modsDir, folder), "config.txt");
-            KeyCode peer = defKey;
-            if (File.Exists(p))
-            {
-                Dictionary<string, string> kv = ConfigFile.Read(p);
-                string raw;
-                if (kv.TryGetValue(keyName, out raw)) peer = ParseKey(raw, defKey);
-            }
-            if (peer != KeyCode.None && peer == HudKey) hits.Add(folder + "." + keyName);
-        }
-
         public static string PresetDisplayName(string p)
         {
             switch (p)
@@ -383,7 +329,7 @@ namespace PerfBoost
                    " npcCull=" + (e.CullFarNpcs ? e.NpcCullDist + "m" : "off") +
                    " vsync=" + e.VsyncMode +
                    " cap=" + (e.FpsCap < 0 ? "van" : (e.FpsCap == 0 ? "inf" : e.FpsCap.ToString())) +
-                   " hud=" + (ShowHud ? "on" : "off") + "(" + HudKey + ")";
+                   " hud=" + (ShowHud ? "on" : "off") + "(" + HotkeyClient.GetSpec("perfboost.hud") + ")";
         }
 
         // ---- 规范化解析（同时兼容中文与英文）----
@@ -567,20 +513,6 @@ namespace PerfBoost
             if (v == "不限" || v == "0") return "0";
             int n = ParseIntOr(v, -1);
             return n >= 0 ? n.ToString(CultureInfo.InvariantCulture) : "auto";
-        }
-
-        static KeyCode ParseKey(string raw, KeyCode defKey)
-        {
-            if (string.IsNullOrEmpty(raw)) return defKey;
-            string s = raw.Trim();
-            if (s.Equals("None", StringComparison.OrdinalIgnoreCase) || s == "无") return KeyCode.None;
-            try
-            {
-                KeyCode k = (KeyCode)Enum.Parse(typeof(KeyCode), s, true);
-                if (k >= KeyCode.Mouse0 && k <= KeyCode.Mouse6) return defKey;
-                return k;
-            }
-            catch { return defKey; }
         }
 
         static string StrVal(Dictionary<string, string> kv, string k, string def)

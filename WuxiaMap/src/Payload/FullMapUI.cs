@@ -215,13 +215,14 @@ namespace WuxiaMap
                 return;
             }
 
-            // F9 / 武林通鉴打开时让位关闭
+            // F9 / F11 / 武林通鉴打开时让位关闭
             GameObject mgr = Util.FindUiChild("cFormModManager");
             if (mgr != null && mgr.activeInHierarchy) { Close(); return; }
             GameObject cdx = Util.FindUiChild("cFormWuxiaCodex");
             if (cdx != null && cdx.activeInHierarchy) { Close(); return; }
+            if (HotkeyClient.IsUIOpen()) { Close(); return; }
 
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (HotkeyClient.RawKeyDown(KeyCode.Escape))
             {
                 if (pinnedMarker != null)
                 {
@@ -423,6 +424,7 @@ namespace WuxiaMap
             float v = 0.5f + (local.y - panY) / side;
             if (u < 0f || u > 1f || v < 0f || v > 1f) return;
 
+            HotkeyClient.ConsumeRightClickEsc();
             Vector3 world = MapCapture.UvToWorld(u, v);
             TriggerAutoWalk(world, "地图目标点");
         }
@@ -1606,7 +1608,7 @@ namespace WuxiaMap
             string posStr = scan != null
                 ? (scan.MapTitle + " (" + scan.PlayerPos.x.ToString("F0") + ", " + scan.PlayerPos.z.ToString("F0") + ")")
                 : "";
-            string keyStr = Config.KeyName(Config.ToggleKey);
+            string keyStr = HotkeyClient.GetDisplay("wuxiamap.toggle");
             string walkHint = Config.ClickAutoWalk ? " · 右键自动寻路" : "";
             string msg = "坐标：" + posStr + "   |   缩放 " + Mathf.RoundToInt(zoom * 100f) + "%" +
                          "   |   滚轮缩放 · 左键拖拽/设导航点" + walkHint + " · " + keyStr + "/ESC 关闭";

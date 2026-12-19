@@ -1,0 +1,11 @@
+# HotkeyManager 配置契约（核心模块，快捷键统一存 Mods\hotkeys.txt）
+# key|type|label|default|extra
+toggle_key|hotkey|面板开关快捷键|hotkeymanager.toggle|
+right_click_esc|bool|鼠标右键快捷返回（同 ESC）|1|
+map_move_style|enum|大地图八向移动风格|WASD|WASD,方向键,关闭
+map_move_up|hotkey|大地图向上移动|mapmove.up|
+map_move_down|hotkey|大地图向下移动|mapmove.down|
+map_move_left|hotkey|大地图向左移动|mapmove.left|
+map_move_right|hotkey|大地图向右移动|mapmove.right|
+swap_toast|bool|改键互换时底部高亮提示|1|
+log|bool|详细运行日志|1|

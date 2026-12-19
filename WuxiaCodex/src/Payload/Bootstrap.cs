@@ -67,7 +67,8 @@ namespace WuxiaCodex
 
         static bool IsSafeToToggleOpen()
         {
-            // F9 ModManager 打开时屏蔽
+            // F9 / F11 管理器打开时屏蔽
+            if (HotkeyClient.IsUIOpen()) return false;
             GameObject mgr = Util.FindUiChild("cFormModManager");
             if (mgr != null && mgr.activeInHierarchy) return false;
             // 仅在非养成模式的真实换场 Loading 界面屏蔽（养成模式 loadedLevelName 恒为 "Loading" 但 m_bUIDevelop=true）
@@ -105,9 +106,8 @@ namespace WuxiaCodex
                     return;
                 }
 
-                // 热键开关（F4，默认零冲突）
-                KeyCode key = Config.ToggleKey;
-                if (key != KeyCode.None && Input.GetKeyDown(key))
+                // 统一热键开关（默认 F1，支持多键组合）
+                if (HotkeyClient.IsDown("wuxiacodex.toggle"))
                 {
                     if (CodexUI.IsOpen)
                     {

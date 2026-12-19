@@ -28,8 +28,8 @@ namespace QuickSave
                 case "key": return KeyCommand(p);
                 case "reload":
                     Config.Load();
-                    return "qsl reload: save=" + Config.KeyName(Config.SaveKey) + " load=" + Config.KeyName(Config.LoadKey) +
-                           " slot=" + Config.Slot + (Config.KeyConflict ? " [键位冲突!两键失效]" : "");
+                    return "qsl reload: save=" + HotkeyClient.GetDisplay("quicksave.save") +
+                           " load=" + HotkeyClient.GetDisplay("quicksave.load") + " slot=" + Config.Slot;
                 case "selftest": return Engine.SelfTest();
                 default: return "unknown qsl subcommand: " + sub + "  (try: qsl status)";
             }
@@ -54,28 +54,19 @@ namespace QuickSave
                    "：快速存档/读档指向 Save" + (clamped - 1) + ".Save（覆盖语义，无确认）";
         }
 
-        // qsl key <save|load> <键名|None|reset>
+        // qsl key <save|load> <组合键|None|reset>
         static string KeyCommand(string[] p)
         {
-            if (p.Length < 3) return "usage: qsl key <save|load> <键名|None|reset>  (候选: " + string.Join(",", Config.AllowedKeys) + ")";
+            if (p.Length < 3) return "usage: qsl key <save|load> <键名|Alt+F1|None|reset>";
             string which = p[2].ToLowerInvariant();
-            if (which != "save" && which != "load") return "usage: qsl key <save|load> <键名|None|reset>";
-            string key = which == "save" ? "savekey" : "loadkey";
+            if (which != "save" && which != "load") return "usage: qsl key <save|load> <键名|Alt+F1|None|reset>";
+            string actionId = which == "save" ? "quicksave.save" : "quicksave.load";
             string arg = p.Length > 3 ? p[3] : "status";
             if (arg.ToLowerInvariant() == "status")
-                return key + "=" + Config.KeyName(which == "save" ? Config.SaveKey : Config.LoadKey);
+                return actionId + "=" + HotkeyClient.GetDisplay(actionId);
             if (arg.ToLowerInvariant() == "reset")
-            {
-                bool removed = Config.RemoveKey(key);
-                return "qsl key " + which + " reset: 键已" + (removed ? "删除" : "本就未设置") +
-                       "，回默认 " + (which == "save" ? "F5" : "F8");
-            }
-            UnityEngine.KeyCode parsed;
-            if (!Config.TryParseKey(arg, out parsed))
-                return "非法键名: " + arg + "  (候选: " + string.Join(",", Config.AllowedKeys) + ")";
-            Config.SetKey(key, Config.KeyName(parsed));
-            return "qsl " + key + "=" + Config.KeyName(parsed) +
-                   (Config.KeyConflict ? "  [警告:两键相同，均失效!]" : "  即时生效");
+                return HotkeyClient.ResetBinding(actionId);
+            return HotkeyClient.SetBinding(actionId, arg);
         }
 
         public static string ModHelp()
@@ -86,7 +77,7 @@ namespace QuickSave
                 "qsl save     - 手动触发快速存档（走同一门控）",
                 "qsl load     - 手动触发快速读档（走同一门控）",
                 "qsl slot <1..20> | reset - 快速槽位（覆盖语义，无确认）",
-                "qsl key <save|load> <键名|None|reset> - 改快捷键（候选见 config.schema.txt）",
+                "qsl key <save|load> <键名|Alt+F1|None|reset> - 改快捷键（统一防冲突互换）",
                 "qsl reload   - 重读 config.txt",
                 "qsl selftest - 反射契约/键位/槽位/目录解析自检",
             });

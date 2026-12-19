@@ -4,8 +4,8 @@
 // validates edits through Normalize() before writing config.txt. Mods without a
 // schema still work: the manager falls back to raw key=value string editing.
 // Line format:  key|type|label|default|extra
-//   type  : bool / int / float / string / enum / color
-//   extra : int|float -> "min,max[,step]";  enum -> "opt1,opt2,..."
+//   type  : bool / int / float / string / enum / color / hotkey
+//   extra : int|float -> "min,max[,step]";  enum -> "opt1,opt2,...";  hotkey -> default = action_id
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -178,6 +178,11 @@ namespace WuxiaMod
                             if (!hex) return null;
                         }
                         return c.ToUpperInvariant();
+                    }
+                case "hotkey":
+                    {
+                        HotkeyCombo combo;
+                        return HotkeyCombo.TryParse(v, out combo) ? combo.ToSpec() : null;
                     }
                 default:
                     return v;

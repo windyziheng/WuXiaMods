@@ -103,8 +103,7 @@ namespace PerfBoost
                           " count=" + LoadAccelerator.TotalBoostedLoads +
                           " last=" + LoadAccelerator.LastLoadSummary);
             sb.AppendLine("  HUD        : visible=" + FpsOverlay.IsVisible +
-                          " key=" + Config.HudKey +
-                          (Config.KeyConflictNote.Length > 0 ? " [CONFLICT: " + Config.KeyConflictNote + "]" : " (无冲突)"));
+                          " key=" + HotkeyClient.GetDisplay("perfboost.hud") + " (统一热键管理)");
             return sb.ToString();
         }
 
@@ -121,7 +120,7 @@ namespace PerfBoost
             chk("HardwareProfile detected", HardwareProfile.Detected && HardwareProfile.ProcessorCount > 0, HardwareProfile.ShortSummary());
             chk("32-bit VAS readable", HardwareProfile.TotalVasMB >= 1024, HardwareProfile.UsedVasMB + "/" + HardwareProfile.TotalVasMB + " MB");
             chk("Config loaded & effective", Config.Effective != null, Config.Summary());
-            chk("Hotkey free of conflicts", Config.KeyConflictNote.Length == 0, Config.HudKey + (Config.KeyConflictNote.Length > 0 ? " " + Config.KeyConflictNote : " ok"));
+            chk("Hotkey bound or cleanly unbound", HotkeyClient.GetSpec("perfboost.hud").Length > 0, HotkeyClient.GetDisplay("perfboost.hud"));
             chk("PerfBoostDriver alive", GameObject.Find("PerfBoostDriver") != null, "gate=" + PerfDriver.IsGateEnabled);
 
             sb.AppendLine("perf selftest summary: " + pass + " pass, " + fail + " fail");

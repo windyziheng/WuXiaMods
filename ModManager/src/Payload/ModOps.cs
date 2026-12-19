@@ -21,8 +21,8 @@ namespace ModManager
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
-            if (!on && string.Equals(r.Folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
-                return "refused: cannot disable the ModManager itself";
+            if (!on && ManagerState.IsCoreMod(r.Folder))
+                return "refused: " + r.Folder + " 为核心模块，不可停用";
             if (r.Kind == "data")
             {
                 // 数据 Mod：启停=合并视图重建（DataMod 内部同步 manager.txt），无 Runner 门控。
@@ -247,6 +247,12 @@ namespace ModManager
             if (key.Length == 0) return "empty key";
             List<ConfigField> schema = ConfigSchema.Read(r.Root);
             ConfigField f = ConfigSchema.Find(schema, key);
+            if (f != null && f.Type == "hotkey")
+            {
+                string hkMsg = HotkeyClient.SetBinding(f.Default, value);
+                Log.Line("manager: hotkey " + f.Default + " -> " + value + " | " + hkMsg);
+                return hkMsg;
+            }
             string norm = ConfigSchema.Normalize(f, value);
             if (norm == null)
                 return "invalid value for " + key + " (" + (f != null ? f.Type : "string") + "): " + value;
@@ -267,6 +273,13 @@ namespace ModManager
             string g = DataGuard(r, "动态配置"); if (g != null) return g;
             key = (key ?? "").Trim().ToLowerInvariant();
             if (key.Length == 0) return "empty key";
+            ConfigField f = ConfigSchema.Find(ConfigSchema.Read(r.Root), key);
+            if (f != null && f.Type == "hotkey")
+            {
+                string hkMsg = HotkeyClient.ResetBinding(f.Default);
+                Log.Line("manager: hotkey reset " + f.Default + " | " + hkMsg);
+                return hkMsg;
+            }
             bool removed = ConfigFile.Remove(Path.Combine(r.Root, "config.txt"), key);
             string reload = r.Loaded ? ReloadConfigRecord(r) : "已保存，启用或重启后生效";
             Log.Line("manager: config reset " + r.Folder + " " + key + (removed ? " (removed)" : " (absent)"));
@@ -277,8 +290,8 @@ namespace ModManager
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
-            if (string.Equals(r.Folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
-                return "refused: ModManager 为核心模块，优先级锁定不可修改";
+            if (ManagerState.IsCoreMod(r.Folder))
+                return "refused: " + r.Folder + " 为核心模块，优先级锁定不可修改";
             ManagerState.Set(ModRegistry.ModsDir, r.Folder, r.Enabled, n);
             ModRegistry.Invalidate();
             Log.Line("manager: priority " + r.Folder + "=" + n);
@@ -297,14 +310,15 @@ namespace ModManager
         {
             ModRecord rr = ModRegistry.Find(folder);
             string g = DataGuard(rr, "加载顺序"); if (g != null) return g;
-            if (string.Equals(folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
-                return "refused: ModManager 固定在加载首位，不可调整顺序";
+            if (ManagerState.IsCoreMod(folder))
+                return "refused: " + folder + " 固定在核心区，不可调整顺序";
             List<ManifestEntry> order = ModManifest.Read(ModRegistry.ModsDir);
             int idx = -1;
             for (int i = 0; i < order.Count; i++)
                 if (string.Equals(order[i].Folder, folder, StringComparison.OrdinalIgnoreCase)) { idx = i; break; }
             if (idx < 0) return folder + " not in manifest (加入清单 first)";
-            int minIdx = (order.Count > 0 && string.Equals(order[0].Folder, Mod.Name, StringComparison.OrdinalIgnoreCase)) ? 1 : 0;
+            int minIdx = 0;
+            while (minIdx < order.Count && ManagerState.IsCoreMod(order[minIdx].Folder)) minIdx++;
             int to = idx;
             switch ((how ?? "").ToLowerInvariant())
             {
@@ -329,15 +343,27 @@ namespace ModManager
         {
             List<ModRecord> all = ModRegistry.Scan();
             List<ManifestEntry> order = ModManifest.Read(ModRegistry.ModsDir);
-            // 核心 ModManager 始终锁定在第 1 位，其余 Mod 按优先级稳定降序排列
-            ManifestEntry core = null;
+            // 核心模块（ModManager/HotkeyManager）始终按核心优先级锁定在最前，其余 Mod 按优先级稳定降序排列
+            List<ManifestEntry> cores = new List<ManifestEntry>();
             List<ManifestEntry> rest = new List<ManifestEntry>();
             for (int i = 0; i < order.Count; i++)
             {
-                if (core == null && string.Equals(order[i].Folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
-                    core = order[i];
+                if (ManagerState.IsCoreMod(order[i].Folder))
+                    cores.Add(order[i]);
                 else
                     rest.Add(order[i]);
+            }
+            for (int i = 1; i < cores.Count; i++)
+            {
+                ManifestEntry cur = cores[i];
+                int pi = ManagerState.CorePriority(cur.Folder);
+                int j = i - 1;
+                while (j >= 0 && ManagerState.CorePriority(cores[j].Folder) < pi)
+                {
+                    cores[j + 1] = cores[j];
+                    j--;
+                }
+                cores[j + 1] = cur;
             }
             for (int i = 1; i < rest.Count; i++)
             {
@@ -352,12 +378,12 @@ namespace ModManager
                 rest[j + 1] = cur;
             }
             List<ManifestEntry> sorted = new List<ManifestEntry>();
-            if (core != null) sorted.Add(core);
+            sorted.AddRange(cores);
             sorted.AddRange(rest);
             ModManifest.WriteOrder(ModRegistry.ModsDir, sorted);
             ModRegistry.Invalidate();
-            Log.Line("manager: manifest sorted by priority (ModManager pinned first)");
-            return "已按优先级降序重排加载顺序（核心保持首位，下次重启生效）";
+            Log.Line("manager: manifest sorted by priority (core mods pinned first)");
+            return "已按优先级降序重排加载顺序（核心模块保持首位，下次重启生效）";
         }
 
         static int PriorityOf(List<ModRecord> all, string folder)
@@ -388,8 +414,8 @@ namespace ModManager
         {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
-            if (string.Equals(r.Folder, Mod.Name, StringComparison.OrdinalIgnoreCase))
-                return "refused: cannot remove the ModManager itself";
+            if (ManagerState.IsCoreMod(r.Folder))
+                return "refused: " + r.Folder + " 为核心模块，不可移出清单";
             if (!r.InManifest) return folder + " not in manifest";
             ModManifest.Remove(ModRegistry.ModsDir, r.Folder);
             ModRegistry.Invalidate();

@@ -10,7 +10,10 @@ namespace ModManager
 {
     public static class ManagerConfig
     {
-        public static KeyCode Hotkey = KeyCode.F9;          // 面板开关热键
+        public static string HotkeyDisplay
+        {
+            get { return HotkeyClient.GetDisplay("modmanager.toggle"); }
+        }
         public static string StartupTipRaw = "5秒";       // 主菜单启动提示倒计时标准值
         // 启动提示时长约定：-2=完全静默（报错也不弹），0=不显示（报错兜底5秒），3/5/10/30=正常倒计时秒数（报错常驻），-1=常驻
         public static int StartupTipSeconds = 5;
@@ -25,12 +28,6 @@ namespace ModManager
                 string path = Path.Combine(Mod.Root, "config.txt");
                 if (!File.Exists(path)) SaveDefault(path);
                 Dictionary<string, string> kv = ConfigFile.Read(path);
-                string hk;
-                if (kv.TryGetValue("hotkey", out hk))
-                {
-                    try { Hotkey = (KeyCode)Enum.Parse(typeof(KeyCode), hk.Trim(), true); }
-                    catch { Log.Line("unknown hotkey '" + hk + "', keeping " + Hotkey); }
-                }
                 string st;
                 if (kv.TryGetValue("startup_tip", out st))
                     StartupTipRaw = NormStartupTip(st, out StartupTipSeconds);
@@ -47,7 +44,7 @@ namespace ModManager
                 Verbose = ConfigFile.Bool(kv, "log", Verbose);
                 if (LogLines < 20) LogLines = 20;
                 if (LogLines > 1000) LogLines = 1000;
-                Log.Line("config: hotkey=" + Hotkey + " startupTip=" + StartupTipRaw + "(" + StartupTipSeconds + ") pageCache=" + PageCacheMode + " logLines=" + LogLines);
+                Log.Line("config: hotkey=" + HotkeyDisplay + " startupTip=" + StartupTipRaw + "(" + StartupTipSeconds + ") pageCache=" + PageCacheMode + " logLines=" + LogLines);
             }
             catch (Exception e) { Log.Line("config load failed: " + e.GetType().Name + " " + e.Message); }
         }
@@ -124,9 +121,7 @@ namespace ModManager
             try
             {
                 File.WriteAllText(path,
-                    "# ModManager settings\r\n" +
-                    "# panel toggle hotkey (Unity KeyCode name)\r\n" +
-                    "hotkey=F9\r\n" +
+                    "# ModManager settings (快捷键由 HotkeyManager 统一存 Mods\\hotkeys.txt)\r\n" +
                     "# 主菜单启动提示倒计时：完全静默 / 不显示（仅报错5秒） / 3秒 / 5秒 / 10秒 / 30秒 / 常驻\r\n" +
                     "startup_tip=5秒\r\n" +
                     "# 配置页缓存策略：自动（按内存余量） / 强制开启（高缓存） / 关闭（极省内存）\r\n" +

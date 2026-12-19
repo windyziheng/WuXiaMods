@@ -124,13 +124,19 @@ namespace Shim
             return map;
         }
 
+        static bool IsCoreMod(string folder)
+        {
+            return string.Equals(folder, "ModManager", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(folder, "HotkeyManager", StringComparison.OrdinalIgnoreCase);
+        }
+
         // 启动启停裁决（与公共层 ManagerState.IsEnabled 严格同源）：
-        //   1. ModManager 核心模块永远强制启用
+        //   1. 核心模块（ModManager / HotkeyManager）永远强制启用
         //   2. Mods\manager.txt 用户覆盖优先
         //   3. Mods\<folder>\modinfo.txt 的 default_enabled（缺省为 true）
         public static bool IsStartupEnabled(string root, string folder, Dictionary<string, bool> overrides)
         {
-            if (string.Equals(folder, "ModManager", StringComparison.OrdinalIgnoreCase)) return true;
+            if (IsCoreMod(folder)) return true;
             bool ov;
             if (overrides != null && overrides.TryGetValue(folder, out ov)) return ov;
             try

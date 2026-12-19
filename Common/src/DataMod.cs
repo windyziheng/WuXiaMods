@@ -228,7 +228,7 @@ namespace WuxiaMod
             // 保留名：避免与套件目录/游戏通道冲突
             string lower = id.ToLowerInvariant();
             if (lower == "library" || lower == "common" || lower == "modmanager" ||
-                lower == "logs" || lower == "payload") return null;
+                lower == "hotkeymanager" || lower == "logs" || lower == "payload") return null;
             return id;
         }
 

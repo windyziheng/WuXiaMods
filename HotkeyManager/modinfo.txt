@@ -1,0 +1,8 @@
+name=快捷键管理
+version=1.0.0
+author=WuxiaMod
+description=框架核心模块：统一管理游戏原生与全部 Mod 快捷键（支持多键录入与撞键自动互换）、鼠标右键快捷返回（同 ESC），以及大地图/城镇八向移动（WASD / 方向键）。
+default_enabled=1
+default_priority=95
+load_phase=boot
+core=1
