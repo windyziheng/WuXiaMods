@@ -13,7 +13,7 @@
 | 小游戏 | 实现方式 | 玩家需先做 |
 |---|---|---|
 | 挖矿 Mining | 等地鼠升到顶点（`mFactor≥0.48`）再点中 `m_iAnswer` 正确矿位 | 无（界面出现即接管） |
-| 采药 Herbs | 选剩余最多的药材建目标→点同类配对；**全部挖完立即结算，没挖完不提前结束** | 无 |
+| 采药 Herbs | 选剩余最多的药材建目标→点同类配对；**全部挖完立即结算，没挖完不提前结束**；加速支持 `20/10/5秒` 与 `一键全挖`（瞬间翻开全部 50 点并经原生 `RewardNodeCheck` + `EndGame` 拿满最高奖励） | 无 |
 | 开宝箱 TreasureBox | 借合法宝箱开局，前 9 格归一后交游戏 `CheckEnd/SetEnd` 判胜 | 无 |
 | 打猎 Hunt | `伤害=弓攻击+猎技×0.1`，一只猎物需 `ceil(HP/伤害)` 箭，每箭耗真实箭矢(100051)；优先最少箭目标、等升到一半再射；封顶 4000，箭耗尽由游戏结束 | **点弓开局** |
 | 钓鱼 Fish | 等级档位→钓点概率→`m_aiFishID`→鱼饵校验；每条耗 1 鱼饵，用完自动换饵 | 到钓点（养成菜单进入则按河道类型回退） |
@@ -22,7 +22,7 @@
 | 花卉 Flower | 逐次挑值为 1 的正确养护事件（水/虫/肥/歌），次数耗尽交 `EndGame()` 发花礼 | **选花卡** |
 | 拼图 Puzzle | 读 `PuzzleAnswer.m_iAnswerID` 把两盘 24 块摆成正确块，交游戏 `ClickEnd()` 判赢；多轮（`m_iIndex` 9→12）逐轮解 | 无（养成模式自动点"确定"开局） |
 | 针灸提示 Acupuncture | 养成模式只把正确穴位指示点染绿（**纯视觉提示，绝不代点击**） | 无（仅提示） |
-| **挖矿/打猎/采药加速** | 局内推进 `Time.timeScale` 把整局实时耗时压到 20/10/5 秒（挖矿/采药同步 `UITweener.ignoreTimeScale`，否则动画仍按真实时间跑→产出缩水）；`SpeedGuard` 常驻守卫在停用/暂停时还原 | 无（默认关闭） |
+| **挖矿/打猎/采药加速** | 局内推进 `Time.timeScale` 把整局实时耗时压到 20/10/5 秒（挖矿/采药同步 `UITweener.ignoreTimeScale`，否则动画仍按真实时间跑→产出缩水）；采药另支持 `一键全挖` 档（瞬间挖开全部 50 点拿满 25 对最高奖）；`SpeedGuard` 常驻守卫在停用/暂停时还原 | 无（默认关闭） |
 
 > 结算面板统一在出现后 **3 秒**自动关闭（`autoclose=1`），且**每个界面实例只关一次**；
 > 玩家自己提前关闭则取消延时、不再重复点击（`CloseGate`，按实例绑定生命周期）。
@@ -80,7 +80,7 @@ acupuncture=1           # 针灸正确穴位绿色提示（纯视觉、不代点
 acupuncture_color=00FF00  # 针灸提示颜色
 herbs=1                 # 采药
 herbs_speed_enabled=0   # 采药加速开关（0=关闭，1=开启；仅 herbs=1 时生效）
-herbs_duration=原版     # 采药加速时长（原版 / 20秒 / 10秒 / 5秒；原版 60 秒+采药技能×0.5）
+herbs_duration=原版     # 采药加速模式（原版 / 20秒 / 10秒 / 5秒 / 一键全挖）
 
 # ---- 其它小游戏（无子选项）----
 treasure=1       # 开宝箱
@@ -112,7 +112,7 @@ debug_hunt_autostart=0  # 调试：打猎自动开局（正常游玩保持 0）
 | 命令 | 作用 |
 |---|---|
 | `auto mining\|herbs\|hunt\|fish\|treasure\|alchemy\|cooking\|flower\|puzzle\|acupuncture\|all on\|off\|status` | 手动开关（`puzzle` 与 `acupuncture` 同在此表） |
-| `speed [status\|on\|off\|reset\|mining <on\|off\|原版\|20\|10\|5>\|hunt <on\|off\|原版\|20\|10\|5>\|herbs <on\|off\|原版\|20\|10\|5>]` | 挖矿/打猎/采药各自加速开关与即时切档 |
+| `speed [status\|on\|off\|reset\|mining <on\|off\|原版\|20\|10\|5>\|hunt <on\|off\|原版\|20\|10\|5>\|herbs <on\|off\|原版\|20\|10\|5\|一键全挖>]` | 挖矿/打猎/采药各自加速开关、即时切档与采药一键全挖 |
 | `mock hunt\|flower\|alchemy [配方序号]\|cooking\|herbs\|mining` | 仅测试：模拟玩家前置选择，触发对应驱动（正常游玩仍等玩家） |
 | `bag [limit]` / `books [limit] [filter]` | 背包 / 能力书列表 |
 | `call Game LoadScene Mining` | 直接打开小游戏（仅测试；正式游玩请走游戏内入口） |

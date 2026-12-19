@@ -37,19 +37,24 @@ namespace Payload
 
         static Type type, nodeType, btnDataType, imageDataType;
         static FieldInfo fStart, fCheck, fCheckItem, fOneSelect, fRightCount, fNodeList, fBtnList,
-                         fBtnStart, fBtnClose, fEnd, fItemIcon, fItemId, fNodeIndex, fImageIndex, fBtnId, fEndBg;
-        static MethodInfo mClick, mStart, mClose, mEndGame;
+                         fBtnStart, fBtnClose, fEnd, fItemIcon, fItemId, fNodeIndex, fImageIndex, fBtnId, fEndBg,
+                         fIndex, fGetItem, fHoleList, fHoeList;
+        static MethodInfo mClick, mStart, mClose, mEndGame, mRewardNodeCheck;
 
         static bool ready;
         static int presses;
         static float closeAt = -1f;
         static float nextPress;
         static float emptySince = -1f;
+        static bool instantPending;
+        static object instantLayer;
+        static float instantSettleAt = -1f;
         static string lastError = "";
 
         public static string Status()
         {
-            return "auto herbs: enabled=" + Enabled + " presses=" + presses + " ready=" + ready +
+            return "auto herbs: enabled=" + Enabled + " instant=" + SpeedControl.IsHerbsInstant +
+                   " presses=" + presses + " ready=" + ready +
                    (lastError.Length > 0 ? " lastError=" + lastError : "");
         }
 
@@ -78,7 +83,11 @@ namespace Payload
             mClose = Method(type, "BtnCloseOnClick", 1);
             fEndBg = Field(type, "m_EndBackground");
             mEndGame = Method(type, "EndGame", 0);
-            fEndBg = Field(type, "m_EndBackground");
+            fIndex = Field(type, "m_iIndex");
+            fGetItem = Field(type, "m_bGetItem");
+            fHoleList = Field(type, "m_HoleIconList");
+            fHoeList = Field(type, "m_HoeIconList");
+            mRewardNodeCheck = Method(type, "RewardNodeCheck", 1);
 
             fItemIcon = Field(nodeType, "m_ItemIcon");
             fItemId = Field(nodeType, "m_iItemID");
@@ -101,7 +110,13 @@ namespace Payload
             try
             {
                 object layer = Util.GetLayer(type);
-                if (layer == null) { closeAt = -1f; Gate.Reset(); return; }
+                if (layer == null)
+                {
+                    ClearInstantState();
+                    closeAt = -1f;
+                    Gate.Reset();
+                    return;
+                }
                 // the board being open (m_Group active) is the reliable "player entered the
                 // herb game" signal. m_bStart alone misses develop mode (start button hidden)
                 // and re-entry after a close, so key the round / re-arm off the open board.
@@ -112,6 +127,7 @@ namespace Payload
                     // rising edge of the board-open signal means a fresh round is playable
                     if (roundActive && !prevRoundActive)
                     {
+                        ClearInstantState();
                         Gate.Rearm();
                         Log.Line("herbs: new round on the same UI, gate re-armed");
                     }
@@ -126,10 +142,30 @@ namespace Payload
                 if ((fEnd != null && (bool)fEnd.GetValue(layer)) ||
                     (fEndBg != null && MiniGameUtil.PanelActive(layer, fEndBg)))
                 {
+                    ClearInstantState();
                     CloseIfDue(layer);
                     return;
                 }
                 Gate.Cancel();
+
+                // 一键全挖收尾阶段：必须在 startGo / !started 检查之前拦截，避免防重开或重复开局
+                if (instantPending)
+                {
+                    if (!roundActive || !ReferenceEquals(instantLayer, layer))
+                    {
+                        ClearInstantState();
+                    }
+                    else
+                    {
+                        if (Time.realtimeSinceStartup < instantSettleAt) return;
+                        HideInstantOverlay(layer);
+                        instantPending = false;
+                        instantLayer = null;
+                        instantSettleAt = -1f;
+                        if (mEndGame != null) mEndGame.Invoke(layer, null);
+                        return;
+                    }
+                }
 
                 // start button (the normal flow shows it)
                 GameObject startGo = Util.ControlGo(fBtnStart.GetValue(layer));
@@ -151,6 +187,12 @@ namespace Payload
                     return;
                 }
                 if (check) return;
+
+                // 一键全挖模式：瞬间配对全部剩余穴位、展示全盘药材后走原生 RewardNodeCheck + EndGame 结算
+                if (SpeedControl.IsHerbsInstant && mRewardNodeCheck != null && fIndex != null && fRightCount != null && mEndGame != null)
+                {
+                    if (InstantClearRound(layer)) return;
+                }
 
                 // pace the presses in GAME time: each pick has to finish its animation,
                 // and under SpeedControl the game clock/tweens run fast, so the cadence
@@ -185,10 +227,156 @@ namespace Payload
             }
             catch (Exception e)
             {
+                ClearInstantState();
                 Exception inner = e.InnerException ?? e;
                 lastError = inner.GetType().Name + ": " + inner.Message;
                 Enabled = false;
             }
+        }
+
+        // 一键全挖：按剩余穴位 m_iItemID 两两配对，依次经原生 RewardNodeCheck 写入 m_HerbsRewardNodeList
+        // 并同步更新 m_iRightCount；展示全盘翻开药材 0.35s 后于下一阶段隐藏图标并调 EndGame() 原生发奖。
+        static bool InstantClearRound(object layer)
+        {
+            IList buttons = fBtnList.GetValue(layer) as IList;
+            IList nodes = fNodeList.GetValue(layer) as IList;
+            if (buttons == null || nodes == null) return false;
+
+            List<int> candidates = new List<int>();
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                GameObject go = Util.ControlGo(buttons[i]);
+                if (go == null || !go.activeInHierarchy) continue;
+                Component btn = go.GetComponent(btnDataType);
+                if (btn == null) continue;
+                int btnId = (int)fBtnId.GetValue(btn);
+                if (!candidates.Contains(btnId)) candidates.Add(btnId);
+            }
+            int oneSelect = (int)fOneSelect.GetValue(layer);
+            if (oneSelect >= 0 && !candidates.Contains(oneSelect)) candidates.Add(oneSelect);
+
+            if (candidates.Count == 0)
+            {
+                HideInstantOverlay(layer);
+                fStart.SetValue(layer, false);
+                mEndGame.Invoke(layer, null);
+                return true;
+            }
+
+            Dictionary<int, List<int>> byItem = new Dictionary<int, List<int>>();
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                int id = candidates[i];
+                int itemId = ItemIdAtNodeIndex(nodes, id);
+                if (itemId <= 0) continue;
+                List<int> list;
+                if (!byItem.TryGetValue(itemId, out list))
+                {
+                    list = new List<int>();
+                    byItem[itemId] = list;
+                }
+                list.Add(id);
+            }
+
+            int pairs = 0;
+            foreach (KeyValuePair<int, List<int>> kv in byItem)
+            {
+                List<int> ids = kv.Value;
+                int pairCount = ids.Count / 2;
+                for (int k = 0; k < pairCount; k++)
+                {
+                    int idB = ids[k * 2 + 1];
+                    // UIHerbs.RewardNodeCheck(int) 实际读取字段 m_iIndex，而非形参
+                    fIndex.SetValue(layer, idB);
+                    mRewardNodeCheck.Invoke(layer, new object[] { idB });
+                    pairs++;
+                }
+            }
+
+            int oldRight = (int)fRightCount.GetValue(layer);
+            int totalRight = oldRight + pairs;
+            fRightCount.SetValue(layer, totalRight);
+            presses += candidates.Count;
+
+            // 视觉瞬间全挖开：隐藏全部土堆与锄头，展示全部坑位与药材图标
+            SetControlListActive(buttons, false);
+            if (fHoeList != null) SetControlListActive(fHoeList.GetValue(layer) as IList, false);
+            if (fHoleList != null) SetControlListActive(fHoleList.GetValue(layer) as IList, true);
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                object node = nodes[i];
+                if (node == null) continue;
+                GameObject iconGo = Util.ControlGo(fItemIcon.GetValue(node));
+                if (iconGo != null)
+                {
+                    iconGo.SetActive(true);
+                    ResetWidgetAlpha(iconGo);
+                }
+            }
+
+            fStart.SetValue(layer, false);
+            fOneSelect.SetValue(layer, -1);
+            fCheckItem.SetValue(layer, false);
+            fCheck.SetValue(layer, false);
+            if (fGetItem != null) fGetItem.SetValue(layer, false);
+
+            instantPending = true;
+            instantLayer = layer;
+            instantSettleAt = Time.realtimeSinceStartup + 0.35f;
+            Log.Line("herbs: instant clear pairs=" + pairs + " totalRight=" + totalRight);
+            return true;
+        }
+
+        static void ClearInstantState()
+        {
+            if (instantPending && instantLayer != null) HideInstantOverlay(instantLayer);
+            instantPending = false;
+            instantLayer = null;
+            instantSettleAt = -1f;
+        }
+
+        static void HideInstantOverlay(object layer)
+        {
+            if (layer == null) return;
+            try
+            {
+                IList nodes = fNodeList != null ? fNodeList.GetValue(layer) as IList : null;
+                if (nodes != null && fItemIcon != null)
+                {
+                    for (int i = 0; i < nodes.Count; i++)
+                    {
+                        if (nodes[i] == null) continue;
+                        GameObject iconGo = Util.ControlGo(fItemIcon.GetValue(nodes[i]));
+                        if (iconGo != null) iconGo.SetActive(false);
+                    }
+                }
+                if (fHoeList != null) SetControlListActive(fHoeList.GetValue(layer) as IList, false);
+            }
+            catch { }
+        }
+
+        static void SetControlListActive(IList list, bool active)
+        {
+            if (list == null) return;
+            for (int i = 0; i < list.Count; i++)
+            {
+                GameObject go = Util.ControlGo(list[i]);
+                if (go != null) go.SetActive(active);
+            }
+        }
+
+        static void ResetWidgetAlpha(GameObject go)
+        {
+            try
+            {
+                Type wt = Find("UIWidget");
+                if (wt == null) return;
+                Component w = go.GetComponent(wt);
+                if (w == null) return;
+                PropertyInfo p = wt.GetProperty("alpha", BindingFlags.Public | BindingFlags.Instance);
+                if (p != null && p.CanWrite) p.SetValue(w, 1f, null);
+            }
+            catch { }
         }
 
         // Herbs rules (from PlayResult / CheckItem IL):

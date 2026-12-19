@@ -17,7 +17,7 @@ acupuncture|bool|针灸正确穴位高亮|1|
 acupuncture_color|color|  └ 针灸高亮颜色（RRGGBB）|00FF00|
 herbs|bool|采药自动化|1|
 herbs_speed_enabled|bool|  └ 采药加速开关|0|
-herbs_duration|enum|  └ 采药加速时长（原版60秒+采药技能×0.5）|原版|原版,20秒,10秒,5秒
+herbs_duration|enum|  └ 采药加速模式（原版/提速/一键全挖）|原版|原版,20秒,10秒,5秒,一键全挖
 
 # ---- 其它小游戏（无子选项）----
 treasure|bool|宝箱自动化|1|

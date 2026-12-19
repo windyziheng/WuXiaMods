@@ -43,7 +43,7 @@ namespace Payload
             return string.Join("\n", new string[] {
                 "-- AutoMiniGame --",
                 "auto mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|acupuncture|puzzle|all on|off|status",
-                "speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>|herbs <on|off|原版|20|10|5>]",
+                "speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>|herbs <on|off|原版|20|10|5|一键全挖>]",
                 "acupuncture (针灸) is a VISUAL-ONLY hint: recolors the correct point green, never clicks",
                 "mock hunt|flower|alchemy [index]|cooking|herbs|mining - test only: simulate the player's prerequisite choice",
                 "bag [limit]               - dump the player's backpack",
@@ -183,11 +183,11 @@ namespace Payload
                 string val = p[2].ToLowerInvariant();
                 if (val == "on") SpeedControl.HerbsSpeedEnabled = true;
                 else if (val == "off") SpeedControl.HerbsSpeedEnabled = false;
-                else SpeedControl.HerbsTargetSeconds = SpeedControl.ParseDuration(p[2]);
+                else SpeedControl.HerbsTargetSeconds = SpeedControl.ParseHerbsDuration(p[2]);
                 SpeedControl.OnConfigChanged();
                 return SpeedControl.Status();
             }
-            return "usage: speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>|herbs <on|off|原版|20|10|5>]";
+            return "usage: speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <on|off|原版|20|10|5>|herbs <on|off|原版|20|10|5|一键全挖>]";
         }
 
         // ---------------------------------------------------------------- game data dumps

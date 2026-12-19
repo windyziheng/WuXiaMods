@@ -86,7 +86,7 @@ namespace Payload
                 SpeedControl.HerbsSpeedEnabled = ConfigFile.Bool(kv, "herbs_speed_enabled", false);
                 string bDur;
                 SpeedControl.HerbsTargetSeconds = kv.TryGetValue("herbs_duration", out bDur)
-                    ? SpeedControl.ParseDuration(bDur) : 0;
+                    ? SpeedControl.ParseHerbsDuration(bDur) : 0;
                 SpeedControl.OnConfigChanged();
                 Log.Line("config: master=" + Master + " mining=" + Mining + " herbs=" + Herbs +
                          " hunt=" + Hunt + " fish=" + Fish + " treasure=" + Treasure +

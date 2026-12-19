@@ -27,9 +27,11 @@ namespace Payload
         public static bool MiningSpeedEnabled = false;
         public static bool HuntSpeedEnabled = false;
         public static bool HerbsSpeedEnabled = false;
+        public const int InstantMode = -1;
         public static int MiningTargetSeconds = 0;   // 0 = 原版，20 / 10 / 5
         public static int HuntTargetSeconds = 0;     // 0 = 原版，20 / 10 / 5
-        public static int HerbsTargetSeconds = 0;    // 0 = 原版，20 / 10 / 5
+        public static int HerbsTargetSeconds = 0;    // 0 = 原版，20 / 10 / 5，-1 = 一键全挖
+        public static bool IsHerbsInstant { get { return HerbsSpeedEnabled && HerbsTargetSeconds == InstantMode; } }
 
         const BindingFlags InstFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         const BindingFlags StatFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
@@ -93,8 +95,17 @@ namespace Payload
             return 0;
         }
 
+        public static int ParseHerbsDuration(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return 0;
+            string s = raw.Trim().ToLowerInvariant();
+            if (s == "一键全挖" || s == "instant" || s == "all" || s == "秒挖" || s == "-1") return InstantMode;
+            return ParseDuration(raw);
+        }
+
         public static string FormatDuration(int sec)
         {
+            if (sec == InstantMode) return "一键全挖";
             if (sec <= 0) return "原版";
             return sec.ToString(CultureInfo.InvariantCulture) + "秒";
         }
