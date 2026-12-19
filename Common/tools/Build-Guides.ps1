@@ -21,13 +21,13 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 $RepoRoot = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/')
-$guidesDir = Join-Path $RepoRoot 'Common\docs\guides'
+$guidesDir = Join-Path (Join-Path (Join-Path $RepoRoot 'Common') 'docs') 'guides'
 if (-not (Test-Path -LiteralPath $guidesDir -PathType Container)) {
   throw "攻略目录不存在: $guidesDir"
 }
 
 if ([string]::IsNullOrWhiteSpace($OutFile)) {
-  $OutFile = Join-Path $RepoRoot 'dist\侠客风云传全攻略手册.html'
+  $OutFile = Join-Path (Join-Path $RepoRoot 'dist') '侠客风云传全攻略手册.html'
 }
 $OutFile = [System.IO.Path]::GetFullPath($OutFile)
 New-Item -ItemType Directory -Force (Split-Path -Parent $OutFile) | Out-Null
@@ -46,7 +46,7 @@ function Format-InlineMarkdown([string]$raw, [hashtable]$FileToChapterId) {
     param($m)
     $idx = $codeTokens.Count
     [void]$codeTokens.Add('<code>' + (HtmlEncode $m.Groups[1].Value) + '</code>')
-    return "`u0001CODE$idx`u0002"
+    return "$([char]1)CODE$idx$([char]2)"
   })
 
   # 2. 提取 Markdown 链接 [text](href)
@@ -70,7 +70,7 @@ function Format-InlineMarkdown([string]$raw, [hashtable]$FileToChapterId) {
     } else {
       [void]$linkTokens.Add("<span class=`"ref-path`">$text</span>")
     }
-    return "`u0001LINK$idx`u0002"
+    return "$([char]1)LINK$idx$([char]2)"
   })
 
   # 3. 转义剩余文本并应用粗体 / 删除线 / 斜体
@@ -80,11 +80,11 @@ function Format-InlineMarkdown([string]$raw, [hashtable]$FileToChapterId) {
   $esc = [regex]::Replace($esc, '(?<![\\*\w])\*([^*]+)\*(?![\w*])', '<em>$1</em>')
 
   # 4. 还原链接与代码占位符
-  $esc = [regex]::Replace($esc, "`u0001LINK(\d+)`u0002", {
+  $esc = [regex]::Replace($esc, "$([char]1)LINK(\d+)$([char]2)", {
     param($m)
     return $linkTokens[[int]$m.Groups[1].Value]
   })
-  $esc = [regex]::Replace($esc, "`u0001CODE(\d+)`u0002", {
+  $esc = [regex]::Replace($esc, "$([char]1)CODE(\d+)$([char]2)", {
     param($m)
     return $codeTokens[[int]$m.Groups[1].Value]
   })
