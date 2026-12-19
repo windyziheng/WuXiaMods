@@ -60,7 +60,15 @@ namespace PerfBoost
         static int mutedCamCountPeak;
 
         static readonly List<Camera> mutedCameras = new List<Camera>();
+        static readonly List<MaskedCamera> maskedMainCameras = new List<MaskedCamera>();
         static readonly List<Behaviour> mutedWaters = new List<Behaviour>();
+
+        class MaskedCamera
+        {
+            public Camera Cam;
+            public int OrigMask;
+            public CameraClearFlags OrigClear;
+        }
 
         static void EnsureReflection()
         {
@@ -138,7 +146,7 @@ namespace PerfBoost
 
             if (!enabled || !Config.Effective.LoadBoost)
             {
-                if (Phase != LoadPhase.Idle || mutedCameras.Count > 0 || mutedWaters.Count > 0 || savedGlobals)
+                if (Phase != LoadPhase.Idle || mutedCameras.Count > 0 || maskedMainCameras.Count > 0 || mutedWaters.Count > 0 || savedGlobals)
                     RestoreAll("disabled");
                 return;
             }
@@ -269,6 +277,21 @@ namespace PerfBoost
                 Application.backgroundLoadingPriority = ThreadPriority.BelowNormal;
         }
 
+        static bool IsMainCamera(Camera c)
+        {
+            if (c == null) return false;
+            if (ReferenceEquals(c, Camera.main)) return true;
+            try { return c.CompareTag("MainCamera"); }
+            catch { return false; }
+        }
+
+        static bool HasMaskedCamera(Camera c)
+        {
+            for (int i = 0; i < maskedMainCameras.Count; i++)
+                if (ReferenceEquals(maskedMainCameras[i].Cam, c)) return true;
+            return false;
+        }
+
         static void MuteWorldCamerasAndWater()
         {
             Camera[] cams = Camera.allCameras;
@@ -277,10 +300,26 @@ namespace PerfBoost
                 Camera c = cams[i];
                 if (c == null || !c.enabled) continue;
                 if (IsProtectedUiCamera(c)) continue;
+                if (IsMainCamera(c))
+                {
+                    // 保持 MainCamera 启用，避免读条末帧过场协程读取 Camera.main 返回 null 抛 NRE 并滞留 NextClipList
+                    if (!HasMaskedCamera(c))
+                    {
+                        MaskedCamera mc = new MaskedCamera();
+                        mc.Cam = c;
+                        mc.OrigMask = c.cullingMask;
+                        mc.OrigClear = c.clearFlags;
+                        maskedMainCameras.Add(mc);
+                    }
+                    c.cullingMask = 0;
+                    c.clearFlags = CameraClearFlags.Nothing;
+                    continue;
+                }
                 c.enabled = false;
                 if (!mutedCameras.Contains(c)) mutedCameras.Add(c);
             }
-            if (mutedCameras.Count > mutedCamCountPeak) mutedCamCountPeak = mutedCameras.Count;
+            int mutedTotal = mutedCameras.Count + maskedMainCameras.Count;
+            if (mutedTotal > mutedCamCountPeak) mutedCamCountPeak = mutedTotal;
 
             // 仅在进入目标场景激活期扫描一次 TasharenWater（切忌每帧 FindObjectsOfType 扫 6.5 万对象！）
             if (!waterScannedThisLoad && tTasharenWater != null)
@@ -316,6 +355,17 @@ namespace PerfBoost
 
         static void RestoreMutedWorld()
         {
+            for (int i = 0; i < maskedMainCameras.Count; i++)
+            {
+                MaskedCamera mc = maskedMainCameras[i];
+                if (mc != null && mc.Cam != null)
+                {
+                    mc.Cam.cullingMask = mc.OrigMask;
+                    mc.Cam.clearFlags = mc.OrigClear;
+                }
+            }
+            maskedMainCameras.Clear();
+
             for (int i = 0; i < mutedCameras.Count; i++)
             {
                 Camera c = mutedCameras[i];

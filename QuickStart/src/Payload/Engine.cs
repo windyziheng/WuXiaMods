@@ -5,10 +5,12 @@
 //         m_iWatch = PlayerPrefs("Movie")（首启强制看）。跳过 = 停片+清标志+StartMovieEnd 的
 //         BGM/PlayerPrefs 收束 + 显示 UIStart（并隐藏 UIMovie）。
 //   新游戏：UIStart.BtnPlayerOkOnClick → Game.LoadScene("M0026")；M0026 播"说书人/十三大盗"
-//         短电影（组 22610001→22610002→10500001→10500003→10500002），对话点击推进后转场到
-//         M0005(杜康)。杜康开场后触发仇霸战（BattleControl.iLastBattleID=210038，=105003 复用）。
-//         自动通关 = 对话点击(MovieEventMap.TextOutOnClick) 快进 + 仇霸战 BattleControl.EndBattle(0)
-//         判玩家胜；胜利结算把 10500004 写入 PlayerStatus.m_EventList，作为"教程已过"的终点。
+//         短电影（组 22610001→22610002→10500001→10500003→10500002），随后 M0005(杜康) 进入战前剧情，
+//         由游戏自带 F2 跳过通道（bJump + JumpMovieFadeOut）直接跳；若电影对话框已弹出且等待点击，
+//         则仅在 UITalk.m_bMovie==true 且非选择状态时调用 TextOutOnClick 安全推进。
+//   杜康开场后触发仇霸战（BattleControl.iLastBattleID=210038，=105003 复用）：BattleControl.EndBattle(0)
+//         判玩家胜；胜利结算把 10500004 写入 PlayerStatus.m_EventList。
+//   终点：胜利事件 10500004 写入即停手，停在仇霸战刚结束的史刚战后对话处。
 //
 // 一切都是反射调用游戏原生方法（不伪造状态），停用/关开关即停手，游戏数据零残留。
 using System;
@@ -41,6 +43,13 @@ namespace QuickStart
         static MethodInfo mTextOutClick;
         static FieldInfo fBMoviePlaying;
         static FieldInfo fBJump;
+        static FieldInfo fBStartJump;
+        static FieldInfo fQuestionNextId;
+        static FieldInfo fTalkOptionMen;
+        static FieldInfo fTalkNextId;      // MovieEventMap.iTalkNextID（static，卡死诊断用）
+        static FieldInfo fNextClipList;    // MovieEventMap.NextClipList（卡死诊断用）
+        static FieldInfo fDelayClipList;   // MovieEventMap.DelayClipList（卡死诊断用）
+        static FieldInfo fPlayingNodeList; // MovieEventMap.playingNodeList（卡死诊断用）
         static MethodInfo mJumpFadeOut;
 
         // GameGlobal（电影/战斗门控）
@@ -50,7 +59,7 @@ namespace QuickStart
         // UITalk
         static Type tTalk;
         static FieldInfo fTalkMovie;
-        static MethodInfo mClickBack;
+        static FieldInfo fTalkSelect;
 
         // BattleControl
         static Type tBattle;
@@ -74,7 +83,10 @@ namespace QuickStart
         static bool battleEnded;
         static float battleSeenAt = -1f;
         static float nextTick;
+        static float nextAdvance;      // 电影对话安全快进节流
+        static float jumpSeenAt = -1f; // 观察到 bJump=true 的起始时刻（卡死诊断）
         static bool skipLogged;
+        static bool stuckLogged;
         static string lastScene = "";
 
         public static string ResolveNote { get { return resolveNote; } }
@@ -117,12 +129,19 @@ namespace QuickStart
                     mTextOutClick = Util.MethodByArity(tMovieMap, "TextOutOnClick", 1);
                     fBMoviePlaying = Util.FindField(tMovieMap, "bMoviePlaying");
                     fBJump = Util.FindField(tMovieMap, "bJump");
+                    fBStartJump = Util.FindField(tMovieMap, "bStartJump");
+                    fQuestionNextId = Util.FindField(tMovieMap, "iQuestionNextID");
+                    fTalkOptionMen = Util.FindField(tMovieMap, "talkOptionMen");
+                    fTalkNextId = Util.FindField(tMovieMap, "iTalkNextID");
+                    fNextClipList = Util.FindField(tMovieMap, "NextClipList");
+                    fDelayClipList = Util.FindField(tMovieMap, "DelayClipList");
+                    fPlayingNodeList = Util.FindField(tMovieMap, "playingNodeList");
                     mJumpFadeOut = Util.MethodByArity(tMovieMap, "JumpMovieFadeOut", 0);
                 }
                 if (tTalk != null)
                 {
                     fTalkMovie = Util.FindField(tTalk, "m_bMovie");
-                    mClickBack = Util.MethodByArity(tTalk, "ClickBackOnClick", 1);
+                    fTalkSelect = Util.FindField(tTalk, "m_bSelect");
                 }
                 if (tBattle != null)
                 {
@@ -225,10 +244,15 @@ namespace QuickStart
                 lastScene = scene;
             }
 
-            // 回到标题（Loading 场景）时复位，便于下一次新开局再次生效
+            // 回到主菜单时彻底复位；Loading 仅在已完成后复位，保留 M0026 -> Loading -> M0005 期间的 Stage=1
+            if (scene == "GameMain")
+            {
+                if (Stage != 0) ResetDrive();
+                return;
+            }
             if (scene == "Loading")
             {
-                if (Stage == 2) { Stage = 0; battleEnded = false; battleSeenAt = -1f; }
+                if (Stage == 2) ResetDrive();
                 return;
             }
 
@@ -239,6 +263,9 @@ namespace QuickStart
                     Stage = 1;
                     battleEnded = false;
                     battleSeenAt = -1f;
+                    jumpSeenAt = -1f;
+                    stuckLogged = false;
+                    skipLogged = false;
                     Log.Line("quickstart: opening detected (" + scene + ") - driving");
                 }
                 return;
@@ -246,7 +273,7 @@ namespace QuickStart
             if (Stage != 1) return;
             if (scene != OpeningScene && scene != DukangScene) return;
 
-            // 终点优先：仇霸战胜利电影已写入事件表 → 停手
+            // 终点优先：仇霸战胜利事件 10500004 已写入事件表 → 立即停手（保留战后史刚对话）
             if (EventHas(EmbaVictoryMovie))
             {
                 Stage = 2;
@@ -254,15 +281,30 @@ namespace QuickStart
                 return;
             }
 
-            // 跳过战斗前的电影（游戏自带 F2 跳过：bJump + StartCoroutine(JumpMovieFadeOut)）
-            TrySkipMovie();
+            bool inBattle = StaticBool(fGBattle, false);
+            if (!inBattle)
+            {
+                TrySkipMovie();
+                AutoAdvanceMovieTalk();
+            }
 
             // 自动判胜仇霸战
             TryAutoWin();
         }
 
+        static void ResetDrive()
+        {
+            Stage = 0;
+            battleEnded = false;
+            battleSeenAt = -1f;
+            jumpSeenAt = -1f;
+            stuckLogged = false;
+            skipLogged = false;
+        }
+
         static void TryAutoWin()
         {
+            if (!StaticBool(fGBattle, false)) return;   // 防止残留 iLastBattleID 在非战斗帧误触发
             object battle = BattleInstance();
             if (battle == null) return;
             int bid = 0;
@@ -296,14 +338,15 @@ namespace QuickStart
             Stage = 1;
             battleEnded = false;
             battleSeenAt = -1f;
+            jumpSeenAt = -1f;
+            stuckLogged = false;
+            skipLogged = false;
             Log.Line("quickstart: manual fire");
         }
 
         public static void ResetState()
         {
-            Stage = 0;
-            battleEnded = false;
-            battleSeenAt = -1f;
+            ResetDrive();
             IntroSkipped = false;
             Log.Line("quickstart: manual reset");
         }
@@ -383,15 +426,52 @@ namespace QuickStart
             try { return Convert.ToBoolean(fBMoviePlaying.GetValue(map)); } catch { return false; }
         }
 
+        static int TalkNextId()
+        {
+            if (fTalkNextId == null) return -1;
+            try { return Convert.ToInt32(fTalkNextId.GetValue(null)); } catch { return -1; }
+        }
+
+        static int ListCount(object obj, FieldInfo f)
+        {
+            if (obj == null || f == null) return -1;
+            try
+            {
+                ICollection c = f.GetValue(obj) as ICollection;
+                return c != null ? c.Count : -1;
+            }
+            catch { return -1; }
+        }
+
         // 跳过当前电影段落：镜像游戏 F2 跳过（bJump + StartCoroutine(JumpMovieFadeOut)）。
-        // 直接调协程绕过 Update 里的 F2 输入门控；仅在电影播放且未在跳时触发。
+        // 直接调协程绕过 Update 里的 F2 输入门控。
         static void TrySkipMovie()
         {
             object map = Util.GetLayer(tMovieMap);
             if (map == null) return;
             if (mJumpFadeOut == null) return;
             if (!GetBool(map, fBMoviePlaying)) return;
-            if (GetBool(map, fBJump)) return;
+            if (StaticBool(fGBattle, false)) return;     // 战斗中不跳（会把电影状态卡住）
+            if (Camera.main == null) return;             // 场景切换期 JumpMovieFadeOut 会 NRE
+            if (WaitingChoice(map)) return;              // 存在问题/分支选项时不跳
+            // bJump 是游戏"跳过中"门闩：淡入(JumpMovieFadeIn)收尾时自动清。
+            if (GetBool(map, fBJump))
+            {
+                if (jumpSeenAt < 0f) jumpSeenAt = Time.realtimeSinceStartup;
+                else if (!stuckLogged && Time.realtimeSinceStartup - jumpSeenAt > 4f)
+                {
+                    stuckLogged = true;
+                    Log.Line("skip: bJump held " + (Time.realtimeSinceStartup - jumpSeenAt).ToString("0.0") +
+                             "s m_bMovie=" + TalkMovie() + " iTalkNextID=" + TalkNextId() +
+                             " bStartJump=" + GetBool(map, fBStartJump) +
+                             " nextClip=" + ListCount(map, fNextClipList) +
+                             " delayClip=" + ListCount(map, fDelayClipList) +
+                             " playingNode=" + ListCount(map, fPlayingNodeList));
+                }
+                return;
+            }
+            jumpSeenAt = -1f;
+            stuckLogged = false;
             if (!skipLogged)
             {
                 skipLogged = true;
@@ -410,17 +490,41 @@ namespace QuickStart
             catch (Exception e) { Log.Line("quickstart: skip failed: " + e.GetType().Name + " " + e.Message); }
         }
 
+        // 仅在电影对话真激活时调 TextOutOnClick 安全推进（兜底 iTalkNextID<=0 等情况）；
+        // 绝不在 !TalkMovie() 时调 UITalk.ClickBackOnClick，防止误触普通地图对话链路。
+        static void AutoAdvanceMovieTalk()
+        {
+            if (Time.realtimeSinceStartup < nextAdvance) return;
+            nextAdvance = Time.realtimeSinceStartup + 0.25f;
+            if (StaticBool(fGBattle, false)) return;
+            if (!BusyMovie()) return;
+            object map = Util.GetLayer(tMovieMap);
+            if (map == null || WaitingChoice(map)) return;
+            if (TalkMovie()) ClickTextOut();
+        }
+
+        static bool WaitingChoice(object map)
+        {
+            object talk = Util.GetLayer(tTalk);
+            if (talk != null && GetBool(talk, fTalkSelect)) return true;
+            if (map != null)
+            {
+                if (fQuestionNextId != null)
+                {
+                    try { if (Convert.ToInt32(fQuestionNextId.GetValue(map)) > 0) return true; } catch { }
+                }
+                if (fTalkOptionMen != null)
+                {
+                    try { if (fTalkOptionMen.GetValue(map) != null) return true; } catch { }
+                }
+            }
+            return false;
+        }
+
         static bool StaticBool(FieldInfo f, bool fallback)
         {
             if (f == null) return fallback;
             try { return Convert.ToBoolean(f.GetValue(null)); } catch { return fallback; }
-        }
-
-        static void ClickBack()
-        {
-            object talk = Util.GetLayer(tTalk);
-            if (talk == null) return;
-            try { if (mClickBack != null) mClickBack.Invoke(talk, new object[] { null }); } catch { }
         }
 
         static bool EventHas(int id)
