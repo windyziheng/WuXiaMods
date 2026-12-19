@@ -11,6 +11,7 @@ namespace HotkeyManager
         const float DragThresholdSqr = 12f * 12f;
 
         public static long TotalTriggers { get; private set; }
+        public static long TotalItemBlocks { get; private set; }
         public static bool UiGuardAttached { get; private set; }
 
         static int cachedFrame = -1;
@@ -18,6 +19,8 @@ namespace HotkeyManager
         static bool consumed;
         static bool battleBlockUp;
         static bool paintingBlockUp;
+        static bool itemBlockUp;
+        static int itemBlockPressFrame = -1;
         static Vector3 pressPos;
         static float maxDragSqr;
         static int syntheticEscFrame = -1;
@@ -36,7 +39,7 @@ namespace HotkeyManager
 
         static bool resolvedUiCam;
         static Type tUiCamera, tBoolDel;
-        static FieldInfo fOnPress, fCurrentTouchId, fCurrentTouch, fClickNotif;
+        static FieldInfo fOnPress, fCurrentTouchId, fCurrentTouch, fClickNotif, fHoveredObject;
         static Delegate pressHookDel;
         static MethodInfo mOnUiPress;
 
@@ -51,8 +54,15 @@ namespace HotkeyManager
                 simPendingFrame = -1;
                 if (HotkeyRegistry.RightClickEscEnabled && !IsLoadingNow() && !HotkeyEngine.IsCapturingOrCooling())
                 {
-                    syntheticEscFrame = f;
-                    TotalTriggers++;
+                    if (IsHoveringItemNow())
+                    {
+                        TotalItemBlocks++;
+                    }
+                    else
+                    {
+                        syntheticEscFrame = f;
+                        TotalTriggers++;
+                    }
                 }
             }
 
@@ -64,6 +74,7 @@ namespace HotkeyManager
                 maxDragSqr = 0f;
                 battleBlockUp = ShouldBlockRightClickInBattle();
                 paintingBlockUp = IsPaintingQuizActive();
+                itemBlockUp = (itemBlockPressFrame == f) || IsHoveringItemNow();
             }
 
             if (pressed && Input.GetMouseButton(1))
@@ -77,6 +88,7 @@ namespace HotkeyManager
             {
                 if (pressed)
                 {
+                    bool blockedByItem = itemBlockUp || IsHoveringItemNow();
                     if (HotkeyRegistry.RightClickEscEnabled &&
                         !consumed &&
                         maxDragSqr <= DragThresholdSqr &&
@@ -85,13 +97,21 @@ namespace HotkeyManager
                         !IsLoadingNow() &&
                         !HotkeyEngine.IsCapturingOrCooling())
                     {
-                        syntheticEscFrame = f;
-                        TotalTriggers++;
+                        if (blockedByItem)
+                        {
+                            TotalItemBlocks++;
+                        }
+                        else
+                        {
+                            syntheticEscFrame = f;
+                            TotalTriggers++;
+                        }
                     }
                     pressed = false;
                     consumed = false;
                     battleBlockUp = false;
                     paintingBlockUp = false;
+                    itemBlockUp = false;
                 }
             }
         }
@@ -127,9 +147,13 @@ namespace HotkeyManager
         public static string Status()
         {
             EnsureUiPressGuard();
+            GameObject hov = GetHoveredUiObject();
             return "enabled=" + (HotkeyRegistry.RightClickEscEnabled ? 1 : 0) +
                    " uiGuard=" + (UiGuardAttached ? "attached" : "detached") +
-                   " triggers=" + TotalTriggers;
+                   " triggers=" + TotalTriggers +
+                   " itemBlocks=" + TotalItemBlocks +
+                   " hoverItem=" + (IsHoveringItemNow() ? 1 : 0) +
+                   " hovered=" + (hov != null ? hov.name : "none");
         }
 
         // ---- NGUI UICamera.onPress 右键点击通知屏蔽 ----
@@ -148,6 +172,7 @@ namespace HotkeyManager
                         fOnPress = tUiCamera.GetField("onPress", bf);
                         fCurrentTouchId = tUiCamera.GetField("currentTouchID", bf);
                         fCurrentTouch = tUiCamera.GetField("currentTouch", bf);
+                        fHoveredObject = tUiCamera.GetField("hoveredObject", bf);
                         tBoolDel = tUiCamera.GetNestedType("BoolDelegate", BindingFlags.Public | BindingFlags.NonPublic);
                         Type tMot = tUiCamera.GetNestedType("MouseOrTouch", BindingFlags.Public | BindingFlags.NonPublic);
                         if (tMot != null)
@@ -198,6 +223,13 @@ namespace HotkeyManager
 
                 if (IsPaintingQuizActive()) return;
 
+                if (IsItemUiObject(go))
+                {
+                    itemBlockPressFrame = Time.frameCount;
+                    if (pressed) itemBlockUp = true;
+                    if (IsDirectRightClickUseItemWidget(go)) return;
+                }
+
                 object touch = fCurrentTouch.GetValue(null);
                 if (touch != null)
                 {
@@ -206,6 +238,53 @@ namespace HotkeyManager
                 }
             }
             catch { }
+        }
+
+        static GameObject GetHoveredUiObject()
+        {
+            if (!resolvedUiCam) EnsureUiPressGuard();
+            try
+            {
+                if (fHoveredObject != null)
+                    return fHoveredObject.GetValue(null) as GameObject;
+            }
+            catch { }
+            return null;
+        }
+
+        public static bool IsItemUiObject(GameObject go)
+        {
+            if (go == null) return false;
+            Transform t = go.transform;
+            for (int depth = 0; t != null && depth < 3; depth++, t = t.parent)
+            {
+                string n = t.name;
+                if (string.IsNullOrEmpty(n)) continue;
+                if (n == "LblItmeName" || n.StartsWith("LblItmeName", StringComparison.Ordinal)) return true;
+                if (n == "OnItem") return true;
+                if (n == "WeaponIcon" || n == "EquipIcon" || n == "AdornmentIcon") return true;
+                if (n == "ItemNodeBase" || n.StartsWith("ItemNodeBase", StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
+        static bool IsDirectRightClickUseItemWidget(GameObject go)
+        {
+            if (go == null) return false;
+            Transform t = go.transform;
+            for (int depth = 0; t != null && depth < 3; depth++, t = t.parent)
+            {
+                string n = t.name;
+                if (string.IsNullOrEmpty(n)) continue;
+                if (n == "LblItmeName" || n.StartsWith("LblItmeName", StringComparison.Ordinal) || n == "OnItem")
+                    return true;
+            }
+            return false;
+        }
+
+        public static bool IsHoveringItemNow()
+        {
+            return IsItemUiObject(GetHoveredUiObject());
         }
 
         // ---- 战斗与小游戏专属右键行为探测 ----

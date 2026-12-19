@@ -199,6 +199,28 @@ namespace HotkeyManager
             RightClickEsc.EnsureUiPressGuard();
             Check(sb, ref pass, ref fail, "right-click Esc guard", RightClickEsc.UiGuardAttached, RightClickEsc.Status());
 
+            GameObject goBag = null, goEq = null, goStore = null, goClose = null;
+            bool itemGuardOk = false;
+            try
+            {
+                goBag = new GameObject("LblItmeName");
+                goEq = new GameObject("WeaponIcon");
+                goStore = new GameObject("ItemNodeBase");
+                goClose = new GameObject("BtnClose");
+                itemGuardOk = RightClickEsc.IsItemUiObject(goBag) &&
+                              RightClickEsc.IsItemUiObject(goEq) &&
+                              RightClickEsc.IsItemUiObject(goStore) &&
+                              !RightClickEsc.IsItemUiObject(goClose);
+            }
+            finally
+            {
+                if (goBag != null) UnityEngine.Object.DestroyImmediate(goBag);
+                if (goEq != null) UnityEngine.Object.DestroyImmediate(goEq);
+                if (goStore != null) UnityEngine.Object.DestroyImmediate(goStore);
+                if (goClose != null) UnityEngine.Object.DestroyImmediate(goClose);
+            }
+            Check(sb, ref pass, ref fail, "right-click item hover guard", itemGuardOk, "LblItmeName/WeaponIcon/ItemNodeBase/BtnClose");
+
             if (InputHook.ProbePassed)
                 Check(sb, ref pass, ref fail, "native InputHook probe", true, InputHook.Mode);
             else
