@@ -22,6 +22,7 @@ namespace WuxiaMod
         delegate bool KeyBoolFn(int key);
         delegate string ActionStrFn(string actionId);
         delegate string SetStrFn(string actionId, string spec);
+        delegate string RegisterFn(string actionId, string name, string desc, string ownerMod, string defaultSpec);
         delegate bool BoolFn();
         delegate void VoidFn();
 
@@ -33,12 +34,14 @@ namespace WuxiaMod
         static KeyBoolFn dRawKeyDown;
         static ActionStrFn dGetDisplay, dGetSpec, dResetBinding;
         static SetStrFn dSetBinding;
+        static RegisterFn dRegisterAction;
         static BoolFn dIsCapturing, dIsUiOpen;
         static VoidFn dConsumeRightClickEsc;
 
         // 兜底缓存（仅当 HotkeyManager 未加载时使用，如特殊测试夹具）
         static List<HotkeyActionDef> fallbackDefs;
         static Dictionary<string, HotkeyCombo> fallbackMap;
+        static Dictionary<string, string> fallbackUnknown;
         static DateTime fallbackMtime;
         static long fallbackLen = -1;
         static int fallbackRev;
@@ -73,6 +76,7 @@ namespace WuxiaMod
                     dIsUiOpen = Bind<BoolFn>(bt, "IsUIOpen");
                     dSetBinding = Bind<SetStrFn>(bt, "SetBinding");
                     dResetBinding = Bind<ActionStrFn>(bt, "ResetBinding");
+                    dRegisterAction = Bind<RegisterFn>(bt, "RegisterAction");
                     dOpenUi = Bind<ActionBoolFn>(bt, "OpenUI");
                     dConsumeRightClickEsc = Bind<VoidFn>(bt, "ConsumeRightClickEsc");
 
@@ -214,6 +218,25 @@ namespace WuxiaMod
             if (EnsureBridge() && dConsumeRightClickEsc != null) dConsumeRightClickEsc();
         }
 
+        // 三方/业务 Mod 注册自定义全局快捷键（需传入唯一 actionId 如 "hellowuxia.toast"）
+        public static string RegisterAction(string actionId, string name, string desc, string ownerMod, string defaultSpec)
+        {
+            if (EnsureBridge() && dRegisterAction != null)
+                return dRegisterAction(actionId, name, desc, ownerMod, defaultSpec);
+            EnsureFallbackMap();
+            string msg;
+            if (HotkeyStore.RegisterDynamic(fallbackDefs, fallbackMap, fallbackUnknown, actionId, name, desc, ownerMod, defaultSpec, out msg))
+            {
+                string modsDir = ResolveModsDir();
+                if (modsDir != null)
+                {
+                    try { HotkeyStore.Save(modsDir, fallbackDefs, fallbackMap, fallbackUnknown); } catch { }
+                }
+                fallbackRev++;
+            }
+            return msg;
+        }
+
         // ---- 无桥接时的独立兜底实现 ----
 
         static string ResolveModsDir()
@@ -233,6 +256,7 @@ namespace WuxiaMod
         static void EnsureFallbackMap()
         {
             if (fallbackDefs == null) fallbackDefs = HotkeyCatalog.BuildDefaults();
+            if (fallbackUnknown == null) fallbackUnknown = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             string modsDir = ResolveModsDir();
             if (string.IsNullOrEmpty(modsDir))
             {
@@ -251,7 +275,7 @@ namespace WuxiaMod
                 if (fallbackMap != null && fi.LastWriteTimeUtc == fallbackMtime && fi.Length == fallbackLen)
                     return;
                 List<string> warn;
-                fallbackMap = HotkeyStore.LoadOrMigrate(modsDir, fallbackDefs, out warn);
+                fallbackMap = HotkeyStore.LoadOrMigrate(modsDir, fallbackDefs, out warn, out fallbackUnknown);
                 fallbackMtime = fi.LastWriteTimeUtc;
                 fallbackLen = fi.Length;
                 fallbackRev++;

@@ -14,7 +14,7 @@ namespace QuickStart
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\QuickStart", new ModHooks
+            ModEntry.Run("QuickStart", new ModHooks
             {
                 Configure = delegate
                 {

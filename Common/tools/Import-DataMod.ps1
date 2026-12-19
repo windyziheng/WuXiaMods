@@ -7,7 +7,7 @@
   Mods\ 内（Image\ 下建目录/联接会被拒），PowerShell 进程不受此限。
 
   Usage:
-    Import-DataMod.ps1 -Source 'G:\Download\ALI213-Tales.of.Wuxia.jylzz.v3.0.mod' [-Enable]
+    Import-DataMod.ps1 -Source 'D:\Downloads\ALI213-Tales.of.Wuxia.jylzz.v3.0.mod' [-Enable]
     Import-DataMod.ps1 -Source <包根> [-Id jylzz.v3.0] [-GameVersion 1.0.3.1]
                        [-Name 金庸立志传终极版] [-Author 馒头小攻] [-Description ...]
   默认：Id 从包名推导；GameVersion 从 output_log 解析；元数据尝试解析包内 ALI213.txt（GBK）。
@@ -15,7 +15,7 @@
 param(
   [Parameter(Mandatory = $true)][string]$Source,
   [string]$Id,
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia',
+  [string]$GameRoot = '',
   [string]$GameVersion,
   [string]$Name,
   [string]$Author,
@@ -24,8 +24,16 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$common = Join-Path $GameRoot 'Mods\Common'
-Add-Type -Path (Join-Path $common 'src\DataMod.cs'), (Join-Path $common 'src\ZipExtract.cs'), (Join-Path $common 'src\ManagerState.cs')
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $PSScriptRoot 'Resolve-GameRoot.ps1')
+$GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $repoRoot
+$common = Join-Path $repoRoot 'Common'
+$srcs = @((Join-Path $common 'src\DataMod.cs'), (Join-Path $common 'src\ZipExtract.cs'), (Join-Path $common 'src\ManagerState.cs'))
+foreach ($opt in @('src\ConfigFile.cs', 'src\ArchiveExtract.cs')) {
+  $p = Join-Path $common $opt
+  if (Test-Path -LiteralPath $p) { $srcs += $p }
+}
+Add-Type -Path $srcs
 if (-not (Test-Path $Source)) { throw "源包不存在: $Source" }
 $modsDir = Join-Path $GameRoot 'Mods'
 $Source = (Resolve-Path $Source).Path

@@ -122,7 +122,7 @@ static class MiniDebugger
 
     static int Main(string[] args)
     {
-        string exe = args.Length > 0 ? args[0] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\wuxia.exe";
+        string exe = args.Length > 0 ? args[0] : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wuxia.exe");
         string logPath = args.Length > 1 ? args[1] : Path.Combine(Path.GetDirectoryName(exe), @"debug\minidbg.log");
         int seconds = args.Length > 2 ? int.Parse(args[2]) : 40;
 

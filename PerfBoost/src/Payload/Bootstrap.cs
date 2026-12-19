@@ -14,7 +14,7 @@ namespace PerfBoost
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\PerfBoost", new ModHooks
+            ModEntry.Run("PerfBoost", new ModHooks
             {
                 Configure = delegate
                 {

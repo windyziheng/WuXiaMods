@@ -22,14 +22,18 @@
 param(
   [switch]$Live,
   [switch]$SkipLive,
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia'
+  [string]$GameRoot = ''
 )
 $ErrorActionPreference = 'Stop'
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $PSScriptRoot 'Resolve-GameRoot.ps1')
+$GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $repoRoot
 
-$common  = Join-Path $GameRoot 'Mods\Common'
+$common  = Join-Path $repoRoot 'Common'
 $modsDir = Join-Path $GameRoot 'Mods'
-$OriginalHash = 'a7b8afa5edcb953e6d7c47cac70ae93bda71cde2343455bd1dcc4dfe9b6b8e7f'
+$backupShaFile = Join-Path $modsDir 'Common\backup\Mod.dll.original.sha256'
+$OriginalHash = if (Test-Path -LiteralPath $backupShaFile) { (Get-Content -LiteralPath $backupShaFile -Raw).Trim().ToLower() } else { 'a7b8afa5edcb953e6d7c47cac70ae93bda71cde2343455bd1dcc4dfe9b6b8e7f' }
 $script:pass = 0; $script:warn = 0; $script:fail = 0
 
 function Report($ok, $name, $detail, $warnOnly) {

@@ -14,7 +14,7 @@ namespace QuickBattle
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\QuickBattle", new ModHooks
+            ModEntry.Run("QuickBattle", new ModHooks
             {
                 Configure = delegate
                 {

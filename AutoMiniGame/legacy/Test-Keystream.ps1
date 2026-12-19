@@ -8,7 +8,7 @@
   small period, which would let us decrypt (and re-encrypt) whole files.
 #>
 param(
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia',
+  [string]$GameRoot = '<GameRoot>',
   [string]$Target   = ''
 )
 

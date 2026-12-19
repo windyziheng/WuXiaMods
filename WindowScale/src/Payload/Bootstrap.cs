@@ -17,7 +17,7 @@ namespace WindowScale
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\WindowScale", new ModHooks
+            ModEntry.Run("WindowScale", new ModHooks
             {
                 Configure = delegate
                 {

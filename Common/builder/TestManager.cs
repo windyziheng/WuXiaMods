@@ -251,6 +251,116 @@ static class TestManager
             string[] cfgLines = File.ReadAllLines(cfg);
             Check("config update in place", kv["cap"] == "500" && kv["enabled"] == "1" && kv["newkey"] == "hello", "cap=500 +newkey");
             Check("config comments kept", cfgLines[0] == "# comment" && cfgLines[3] == "# mid comment", "comments intact");
+
+            // ---- Dynamic Hotkey Registration + Unknown Keys Preservation ----
+            string dynDir = Path.Combine(dir, "dynhk");
+            Directory.CreateDirectory(dynDir);
+            File.WriteAllText(Path.Combine(dynDir, "hotkeys.txt"), "wuxiacodex.toggle=F1\r\nhello.latekey=Alt+L\r\n");
+            List<HotkeyActionDef> dynDefs = HotkeyCatalog.BuildDefaults();
+            List<string> dynNotes;
+            Dictionary<string, string> dynUnknown;
+            Dictionary<string, HotkeyCombo> dynMap = HotkeyStore.LoadOrMigrate(dynDir, dynDefs, out dynNotes, out dynUnknown);
+            Check("hotkeys unknown preserved on load",
+                  dynUnknown.ContainsKey("hello.latekey") && dynUnknown["hello.latekey"] == "Alt+L",
+                  "unknown=" + dynUnknown.Count);
+            HotkeyStore.Save(dynDir, dynDefs, dynMap, dynUnknown);
+            string savedTxt = File.ReadAllText(Path.Combine(dynDir, "hotkeys.txt"));
+            Check("hotkeys unknown preserved across Save",
+                  savedTxt.IndexOf("hello.latekey=Alt+L", StringComparison.Ordinal) >= 0, "persisted");
+
+            string dynMsg1;
+            bool dynAdded1 = HotkeyStore.RegisterDynamic(dynDefs, dynMap, dynUnknown,
+                "hello.latekey", "示例动作", "测试动态注册认领", "HelloMod", "Alt+K", out dynMsg1);
+            Check("dynamic hotkey reclaims saved binding",
+                  dynAdded1 && dynMap["hello.latekey"].ToSpec() == "Alt+L" && !dynUnknown.ContainsKey("hello.latekey"),
+                  dynMsg1);
+
+            string dynMsg2;
+            bool dynAdded2 = HotkeyStore.RegisterDynamic(dynDefs, dynMap, dynUnknown,
+                "hello.conflict", "冲突动作", "默认键撞F1应降级", "HelloMod", "F1", out dynMsg2);
+            Check("dynamic hotkey conflict degrades without stealing",
+                  dynAdded2 && dynMap["hello.conflict"].IsNone && dynMap["wuxiacodex.toggle"].ToSpec() == "F1",
+                  dynMsg2);
+
+            // ---- ModPackage: PE Check / Code & Hybrid Import / Upgrade Preserve / Lock Uninstall ----
+            string pkgMods = Path.Combine(dir, "pkgmods");
+            Directory.CreateDirectory(pkgMods);
+            string selfAsm = Assembly.GetExecutingAssembly().Location;
+
+            string badDll = Path.Combine(dir, "not_pe.dll");
+            File.WriteAllText(badDll, "NOT_A_VALID_PE_FILE");
+            string peReason;
+            Check("pe validation rejects invalid dll", !ModPackage.ValidatePeManagedDll(badDll, out peReason), peReason);
+            Check("pe validation accepts managed assembly", ModPackage.ValidatePeManagedDll(selfAsm, out peReason), peReason);
+
+            // 1) Pure code third-party package + high min_api rejection
+            string srcBadApi = Path.Combine(dir, "src_bad_api");
+            Directory.CreateDirectory(Path.Combine(srcBadApi, "payload"));
+            File.Copy(selfAsm, Path.Combine(srcBadApi, "payload\\BadApi.dll"), true);
+            File.WriteAllText(Path.Combine(srcBadApi, "modinfo.txt"), "id=BadApi\r\nmin_api=99\r\n");
+            string resBadApi = ModPackage.Import(pkgMods, srcBadApi, null, "1.0.3.1", false);
+            Check("modpackage rejects high min_api", resBadApi.StartsWith("FAIL", StringComparison.Ordinal), resBadApi);
+
+            // 2) Builtin overwrite refusal
+            string builtinDir = Path.Combine(pkgMods, "BuiltinDemo");
+            Directory.CreateDirectory(builtinDir);
+            File.WriteAllText(Path.Combine(builtinDir, "modinfo.txt"), "name=Builtin\r\n");
+            string srcOverwrite = Path.Combine(dir, "src_overwrite");
+            Directory.CreateDirectory(Path.Combine(srcOverwrite, "payload"));
+            File.Copy(selfAsm, Path.Combine(srcOverwrite, "payload\\BuiltinDemo.dll"), true);
+            File.WriteAllText(Path.Combine(srcOverwrite, "modinfo.txt"), "id=BuiltinDemo\r\n");
+            string resOv = ModPackage.Import(pkgMods, srcOverwrite, null, "1.0.3.1", false);
+            Check("modpackage refuses overwriting builtin mod", resOv.StartsWith("FAIL", StringComparison.Ordinal), resOv);
+
+            // 3) Valid third-party hybrid package (wrapped inside 1 extra folder)
+            string srcHybOuter = Path.Combine(dir, "src_hyb_outer");
+            string srcHyb = Path.Combine(srcHybOuter, "WrappedRoot");
+            Directory.CreateDirectory(Path.Combine(srcHyb, "payload"));
+            Directory.CreateDirectory(Path.Combine(srcHyb, "data_overlay\\Mods\\1.0.3.1\\Config\\TextFiles"));
+            File.Copy(selfAsm, Path.Combine(srcHyb, "payload\\ThirdHyb.dll"), true);
+            File.WriteAllText(Path.Combine(srcHyb, "modinfo.txt"),
+                "id=ThirdHyb\r\nname=三方混合包\r\nversion=1.0.0\r\nauthor=Tester\r\nkind=hybrid\r\nentry_namespace=ThirdHyb\r\n");
+            byte[] utf16Bom = new byte[] { 0xFF, 0xFE, 0x61, 0x00, 0x09, 0x00, 0x62, 0x00 };
+            File.WriteAllBytes(Path.Combine(srcHyb, "data_overlay\\Mods\\1.0.3.1\\Config\\TextFiles\\FakeTable.txt"), utf16Bom);
+
+            string resHyb = ModPackage.Import(pkgMods, srcHybOuter, null, "1.0.3.1", false);
+            string installedHybDir = Path.Combine(pkgMods, "ThirdHyb");
+            DataModRecord hybData = DataMod.ReadRecord(pkgMods, "ThirdHyb");
+            Check("modpackage hybrid import & default disabled",
+                  resHyb.StartsWith("OK", StringComparison.Ordinal) &&
+                  ModManifest.Find(pkgMods, "ThirdHyb") != null &&
+                  !ManagerState.IsEnabled(pkgMods, "ThirdHyb") &&
+                  ModPackage.ReadModMeta(installedHybDir).SourceOrigin == "third_party" &&
+                  hybData != null && hybData.OwnerMod == "ThirdHyb",
+                  resHyb);
+
+            // Simulate user edits config.txt and enables + changes priority, then upgrades
+            File.WriteAllText(Path.Combine(installedHybDir, "config.txt"), "user_keep=999\r\n");
+            ManagerState.Set(pkgMods, "ThirdHyb", true, 55);
+            string resUpg = ModPackage.Import(pkgMods, srcHybOuter, null, "1.0.3.1", false);
+            Dictionary<string, string> keptCfg = ConfigFile.Read(Path.Combine(installedHybDir, "config.txt"));
+            ModState upgState = ManagerState.Get(pkgMods, "ThirdHyb");
+            Check("modpackage upgrade preserves config & user state",
+                  resUpg.StartsWith("OK", StringComparison.Ordinal) &&
+                  keptCfg.ContainsKey("user_keep") && keptCfg["user_keep"] == "999" &&
+                  upgState.Enabled && upgState.Priority == 55,
+                  resUpg);
+
+            // Uninstall while DLL is locked -> writes .pending-delete.txt and disables safely
+            string lockedDll = Path.Combine(installedHybDir, "payload\\ThirdHyb.dll");
+            string resLockUninst;
+            using (FileStream fsLock = new FileStream(lockedDll, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                resLockUninst = ModPackage.Uninstall(pkgMods, "ThirdHyb", "1.0.3.1");
+            }
+            string pdPath = ModPackage.PendingDeletePath(pkgMods);
+            Check("modpackage locked uninstall writes .pending-delete.txt",
+                  resLockUninst.StartsWith("OK", StringComparison.Ordinal) &&
+                  ModManifest.Find(pkgMods, "ThirdHyb") == null &&
+                  !ManagerState.IsEnabled(pkgMods, "ThirdHyb") &&
+                  DataMod.ReadRecord(pkgMods, "ThirdHyb") == null &&
+                  File.Exists(pdPath) && File.ReadAllText(pdPath).IndexOf("ThirdHyb", StringComparison.Ordinal) >= 0,
+                  resLockUninst);
         }
         catch (Exception ex)
         {

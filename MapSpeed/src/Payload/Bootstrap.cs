@@ -14,7 +14,7 @@ namespace MapSpeed
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\MapSpeed", new ModHooks
+            ModEntry.Run("MapSpeed", new ModHooks
             {
                 Configure = delegate
                 {

@@ -26,6 +26,7 @@ namespace HotkeyManager
 
         public static readonly List<HotkeyActionDef> Defs = HotkeyCatalog.BuildDefaults();
         static Dictionary<string, HotkeyCombo> bindings = new Dictionary<string, HotkeyCombo>(StringComparer.OrdinalIgnoreCase);
+        static Dictionary<string, string> unknownSaved = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         static readonly Dictionary<string, HotkeyActionDef> byId = new Dictionary<string, HotkeyActionDef>(StringComparer.OrdinalIgnoreCase);
 
         static string modsDir;
@@ -76,7 +77,7 @@ namespace HotkeyManager
             }
 
             List<string> notes;
-            bindings = HotkeyStore.LoadOrMigrate(ModsDir, Defs, out notes);
+            bindings = HotkeyStore.LoadOrMigrate(ModsDir, Defs, out notes, out unknownSaved);
             for (int i = 0; i < notes.Count; i++) Log.Line(notes[i]);
 
             bool styleChangedOnReload = hasLoadedOnce && !string.Equals(lastLoadedMoveStyle, MapMoveStyle, StringComparison.Ordinal);
@@ -269,9 +270,21 @@ namespace HotkeyManager
             return GetCombo("modmanager.toggle").IsNone && GetCombo("hotkeymanager.toggle").IsNone;
         }
 
+        public static string RegisterDynamic(string actionId, string name, string desc, string ownerMod, string defaultSpec)
+        {
+            string msg;
+            bool changed = HotkeyStore.RegisterDynamic(Defs, bindings, unknownSaved, actionId, name, desc, ownerMod, defaultSpec, out msg);
+            HotkeyActionDef d = HotkeyCatalog.Find(Defs, actionId);
+            if (d != null) byId[d.Id] = d;
+            if (changed) SaveAndNotify();
+            else Revision++;
+            if (Verbose) Log.Line("dynamic: " + msg);
+            return msg;
+        }
+
         static void SaveAndNotify()
         {
-            try { HotkeyStore.Save(ModsDir, Defs, bindings); }
+            try { HotkeyStore.Save(ModsDir, Defs, bindings, unknownSaved); }
             catch (Exception e) { Log.Line("save hotkeys.txt failed: " + e.Message); }
             InputHook.RefreshNativeTable(Defs);
             Revision++;

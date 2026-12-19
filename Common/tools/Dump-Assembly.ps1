@@ -1,4 +1,4 @@
-<#
+﻿<#
   Dump-Assembly.ps1
   Reflection-only dump of a Unity managed assembly: types, methods, fields, properties.
   Read-only analysis helper for the Tale of Wuxia (侠客风云传) auto mini-game mod.
@@ -17,7 +17,7 @@ $Assembly = (Resolve-Path $Assembly).Path
 if (-not $ManagedDir) { $ManagedDir = Split-Path $Assembly -Parent }
 $ManagedDir = (Resolve-Path $ManagedDir).Path
 
-$script:dirs = @($ManagedDir, (Join-Path (Split-Path $Assembly -Parent) '..'), 'H:\SteamLibrary\steamapps\common\Tale of Wuxia')
+$script:dirs = @($ManagedDir, (Join-Path (Split-Path $Assembly -Parent) '..'), (Split-Path $ManagedDir -Parent))
 $resolver = {
   param($s, $e)
   $name = ($e.Name -split ',')[0]

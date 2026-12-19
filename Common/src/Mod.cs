@@ -28,7 +28,7 @@ namespace WuxiaMod
         }
 
         // The payload sits in Mods\<Name>\payload\, so the mod root is the parent
-        // of the assembly's directory. Falls back to the compiled-in path.
+        // of the assembly's directory. Falls back to BaseDirectory\Mods\<Name>.
         static string FindRoot(string fallback)
         {
             try
@@ -39,6 +39,20 @@ namespace WuxiaMod
                     DirectoryInfo d = new DirectoryInfo(Path.GetDirectoryName(loc));
                     if (d != null && d.Parent != null) return d.Parent.FullName;
                 }
+            }
+            catch { }
+            try
+            {
+                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                if (!string.IsNullOrEmpty(fallback))
+                {
+                    if (Path.IsPathRooted(fallback)) return fallback;
+                    if (!string.IsNullOrEmpty(baseDir))
+                        return Path.Combine(Path.Combine(baseDir, "Mods"), fallback);
+                }
+                string asmName = Assembly.GetExecutingAssembly().GetName().Name;
+                if (!string.IsNullOrEmpty(baseDir) && !string.IsNullOrEmpty(asmName))
+                    return Path.Combine(Path.Combine(baseDir, "Mods"), asmName);
             }
             catch { }
             return fallback;

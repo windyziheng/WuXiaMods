@@ -12,7 +12,7 @@ namespace HotkeyManager
             ReplCore.Extension = Commands.ModCommand;
             ReplCore.ExtraHelp = Commands.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\HotkeyManager", new ModHooks
+            ModEntry.Run("HotkeyManager", new ModHooks
             {
                 Configure = delegate
                 {

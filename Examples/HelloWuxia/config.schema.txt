@@ -1,0 +1,5 @@
+# HelloWuxia 示例配置（可在 F9 动态配置页热修改）
+enabled|bool|开启问候功能|1
+toast_text|string|问候提示文案|侠客你好，三方 Mod 运行正常！|max=40
+hotkey|hotkey|问候提示快捷键|hellowuxia.toast
+log|bool|详细运行日志|0

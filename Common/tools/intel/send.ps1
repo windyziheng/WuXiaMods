@@ -4,10 +4,13 @@ param(
   [Parameter(Position=0, Mandatory=$true)][string]$Cmd,
   [string]$Mod = 'AnswerHighlight',
   [int]$Timeout = 30,
-  [string]$Tag = ''
+  [string]$Tag = '',
+  [string]$GameRoot = ''
 )
 $ErrorActionPreference = 'Stop'
-$root = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia'
+$repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'Resolve-GameRoot.ps1')
+$root = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $repoRoot
 $cmdPath  = Join-Path $root "Mods\$Mod\cmd.txt"
 $replPath = Join-Path $root "Mods\$Mod\logs\repl.txt"
 $before = if (Test-Path $replPath) { (Get-Item $replPath).LastWriteTimeUtc } else { $null }

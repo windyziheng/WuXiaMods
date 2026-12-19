@@ -370,10 +370,11 @@ namespace WuxiaMod
         public string Id;
         public string Name;
         public string Description;
-        public string Category;       // core / mod / native_common / native_battle
+        public string Category;       // core / mod / mapmove / third_party / native_common / native_battle
         public string OwnerMod;       // "ModManager", ..., or "Native"
         public HotkeyCombo DefaultCombo;
         public bool Locked;
+        public bool IsDynamic;        // 运行期由三方/业务 Mod 动态注册
         public int NativeKeyCode;     // 非 0 表示映射对应的游戏原生 Input 按键码
         public bool NativeUsesHold;   // true = GetKey 也按新绑定映射（如战斗镜头按住旋转）
     }
@@ -514,7 +515,15 @@ namespace WuxiaMod
 
         public static Dictionary<string, HotkeyCombo> LoadOrMigrate(string modsDir, List<HotkeyActionDef> defs, out List<string> notes)
         {
+            Dictionary<string, string> unused;
+            return LoadOrMigrate(modsDir, defs, out notes, out unused);
+        }
+
+        public static Dictionary<string, HotkeyCombo> LoadOrMigrate(string modsDir, List<HotkeyActionDef> defs,
+            out List<string> notes, out Dictionary<string, string> unknownEntries)
+        {
             notes = new List<string>();
+            unknownEntries = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             string path = FilePath(modsDir);
             bool existed = File.Exists(path);
             Dictionary<string, HotkeyCombo> map = CreateDefaultMap(defs);
@@ -528,7 +537,14 @@ namespace WuxiaMod
                     foreach (KeyValuePair<string, string> pair in kv)
                     {
                         HotkeyActionDef def = HotkeyCatalog.Find(defs, pair.Key);
-                        if (def == null || def.Locked) continue;
+                        if (def == null)
+                        {
+                            string rawVal = (pair.Value ?? "").Trim();
+                            if (pair.Key.Length > 0 && rawVal.Length > 0)
+                                unknownEntries[pair.Key] = rawVal;
+                            continue;
+                        }
+                        if (def.Locked) continue;
                         HotkeyCombo parsed;
                         if (HotkeyCombo.TryParse(pair.Value, out parsed))
                         {
@@ -562,15 +578,103 @@ namespace WuxiaMod
                 bool fixedAny = SanitizeDuplicates(map, defs, out dupNotes);
                 if (dupNotes.Count > 0) notes.AddRange(dupNotes);
                 if (missingAny) notes.Add("upgraded hotkeys.txt with new default actions");
-                if (fixedAny || missingAny) Save(modsDir, defs, map);
+                if (fixedAny || missingAny) Save(modsDir, defs, map, unknownEntries);
                 return map;
             }
 
             // 首次初始化：尝试从旧各 Mod config.txt 无损迁移玩家自定义键位
             List<string> migNotes = MigrateLegacy(modsDir, defs, map);
             if (migNotes.Count > 0) notes.AddRange(migNotes);
-            Save(modsDir, defs, map);
+            Save(modsDir, defs, map, unknownEntries);
             return map;
+        }
+
+        // 动态注册三方/扩展快捷键：已有存档键位优先；默认键撞车自动降级为 None，绝不抢占内置或玩家已有按键。
+        public static bool RegisterDynamic(List<HotkeyActionDef> defs, Dictionary<string, HotkeyCombo> map,
+            Dictionary<string, string> unknownEntries, string actionId, string name, string desc,
+            string ownerMod, string defaultSpec, out string statusMsg)
+        {
+            if (defs == null || map == null || string.IsNullOrEmpty(actionId))
+            {
+                statusMsg = "WARN: empty dynamic hotkey actionId";
+                return false;
+            }
+            string id = actionId.Trim();
+            HotkeyCombo defCombo = HotkeyCombo.None;
+            if (!string.IsNullOrEmpty(defaultSpec))
+            {
+                HotkeyCombo parsedDef;
+                if (HotkeyCombo.TryParse(defaultSpec, out parsedDef)) defCombo = parsedDef;
+            }
+
+            HotkeyActionDef existing = HotkeyCatalog.Find(defs, id);
+            if (existing != null)
+            {
+                if (!string.IsNullOrEmpty(name)) existing.Name = name;
+                if (!string.IsNullOrEmpty(desc)) existing.Description = desc;
+                if (!string.IsNullOrEmpty(ownerMod)) existing.OwnerMod = ownerMod;
+                if (existing.IsDynamic) existing.DefaultCombo = defCombo;
+                HotkeyCombo cur;
+                statusMsg = "OK: 已更新快捷键定义 " + id + "=" + (map.TryGetValue(id, out cur) ? cur.ToDisplay() : defCombo.ToDisplay());
+                return false;
+            }
+
+            HotkeyActionDef d = new HotkeyActionDef();
+            d.Id = id;
+            d.Name = string.IsNullOrEmpty(name) ? id : name;
+            d.Description = desc ?? "";
+            d.Category = "third_party";
+            d.OwnerMod = string.IsNullOrEmpty(ownerMod) ? "ThirdParty" : ownerMod;
+            d.DefaultCombo = defCombo;
+            d.Locked = false;
+            d.IsDynamic = true;
+            d.NativeKeyCode = 0;
+            d.NativeUsesHold = false;
+            defs.Add(d);
+
+            HotkeyCombo cand = defCombo;
+            bool fromSaved = false;
+            string savedRaw;
+            if (unknownEntries != null && unknownEntries.TryGetValue(id, out savedRaw))
+            {
+                unknownEntries.Remove(id);
+                HotkeyCombo savedCombo;
+                if (HotkeyCombo.TryParse(savedRaw, out savedCombo))
+                {
+                    cand = savedCombo;
+                    fromSaved = true;
+                }
+            }
+
+            if (!cand.IsNone)
+            {
+                HotkeyActionDef conflict = null;
+                for (int i = 0; i < defs.Count - 1; i++)
+                {
+                    HotkeyActionDef other = defs[i];
+                    HotkeyCombo oc;
+                    if (other.Locked)
+                    {
+                        if (other.DefaultCombo == cand) { conflict = other; break; }
+                    }
+                    else if (map.TryGetValue(other.Id, out oc) && !oc.IsNone && oc == cand)
+                    {
+                        conflict = other;
+                        break;
+                    }
+                }
+                if (conflict != null)
+                {
+                    map[id] = HotkeyCombo.None;
+                    statusMsg = "WARN: 快捷键 " + id + " " + (fromSaved ? "原配置 " : "默认键 ") +
+                                cand.ToDisplay() + " 与「" + conflict.Name + "」冲突，已降级为未绑定";
+                    return true;
+                }
+            }
+
+            map[id] = cand;
+            statusMsg = "OK: 注册动态快捷键 " + id + "=" + cand.ToDisplay();
+            return true;
         }
 
         public static Dictionary<string, HotkeyCombo> CreateDefaultMap(List<HotkeyActionDef> defs)
@@ -686,6 +790,12 @@ namespace WuxiaMod
 
         public static void Save(string modsDir, List<HotkeyActionDef> defs, Dictionary<string, HotkeyCombo> map)
         {
+            Save(modsDir, defs, map, null);
+        }
+
+        public static void Save(string modsDir, List<HotkeyActionDef> defs, Dictionary<string, HotkeyCombo> map,
+            Dictionary<string, string> unknownEntries)
+        {
             if (string.IsNullOrEmpty(modsDir)) return;
             Directory.CreateDirectory(modsDir);
             string path = FilePath(modsDir);
@@ -710,6 +820,19 @@ namespace WuxiaMod
                 sb.AppendLine(d.Id + "=" + c.ToSpec());
             }
 
+            if (unknownEntries != null && unknownEntries.Count > 0)
+            {
+                List<string> keys = new List<string>(unknownEntries.Keys);
+                keys.Sort(StringComparer.OrdinalIgnoreCase);
+                sb.AppendLine("# ---- 待加载三方 Mod 快捷键保留 ----");
+                for (int i = 0; i < keys.Count; i++)
+                {
+                    string k = keys[i];
+                    if (HotkeyCatalog.Find(defs, k) != null) continue;
+                    sb.AppendLine(k + "=" + unknownEntries[k]);
+                }
+            }
+
             string tmp = path + ".tmp";
             File.WriteAllText(tmp, sb.ToString(), new UTF8Encoding(false));
             if (File.Exists(path)) File.Delete(path);
@@ -723,6 +846,7 @@ namespace WuxiaMod
                 case "core": return "核心框架";
                 case "mod": return "玩法与界面 Mod";
                 case "mapmove": return "大地图八向移动";
+                case "third_party": return "三方 Mod 快捷键";
                 case "native_common": return "游戏原生 · 常规与探索";
                 case "native_battle": return "游戏原生 · 战斗";
                 default: return cat;

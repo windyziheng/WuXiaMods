@@ -9,9 +9,13 @@
   Usage:  powershell -NoProfile -ExecutionPolicy Bypass -File Mods\MapSpeed\tools\Test-Config.ps1
 #>
 param(
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia'
+  [string]$GameRoot = ''
 )
 $ErrorActionPreference = 'Stop'
+$modDir = Split-Path -Parent $PSScriptRoot
+$repoRoot = Split-Path -Parent $modDir
+. (Join-Path $repoRoot 'Common\tools\Resolve-GameRoot.ps1')
+$GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $repoRoot
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v3.5\csc.exe'
 if (-not (Test-Path $csc)) { throw "csc not found: $csc" }
 
@@ -21,16 +25,16 @@ New-Item -ItemType Directory -Force $build | Out-Null
 $exe = Join-Path $build 'TestConfig.exe'
 
 $sources = @(
-  Get-ChildItem (Join-Path $GameRoot 'Mods\Common\src') -Filter *.cs | ForEach-Object { $_.FullName }
-  (Join-Path $GameRoot 'Mods\MapSpeed\src\Payload\Config.cs')
-  (Join-Path $GameRoot 'Mods\MapSpeed\src\Payload\Engine.cs')
-  (Join-Path $GameRoot 'Mods\MapSpeed\tools\TestConfig.cs')
+  Get-ChildItem (Join-Path $repoRoot 'Common\src') -Filter *.cs | ForEach-Object { $_.FullName }
+  (Join-Path $modDir 'src\Payload\Config.cs')
+  (Join-Path $modDir 'src\Payload\Engine.cs')
+  (Join-Path $modDir 'tools\TestConfig.cs')
 )
 $ref = Join-Path $GameRoot 'wuxia_Data\Managed\UnityEngine.dll'
 & $csc /nologo /target:exe /out:$exe /r:$ref $sources
 if (-not (Test-Path $exe)) { throw "compile failed" }
 
-& $exe (Join-Path $GameRoot 'Mods\MapSpeed')
+& $exe $modDir
 $code = $LASTEXITCODE
 Write-Output "TestConfig exit=$code"
 # remove only the exact neutral temp dir created by this run

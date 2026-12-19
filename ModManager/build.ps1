@@ -8,7 +8,8 @@
   Usage:  pwsh -NoProfile -File Mods\ModManager\build.ps1
 #>
 param(
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia'
+  [string]$GameRoot = ''
 )
 $ErrorActionPreference = 'Stop'
-& (Join-Path $GameRoot 'Mods\Common\build-payload.ps1') -Mod ModManager -GameRoot $GameRoot
+$repoRoot = Split-Path -Parent $PSScriptRoot
+& (Join-Path $repoRoot 'Common\build-payload.ps1') -Mod ModManager -RepoRoot $repoRoot -GameRoot $GameRoot

@@ -1,6 +1,6 @@
 # 外部数据 Mod 导入能力 —— 设计与实施记录（已交付）
 
-> 需求：导入其他作者发布的**官方通道数据 Mod**（样例：`G:\Download\ALI213-Tales.of.Wuxia.jylzz.v3.0.mod`，
+> 需求：导入其他作者发布的**官方通道数据 Mod**（样例：`<下载目录>\ALI213-Tales.of.Wuxia.jylzz.v3.0.mod`，
 > 金庸立志传 v3.0），**不修改 Mod 包本身**，并能在游戏内 Mod 管理器（F9）中启停。
 > 状态：**已批准（2026-12-07）并实施完成**。决策：B1 联接方案；**导入时拷贝进自建库目录**
 > （`Mods\Library\<id>\`，原包不动，联接指向库内副本）；P0→P4 一次做完。
@@ -55,7 +55,7 @@ v1 的目录联接仅保留为遗留清理与诊断能力（`CreateJunction`/`Ge
 **扁平变体（纯 TextFiles 包，如 neigongkexiulian）**：包根（或根\TextFiles、根\Config\TextFiles）
 直接放表 txt、无 `Mods\<版本>` 树/无 Image。凭 **UTF-16LE BOM** 识别表文件（说明文档
 ALI213.txt 为 UTF-8/GBK，凭 BOM 排除）；导入时**归一**拷贝进库内 `Mods\flat\Config\TextFiles\`，
-合并引擎零改动。实例：`G:\Download\ALI213-Tale.of.Wuxia.v1.0.2.neigongkexiulian.mod`
+合并引擎零改动。实例：`<下载目录>\ALI213-Tale.of.Wuxia.v1.0.2.neigongkexiulian.mod`
 （3 表：NeigongUpValue/DevelopBtnData/RoutineExp，0.1MB → 自动优先级 0）。
 
 **压缩包导入（rar/zip/7z，开源跨环境通用）**：源可以是目录或压缩包文件。
@@ -150,7 +150,7 @@ ALI213.txt 为 UTF-8/GBK，凭 BOM 排除）；导入时**归一**拷贝进库�
    可能丢失 1.0.3.1 新增/修改的数据行 → P3 活体对比 + 游玩抽查；若不兼容，能力本身仍成立
    （可停用），是否继续用该 Mod 由用户决定。
 2. **单槽互斥**：官方通道一个版本目录只能挂一个数据 Mod（一期限制，B2 合并是后续升级路径）。
-3. **源路径绑定**：Mod 包留在 `G:\Download` 原地引用；移动/删除源 → 悬空检测 + 一键清理。
+3. **源路径绑定**：Mod 包留在源下载目录原地引用；移动/删除源 → 悬空检测 + 一键清理。
    （可选升级：导入时拷贝进自建库目录，原包仍不动——默认不做，见评审问题。）
 4. **作者共存警告**：jylzz 要求不与其他 Mod 共存。本套件代码 Mod 走独立通道、机制上不冲突，
    但玩法层面会相互影响（如 AutoMiniGame 自动化 vs 该 Mod 重平衡的经济/难度；AnswerHighlight
@@ -258,7 +258,7 @@ ALI213.txt 为 UTF-8/GBK，凭 BOM 排除）；导入时**归一**拷贝进库�
 ```powershell
 # 导入（拷贝进 Mods\Library\<id>，源包只读；默认停用）
 powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Import-DataMod.ps1 `
-  -Source 'G:\Download\ALI213-Tales.of.Wuxia.jylzz.v3.0.mod' [-Enable]
+  -Source '<数据包路径>\ALI213-Tales.of.Wuxia.jylzz.v3.0.mod' [-Enable]
 # 游戏外启停/移除/查询（游戏起不来时的恢复通道）
 ... Set-DataMod.ps1 -Id jylzz.v3.0 -Action enable|disable|remove|status|list
 # 离线回归

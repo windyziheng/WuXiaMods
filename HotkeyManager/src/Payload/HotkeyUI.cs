@@ -61,6 +61,7 @@ namespace HotkeyManager
         static object capturePreviewLbl, captureHintLbl;
         static string lastCapturePreviewText = "";
         static GameObject confirmResetModal;
+        static int lastUiRevision = -1;
 
         // 面板状态流转
         static bool pendingEscClose;
@@ -448,6 +449,13 @@ namespace HotkeyManager
             if (hn != null && !hn.Contains(FormName)) hn.Add(FormName);
 
             PollSearchBox();
+            if (HotkeyRegistry.Revision != lastUiRevision && !HotkeyEngine.IsCapturing)
+            {
+                lastUiRevision = HotkeyRegistry.Revision;
+                RebuildRows(true);
+                if (headerHookLabel != null) Ngui.SetText(headerHookLabel, BuildHookSummaryText());
+                UpdateFeedbackUi();
+            }
             TickSwapHighlights();
         }
 
@@ -544,6 +552,7 @@ namespace HotkeyManager
             // 底栏
             BuildFooter();
 
+            lastUiRevision = HotkeyRegistry.Revision;
             RebuildRows(false);
             root.SetActive(true);
             SyncScroll();
@@ -914,6 +923,7 @@ namespace HotkeyManager
                 case "core": return "核心框架（常驻启用）";
                 case "mod": return "玩法与界面 Mod 快捷键";
                 case "mapmove": return "大地图八向移动";
+                case "third_party": return "三方 Mod 快捷键";
                 case "native_common": return "游戏原生 · 常规与探索快捷键";
                 case "native_battle": return "游戏原生 · 战斗快捷键";
                 default: return cat;
@@ -1083,10 +1093,10 @@ namespace HotkeyManager
             }
             else
             {
-                text = "Mod · " + d.OwnerMod;
-                bgCol = new Color(0.04f, 0.24f, 0.28f, 0.88f);
-                bdCol = TealBright;
-                txtCol = new Color(0.78f, 0.96f, 0.96f);
+                text = (d.Category == "third_party" ? "三方 · " : "Mod · ") + d.OwnerMod;
+                bgCol = d.Category == "third_party" ? new Color(0.14f, 0.22f, 0.34f, 0.88f) : new Color(0.04f, 0.24f, 0.28f, 0.88f);
+                bdCol = d.Category == "third_party" ? new Color(0.45f, 0.72f, 0.96f, 0.90f) : TealBright;
+                txtCol = d.Category == "third_party" ? new Color(0.84f, 0.92f, 1.0f) : new Color(0.78f, 0.96f, 0.96f);
             }
 
             int bw = (int)(172f * K);

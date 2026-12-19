@@ -1,4 +1,5 @@
-param([string]$Root = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia')
+param([string]$Root = '')
+if (-not $Root) { $Root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) }
 $send = Join-Path $Root 'Common\tools\intel\send.ps1'
 $outDir = Join-Path $Root 'Common\docs\intel\reverse\movies'
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null

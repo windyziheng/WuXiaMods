@@ -1,36 +1,34 @@
-<#
-  Send-Cmd.ps1 - send one command to ANY mod's in-game REPL and print the reply.
-  Shared client: each mod has its own channel Mods\<Mod>\cmd.txt -> logs\repl.txt.
-
-  Usage:
-    Send-Cmd.ps1 -Mod AutoMiniGame "ui"
-    Send-Cmd.ps1 -Mod AnswerHighlight "highlight status"
-  (Mod wrappers exist at Mods\<Mod>\tools\Send-Cmd.ps1 for convenience.)
+﻿<#
+  Send-Cmd.ps1 - 向任意 Mod 的游戏内 REPL 发送命令并等待 repl.txt 回包。
+  支持通过 Resolve-GameRoot 自动发现游戏目录。
 #>
 param(
   [Parameter(Position = 0, Mandatory = $true)][string]$Command,
   [Parameter(Mandatory = $true)][string]$Mod,
   [int]$TimeoutMs = 20000,
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia'
+  [string]$GameRoot = ''
 )
 $ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $PSScriptRoot 'Resolve-GameRoot.ps1')
+$GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $repoRoot
+
 $cmdPath  = Join-Path $GameRoot "Mods\$Mod\cmd.txt"
 $replPath = Join-Path $GameRoot "Mods\$Mod\logs\repl.txt"
 
 $before = $null
-if (Test-Path $replPath) { $before = (Get-Item $replPath).LastWriteTimeUtc }
+if (Test-Path -LiteralPath $replPath) { $before = (Get-Item -LiteralPath $replPath).LastWriteTimeUtc }
 
-# the payload requires a trailing newline to know the command is complete
 [System.IO.File]::WriteAllText($cmdPath, $Command.Trim() + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
 $deadline = [DateTime]::UtcNow.AddMilliseconds($TimeoutMs)
 while ([DateTime]::UtcNow -lt $deadline) {
   Start-Sleep -Milliseconds 120
-  if (-not (Test-Path $replPath)) { continue }
-  $now = (Get-Item $replPath).LastWriteTimeUtc
+  if (-not (Test-Path -LiteralPath $replPath)) { continue }
+  $now = (Get-Item -LiteralPath $replPath).LastWriteTimeUtc
   if ($before -eq $null -or $now -gt $before) {
     Start-Sleep -Milliseconds 60
-    Get-Content $replPath -Raw
+    Get-Content -LiteralPath $replPath -Raw
     return
   }
 }

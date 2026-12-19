@@ -18,7 +18,7 @@ namespace Payload
             ReplCore.Extension = Commands.ModCommand;
             ReplCore.ExtraHelp = Commands.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\AutoMiniGame", new ModHooks
+            ModEntry.Run("AutoMiniGame", new ModHooks
             {
                 Configure = delegate
                 {

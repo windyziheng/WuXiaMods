@@ -14,7 +14,7 @@ namespace PhysicalTune
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\PhysicalTune", new ModHooks
+            ModEntry.Run("PhysicalTune", new ModHooks
             {
                 Configure = delegate
                 {

@@ -19,7 +19,7 @@ namespace WuxiaMap
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\WuxiaMap", new ModHooks
+            ModEntry.Run("WuxiaMap", new ModHooks
             {
                 Configure = delegate
                 {

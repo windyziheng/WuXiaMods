@@ -14,7 +14,7 @@ namespace QuickSave
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\QuickSave", new ModHooks
+            ModEntry.Run("QuickSave", new ModHooks
             {
                 Configure = delegate
                 {

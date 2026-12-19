@@ -5,7 +5,8 @@
   Usage:  powershell -NoProfile -ExecutionPolicy Bypass -File Mods\WanderPicker\build.ps1
 #>
 param(
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia'
+  [string]$GameRoot = ''
 )
 $ErrorActionPreference = 'Stop'
-& (Join-Path $GameRoot 'Mods\Common\build-payload.ps1') -Mod WanderPicker -GameRoot $GameRoot
+$repoRoot = Split-Path -Parent $PSScriptRoot
+& (Join-Path $repoRoot 'Common\build-payload.ps1') -Mod WanderPicker -RepoRoot $repoRoot -GameRoot $GameRoot

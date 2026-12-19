@@ -14,7 +14,7 @@ namespace WanderPicker
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\WanderPicker", new ModHooks
+            ModEntry.Run("WanderPicker", new ModHooks
             {
                 Configure = delegate
                 {

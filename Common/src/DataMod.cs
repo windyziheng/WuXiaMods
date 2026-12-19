@@ -57,7 +57,8 @@ namespace WuxiaMod
         public string Description;
         public string Imported;             // UTC ISO
         public long Bytes;                  // 载荷字节数（自动优先级依据）
-        public string MarkerDir;            // Mods\<id>
+        public string OwnerMod;             // 若为混合 Mod 附属数据包，记录所属代码 Mod ID
+        public string MarkerDir;            // Mods\Library\<id>
         public string LibraryDir;           // Mods\Library\<id>
     }
 
@@ -198,17 +199,18 @@ namespace WuxiaMod
         public static string DefaultId(string sourceRoot)
         {
             string name = Path.GetFileName(Path.GetFullPath(sourceRoot).TrimEnd('\\'));
-            foreach (string ext in new string[] { ".rar", ".zip", ".7z" })
+            foreach (string ext in new string[] { ".rar", ".zip", ".7z", ".wuxiamod" })
                 if (name.EndsWith(ext, StringComparison.OrdinalIgnoreCase))
                     name = name.Substring(0, name.Length - ext.Length);
+            foreach (string ext2 in new string[] { ".wuxiamod", ".mod" })
+                if (name.EndsWith(ext2, StringComparison.OrdinalIgnoreCase))
+                    name = name.Substring(0, name.Length - ext2.Length);
             const string prefix = "ALI213-Tales.of.Wuxia.";
             const string prefix2 = "ALI213-Tale.of.Wuxia.";
             if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 name = name.Substring(prefix.Length);
             else if (name.StartsWith(prefix2, StringComparison.OrdinalIgnoreCase))
                 name = name.Substring(prefix2.Length);
-            if (name.EndsWith(".mod", StringComparison.OrdinalIgnoreCase))
-                name = name.Substring(0, name.Length - 4);
             return SanitizeId(name);
         }
 
@@ -228,7 +230,8 @@ namespace WuxiaMod
             // 保留名：避免与套件目录/游戏通道冲突
             string lower = id.ToLowerInvariant();
             if (lower == "library" || lower == "common" || lower == "modmanager" ||
-                lower == "hotkeymanager" || lower == "logs" || lower == "payload") return null;
+                lower == "hotkeymanager" || lower == "logs" || lower == "payload" ||
+                lower == "dist" || lower == "examples") return null;
             return id;
         }
 
@@ -267,6 +270,7 @@ namespace WuxiaMod
                 else if (k == "author") r.Author = v;
                 else if (k == "description") r.Description = v;
                 else if (k == "imported") r.Imported = v;
+                else if (k == "owner_mod") r.OwnerMod = v;
                 else if (k == "bytes") { long b; if (long.TryParse(v, out b)) r.Bytes = b; }
             }
             return r;
@@ -317,13 +321,28 @@ namespace WuxiaMod
             sb.AppendLine("author=" + (r.Author ?? ""));
             sb.AppendLine("description=" + (r.Description ?? ""));
             sb.AppendLine("imported=" + (r.Imported ?? ""));
+            if (!string.IsNullOrEmpty(r.OwnerMod)) sb.AppendLine("owner_mod=" + r.OwnerMod);
             sb.AppendLine("bytes=" + r.Bytes);
             File.WriteAllText(MarkerPath(modsDir, r.Id), sb.ToString(), Encoding.UTF8);
         }
 
-        // ── 导入（源包只读 → 库副本 + 自动优先级；支持 rar/zip/7z 压缩包） ───
+        public static void SetOwnerMod(string modsDir, string id, string ownerMod)
+        {
+            DataModRecord r = ReadRecord(modsDir, id);
+            if (r == null) return;
+            r.OwnerMod = ownerMod ?? "";
+            WriteRecord(modsDir, r);
+        }
+
+        // ── 导入（源包只读 → 库副本 + 自动优先级；支持 rar/zip/7z/wuxiamod 压缩包） ───
         public static string Import(string modsDir, string sourceRoot, string id,
             string gameVersion, string name, string author, string description)
+        {
+            return Import(modsDir, sourceRoot, id, gameVersion, name, author, description, null);
+        }
+
+        public static string Import(string modsDir, string sourceRoot, string id,
+            string gameVersion, string name, string author, string description, string sourceDisplayOverride)
         {
             modsDir = Path.GetFullPath(modsDir);
             string staged = null;
@@ -348,11 +367,11 @@ namespace WuxiaMod
             }
             else if (!Directory.Exists(sourceRoot))
             {
-                return "FAIL: 源不存在（目录或 rar/zip/7z 压缩包）：" + sourceRoot;
+                return "FAIL: 源不存在（目录或 rar/zip/7z/wuxiamod 压缩包）：" + sourceRoot;
             }
             try
             {
-                return ImportCore(modsDir, sourceRoot, id, gameVersion, name, author, description, archive);
+                return ImportCore(modsDir, sourceRoot, id, gameVersion, name, author, description, sourceDisplayOverride ?? archive);
             }
             finally
             {
@@ -851,281 +870,15 @@ namespace WuxiaMod
             return Path.GetFullPath(p).TrimEnd('\\');
         }
 
-        // ── 压缩包导入（rar/zip/7z；外部解压工具，源压缩包只读） ───
+        // ── 压缩包导入（委托 ArchiveExtract，源压缩包只读） ─────
         public static bool IsArchivePath(string p)
         {
-            string e = Path.GetExtension(p ?? "").ToLowerInvariant();
-            return e == ".rar" || e == ".zip" || e == ".7z";
+            return ArchiveExtract.IsArchivePath(p);
         }
 
-        // 通用解压工具链（开源跨环境）：
-        //   0) 环境变量 WUXIA_MOD_EXTRACTOR 指定 exe（便携/自定义安装）；
-        //   1) PATH 跨平台命令名（7z/unrar/unar/bsdtar/bz/WinRAR…）；
-        //   2) Windows 注册表卸载信息里的安装目录（任意盘符/便携注册）；
-        //   3) 各平台常见安装路径兜底。
-        // 按扩展名偏好序逐候选试错降级；zip 先走内置纯托管解析（ZipExtract）。
-        sealed class ToolCand
-        {
-            public string Kind;
-            public string Exe;
-        }
-
-        static List<string> regInstallDirs;
-
-        static List<string> RegistryInstallDirs()
-        {
-            if (regInstallDirs != null) return regInstallDirs;
-            regInstallDirs = new List<string>();
-            if (Environment.OSVersion.Platform != PlatformID.Win32NT) return regInstallDirs;
-            try
-            {
-                string[] roots = new string[] {
-                    @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
-                    @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
-                };
-                foreach (string root in roots)
-                {
-                    using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(root))
-                        if (k != null) CollectInstallDirs(k);
-                }
-                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(roots[0]))
-                    if (k != null) CollectInstallDirs(k);
-            }
-            catch { }
-            return regInstallDirs;
-        }
-
-        static void CollectInstallDirs(Microsoft.Win32.RegistryKey root)
-        {
-            foreach (string sub in root.GetSubKeyNames())
-            {
-                try
-                {
-                    using (Microsoft.Win32.RegistryKey k = root.OpenSubKey(sub))
-                    {
-                        if (k == null) continue;
-                        string dn = k.GetValue("DisplayName") as string;
-                        if (dn == null) continue;
-                        if (dn.IndexOf("7-Zip", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            dn.IndexOf("WinRAR", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            dn.IndexOf("Bandizip", StringComparison.OrdinalIgnoreCase) >= 0)
-                        {
-                            string loc = k.GetValue("InstallLocation") as string;
-                            if (string.IsNullOrEmpty(loc)) loc = k.GetValue("DisplayIcon") as string;
-                            if (!string.IsNullOrEmpty(loc))
-                            {
-                                loc = loc.Trim('"');
-                                int comma = loc.IndexOf(',');
-                                if (comma > 0) loc = loc.Substring(0, comma);
-                                string dir = Path.GetDirectoryName(loc);
-                                if (!string.IsNullOrEmpty(dir)) regInstallDirs.Add(dir);
-                            }
-                        }
-                    }
-                }
-                catch { }
-            }
-        }
-
-        static string Which(string name)
-        {
-            try
-            {
-                bool win = Environment.OSVersion.Platform == PlatformID.Win32NT;
-                ProcessStartInfo psi = new ProcessStartInfo(win ? "where.exe" : "which", name);
-                psi.UseShellExecute = false;
-                psi.CreateNoWindow = true;
-                psi.RedirectStandardOutput = true;
-                psi.RedirectStandardError = true;
-                using (Process p = Process.Start(psi))
-                {
-                    string o = p.StandardOutput.ReadToEnd();
-                    p.StandardError.ReadToEnd();
-                    p.WaitForExit();
-                    if (p.ExitCode == 0)
-                    {
-                        foreach (string line in o.Split('\n'))
-                        {
-                            string first = line.Trim();
-                            if (first.Length > 0 && File.Exists(first)) return first;
-                        }
-                    }
-                }
-            }
-            catch { }
-            return null;
-        }
-
-        static string ResolveTool(string kind)
-        {
-            string env = Environment.GetEnvironmentVariable("WUXIA_MOD_EXTRACTOR");
-            if (!string.IsNullOrEmpty(env) && File.Exists(env))
-            {
-                string bn = Path.GetFileNameWithoutExtension(env).ToLowerInvariant();
-                if (KindOfName(bn) == kind) return env;
-            }
-            string[] names;
-            string[] winPaths;
-            string[] nixPaths;
-            if (kind == "7z")
-            {
-                names = new string[] { "7z", "7za" };
-                winPaths = new string[] { @"C:\Program Files\7-Zip\7z.exe", @"C:\Program Files (x86)\7-Zip\7z.exe" };
-                nixPaths = new string[] { "/usr/bin/7z", "/usr/local/bin/7z", "/opt/homebrew/bin/7z" };
-            }
-            else if (kind == "unrar")
-            {
-                names = new string[] { "unrar" };
-                winPaths = new string[] { @"C:\Program Files\WinRAR\UnRAR.exe", @"C:\Program Files (x86)\WinRAR\UnRAR.exe" };
-                nixPaths = new string[] { "/usr/bin/unrar", "/usr/local/bin/unrar", "/opt/homebrew/bin/unrar" };
-            }
-            else if (kind == "unar")
-            {
-                names = new string[] { "unar" };
-                winPaths = new string[] { };
-                nixPaths = new string[] { "/usr/bin/unar", "/usr/local/bin/unar", "/opt/homebrew/bin/unar" };
-            }
-            else if (kind == "winrar")
-            {
-                names = new string[] { "WinRAR" };
-                winPaths = new string[] { @"C:\Program Files\WinRAR\WinRAR.exe", @"C:\Program Files (x86)\WinRAR\WinRAR.exe" };
-                nixPaths = new string[] { };
-            }
-            else if (kind == "bz")
-            {
-                names = new string[] { "bz", "Bandizip" };
-                winPaths = new string[] { @"C:\Program Files\Bandizip\bz.exe", @"C:\Program Files (x86)\Bandizip\bz.exe" };
-                nixPaths = new string[] { };
-            }
-            else // bsdtar
-            {
-                names = new string[] { "bsdtar", "tar" };
-                winPaths = new string[] { };
-                nixPaths = new string[] { "/usr/bin/bsdtar", "/usr/bin/tar", "/usr/local/bin/bsdtar" };
-            }
-            foreach (string n in names)
-            {
-                string w = Which(n);
-                if (w != null) return w;
-            }
-            foreach (string dir in RegistryInstallDirs())
-            {
-                foreach (string n in names)
-                {
-                    string p = Path.Combine(dir, n + ".exe");
-                    if (File.Exists(p)) return p;
-                }
-            }
-            bool win2 = Environment.OSVersion.Platform == PlatformID.Win32NT;
-            foreach (string p in win2 ? winPaths : nixPaths)
-                if (File.Exists(p)) return p;
-            return null;
-        }
-
-        static string KindOfName(string bn)
-        {
-            if (bn.StartsWith("7z", StringComparison.Ordinal)) return "7z";
-            if (bn == "unrar") return "unrar";
-            if (bn == "unar") return "unar";
-            if (bn == "winrar") return "winrar";
-            if (bn == "bz" || bn == "bandizip") return "bz";
-            if (bn == "bsdtar" || bn == "tar") return "bsdtar";
-            return null;
-        }
-
-        static List<ToolCand> CandidateTools(string ext)
-        {
-            string[] order;
-            if (ext == ".rar") order = new string[] { "unrar", "unar", "7z", "bz", "winrar", "bsdtar" };
-            else if (ext == ".7z") order = new string[] { "7z", "bz", "bsdtar", "unar" };
-            else order = new string[] { "7z", "bz", "bsdtar", "winrar" };
-            List<ToolCand> list = new List<ToolCand>();
-            string env = Environment.GetEnvironmentVariable("WUXIA_MOD_EXTRACTOR");
-            if (!string.IsNullOrEmpty(env) && File.Exists(env))
-            {
-                string k = KindOfName(Path.GetFileNameWithoutExtension(env).ToLowerInvariant());
-                if (k != null) list.Add(new ToolCand { Kind = k, Exe = env });
-            }
-            foreach (string k in order)
-            {
-                string exe = ResolveTool(k);
-                if (exe == null) continue;
-                bool dup = false;
-                foreach (ToolCand t in list) if (t.Exe == exe) dup = true;
-                if (!dup) list.Add(new ToolCand { Kind = k, Exe = exe });
-            }
-            return list;
-        }
-
-        static string BuildArgs(string kind, string archive, string staging)
-        {
-            if (kind == "7z") return "x -y -o\"" + staging + "\" \"" + archive + "\"";
-            if (kind == "bz") return "x -y -o:\"" + staging + "\" \"" + archive + "\"";
-            if (kind == "unar") return "-f -o \"" + staging + "\" \"" + archive + "\"";
-            if (kind == "bsdtar") return "-xf \"" + archive + "\" -C \"" + staging + "\"";
-            return "x -y \"" + archive + "\" \"" + staging + "\\\"";   // unrar / winrar
-        }
-
-        // 解压到 staging（保留目录结构）；zip 先内置解析，其余按工具链降级。
         public static string ExtractArchive(string archive, string staging)
         {
-            Directory.CreateDirectory(staging);
-            string ext = Path.GetExtension(archive).ToLowerInvariant();
-            List<string> errors = new List<string>();
-            if (ext == ".zip")
-            {
-                string zr = ZipExtract.Extract(archive, staging);
-                if (zr == "OK" && Directory.GetFileSystemEntries(staging).Length > 0)
-                    return "OK: 内置 zip 解析";
-                if (zr.StartsWith("FAIL: zip 内不安全路径", StringComparison.Ordinal)) return zr;
-                errors.Add(zr);
-                ClearDir(staging);
-            }
-            foreach (ToolCand t in CandidateTools(ext))
-            {
-                string output;
-                int code = RunExe(t.Exe, BuildArgs(t.Kind, archive, staging), out output);
-                if (code == 0 && Directory.GetFileSystemEntries(staging).Length > 0)
-                    return "OK: " + t.Kind + " (" + Path.GetFileName(t.Exe) + ")";
-                errors.Add(t.Kind + " exit=" + code + " " + Tail(output, 200));
-                ClearDir(staging);
-            }
-            return "FAIL: 无法解压 " + ext + "（" + string.Join("；", errors.ToArray()) +
-                "）。对策：安装 7-Zip/WinRAR/Bandizip/unar 任一；或设环境变量 WUXIA_MOD_EXTRACTOR 指向解压 exe；或改封装为 zip（内置可解）";
-        }
-
-        static void ClearDir(string dir)
-        {
-            try
-            {
-                foreach (string f in Directory.GetFiles(dir)) File.Delete(f);
-                foreach (string d in Directory.GetDirectories(dir)) Directory.Delete(d, true);
-            }
-            catch { }
-        }
-
-        static string Tail(string s, int n)
-        {
-            if (s == null) return "";
-            s = s.Trim();
-            return s.Length <= n ? s : s.Substring(s.Length - n);
-        }
-
-        static int RunExe(string exe, string args, out string output)
-        {
-            ProcessStartInfo psi = new ProcessStartInfo(exe, args);
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            using (Process p = Process.Start(psi))
-            {
-                string so = p.StandardOutput.ReadToEnd();
-                string se = p.StandardError.ReadToEnd();
-                p.WaitForExit();
-                output = (so + " " + se).Trim();
-                return p.ExitCode;
-            }
+            return ArchiveExtract.Extract(archive, staging);
         }
 
         // 压缩包常多套一层目录：根探测失败时向下最多两层找包根。

@@ -17,7 +17,7 @@ namespace AnswerHighlight
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\AnswerHighlight", new ModHooks
+            ModEntry.Run("AnswerHighlight", new ModHooks
             {
                 Configure = delegate
                 {

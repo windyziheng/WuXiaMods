@@ -6,7 +6,8 @@
 param(
   [Parameter(Position = 0, Mandatory = $true)][string]$Command,
   [int]$TimeoutMs = 20000,
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia'
+  [string]$GameRoot = ''
 )
 $ErrorActionPreference = 'Stop'
-& (Join-Path $GameRoot 'Mods\Common\tools\Send-Cmd.ps1') -Mod GiftAffinity -Command $Command -TimeoutMs $TimeoutMs -GameRoot $GameRoot
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+& (Join-Path $repoRoot 'Common\tools\Send-Cmd.ps1') -Mod GiftAffinity -Command $Command -TimeoutMs $TimeoutMs -GameRoot $GameRoot

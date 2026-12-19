@@ -152,7 +152,7 @@ static class CryptProbe
         Console.WriteLine("CryptProbe - AES key recovery for the Tale of Wuxia wrapper");
         if (!SelfTest()) { Console.WriteLine("ABORT: AES implementation is wrong"); return; }
 
-        string root = args.Length > 0 ? args[0] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia";
+        string root = args.Length > 0 ? args[0] : @"<GameRoot>";
         string encFile = Path.Combine(root, @"wuxia_Data\Managed\Assembly-CSharp.dll");
         string plainRef = Path.Combine(root, @"wuxia_Data\Managed\mscorlib.dll");
 

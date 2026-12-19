@@ -14,7 +14,7 @@ namespace ModManager
             ReplCore.Extension = Commands.ModCommand;
             ReplCore.ExtraHelp = Commands.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\ModManager", new ModHooks
+            ModEntry.Run("ModManager", new ModHooks
             {
                 Configure = ManagerConfig.Load,
                 Tick = ManagerUI.Tick,

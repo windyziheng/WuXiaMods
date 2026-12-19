@@ -53,6 +53,7 @@ F9"导入数据Mod"（系统文件夹选择器，独立 STA 进程）或 `Common
                                        │  Shim.dll (csc 编译的 C#，.NET CLR 与 Unity Mono 共存)
                                        ├─ LoadLibrary("ModHook.dll")   原版 Hook（字节级原版），装资源解密钩子
                                        ├─ 调用原版 _HelloWorld@0
+                                       ├─ FlushPendingDeletes()        清理卸载时被 Mono 锁定的三方目录 & 应用 .next 升级
                                        ├─ mono 嵌入 API(cdecl) 绑定游戏 Mono 域
                                        └─ 读 Mods\mods.txt 清单，逐个载入每个 Mod 的负载：
                                             Mods\<Mod>\payload\<dll> → <命名空间>.Bootstrap.Run()
@@ -109,8 +110,11 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 | `ConfigSchema.cs` | `config.schema.txt` 解析与值校验（`ConfigField`/`ConfigSchema`），供管理器渲染配置 UI |
 | `Ngui.cs` | 反射 NGUI widget 工厂（`WidgetStyle`：深度/锚定/事件 wiring），UI Mod 共享 |
 | `UiKit.cs` | 通用 UI 构件（框/复选/绿钮/阴影/裁剪/滚动区），UI Mod 共享 |
-| `DataMod.cs` | 外部数据 Mod 导入：布局识别/记录/逐文件裁决（`DataModLayout`/`DataModRecord`/`DataFilePlan`） |
-| `ZipExtract.cs` | zip 内置零依赖解析（数据 Mod 压缩包导入） |
+| `DataMod.cs` | 外部数据 Mod 导入：布局识别/记录/逐文件裁决（`DataModLayout`/`DataModRecord`/`DataFilePlan`），支持混合 Mod `owner_mod` 关联 |
+| `ArchiveExtract.cs` | 通用归档探测、多工具解压回退与多余单层外壳剥壳（`.wuxiamod`/`.zip`/`.rar`/`.7z`） |
+| `ZipExtract.cs` | zip 内置零依赖解析（store+deflate，含 zip-slip 路径穿越防护） |
+| `ModPackage.cs` | 统一三方 Mod（`code`/`data`/`hybrid`）探测、无锁 PE 校验、两阶段暂存导入/保配置升级与卸载延迟清理队列 |
+| `Hotkey.cs` / `HotkeyClient.cs` | 全局快捷键唯一注册表、`Mods\hotkeys.txt` 持久化（含未知三方键保留）及跨程序集动态注册 `HotkeyClient.RegisterAction` |
 
 每个 Mod 只保留**自己的** `Bootstrap.cs`（薄壳，填 `ModHooks`）、`config.txt` 解析映射与玩法逻辑：
 
@@ -162,23 +166,29 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 | `tools\Install-ModDll.ps1` | 安装/卸载/校验（哈希校验、增量可逆、不杀游戏；备份缺失时从游戏侧原始文件回种）。原版 Mod.dll SHA-256：`a7b8afa5edcb953e6d7c47cac70ae93bda71cde2343455bd1dcc4dfe9b6b8e7f` |
 | `tools\Test-Manager.ps1` | 管理器文件契约测试（从中性目录运行，验证 manager.txt/mods.txt 编解码） |
 | `tools\Import-DataMod.ps1` / `Set-DataMod.ps1` / `Test-DataMod.ps1` | 外部数据 Mod 导入 / 游戏外启停 / 离线回归（夹具 + 真实包往返） |
+| `tools\Import-Mod.ps1` | 统一三方 Mod 离线导入/卸载/列表（支持代码/数据/混合包，与游戏内 F9 同源） |
+| `tools\New-Mod.ps1` / `Build-ThirdPartyMod.ps1` / `Pack-Mod.ps1` | 三方 Mod 开发者 SDK：骨架生成 / 仓库外独立编译校验 / 打 `.wuxiamod.zip` 分发包 |
+| `tools\Resolve-GameRoot.ps1` | 游戏目录自动发现（命令行/环境变量/本地缓存/原地目录/Steam 注册表与 VDF/图形选框） |
+| `tools\Build-Guides.ps1` / `tools\Export-Release.ps1` | 零依赖生成单文件离线全攻略手册 HTML / 一键构建+审计导出小白 Release 包 |
 | `tools\intel\` | 情报取证脚本：`send.ps1`(REPL 客户端)、`dump-movies.ps1`、`analyze-movies.js`、`movielib.js`、`gen-develop-catalog.js`、`trace-heroines.js`、`trace-routes.js`、`audit-groups.js`、`check-graph.js`（证据落 `docs\intel\reverse\`，仅本地） |
-| `build-all.ps1` | 按 `mods.txt` 一键编译全部 Mod 负载（`-Entry` 连带构建并安装原生入口，`-Tools` 重建诊断 exe） |
+| `build-all.ps1` | 按 `mods.txt` 一键编译全部 Mod 负载（`-Entry` 构建并安装入口，`-Tools` 重建工具，`-Deploy` 异地增量同步） |
 | `build-entry.ps1` | 构建+安装共用原生入口（`-Tools` 连带重建诊断与契约单测 exe） |
-| `build-payload.ps1` | 编译单个 Mod 负载（公共 src + Mod src） |
+| `build-payload.ps1` | 编译单个 Mod 负载（公共 src + Mod src，支持 `-ModPath` 外部目录与 `-Deploy`） |
 
 > 已弃用的手写 PE 生成器、静态解密实验等归档在 `AutoMiniGame\legacy/`（仅存档，构建不依赖）。
 
-## 7. 内嵌 Mod 管理器（ModManager）的公共支撑
+## 7. 内嵌 Mod 管理器、统一快捷键中心与三方扩展协作
 
-管理器负载在 `Mods\ModManager\`（设计见其 `docs\design.md`）；公共层提供四件共享能力：
+管理器负载在 `Mods\ModManager\`（设计见其 `docs\design.md`），快捷键中心在 `Mods\HotkeyManager\`（核心模块 `priority=95`）；公共层提供统一共享契约：
 
 | 文件 | 职责 |
 |---|---|
-| `ManagerState.cs` | `Mods\manager.txt`（`folder\|enabled\|priority`）读写；用户覆盖优先，缺省自动回落至 `Mods\<folder>\modinfo.txt` 的 `default_enabled`/`default_priority`（无则 `1/0`，`ModManager` 恒 `1/100`）；写保留注释 |
+| `ManagerState.cs` | `Mods\manager.txt`（`folder\|enabled\|priority`）读写；用户覆盖优先，缺省自动回落至 `Mods\<folder>\modinfo.txt` 的 `default_enabled`/`default_priority`（无则 `1/0`，`ModManager=1/100`、`HotkeyManager=1/95` 强制锁定）；写保留注释 |
 | `ModManifest.cs` | `mods.txt` 托管侧解析/保注释重写/增删（行序=加载顺序；Shim 的原生解析器不变） |
-| `ConfigSchema.cs` | `config.schema.txt`（`key\|type\|label\|default\|extra`）解析 + `Normalize` 校验（钳制/enum/color） |
+| `ConfigSchema.cs` | `config.schema.txt`（`key\|type\|label\|default\|extra`）解析 + `Normalize` 校验（钳制/enum/color/hotkey） |
 | `ConfigFile.cs` | 从 Mod.cs 拆出的纯文件逻辑：`Read/Update/Bool/Int/IsOn`；`Update` 原位改值保留注释 |
+| `ModPackage.cs` | 三方 Mod 统一生命周期：`code/data/hybrid` 探测、PE 校验、暂存导入、保配置升级与卸载延迟清理 |
+| `HotkeyClient.cs` | 跨程序集委托绑定 `HotkeyManager.HotkeyBridge`，提供统一 `IsDown`/`RawKeyDown`/`RegisterAction` 动态注册（未绑定/晚加载键位于 `hotkeys.txt` 原样保留，防撞键自动降级） |
 
 运行期协作（每个负载自带公共类副本、静态不共享的前提下）：
 

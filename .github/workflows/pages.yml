@@ -1,0 +1,43 @@
+name: 发布线上全攻略手册 (GitHub Pages)
+
+on:
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "Common/docs/guides/**"
+      - "Common/tools/Build-Guides.ps1"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: windows-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 生成静态单文件全攻略手册
+        shell: pwsh
+        run: |
+          & .\Common\tools\Build-Guides.ps1 -RepoRoot $PWD -OutFile "$PWD\_site\index.html"
+
+      - name: 上传 Pages 产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

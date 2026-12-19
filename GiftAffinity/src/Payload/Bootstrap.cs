@@ -14,7 +14,7 @@ namespace GiftAffinity
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\GiftAffinity", new ModHooks
+            ModEntry.Run("GiftAffinity", new ModHooks
             {
                 Configure = delegate
                 {

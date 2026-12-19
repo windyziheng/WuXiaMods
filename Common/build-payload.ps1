@@ -1,53 +1,135 @@
-<#
-  build-payload.ps1 - compile ONE mod's managed payload from the shared sources.
+﻿<#
+  build-payload.ps1 - 编译单个 Mod 的托管负载（公共脚手架 + Mod 业务源码）。
 
-  Every payload = Mods\Common\src\*.cs (generic capability) + Mods\<Mod>\src\Payload\*.cs
-  (mod-specific logic only). The output DLL name is taken from the mod manifest
-  (Mods\mods.txt), so the manifest is the single source of truth for the entry chain.
+  支持原地编译（源码位于 <GameRoot>\Mods）与异地独立仓库编译（git clone 到任意目录）：
+    * 公共源码：$RepoRoot\Common\src\*.cs
+    * Mod 源码：$ModDir\src\Payload\*.cs（由 -Mod 或 -ModPath 指定）
+    * 仅只读引用：$GameRoot\wuxia_Data\Managed\UnityEngine.dll
 
-  Usage:
-    pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AutoMiniGame
-    pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AnswerHighlight
+  用法：
+    powershell -NoProfile -ExecutionPolicy Bypass -File Common\build-payload.ps1 -Mod QuickSave
+    powershell -NoProfile -ExecutionPolicy Bypass -File Common\build-payload.ps1 -Mod QuickSave -Deploy
+    powershell -NoProfile -ExecutionPolicy Bypass -File Common\build-payload.ps1 -ModPath D:\MyMods\HelloWuxia -Deploy
 #>
 param(
-  [Parameter(Mandatory = $true)][string]$Mod,
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia'
+  [string]$Mod = '',
+  [string]$ModPath = '',
+  [string]$RepoRoot = '',
+  [string]$GameRoot = '',
+  [string]$OutDir = '',
+  [switch]$Deploy
 )
 $ErrorActionPreference = 'Stop'
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
-$common   = Join-Path $GameRoot 'Mods\Common'
-$modDir   = Join-Path $GameRoot "Mods\$Mod"
-$csc      = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v3.5\csc.exe'
-$managed  = Join-Path $GameRoot 'wuxia_Data\Managed'
-$manifest = Join-Path $GameRoot 'Mods\mods.txt'
+$common = $PSScriptRoot
+if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent $common }
+$RepoRoot = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/')
 
-if (-not (Test-Path $csc))    { throw "C# compiler not found: $csc" }
-if (-not (Test-Path $modDir)) { throw "mod directory not found: $modDir" }
+. (Join-Path $common 'tools\Resolve-GameRoot.ps1')
+$GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $RepoRoot
 
-# output path from the manifest (folder|payload rel path|namespace)
-$out = $null
-if (Test-Path $manifest) {
-  foreach ($raw in Get-Content $manifest) {
+$csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v3.5\csc.exe'
+$managed = Join-Path $GameRoot 'wuxia_Data\Managed'
+if (-not (Test-Path -LiteralPath $csc)) { throw "未找到 .NET 3.5 编译器: $csc" }
+if (-not (Test-Path -LiteralPath (Join-Path $managed 'UnityEngine.dll'))) {
+  throw "未找到游戏程序集: $(Join-Path $managed 'UnityEngine.dll')"
+}
+
+if ([string]::IsNullOrWhiteSpace($ModPath)) {
+  if ([string]::IsNullOrWhiteSpace($Mod)) { throw '必须提供 -Mod <名称> 或 -ModPath <目录>' }
+  $modDir = Join-Path $RepoRoot $Mod
+} else {
+  $modDir = [System.IO.Path]::GetFullPath($ModPath).TrimEnd('\', '/')
+  if ([string]::IsNullOrWhiteSpace($Mod)) { $Mod = Split-Path -Leaf $modDir }
+}
+if (-not (Test-Path -LiteralPath $modDir -PathType Container)) { throw "Mod 目录不存在: $modDir" }
+
+$payloadSrc = Join-Path $modDir 'src\Payload'
+if (-not (Test-Path -LiteralPath $payloadSrc -PathType Container)) {
+  throw "未找到 Mod 负载源码目录: $payloadSrc"
+}
+
+# 从 modinfo.txt 或 RepoRoot\mods.txt 推导输出相对路径（payload\*.dll）
+$relDll = $null
+$infoPath = Join-Path $modDir 'modinfo.txt'
+$modId = $Mod
+if (Test-Path -LiteralPath $infoPath -PathType Leaf) {
+  foreach ($raw in Get-Content -LiteralPath $infoPath -Encoding UTF8) {
+    $line = $raw.Trim()
+    if ($line.Length -eq 0 -or $line[0] -eq '#') { continue }
+    $eq = $line.IndexOf('=')
+    if ($eq -le 0) { continue }
+    $k = $line.Substring(0, $eq).Trim().ToLowerInvariant()
+    $v = $line.Substring($eq + 1).Trim()
+    if ($k -eq 'id' -and $v) { $modId = $v }
+    elseif ($k -eq 'entry_dll' -and $v) { $relDll = $v.Replace('/', '\') }
+  }
+}
+
+$manifest = Join-Path $RepoRoot 'mods.txt'
+if (-not $relDll -and [string]::IsNullOrWhiteSpace($ModPath) -and (Test-Path -LiteralPath $manifest -PathType Leaf)) {
+  foreach ($raw in Get-Content -LiteralPath $manifest -Encoding UTF8) {
     $line = $raw.Trim()
     if ($line.Length -eq 0 -or $line[0] -eq '#') { continue }
     $parts = $line.Split('|')
     if ($parts.Count -eq 3 -and $parts[0].Trim() -eq $Mod) {
-      $out = Join-Path (Join-Path $GameRoot 'Mods') $parts[1].Trim()
+      $entryRel = $parts[1].Trim().Replace('/', '\')
+      $prefix = "$Mod\"
+      if ($entryRel.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+        $relDll = $entryRel.Substring($prefix.Length)
+      }
       break
     }
   }
 }
-if (-not $out) { $out = Join-Path $modDir "payload\$Mod.dll" }
+if (-not $relDll) { $relDll = "payload\$modId.dll" }
 
-New-Item -ItemType Directory -Force (Split-Path $out -Parent) | Out-Null
+if ($OutDir) {
+  $out = Join-Path ([System.IO.Path]::GetFullPath($OutDir)) (Split-Path -Leaf $relDll)
+} else {
+  $out = Join-Path $modDir $relDll
+}
+New-Item -ItemType Directory -Force (Split-Path -Parent $out) | Out-Null
 
-"== csc -> $Mod payload (common + mod sources) =="
-$sources = @(
-  Get-ChildItem (Join-Path $common 'src') -Filter *.cs | ForEach-Object { $_.FullName }
-  Get-ChildItem (Join-Path $modDir 'src\Payload') -Filter *.cs | ForEach-Object { $_.FullName }
-)
-Remove-Item $out -ErrorAction SilentlyContinue
-& $csc /nologo /target:library /out:$out /r:"$managed\UnityEngine.dll" $sources
-if (-not (Test-Path $out)) { throw "payload build failed: $Mod" }
+"== csc -> $modId payload (common + mod sources) =="
+$commonSrc = Get-ChildItem -LiteralPath (Join-Path $common 'src') -Filter '*.cs' | ForEach-Object { $_.FullName }
+$modSrc = Get-ChildItem -LiteralPath $payloadSrc -Filter '*.cs' | ForEach-Object { $_.FullName }
+$sources = @($commonSrc) + @($modSrc)
+if ($modSrc.Count -eq 0) { throw "未找到任何 C# 源文件: $payloadSrc" }
+
+Remove-Item -LiteralPath $out -ErrorAction SilentlyContinue
+& $csc /nologo /target:library "/out:$out" "/r:$managed\UnityEngine.dll" $sources
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $out)) { throw "负载编译失败: $modId" }
 "built: $out"
+
+if ($Deploy) {
+  $gameMods = Join-Path $GameRoot 'Mods'
+  $dstModDir = Join-Path $gameMods $modId
+  $sameDir = [string]::Equals(
+    [System.IO.Path]::GetFullPath($modDir).TrimEnd('\'),
+    [System.IO.Path]::GetFullPath($dstModDir).TrimEnd('\'),
+    [StringComparison]::OrdinalIgnoreCase
+  )
+  if (-not $sameDir) {
+    $dstPayloadDir = Join-Path $dstModDir (Split-Path -Parent $relDll)
+    New-Item -ItemType Directory -Force $dstPayloadDir | Out-Null
+    Copy-Item -LiteralPath $out -Destination (Join-Path $dstModDir $relDll) -Force
+
+    foreach ($single in @('modinfo.txt', 'config.schema.txt', 'events.txt')) {
+      $sp = Join-Path $modDir $single
+      if (Test-Path -LiteralPath $sp -PathType Leaf) {
+        Copy-Item -LiteralPath $sp -Destination (Join-Path $dstModDir $single) -Force
+      }
+    }
+    foreach ($sub in @('assets', 'data')) {
+      $sd = Join-Path $modDir $sub
+      if (Test-Path -LiteralPath $sd -PathType Container) {
+        $td = Join-Path $dstModDir $sub
+        New-Item -ItemType Directory -Force $td | Out-Null
+        Copy-Item -Path (Join-Path $sd '*') -Destination $td -Recurse -Force
+      }
+    }
+    "deployed: $dstModDir (config.txt & logs preserved)"
+  }
+}

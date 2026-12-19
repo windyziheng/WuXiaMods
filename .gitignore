@@ -11,6 +11,13 @@ native.txt
 datamod.txt
 links.txt
 datamerge.txt
+.pending-delete.txt
+.staging-*/
+.wuxia-local.json
+
+# ── 发布与打包输出（Export-Release / Pack-Mod 生成，不入库） ──
+/dist/
+*.wuxiamod.zip
 
 # ── 外部数据 Mod 自建库（导入拷贝，含游戏衍生资产；绝不入库/再分发） ──
 /Library/
@@ -19,6 +26,8 @@ datamerge.txt
 build/
 # 只匹配 Mod 根的输出目录；裸 payload/ 在 Windows（大小写不敏感）会误伤 src/Payload 源码
 /*/payload/
+Examples/*/payload/
+Examples/*/dist/
 *.exe
 *.dll
 *.pdb

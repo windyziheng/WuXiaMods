@@ -272,8 +272,9 @@ namespace ModManager
         static GameObject prioMinusObj, prioPlusObj, prioValObj, prioLockedObj;
         static object tabCfgLabel, tabLogLabel;
         static GameObject tabCfgBar, tabLogBar, btnLogObj, logToolsObj, btnHotkeysObj;
-        static GameObject btnReloadObj, btnLoadObj, btnManifestObj;
+        static GameObject btnReloadObj, btnLoadObj, btnManifestObj, btnUninstallObj;
         static object btnManifestLabel;
+        static GameObject confirmUninstallModal;
         static GameObject entryBtn;
         static Component entryTween;
         static bool pendingEscClose;
@@ -352,7 +353,8 @@ namespace ModManager
             {
                 if (!HotkeyClient.IsUIOpen() && !HotkeyClient.IsCapturing() && HotkeyClient.RawKeyDown(KeyCode.Escape))
                 {
-                    if (importDialog != null) CloseImportDialog();
+                    if (confirmUninstallModal != null) CloseConfirmUninstallModal();
+                    else if (importDialog != null) CloseImportDialog();
                     else if (dataOpJob == null) pendingEscClose = true;
                 }
             }
@@ -531,6 +533,7 @@ namespace ModManager
             pendingEscClose = false;
             demoLoadingActive = false;
             CloseImportDialog();
+            CloseConfirmUninstallModal();
             CancelDetailJob();
             CancelPrewarmJob();
             dataOpJob = null;
@@ -565,9 +568,11 @@ namespace ModManager
             ClearPageCache();
             HideActiveDetail(true);
             CloseImportDialog();
+            CloseConfirmUninstallModal();
             if (root != null) SafeDestroy(root);
             root = null;
             built = false;
+            btnUninstallObj = null;
             leftLoading = null;
             rightLoading = null;
             leftContent = null;
@@ -875,7 +880,7 @@ namespace ModManager
             GameObject lc = Ngui.Node("LeftCount", root.transform, new Vector3(-Half + 186f * K, Y(426), 0));
             leftCountLabel = Ngui.Label(lc, uiFont, "", 18, new Color(0.66f, 0.76f, 0.74f), 4, "Left", "Left", false, 0);
 
-            GreenButton(root.transform, "BtnImport", new Vector3(-254f * K, Y(428), 0), (int)(134f * K), 38, "导入数据", 18,
+            GreenButton(root.transform, "BtnImport", new Vector3(-254f * K, Y(428), 0), (int)(134f * K), 38, "导入 Mod", 18,
                 delegate { OpenImportDialog(); });
             UiKit.GhostButton(root.transform, "BtnSort", new Vector3(-104f * K, Y(428), 0), (int)(146f * K), 38, "按优先级排", 18,
                 Teal, Color.white, delegate { feedback = ModOps.SortByPriority(); RebuildModList(true); UpdateFeedbackUi(); }, uiFont, style);
@@ -1048,6 +1053,15 @@ namespace ModManager
                     RequestDetail(true, false);
                     UpdateFeedbackUi();
                 });
+
+            btnUninstallObj = UiKit.GhostButton(root.transform, "BtnUninstall", new Vector3(Half - 44f - 432f * K, Y(250), 0),
+                (int)(112f * K), 34, "卸载 Mod", 17, DangerBorder, DangerText, delegate
+                {
+                    ModRecord x = ModRegistry.Find(selected);
+                    if (x != null && x.Origin == "third_party" && x.Kind != "data")
+                        OpenConfirmUninstallModal(x);
+                }, uiFont, style);
+            btnUninstallObj.SetActive(false);
 
             // ---- 可滚动内容区 + 内置可视滚动条 ----
             GameObject leftArea = ScrollArea(root.transform, "ModScroll", LX, LeftCY, LeftH, DepthBase + 2, out leftContent);
@@ -1244,7 +1258,7 @@ namespace ModManager
             UiKit.RoundFrame(panel.transform, "DlgFrame", Vector3.zero, dlgW, dlgH, 14, 2, TealBright, 3);
 
             object dTitle = Ngui.Label(Ngui.Node("DlgTitle", panel.transform, new Vector3(0, 186, 0)), uiFont,
-                "导入数据 Mod（官方通道数据包）", 28, Gold, 4, "Center", "Center", false, 0);
+                "导入三方 Mod（代码 / 混合 / 数据包）", 28, Gold, 4, "Center", "Center", false, 0);
             Shadow(dTitle);
             Solid(Ngui.Node("DlgDiv", panel.transform, new Vector3(0, 158, 0)),
                 new Color(0.08f, 0.45f, 0.50f, 0.55f), dlgW - 80, 2, 3);
@@ -1264,7 +1278,7 @@ namespace ModManager
                 Teal, Color.white, delegate
                 {
                     if (FolderPicker.Pending) { feedback = "选择器已打开"; UpdateFeedbackUi(); return; }
-                    FolderPicker.BeginPick("选择数据 Mod 包根目录（含 Mods 或 Image 文件夹）",
+                    FolderPicker.BeginPick("选择三方 Mod 包根目录（含 payload\\*.dll 或 Mods/Image 文件夹）",
                         Path.Combine(Mod.Root, "logs"));
                     feedback = "已打开文件夹选择器…";
                     UpdateFeedbackUi();
@@ -1273,8 +1287,8 @@ namespace ModManager
                 Teal, Color.white, delegate
                 {
                     if (FolderPicker.Pending) { feedback = "选择器已打开"; UpdateFeedbackUi(); return; }
-                    FolderPicker.BeginPickFile("选择数据 Mod 压缩包（rar/zip/7z）",
-                        "Mod 压缩包 (*.rar;*.zip;*.7z)|*.rar;*.zip;*.7z|所有文件 (*.*)|*.*",
+                    FolderPicker.BeginPickFile("选择三方 Mod 压缩包（wuxiamod/zip/rar/7z）",
+                        "WuXiaMods Mod包 (*.wuxiamod;*.zip;*.rar;*.7z)|*.wuxiamod;*.zip;*.rar;*.7z|所有文件 (*.*)|*.*",
                         Path.Combine(Mod.Root, "logs"));
                     feedback = "已打开压缩包选择器…";
                     UpdateFeedbackUi();
@@ -1282,9 +1296,9 @@ namespace ModManager
 
             dialogParas.Clear();
             string[] paraTexts = new string[] {
-                "【支持格式】目录或 rar/zip/7z 压缩包。包内为 Mods\\<版本>\\Config\\TextFiles\\*.txt（UTF-16LE、Tab 分隔）与/或 Image\\<子目录>\\…png；或根目录直接放表 txt（纯 TextFiles 包）。",
-                "【导入与启停】只读拷贝进 Mods\\Library\\<id>（源不动）；按数据量自动赋优先级（越大越低），重合文件高优先级胜；F9 勾选即启停（硬链接合并 + 数据表热重载）；战斗/剧情一致性建议重启。",
-                "【手动安装】将 TextFiles 复制到 游戏根\\Mods\\<版本>\\Config\\TextFiles\\，Image 子目录合并到 游戏根\\Image\\ 并重启；手动文件不受本管理器接管。",
+                "【三类包支持】文件夹或 .wuxiamod / .zip / .rar / .7z 压缩包：① 代码 Mod（payload\\*.dll）；② 官方通道数据 Mod（Mods\\<版本>\\Config\\TextFiles 或 Image）；③ 混合 Mod（同时含代码与数据覆盖）。",
+                "【安全默认】新导入的三方代码/混合 Mod 默认处于「停用」态并标注对应徽章，确认信息后在左侧勾选启用即可即时热加载（按 Esc 或点「卸载 Mod」可彻底清理）；同名升级自动保留你的 config.txt。",
+                "【热键联动】若三方 Mod 注册了自定义快捷键，启用后会自动写入 Mods\\hotkeys.txt，可在「快捷键管理 (F11)」统一查看或改键互换，绝不抢占游戏与内置键位。",
             };
             for (int i = 0; i < paraTexts.Length; i++)
             {
@@ -1308,11 +1322,54 @@ namespace ModManager
                     }
                     string pth = importPath.Trim();
                     CloseImportDialog();
-                    QueueDataOp("正在导入数据 Mod 包…", delegate { feedback = ModOps.DataImport(pth, null, null, null, null); });
+                    QueueDataOp("正在导入并校验 Mod 包…", delegate { feedback = ModOps.ModImport(pth, false); });
                 });
             UiKit.GhostButton(panel.transform, "DlgCancel", new Vector3(100f * F, -172, 0), 160, 48, "取消", 21,
                 Teal, Color.white, delegate { CloseImportDialog(); }, uiFont, style);
             Ngui.CleanHandlers();
+        }
+
+        static void OpenConfirmUninstallModal(ModRecord r)
+        {
+            CloseConfirmUninstallModal();
+            if (root == null || r == null) return;
+            confirmUninstallModal = Ngui.Node("ConfirmUninstallModal", root.transform, Vector3.zero);
+            Ngui.Panel(confirmUninstallModal, DepthBase + 35);
+            Ngui.DepthOffset = DepthBase + 35;
+            GameObject bg = Ngui.Node("Bg", confirmUninstallModal.transform, Vector3.zero);
+            Solid(bg, new Color(0f, 0f, 0f, 0.72f), (int)Wd, (int)Hd, 0);
+            Ngui.Box(bg, Wd, Hd, style != null && style.Trigger);
+            Ngui.Click(bg, delegate { CloseConfirmUninstallModal(); });
+
+            GameObject box = Ngui.Node("Box", confirmUninstallModal.transform, Vector3.zero);
+            int bw = (int)(740f * F);
+            int bh = 250;
+            UiKit.RoundSolid(box.transform, "Fill", Vector3.zero, bw, bh, 14, Ink, 1);
+            UiKit.RoundFrame(box.transform, "Fr", Vector3.zero, bw, bh, 14, 2, DangerBorder, 3);
+            Shadow(Ngui.Label(Ngui.Node("Title", box.transform, new Vector3(0f, 82f, 0f)), uiFont,
+                "确认卸载三方 Mod", 26, Gold, 5, "Center", "Center", false, 0));
+            object msgLbl = Ngui.Label(Ngui.Node("Msg", box.transform, new Vector3(0f, 14f, 0f)), uiFont,
+                "确定卸载「" + r.Name + "」(" + r.Folder + ")？将移出加载清单并移除其文件；若 DLL 正在运行，将在下次启动游戏时自动清理残留。",
+                18, new Color(0.88f, 0.90f, 0.88f), 5, "Center", "Center", true, bw - 80);
+            Ngui.Set(msgLbl, "mEncoding", false);
+            Ngui.ProcessLabel(msgLbl);
+
+            string targetFolder = r.Folder;
+            UiKit.GhostButton(box.transform, "BtnOk", new Vector3(-96f * F, -76f, 0f), 148, 42, "确认卸载", 19,
+                DangerBorder, DangerText, delegate
+                {
+                    CloseConfirmUninstallModal();
+                    QueueDataOp("正在卸载三方 Mod…", delegate { feedback = ModOps.ModUninstall(targetFolder); });
+                }, uiFont, style);
+            UiKit.GhostButton(box.transform, "BtnCancel", new Vector3(96f * F, -76f, 0f), 148, 42, "取消", 19,
+                Teal, Color.white, delegate { CloseConfirmUninstallModal(); }, uiFont, style);
+            Ngui.CleanHandlers();
+        }
+
+        static void CloseConfirmUninstallModal()
+        {
+            if (confirmUninstallModal != null) SafeDestroy(confirmUninstallModal);
+            confirmUninstallModal = null;
         }
 
         static void CloseImportDialog()
@@ -1399,8 +1456,10 @@ namespace ModManager
                 row.SelAccent = UiKit.RoundSolid(row.Node.transform, "SelAccent", new Vector3(-ClipW * 0.5f + 22f, 0f, 0f), 6, (int)(38f * Hv), 3, Gold, 4).Root;
                 row.SelAccent.SetActive(false);
 
-                // 名称 + 胶囊徽章（不再拼〔数据〕压扁长名字）
-                bool hasBadge = r.Kind == "data" || isCore;
+                // 名称 + 胶囊徽章（核心 / 数据 / 混合 / 三方）
+                bool isThird = !isCore && r.Kind != "data" && r.Origin == "third_party";
+                bool isHybrid = r.Kind == "hybrid";
+                bool hasBadge = r.Kind == "data" || isCore || isThird || isHybrid;
                 float nameW = hasBadge ? 270f * K : 334f * K;
                 GameObject nm = Ngui.Node("Name", row.Node.transform, new Vector3(-426f * K, 0f, 0f));
                 row.Name = Ngui.Label(nm, uiFont, r.Name, 23, Color.white, 5, "Left", "Left", false, 0);
@@ -1422,14 +1481,35 @@ namespace ModManager
 
                 if (hasBadge)
                 {
-                    bool isData = r.Kind == "data";
-                    Color badgeBg = isData ? new Color(0.05f, 0.30f, 0.36f, 0.88f) : new Color(0.36f, 0.28f, 0.08f, 0.88f);
-                    Color badgeBorder = isData ? TealBright : Gold;
-                    Color badgeTxt = isData ? new Color(0.78f, 0.97f, 0.97f) : new Color(1f, 0.92f, 0.64f);
+                    string badgeText = "核心";
+                    Color badgeBg = new Color(0.36f, 0.28f, 0.08f, 0.88f);
+                    Color badgeBorder = Gold;
+                    Color badgeTxt = new Color(1f, 0.92f, 0.64f);
+                    if (r.Kind == "data")
+                    {
+                        badgeText = "数据";
+                        badgeBg = new Color(0.05f, 0.30f, 0.36f, 0.88f);
+                        badgeBorder = TealBright;
+                        badgeTxt = new Color(0.78f, 0.97f, 0.97f);
+                    }
+                    else if (isHybrid)
+                    {
+                        badgeText = "混合";
+                        badgeBg = new Color(0.18f, 0.22f, 0.38f, 0.90f);
+                        badgeBorder = new Color(0.56f, 0.72f, 0.98f, 0.95f);
+                        badgeTxt = new Color(0.86f, 0.92f, 1f);
+                    }
+                    else if (isThird)
+                    {
+                        badgeText = "三方";
+                        badgeBg = new Color(0.10f, 0.22f, 0.34f, 0.88f);
+                        badgeBorder = new Color(0.42f, 0.70f, 0.95f, 0.92f);
+                        badgeTxt = new Color(0.82f, 0.92f, 1f);
+                    }
                     GameObject bd = Ngui.Node("Badge", row.Node.transform, new Vector3(-118f * K, 0f, 0f));
                     UiKit.RoundSolid(bd.transform, "BdBg", Vector3.zero, (int)(56f * K), 24, 12, badgeBg, 4);
                     UiKit.RoundFrame(bd.transform, "BdFrame", Vector3.zero, (int)(56f * K), 24, 12, 1, badgeBorder, 5);
-                    Ngui.Label(Ngui.Node("BdLbl", bd.transform, Vector3.zero), uiFont, isData ? "数据" : "核心", 14, badgeTxt, 6, "Center", "Center", false, 0);
+                    Ngui.Label(Ngui.Node("BdLbl", bd.transform, Vector3.zero), uiFont, badgeText, 14, badgeTxt, 6, "Center", "Center", false, 0);
                 }
 
                 // 启用复选框：核心模块使用不可点击的金色锁定勾选，禁止停用
@@ -1445,11 +1525,13 @@ namespace ModManager
                         {
                             ModRecord x = ModRegistry.Find(folder);
                             if (x == null) return;
-                            if (x.Kind == "data")
+                            if (x.Kind == "data" || x.Kind == "hybrid" || x.HasHybridData)
                             {
                                 bool nextOn = !x.Enabled;
-                                QueueDataOp(nextOn ? "正在启用数据 Mod 并热重载数据表…" : "正在停用数据 Mod 并重建视图…",
-                                    delegate { feedback = ModOps.SetEnabled(folder, nextOn); });
+                                string msg = x.Kind == "hybrid"
+                                    ? (nextOn ? "正在启用混合 Mod 并重建数据视图…" : "正在停用混合 Mod 并重建数据视图…")
+                                    : (nextOn ? "正在启用数据 Mod 并热重载数据表…" : "正在停用数据 Mod 并重建视图…");
+                                QueueDataOp(msg, delegate { feedback = ModOps.SetEnabled(folder, nextOn); });
                                 return;
                             }
                             feedback = ModOps.SetEnabled(folder, !x.Enabled);
@@ -1654,7 +1736,9 @@ namespace ModManager
 
             Ngui.SetText(selNameLabel, r.Name + (r.Version.Length > 0 ? "  v" + r.Version : ""));
             Ngui.SetText(authorLabel, r.Author.Length > 0 ? "作者：" + r.Author : "");
-            Ngui.SetText(descLabel, r.Description.Length > 0 ? r.Description : (isData ? "外部官方通道数据包（按优先级合并视图，源包只读）。" : "暂无简介"));
+            string descTxt = r.Description.Length > 0 ? r.Description : (isData ? "外部官方通道数据包（按优先级合并视图，源包只读）。" : "暂无简介");
+            if (!string.IsNullOrEmpty(r.Homepage)) descTxt += "\n主页：" + r.Homepage;
+            Ngui.SetText(descLabel, descTxt);
             Ngui.SetText(prioValLabel, r.Priority.ToString());
             if (prioMinusObj != null) prioMinusObj.SetActive(!isCore);
             if (prioPlusObj != null) prioPlusObj.SetActive(!isCore);
@@ -1663,6 +1747,7 @@ namespace ModManager
 
             if (btnReloadObj != null) btnReloadObj.SetActive(!isData && r.Loaded);
             if (btnLoadObj != null) btnLoadObj.SetActive(!isData && !r.Loaded && r.HasPayload && r.Enabled);
+            if (btnUninstallObj != null) btnUninstallObj.SetActive(!isCore && !isData && r.Origin == "third_party");
             if (btnManifestObj != null)
             {
                 btnManifestObj.SetActive(!isCore);

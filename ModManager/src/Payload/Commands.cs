@@ -75,6 +75,13 @@ namespace ModManager
                 case "sort": return ModOps.SortByPriority();
                 case "add": return p.Length > 2 ? ModOps.AddToManifest(p[2]) : "usage: mgr add <folder>";
                 case "remove": return p.Length > 2 ? ModOps.RemoveFromManifest(p[2]) : "usage: mgr remove <folder>";
+                case "import":
+                    {
+                        if (p.Length < 3) return "usage: mgr import <包路径或压缩包> [enable]";
+                        bool enAfter = p.Length > 3 && (p[3].Equals("enable", StringComparison.OrdinalIgnoreCase) || p[3] == "1" || p[3].Equals("true", StringComparison.OrdinalIgnoreCase));
+                        return ModOps.ModImport(p[2], enAfter);
+                    }
+                case "uninstall": return p.Length > 2 ? ModOps.ModUninstall(p[2]) : "usage: mgr uninstall <id>";
                 case "set":
                     if (p.Length > 4)
                     {
@@ -366,6 +373,8 @@ namespace ModManager
                 "mgr add|remove <mod>      - manifest membership (next restart)",
                 "mgr info <mod>            - metadata + schema",
                 "mgr log <mod> [lines]     - tail its mod.log",
+                "mgr import <path> [enable]- 统一导入三方 Mod（代码/混合/数据包；文件夹或 zip/wuxiamod/rar/7z）",
+                "mgr uninstall <id>        - 彻底卸载已导入的三方 Mod（保护核心与内置 Mod）",
                 "mgr datamod import <path> [id] [name] [author] [desc] - 导入外部数据 Mod",
                 "mgr datamod enable|disable|remove <id> - 数据 Mod 启停/移除（合并视图）",
                 "mgr datamod rebuild|merge <id> - 重建合并视图 / 查看重合裁决",

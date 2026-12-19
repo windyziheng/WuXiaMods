@@ -14,7 +14,7 @@ namespace WuxiaCodex
             ReplCore.Extension = Repl.ModCommand;
             ReplCore.ExtraHelp = Repl.ModHelp();
 
-            ModEntry.Run(@"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\WuxiaCodex", new ModHooks
+            ModEntry.Run("WuxiaCodex", new ModHooks
             {
                 Configure = delegate
                 {

@@ -11,14 +11,23 @@
   退出码：0=全过 1=有失败
 #>
 param(
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia',
-  [string]$RealSource = 'G:\Download\ALI213-Tales.of.Wuxia.jylzz.v3.0.mod',
+  [string]$GameRoot = '',
+  [string]$RealSource = '',
   [switch]$SkipReal
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$common = Join-Path $GameRoot 'Mods\Common'
-Add-Type -Path (Join-Path $common 'src\DataMod.cs'), (Join-Path $common 'src\ZipExtract.cs'), (Join-Path $common 'src\ManagerState.cs')
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $PSScriptRoot 'Resolve-GameRoot.ps1')
+$GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $repoRoot
+$common = Join-Path $repoRoot 'Common'
+$srcs = @((Join-Path $common 'src\DataMod.cs'), (Join-Path $common 'src\ZipExtract.cs'), (Join-Path $common 'src\ManagerState.cs'))
+foreach ($opt in @('src\ConfigFile.cs', 'src\ArchiveExtract.cs')) {
+  $p = Join-Path $common $opt
+  if (Test-Path -LiteralPath $p) { $srcs += $p }
+}
+Add-Type -Path $srcs
+if (-not $RealSource -and $env:WUXIA_REAL_DATAMOD_DIR) { $RealSource = $env:WUXIA_REAL_DATAMOD_DIR }
 
 $script:pass = 0; $script:fail = 0
 function Check([string]$name, [bool]$cond) {
@@ -341,9 +350,9 @@ if (-not $SkipReal -and (Test-Path $RealSource)) {
   $r = RunTool @('status', $realMods, $id, $ver)
   Check 'B13 状态=unlinked' ($r.Out -eq 'unlinked')
 
-  # ── 真实扁平包（neigongkexiulian，仅 TextFiles） ──
-  $flatSrc = 'G:\Download\ALI213-Tale.of.Wuxia.v1.0.2.neigongkexiulian.mod'
-  if (Test-Path $flatSrc) {
+  # ── 真实扁平包（neigongkexiulian，仅 TextFiles，可选环境变量 WUXIA_REAL_FLAT_DIR） ──
+  $flatSrc = if ($env:WUXIA_REAL_FLAT_DIR) { $env:WUXIA_REAL_FLAT_DIR } elseif ($RealSource) { Join-Path (Split-Path -Parent $RealSource) 'ALI213-Tale.of.Wuxia.v1.0.2.neigongkexiulian.mod' } else { '' }
+  if ($flatSrc -and (Test-Path $flatSrc)) {
     $fid = 'v1.0.2.neigongkexiulian'
     if ($null -ne [WuxiaMod.DataMod]::ReadRecord($realMods, $fid)) {
       $r = RunTool @('remove', $realMods, $fid)

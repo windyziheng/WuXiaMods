@@ -24,10 +24,13 @@ param(
   [switch]$Native,
   [switch]$GameLog,
   [switch]$Follow,
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia'
+  [string]$GameRoot = ''
 )
 $ErrorActionPreference = 'Stop'
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $PSScriptRoot 'Resolve-GameRoot.ps1')
+$GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $repoRoot
 $modsDir = Join-Path $GameRoot 'Mods'
 
 # ---- native.txt status meanings (shared entry contract) ----

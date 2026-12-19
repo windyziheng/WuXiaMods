@@ -1,4 +1,4 @@
-﻿// BuildModDll.cs - assembles the native entry DLL the game loads (Mod.dll).
+// BuildModDll.cs - assembles the native entry DLL the game loads (Mod.dll).
 //
 // The game resolves the single export `_HelloWorld@0` from Mod.dll once, early in
 // startup. Calling into Mono synchronously from there corrupts the game's own
@@ -151,9 +151,9 @@ static class BuildModDll
     static void MainInner(string[] args)
     {
         string outPath = args.Length > 0 ? args[0] : "Mod.dll";
-        string statusPath = args.Length > 1 ? args[1] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mod\logs\native.txt";
+        string statusPath = args.Length > 1 ? args[1] : @"<GameRoot>\Mod\logs\native.txt";
         if (args.Length > 2) IMAGE_BASE = Convert.ToUInt32(args[2].Replace("0x", ""), 16);
-        string payloadPath = args.Length > 3 ? args[3] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mod\payload\Payload.dll";
+        string payloadPath = args.Length > 3 ? args[3] : @"<GameRoot>\Mod\payload\Payload.dll";
         uint delayMs = args.Length > 4 ? Convert.ToUInt32(args[4]) : 12000;
         bool minimalThread = args.Length > 5 && args[5] == "minimal";
 

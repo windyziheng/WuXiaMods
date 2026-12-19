@@ -85,7 +85,10 @@ namespace Shim
                 if (domain == IntPtr.Zero) { Status(25); return; }
                 Status(5);
 
-                // 4. load enabled manifest mods into the game's domain (guarded per mod;
+                // 4. flush deferred uninstalls & upgrade .next payloads before loading
+                FlushPendingDeletes(Root);
+
+                // 5. load enabled manifest mods into the game's domain (guarded per mod;
                 //    disabled mods are skipped here and live-loaded on demand in F9 ModManager)
                 ManagerOverrides = LoadManagerOverrides(Root);
                 string[][] mods = ReadManifest(Root);
@@ -99,6 +102,58 @@ namespace Shim
                 try { File.AppendAllText(StatusPath, "\nERR " + e.GetType().Name + ": " + e.Message); } catch { }
                 Status(27);
             }
+        }
+
+        static bool IsSafeFolderToken(string token)
+        {
+            if (string.IsNullOrEmpty(token)) return false;
+            string lower = token.ToLowerInvariant();
+            if (lower == "common" || lower == "library" || lower == "modmanager" ||
+                lower == "hotkeymanager" || lower == "dist" || lower == "examples") return false;
+            for (int i = 0; i < token.Length; i++)
+            {
+                char c = token[i];
+                bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                          (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
+                if (!ok) return false;
+            }
+            return !token.Contains("..");
+        }
+
+        static void FlushPendingDeletes(string root)
+        {
+            try
+            {
+                string modsDir = Path.Combine(root, "Mods");
+                string pendingFile = Path.Combine(modsDir, ".pending-delete.txt");
+                if (!File.Exists(pendingFile)) return;
+                List<string> remaining = new List<string>();
+                foreach (string raw in File.ReadAllLines(pendingFile))
+                {
+                    string id = raw.Trim();
+                    if (!IsSafeFolderToken(id)) continue;
+                    string target = Path.Combine(modsDir, id);
+                    if (!Directory.Exists(target)) continue;
+                    if ((File.GetAttributes(target) & FileAttributes.ReparsePoint) != 0)
+                    {
+                        ChainNote("WARN pending-delete skipped reparse point: " + id);
+                        continue;
+                    }
+                    try
+                    {
+                        Directory.Delete(target, true);
+                        ChainNote("CLEANED uninstalled mod dir: " + id);
+                    }
+                    catch (Exception ex)
+                    {
+                        remaining.Add(id);
+                        ChainNote("WARN pending-delete deferred (" + id + "): " + ex.Message);
+                    }
+                }
+                if (remaining.Count == 0) File.Delete(pendingFile);
+                else File.WriteAllLines(pendingFile, remaining.ToArray());
+            }
+            catch { }
         }
 
         // 读取 Mods\manager.txt 中的显式启停覆盖（纯 System.IO，无 Unity 依赖）。
@@ -223,6 +278,19 @@ namespace Shim
                 }
 
                 string dll = Path.Combine(Root, "Mods\\" + relDll);
+                try
+                {
+                    string nextDll = dll + ".next";
+                    if (File.Exists(nextDll))
+                    {
+                        if (File.Exists(dll)) File.Delete(dll);
+                        File.Move(nextDll, dll);
+                        ChainNote("APPLIED upgraded payload: " + relDll);
+                    }
+                    string oldDll = dll + ".old";
+                    if (File.Exists(oldDll)) File.Delete(oldDll);
+                }
+                catch { }
                 if (!File.Exists(dll))
                 {
                     // mod not installed / disabled by DLL removal: skip, note in chain log

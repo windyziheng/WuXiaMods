@@ -326,6 +326,11 @@ namespace HotkeyManager
             return HotkeyUI.Open(focusActionId);
         }
 
+        public static string RegisterAction(string actionId, string name, string desc, string ownerMod, string defaultSpec)
+        {
+            return HotkeyRegistry.RegisterDynamic(actionId, name, desc, ownerMod, defaultSpec);
+        }
+
         static bool IsTextSensitiveCombo(HotkeyCombo c)
         {
             if (c.Mods != HotkeyMods.None) return false;

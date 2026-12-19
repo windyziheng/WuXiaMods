@@ -40,8 +40,50 @@ namespace ModManager
             ModRegistry.Invalidate();
             string note = "";
             if (on && !r.Loaded && r.HasPayload) note = " | " + LiveLoad(r.Folder);
+            if (r.Kind == "hybrid" || r.HasHybridData)
+            {
+                string gv = ModRegistry.GameVersion();
+                string dr = on
+                    ? DataMod.Enable(ModRegistry.ModsDir, r.Folder, gv)
+                    : DataMod.Disable(ModRegistry.ModsDir, r.Folder, gv);
+                if (dr.StartsWith("OK", StringComparison.Ordinal))
+                    note += " | " + dr + " | " + ReloadDataManagers();
+                else if (!dr.StartsWith("FAIL: 未导入", StringComparison.Ordinal))
+                    note += " | " + dr;
+                ModRegistry.Invalidate();
+            }
             Log.Line("manager: " + r.Folder + " -> " + (on ? "enabled" : "disabled") + note);
             return r.Folder + (on ? " 已启用" : " 已停用（Tick 挂起，即时生效）") + note;
+        }
+
+        // ── 统一三方 Mod 导入与卸载（支持代码/数据/混合） ─────────
+        public static string ModImport(string source, bool enableAfterImport)
+        {
+            if (string.IsNullOrEmpty(source)) return "usage: mgr import <包目录或压缩包路径> [enable]";
+            string result = ModPackage.Import(ModRegistry.ModsDir, source, null, ModRegistry.GameVersion(), enableAfterImport);
+            ModRegistry.Invalidate();
+            if (result.StartsWith("OK", StringComparison.Ordinal) && enableAfterImport &&
+                (result.IndexOf("混合 Mod", StringComparison.Ordinal) >= 0 || result.IndexOf("已启用", StringComparison.Ordinal) >= 0))
+            {
+                result += " | " + ReloadDataManagers();
+            }
+            Log.Line("manager: mod import " + source + " | " + result);
+            return result;
+        }
+
+        public static string ModUninstall(string folder)
+        {
+            ModRecord r = ModRegistry.Find(folder);
+            if (r == null) return "no such mod: " + folder;
+            string result = ModPackage.Uninstall(ModRegistry.ModsDir, r.Folder, ModRegistry.GameVersion());
+            ModRegistry.Invalidate();
+            if (result.StartsWith("OK", StringComparison.Ordinal) &&
+                (result.IndexOf("数据视图已清理", StringComparison.Ordinal) >= 0 || result.IndexOf("已移除", StringComparison.Ordinal) >= 0))
+            {
+                result += " | " + ReloadDataManagers();
+            }
+            Log.Line("manager: mod uninstall " + r.Folder + " | " + result);
+            return result;
         }
 
         // ── 外部数据 Mod 专属操作 ────────────────────────────────
@@ -295,9 +337,9 @@ namespace ModManager
             ManagerState.Set(ModRegistry.ModsDir, r.Folder, r.Enabled, n);
             ModRegistry.Invalidate();
             Log.Line("manager: priority " + r.Folder + "=" + n);
-            if (r.Kind == "data")
+            if (r.Kind == "data" || r.Kind == "hybrid" || r.HasHybridData)
             {
-                // 数据 Mod 优先级=重合裁决权：改后立即重建合并视图 + 热重载表格
+                // 数据/混合 Mod 优先级=重合裁决权：改后立即重建合并视图 + 热重载表格
                 string rb = DataMod.Rebuild(ModRegistry.ModsDir, ModRegistry.GameVersion());
                 ModRegistry.Invalidate();
                 if (rb.StartsWith("OK", StringComparison.Ordinal)) rb += " | " + ReloadDataManagers();

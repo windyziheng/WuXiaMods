@@ -10,13 +10,21 @@
 param(
   [Parameter(Mandatory = $true)][string]$Id,
   [Parameter(Mandatory = $true)][ValidateSet('enable', 'disable', 'remove', 'status', 'list')][string]$Action,
-  [string]$GameRoot = 'H:\SteamLibrary\steamapps\common\Tale of Wuxia',
+  [string]$GameRoot = '',
   [string]$GameVersion
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$common = Join-Path $GameRoot 'Mods\Common'
-Add-Type -Path (Join-Path $common 'src\DataMod.cs'), (Join-Path $common 'src\ZipExtract.cs'), (Join-Path $common 'src\ManagerState.cs')
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $PSScriptRoot 'Resolve-GameRoot.ps1')
+$GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $repoRoot
+$common = Join-Path $repoRoot 'Common'
+$srcs = @((Join-Path $common 'src\DataMod.cs'), (Join-Path $common 'src\ZipExtract.cs'), (Join-Path $common 'src\ManagerState.cs'))
+foreach ($opt in @('src\ConfigFile.cs', 'src\ArchiveExtract.cs')) {
+  $p = Join-Path $common $opt
+  if (Test-Path -LiteralPath $p) { $srcs += $p }
+}
+Add-Type -Path $srcs
 $modsDir = Join-Path $GameRoot 'Mods'
 
 if ($Action -eq 'enable' -and -not $GameVersion) {

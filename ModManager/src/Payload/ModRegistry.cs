@@ -30,6 +30,11 @@ namespace ModManager
         public string Author = "";
         public string Description = "";
         public string LoadPhase = ""; // boot / title / scene（来自 modinfo.txt）
+        public string Origin = "builtin"; // builtin | third_party
+        public string Homepage = "";
+        public string Requires = "";
+        public string Conflicts = "";
+        public bool HasHybridData;
         public string Source;         // data：源包出处（仅展示）
         public string DataState;      // data：DataMod.Status 结果码
 
@@ -185,9 +190,16 @@ namespace ModManager
                     if (!Directory.Exists(payloadDir)) continue;
                     string[] dlls = Directory.GetFiles(payloadDir, "*.dll");
                     if (dlls.Length == 0) continue;
+                    ModMetaInfo meta = ModPackage.ReadModMeta(dir);
+                    string chosenRel = (meta.EntryDll.Length > 0 && File.Exists(Path.Combine(dir, meta.EntryDll)))
+                        ? meta.EntryDll
+                        : ("payload\\" + Path.GetFileName(dlls[0]));
+                    string chosenNs = meta.EntryNamespace.Length > 0
+                        ? meta.EntryNamespace
+                        : Path.GetFileNameWithoutExtension(chosenRel);
                     ModRecord r = NewRecord(folder);
-                    r.Dll = folder + "\\payload\\" + Path.GetFileName(dlls[0]);
-                    r.Ns = Path.GetFileNameWithoutExtension(dlls[0]);
+                    r.Dll = folder + "\\" + chosenRel;
+                    r.Ns = chosenNs;
                     r.HasPayload = true;
                     Finish(r, state);
                     list.Add(r);
@@ -202,6 +214,20 @@ namespace ModManager
                 string gv = GameVersion();
                 foreach (DataModRecord d in DataMod.ListRecords(ModsDir))
                 {
+                    if (!string.IsNullOrEmpty(d.OwnerMod))
+                    {
+                        ModRecord host = null;
+                        for (int hi = 0; hi < list.Count; hi++)
+                            if (string.Equals(list[hi].Folder, d.OwnerMod, StringComparison.OrdinalIgnoreCase)) { host = list[hi]; break; }
+                        if (host != null)
+                        {
+                            host.Kind = "hybrid";
+                            host.HasHybridData = true;
+                            host.Source = d.Source;
+                            host.DataState = DataMod.Status(ModsDir, d.Id, gv);
+                            continue;
+                        }
+                    }
                     if (seen.ContainsKey(d.Id)) continue;
                     ModRecord r = NewRecord(d.Id);
                     r.Kind = "data";
@@ -290,6 +316,13 @@ namespace ModManager
                     if (kv.TryGetValue("author", out v)) r.Author = v;
                     if (kv.TryGetValue("description", out v)) r.Description = v;
                     if (kv.TryGetValue("load_phase", out v)) r.LoadPhase = v;
+                    if (kv.TryGetValue("source_origin", out v) && string.Equals(v.Trim(), "third_party", StringComparison.OrdinalIgnoreCase))
+                        r.Origin = "third_party";
+                    if (kv.TryGetValue("homepage", out v)) r.Homepage = v.Trim();
+                    if (kv.TryGetValue("requires", out v)) r.Requires = v.Trim();
+                    if (kv.TryGetValue("conflicts", out v)) r.Conflicts = v.Trim();
+                    if (kv.TryGetValue("kind", out v) && string.Equals(v.Trim(), "hybrid", StringComparison.OrdinalIgnoreCase) && r.HasPayload)
+                        r.Kind = "hybrid";
                 }
             }
             catch { }

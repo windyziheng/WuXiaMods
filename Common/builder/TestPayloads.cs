@@ -8,6 +8,22 @@ static class TestPayloads
 {
     static int Main(string[] args)
     {
+        AppDomain.CurrentDomain.ReflectionOnlyAssemblyResolve += delegate(object s, ResolveEventArgs e)
+        {
+            try
+            {
+                string mdir = Environment.GetEnvironmentVariable("WUXIA_MANAGED_DIR");
+                if (!string.IsNullOrEmpty(mdir))
+                {
+                    string name = new AssemblyName(e.Name).Name;
+                    string cand = System.IO.Path.Combine(mdir, name + ".dll");
+                    if (System.IO.File.Exists(cand)) return Assembly.ReflectionOnlyLoadFrom(cand);
+                }
+            }
+            catch { }
+            return null;
+        };
+
         int bad = 0;
         for (int i = 0; i + 1 < args.Length; i += 2)
         {

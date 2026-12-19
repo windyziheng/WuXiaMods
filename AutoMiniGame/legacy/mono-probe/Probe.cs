@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 
 static class Probe
 {
-    const string MONO = @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\wuxia_Data\Mono\mono.dll";
+    const string MONO = @"<GameRoot>\wuxia_Data\Mono\mono.dll";
 
     [DllImport(MONO)] static extern void mono_set_dirs(string assembly_dir, string config_dir);
     [DllImport(MONO)] static extern void mono_set_assemblies_path(string path);
@@ -32,7 +32,7 @@ static class Probe
     {
         Say("Is64BitProcess = " + (IntPtr.Size == 8));
 
-        string dataDir = args.Length > 0 ? args[0] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\wuxia_Data";
+        string dataDir = args.Length > 0 ? args[0] : @"<GameRoot>\wuxia_Data";
         string managed = Path.Combine(dataDir, "Managed");
         string monoDir = Path.Combine(dataDir, "Mono");
         string etc = Path.Combine(monoDir, "etc");

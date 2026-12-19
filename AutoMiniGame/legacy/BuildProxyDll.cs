@@ -268,8 +268,8 @@ static class BuildProxyDll
         {
             // --chain <out.dll> <statusPath> <hookPath>  (diagnostic: hook chain only)
             string outC = args[1];
-            string stC = args.Length > 2 ? args[2] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\AutoMiniGame\logs\native.txt";
-            string hookC = args.Length > 3 ? args[3] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\ModHook.dll";
+            string stC = args.Length > 2 ? args[2] : @"<GameRoot>\Mods\AutoMiniGame\logs\native.txt";
+            string hookC = args.Length > 3 ? args[3] : @"<GameRoot>\ModHook.dll";
             Builder cb = new Builder();
             cb.Label("entry");
             cb.Prologue();
@@ -383,8 +383,8 @@ static class BuildProxyDll
         {
             // BuildD3D9Loader.exe --loader <out.dll> <statusPath> <payloadPath> <imageBaseHex>
             string outDll = args[1];
-            string st = args.Length > 2 ? args[2] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\AutoMiniGame\logs\native.txt";
-            string payload = args.Length > 3 ? args[3] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mods\AutoMiniGame\payload\Payload.dll";
+            string st = args.Length > 2 ? args[2] : @"<GameRoot>\Mods\AutoMiniGame\logs\native.txt";
+            string payload = args.Length > 3 ? args[3] : @"<GameRoot>\Mods\AutoMiniGame\payload\Payload.dll";
             if (args.Length > 4) IMAGE_BASE = Convert.ToUInt32(args[4].Replace("0x", ""), 16);
             File.WriteAllBytes(outDll, BuildLoader(st, payload));
             Console.WriteLine("wrote " + outDll + " (" + new FileInfo(outDll).Length + " bytes) base=0x" + IMAGE_BASE.ToString("X8"));
@@ -392,10 +392,10 @@ static class BuildProxyDll
         }
 
         string outPath = args.Length > 0 ? args[0] : "Mod.dll";
-        string statusPath = args.Length > 1 ? args[1] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mod\logs\native.txt";
+        string statusPath = args.Length > 1 ? args[1] : @"<GameRoot>\Mod\logs\native.txt";
         if (args.Length > 2) IMAGE_BASE = Convert.ToUInt32(args[2].Replace("0x", ""), 16);
-        string payloadPath = args.Length > 3 ? args[3] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\Mod\payload\Payload.dll";
-        string hookPath = args.Length > 4 ? args[4] : @"H:\SteamLibrary\steamapps\common\Tale of Wuxia\ModHook.dll";
+        string payloadPath = args.Length > 3 ? args[3] : @"<GameRoot>\Mod\payload\Payload.dll";
+        string hookPath = args.Length > 4 ? args[4] : @"<GameRoot>\ModHook.dll";
 
         File.WriteAllBytes(outPath, Build(statusPath, payloadPath, hookPath));
         Console.WriteLine("wrote " + outPath + " (" + new FileInfo(outPath).Length + " bytes) base=0x" + IMAGE_BASE.ToString("X8"));
