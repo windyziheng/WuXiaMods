@@ -364,6 +364,20 @@ namespace WuxiaCodex
             string s = raw.Trim();
             if (s.StartsWith("codex://", StringComparison.OrdinalIgnoreCase))
                 s = s.Substring(8);
+            string qFilter = "";
+            int qIdx = s.IndexOf('?');
+            if (qIdx >= 0)
+            {
+                string qs = s.Substring(qIdx + 1);
+                s = s.Substring(0, qIdx);
+                string[] qps = qs.Split('&');
+                for (int qi = 0; qi < qps.Length; qi++)
+                {
+                    int eqIdx = qps[qi].IndexOf('=');
+                    if (eqIdx > 0 && string.Equals(qps[qi].Substring(0, eqIdx).Trim(), "filter", StringComparison.OrdinalIgnoreCase))
+                        qFilter = qps[qi].Substring(eqIdx + 1).Trim();
+                }
+            }
             string[] parts = s.Split('/');
             if (parts.Length == 0) return null;
 
@@ -373,6 +387,7 @@ namespace WuxiaCodex
             {
                 r.Module = 3; r.SubKey = "search";
                 r.SearchQuery = parts.Length > 1 ? parts[1] : "";
+                if (!string.IsNullOrEmpty(qFilter) && string.IsNullOrEmpty(r.Filter)) r.Filter = qFilter;
                 return r;
             }
             if (head == "tongjian" || head == "tj" || head == "p0")
@@ -380,6 +395,7 @@ namespace WuxiaCodex
                 r.Module = 4;
                 r.SubKey = parts.Length > 1 ? parts[1].ToLowerInvariant() : "rank";
                 r.FocusId = parts.Length > 2 ? parts[2] : "";
+                if (!string.IsNullOrEmpty(qFilter) && string.IsNullOrEmpty(r.Filter)) r.Filter = qFilter;
                 return r;
             }
             if (head == "rank" || head == "p4")
@@ -390,6 +406,7 @@ namespace WuxiaCodex
                 else if (rkSub == "top10" || rkSub == "top3") { r.Filter = "top10"; rkSub = "rank"; }
                 r.SubKey = rkSub;
                 r.FocusId = parts.Length > 2 ? parts[2] : "";
+                if (!string.IsNullOrEmpty(qFilter) && string.IsNullOrEmpty(r.Filter)) r.Filter = qFilter;
                 return r;
             }
             if (head == "guide" || head == "p1")
@@ -397,12 +414,13 @@ namespace WuxiaCodex
                 string cat = parts.Length > 1 ? parts[1].ToLowerInvariant() : "scene";
                 string id = parts.Length > 2 ? parts[2] : "";
                 // 武林通鉴优先去重：原 guide/ma|ng|eq 链接自动重定向至第一部分「武林通鉴」
-                if (cat == "ma") { r.Module = 4; r.SubKey = "martial"; r.FocusId = id; return r; }
-                if (cat == "ng") { r.Module = 4; r.SubKey = "neigong"; r.FocusId = id; return r; }
-                if (cat == "eq") { r.Module = 4; r.SubKey = "weapons"; r.FocusId = id; return r; }
+                if (cat == "ma") { r.Module = 4; r.SubKey = "martial"; r.FocusId = id; if (!string.IsNullOrEmpty(qFilter) && string.IsNullOrEmpty(r.Filter)) r.Filter = qFilter; return r; }
+                if (cat == "ng") { r.Module = 4; r.SubKey = "neigong"; r.FocusId = id; if (!string.IsNullOrEmpty(qFilter) && string.IsNullOrEmpty(r.Filter)) r.Filter = qFilter; return r; }
+                if (cat == "eq") { r.Module = 4; r.SubKey = "weapons"; r.FocusId = id; if (!string.IsNullOrEmpty(qFilter) && string.IsNullOrEmpty(r.Filter)) r.Filter = qFilter; return r; }
                 r.Module = 0;
                 if (cat == "scene") r.SubKey = "scene:" + (string.IsNullOrEmpty(id) ? "dukang" : id);
                 else { r.SubKey = cat; r.FocusId = id; }
+                if (!string.IsNullOrEmpty(qFilter) && string.IsNullOrEmpty(r.Filter)) r.Filter = qFilter;
                 return r;
             }
             if (head == "progress" || head == "p2")
@@ -410,6 +428,7 @@ namespace WuxiaCodex
                 r.Module = 1;
                 r.SubKey = parts.Length > 1 ? parts[1].ToLowerInvariant() : "ending";
                 r.FocusId = parts.Length > 2 ? parts[2] : "";
+                if (!string.IsNullOrEmpty(qFilter) && string.IsNullOrEmpty(r.Filter)) r.Filter = qFilter;
                 return r;
             }
             if (head == "collect" || head == "p3")
@@ -419,6 +438,7 @@ namespace WuxiaCodex
                 r.FocusId = parts.Length > 2 ? parts[2] : "";
                 if (r.SubKey == "chest" && !string.IsNullOrEmpty(r.FocusId) && r.FocusId.StartsWith("M", StringComparison.OrdinalIgnoreCase))
                     r.Filter = r.FocusId.ToUpperInvariant();
+                if (!string.IsNullOrEmpty(qFilter) && string.IsNullOrEmpty(r.Filter)) r.Filter = qFilter;
                 return r;
             }
             return null;
@@ -970,12 +990,23 @@ namespace WuxiaCodex
 
         public static void RefreshBody(bool rebuildTopBar)
         {
+            RefreshBodyInternal(rebuildTopBar, -1f);
+        }
+
+        public static void RefreshBodyKeepScroll()
+        {
+            float savedY = (mainScrollContent != null) ? mainScrollContent.transform.localPosition.y : -1f;
+            RefreshBodyInternal(false, savedY);
+        }
+
+        static void RefreshBodyInternal(bool rebuildTopBar, float restoreScrollY)
+        {
             if (root == null) return;
             System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
             pendingRenderSteps.Clear();
             cursorY = 0f;
-            scrollFocusY = -1f;
-            immediateFocusFlush = false;
+            scrollFocusY = restoreScrollY;
+            immediateFocusFlush = (restoreScrollY > 0f);
             currentSnap = SnapshotEngine.Get(false);
             Ngui.CleanHandlers();
 
@@ -1240,6 +1271,7 @@ namespace WuxiaCodex
             mainMaxScrollY = 0f;
         }
 
+        public static Transform RootTransform { get { return root != null ? root.transform : null; } }
         public static Transform ToolbarParent { get { return toolbarNode != null ? toolbarNode.transform : null; } }
         public static Transform MainContentParent { get { return mainScrollContent != null ? mainScrollContent.transform : null; } }
         public static float MainMaxScrollY { get { return mainMaxScrollY; } }

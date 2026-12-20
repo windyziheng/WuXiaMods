@@ -24,6 +24,31 @@ namespace WuxiaCodex
         public string LinkUri;
     }
 
+    public enum HeroineStepState
+    {
+        Done = 0,            // ✓ 已完成（青绿）
+        AvailableNow = 1,    // ● 当前可做（翡翠高亮/临期预警）
+        InWindowBlocked = 2, // ▲ 窗口内·缺前置（鎏金）
+        Upcoming = 3,        // ○ 未到回合/大地图（雾青）
+        Missed = 4,          // ✗ 已错过（朱红）
+        Conflict = 5         // ✗ 已冲突/断链/上游已断（朱红）
+    }
+
+    public sealed class HeroineStepItem
+    {
+        public int Seq;
+        public string StepId, Title, Mode;
+        public int RoundStart, RoundEnd;
+        public string WindowText;
+        public HeroineStepState State;
+        public bool IsUrgent;
+        public bool IsUpstreamCascade;
+        public string StatusBadge;
+        public string ReqSummary;
+        public string ConflictText;
+        public string TriggeredReason;
+    }
+
     public sealed class ProgressCard
     {
         public string Id;
@@ -43,6 +68,8 @@ namespace WuxiaCodex
         public int NpcId;
         public int LiveAff = -999;  // >= -1 时用于「仅看未满100」筛选
         public List<CondItem> Conds = new List<CondItem>();
+        public List<HeroineStepItem> HeroineSteps = new List<HeroineStepItem>();
+        public int StepsDone, StepsAvailable, StepsBlocked, StepsMissed, StepsConflict;
     }
 
     public sealed class ProgressSummaryBanner
@@ -267,11 +294,13 @@ namespace WuxiaCodex
 
             banner = new ProgressSummaryBanner();
             banner.Title = "情圣与红颜进度";
-            banner.Subtitle = "常规十女主达成 " + stdDone + "/10 · 荒山救小师妹(6002123)：" + (savedRong ? "已达成" : "待完成");
             banner.CounterText = stdDone + " / 10 情圣";
             banner.Ratio = stdDone / 10f;
             banner.BannerImage = "Achi21012";
             banner.WarningText = "提示：通关仅在盟主/安国侯/宝藏王/开国功臣/入朝为相等 iChildEndPlay=1 路线才播情圣与红颜子结局 CG！";
+
+            int totalAvailSteps = 0;
+            int totalBrokenHeroines = 0;
 
             for (int i = 0; i < AllHeroines.Length; i++)
             {
@@ -304,9 +333,9 @@ namespace WuxiaCodex
 
                 // 特殊额外核查
                 if (h.NpcId == 100055) card.Conds.Add(PropCond(s, "乐理要求≥70", 4, 0, 70, ""));
-                if (h.NpcId == 100060) card.Conds.Add(FlagCond(s, "一阳指前置(9009946)", "9009946", 150, ""));
-                if (h.NpcId == 100021) card.Conds.Add(FlagCond(s, "荒山救蓉必做(6002123)", "6002123", 150, ""));
-                if (h.NpcId == 100011) card.Conds.Add(FlagCond(s, "森林初遇硬前置(7800003)", "7800003", 60, ""));
+                if (h.NpcId == 100060) card.Conds.Add(FlagCond(s, "一阳指前置(9009946)", "9009946", 180, ""));
+                if (h.NpcId == 100021) card.Conds.Add(FlagCond(s, "荒山救蓉必做(6002123)", "6002123", 95, ""));
+                if (h.NpcId == 100011) card.Conds.Add(FlagCond(s, "森林初遇硬前置(7800003)", "7800003", 29, ""));
                 if (h.NpcId == 100033)
                 {
                     bool hasVenomBook = s.HasAbility(12013);
@@ -321,7 +350,7 @@ namespace WuxiaCodex
                 if (h.NpcId == 990031)
                 {
                     card.Conds.Add(AffCond(s, "关联：萧遥好感≥80", 100098, 80));
-                    card.Conds.Add(AffCond(s, "关联：徐子骐好感≥50", 100095, 50));
+                    card.Conds.Add(AffCond(s, "关联：徐子骐好感≥50", 100135, 50));
                 }
                 if (h.NpcId == 100029)
                 {
@@ -333,10 +362,415 @@ namespace WuxiaCodex
                 }
 
                 FinalizeCardRatio(card);
+                EvaluateHeroineSteps(s, card, got);
+                if (!got)
+                {
+                    totalAvailSteps += card.StepsAvailable;
+                    if (card.StepsConflict > 0 || card.StepsMissed > 0 || card.OverallState == CondState.Failed)
+                        totalBrokenHeroines++;
+                }
                 if (h.NpcId != 100011) card.RatioText = aff < 0 ? "未结识" : ("好感 " + aff + "/100");
                 list.Add(card);
             }
+
+            string roundInfo = (s.Round > 0 && s.Round <= 180)
+                ? ("当前 " + ShortCnDate(s.Round) + "(R" + s.Round + "/180)")
+                : (s.Round >= 180 ? "当前终局大地图" : "当前未进入养成");
+            banner.Subtitle = roundInfo + " · 十女主 " + stdDone + "/10 · 救小师妹(6002123)：" + (savedRong ? "已达成" : "待完成") +
+                              " · 当前可做 " + totalAvailSteps + " 项 · 错过/断链 " + totalBrokenHeroines + " 位";
             return list;
+        }
+
+        static readonly string[] ShortYear = { "", "1年", "2年", "3年", "4年", "5年" };
+        static readonly string[] ShortMonth = { "", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月" };
+        static readonly string[] ShortIntv = { "初", "上旬", "中旬", "下旬", "底" };
+
+        public static string ShortCnDate(int round)
+        {
+            if (round <= 0) return "序章";
+            int offset = round - 1;
+            int totalMonths = 8 + (offset / 5);
+            int year = 1 + (totalMonths / 12);
+            int month = 1 + (totalMonths % 12);
+            int intv = offset % 5;
+            string yStr = (year >= 1 && year < ShortYear.Length) ? ShortYear[year] : (year + "年");
+            string mStr = (month >= 1 && month < ShortMonth.Length) ? ShortMonth[month] : (month + "月");
+            return yStr + mStr + ShortIntv[intv];
+        }
+
+        static string FormatRoundWindow(int rs, int re)
+        {
+            if (rs >= 181) return "终局大地图阶段";
+            if (rs <= 1 && re >= 180) return "养成全程 (R1~R180)";
+            if (rs == re) return ShortCnDate(rs) + " (R" + rs + ")";
+            return ShortCnDate(rs) + "~" + ShortCnDate(re) + " (R" + rs + "~R" + re + ")";
+        }
+
+        static bool HasAnyFlagCsv(SaveSnapshot s, string csv)
+        {
+            if (string.IsNullOrEmpty(csv)) return false;
+            string[] parts = csv.Split(',');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string f = parts[i].Trim();
+                if (f.Length > 0 && s.HasFlag(f)) return true;
+            }
+            return false;
+        }
+
+        static string CheckFailExpr(SaveSnapshot s, string failExprs)
+        {
+            if (string.IsNullOrEmpty(failExprs)) return "";
+            string[] clauses = failExprs.Split(';');
+            for (int i = 0; i < clauses.Length; i++)
+            {
+                string cl = clauses[i].Trim();
+                if (cl.Length == 0) continue;
+                int bang = cl.IndexOf('!');
+                if (bang < 0)
+                {
+                    if (s.HasFlag(cl)) return "已触发断链标记 " + cl;
+                }
+                else
+                {
+                    string entry = cl.Substring(0, bang).Trim();
+                    string okList = cl.Substring(bang + 1).Trim();
+                    if (s.HasFlag(entry))
+                    {
+                        string[] oks = okList.Split('|');
+                        bool anyOk = false;
+                        for (int k = 0; k < oks.Length; k++)
+                        {
+                            string okF = oks[k].Trim();
+                            if (okF.Length > 0 && s.HasFlag(okF)) { anyOk = true; break; }
+                        }
+                        if (!anyOk) return "已触发一次性事件 " + entry + " 且未达成成功标记 " + okList;
+                    }
+                }
+            }
+            return "";
+        }
+
+        static string CheckConflictExpr(SaveSnapshot s, string conflictCsv)
+        {
+            if (string.IsNullOrEmpty(conflictCsv)) return "";
+            string[] parts = conflictCsv.Split(',');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string tk = parts[i].Trim();
+                if (tk.Length == 0) continue;
+                if (tk.StartsWith("ab:", StringComparison.OrdinalIgnoreCase))
+                {
+                    int abId;
+                    if (int.TryParse(tk.Substring(3), out abId) && s.HasAbility(abId))
+                        return "已习得互斥天书(" + abId + ")";
+                }
+                else if (tk.StartsWith("anyother:", StringComparison.OrdinalIgnoreCase))
+                {
+                    string ignore = tk.Substring(9).Trim();
+                    List<string> others = FindTriggeredHeroines(s, ignore);
+                    if (others.Count > 0)
+                        return "已攻略互斥红颜(" + others[0] + (others.Count > 1 ? ("等" + others.Count + "人") : "") + ")";
+                }
+                else if (s.HasFlag(tk))
+                {
+                    return "已触发互斥/失败标记 " + tk;
+                }
+            }
+            return "";
+        }
+
+        static bool EvalSingleStatToken(SaveSnapshot s, string tok, out string textOut)
+        {
+            textOut = "";
+            if (string.IsNullOrEmpty(tok)) return true;
+
+            if (tok.StartsWith("flagor:", StringComparison.OrdinalIgnoreCase))
+            {
+                int bar = tok.IndexOf('|');
+                if (bar > 7)
+                {
+                    string fId = tok.Substring(7, bar - 7).Trim();
+                    string sub = tok.Substring(bar + 1).Trim();
+                    string subText;
+                    bool subOk = EvalSingleStatToken(s, sub, out subText);
+                    if (s.HasFlag(fId))
+                    {
+                        textOut = "已完" + fId + "免门槛(✓)";
+                        return true;
+                    }
+                    textOut = subText;
+                    return subOk;
+                }
+            }
+
+            string[] p = tok.Split(':');
+            string kind = p[0].ToLowerInvariant();
+            if (kind == "aff" && p.Length >= 4)
+            {
+                int nid, need;
+                int.TryParse(p[1], out nid);
+                int.TryParse(p[2], out need);
+                string lbl = p[3];
+                int cur = s.Aff(nid);
+                bool ok = cur >= need;
+                textOut = lbl + " (" + (cur < 0 ? "未结识" : (cur + "/" + need)) + (ok ? " ✓" : " 缺") + ")";
+                return ok;
+            }
+            if (kind == "prop" && p.Length >= 5)
+            {
+                int g, idx, need;
+                int.TryParse(p[1], out g);
+                int.TryParse(p[2], out idx);
+                int.TryParse(p[3], out need);
+                string lbl = p[4];
+                int cur = s.Prop(g, idx);
+                bool ok = cur >= need;
+                textOut = lbl + " (" + cur + "/" + need + (ok ? " ✓" : " 缺") + ")";
+                return ok;
+            }
+            if (kind == "anyprop" && p.Length >= 3)
+            {
+                // 格式 anyprop:3:3:50/3:2:50/3:0:50:标签 中斜杠间含有冒号，合并 p[1..p.Length-2]
+                string fullSpec = p[1];
+                for (int k = 2; k < p.Length - 1; k++) fullSpec += ":" + p[k];
+                string lbl = p[p.Length - 1];
+                string[] alts = fullSpec.Split('/');
+                bool ok = false;
+                int bestCur = 0, bestNeed = 0;
+                for (int i = 0; i < alts.Length; i++)
+                {
+                    string[] q = alts[i].Split(':');
+                    if (q.Length < 3) continue;
+                    int g, idx, need;
+                    if (!int.TryParse(q[0], out g) || !int.TryParse(q[1], out idx) || !int.TryParse(q[2], out need)) continue;
+                    int cur = s.Prop(g, idx);
+                    if (cur >= need) ok = true;
+                    if (i == 0 || cur > bestCur) { bestCur = cur; bestNeed = need; }
+                }
+                textOut = lbl + " (最高" + bestCur + "/" + bestNeed + (ok ? " ✓" : " 缺") + ")";
+                return ok;
+            }
+            if (kind == "item" && p.Length >= 4)
+            {
+                int iid, need;
+                int.TryParse(p[1], out iid);
+                int.TryParse(p[2], out need);
+                string lbl = p[3];
+                int cur = s.ItemCount(iid);
+                bool ok = cur >= need;
+                textOut = lbl + " (" + cur + "/" + need + (ok ? " ✓" : " 缺") + ")";
+                return ok;
+            }
+            if (kind == "money" && p.Length >= 3)
+            {
+                int need;
+                int.TryParse(p[1], out need);
+                string lbl = p[2];
+                bool ok = s.Money >= need;
+                textOut = lbl + " (现银" + s.Money + (ok ? " ✓" : " 缺") + ")";
+                return ok;
+            }
+            return true;
+        }
+
+        static void EvaluateHeroineSteps(SaveSnapshot s, ProgressCard card, bool heroineDone)
+        {
+            List<HeroineEventDef> defs = CodexData.HeroineEventsFor(card.NpcId);
+            if (defs == null || defs.Count == 0) return;
+
+            bool hasSave = s != null && s.HasSave;
+            bool inEndgameMap = hasSave && !s.InDevelop && s.Round >= 180;
+            bool hasDirectConflict = false;
+            Dictionary<string, string> brokenUpstream = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < defs.Count; i++)
+            {
+                HeroineEventDef e = defs[i];
+                HeroineStepItem item = new HeroineStepItem();
+                item.Seq = e.Seq;
+                item.StepId = e.StepId;
+                item.Title = e.Title;
+                item.Mode = e.Mode;
+                item.RoundStart = e.RoundStart;
+                item.RoundEnd = e.RoundEnd;
+                item.WindowText = FormatRoundWindow(e.RoundStart, e.RoundEnd);
+                item.ConflictText = e.ConflictText ?? "";
+
+                // 统计门槛与前置
+                List<string> reqParts = new List<string>();
+                bool allReqsOk = true;
+                string upstreamBrokenBy = "";
+
+                if (!string.IsNullOrEmpty(e.ReqFlags))
+                {
+                    string[] clauses = e.ReqFlags.Split(',');
+                    for (int ci = 0; ci < clauses.Length; ci++)
+                    {
+                        string cl = clauses[ci].Trim();
+                        if (cl.Length == 0) continue;
+                        string[] alts = cl.Split('|');
+                        bool clOk = false;
+                        string brokenHit = "";
+                        for (int ai = 0; ai < alts.Length; ai++)
+                        {
+                            string af = alts[ai].Trim();
+                            if (af.Length == 0) continue;
+                            if (hasSave && s.HasFlag(af)) { clOk = true; break; }
+                            string bt;
+                            if (brokenUpstream.TryGetValue(af, out bt)) brokenHit = bt;
+                        }
+                        if (!clOk) allReqsOk = false;
+                        if (!clOk && brokenHit.Length > 0 && upstreamBrokenBy.Length == 0)
+                            upstreamBrokenBy = brokenHit;
+                        reqParts.Add("前置" + cl + (hasSave ? (clOk ? "(✓)" : "(缺)") : ""));
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(e.ReqStats))
+                {
+                    string[] stoks = e.ReqStats.Split(',');
+                    for (int si = 0; si < stoks.Length; si++)
+                    {
+                        string st = stoks[si].Trim();
+                        if (st.Length == 0) continue;
+                        string txt = "";
+                        bool ok = !hasSave || EvalSingleStatToken(s, st, out txt);
+                        if (!ok) allReqsOk = false;
+                        if (!string.IsNullOrEmpty(txt)) reqParts.Add(txt);
+                    }
+                }
+                item.ReqSummary = reqParts.Count > 0 ? string.Join(" · ", reqParts.ToArray()) : "无前置门槛";
+
+                // 判定当前步状态
+                if (!hasSave)
+                {
+                    item.State = HeroineStepState.Upcoming;
+                    item.StatusBadge = e.RoundStart >= 181 ? "○ 终局大地图" : ("○ " + ShortCnDate(e.RoundStart) + "开");
+                }
+                else
+                {
+                    bool doneFlagHit = HasAnyFlagCsv(s, e.DoneFlags);
+                    string failReason = CheckFailExpr(s, e.FailFlags);
+                    string confReason = CheckConflictExpr(s, e.ConflictFlags);
+
+                    // 仙音第1步特殊处理：虽最终收集 M99000166 在终局写入，但养成三条件齐备且无冲突即标记筹备齐备
+                    bool xianYinReady = (e.StepId == "仙音筹备" && !doneFlagHit && string.IsNullOrEmpty(failReason) && string.IsNullOrEmpty(confReason) && allReqsOk);
+
+                    if (doneFlagHit || xianYinReady)
+                    {
+                        item.State = HeroineStepState.Done;
+                        item.StatusBadge = xianYinReady ? "✓ 筹备齐备" : "✓ 已完成";
+                    }
+                    else if (!string.IsNullOrEmpty(failReason) || !string.IsNullOrEmpty(confReason))
+                    {
+                        hasDirectConflict = true;
+                        item.State = HeroineStepState.Conflict;
+                        item.TriggeredReason = !string.IsNullOrEmpty(failReason) ? failReason : confReason;
+                        item.StatusBadge = "✗ 已冲突断链";
+                    }
+                    else if (!heroineDone && !string.IsNullOrEmpty(upstreamBrokenBy))
+                    {
+                        item.IsUpstreamCascade = true;
+                        item.State = HeroineStepState.Conflict;
+                        item.TriggeredReason = "上游步骤「" + upstreamBrokenBy + "」已错过或断链";
+                        item.StatusBadge = "✗ 上游已断";
+                    }
+                    else if (e.RoundStart >= 181)
+                    {
+                        if (inEndgameMap)
+                        {
+                            if (allReqsOk)
+                            {
+                                item.State = HeroineStepState.AvailableNow;
+                                item.StatusBadge = "● 当前可做";
+                            }
+                            else
+                            {
+                                item.State = HeroineStepState.InWindowBlocked;
+                                item.StatusBadge = "▲ 缺前置";
+                            }
+                        }
+                        else
+                        {
+                            item.State = HeroineStepState.Upcoming;
+                            item.StatusBadge = "○ 终局大地图";
+                        }
+                    }
+                    else if (s.Round > 0 && s.Round > e.RoundEnd)
+                    {
+                        item.State = HeroineStepState.Missed;
+                        item.StatusBadge = "✗ 已错过";
+                    }
+                    else if (s.Round >= e.RoundStart && s.Round <= e.RoundEnd)
+                    {
+                        int rem = e.RoundEnd - s.Round + 1;
+                        if (allReqsOk)
+                        {
+                            item.State = HeroineStepState.AvailableNow;
+                            item.IsUrgent = (e.RoundStart == e.RoundEnd) || (rem <= 5);
+                            item.StatusBadge = (e.RoundStart == e.RoundEnd) ? "● 本回合触发!" : ("● 可做·剩" + rem + "回");
+                        }
+                        else
+                        {
+                            item.State = HeroineStepState.InWindowBlocked;
+                            item.StatusBadge = (e.RoundStart == e.RoundEnd) ? "▲ 缺前置·本回" : ("▲ 缺前置·剩" + rem + "回");
+                        }
+                    }
+                    else
+                    {
+                        item.State = HeroineStepState.Upcoming;
+                        item.StatusBadge = s.Round > 0 ? ("○ 差" + (e.RoundStart - s.Round) + "回") : ("○ " + ShortCnDate(e.RoundStart) + "开");
+                    }
+                }
+
+                // 若本步已错过或断链且未攻略完结，将本步产出标记登记为上游断链（沈澜第7步朝廷线结局冲突除外，以免误标）
+                if ((item.State == HeroineStepState.Missed || item.State == HeroineStepState.Conflict) &&
+                    !string.IsNullOrEmpty(e.DoneFlags) && !heroineDone)
+                {
+                    string[] dfs = e.DoneFlags.Split(',');
+                    for (int di = 0; di < dfs.Length; di++)
+                    {
+                        string df = dfs[di].Trim();
+                        if (df.Length > 0 && !brokenUpstream.ContainsKey(df))
+                            brokenUpstream[df] = e.Title;
+                    }
+                }
+
+                if (item.State == HeroineStepState.Done) card.StepsDone++;
+                else if (item.State == HeroineStepState.AvailableNow) card.StepsAvailable++;
+                else if (item.State == HeroineStepState.InWindowBlocked) card.StepsBlocked++;
+                else if (item.State == HeroineStepState.Missed) card.StepsMissed++;
+                else if (item.State == HeroineStepState.Conflict) card.StepsConflict++;
+
+                card.HeroineSteps.Add(item);
+            }
+
+            if (card.HeroineSteps.Count > 0)
+            {
+                if (heroineDone)
+                {
+                    card.OverallState = CondState.Done;
+                    card.Badge = "已攻略";
+                    card.ProgressRatio = 1f;
+                }
+                else if (card.StepsConflict > 0 || card.StepsMissed > 0 || card.OverallState == CondState.Failed)
+                {
+                    card.OverallState = CondState.Failed;
+                    card.Badge = hasDirectConflict ? "已冲突断链" : (card.StepsMissed > 0 ? "有事件错过" : "已冲突断链");
+                    card.ProgressRatio = (float)card.StepsDone / card.HeroineSteps.Count;
+                }
+                else if (card.StepsAvailable > 0)
+                {
+                    card.OverallState = CondState.InProgress;
+                    card.Badge = "当前可做 " + card.StepsAvailable + " 项";
+                    card.ProgressRatio = (float)card.StepsDone / card.HeroineSteps.Count;
+                }
+                else
+                {
+                    card.ProgressRatio = (float)card.StepsDone / card.HeroineSteps.Count;
+                }
+            }
         }
 
         // ── 组 3 · 再世孟尝（4 硬标记 + 15 男实时好感矩阵）──────────────────────

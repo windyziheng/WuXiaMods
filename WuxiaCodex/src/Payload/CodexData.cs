@@ -44,7 +44,7 @@ namespace WuxiaCodex
     public sealed class NeigongInfo
     {
         public int Id, ExpTier;
-        public string Name, Pinyin, MaxGain, PerLevel, Desc, Sources, LinkProgress, Icon;
+        public string Name, Pinyin, TrainGain, PerLevel, Desc, Sources, LinkProgress, Icon;
     }
 
     public sealed class EquipInfo
@@ -139,7 +139,7 @@ namespace WuxiaCodex
     {
         public int Id, ExpTier, BookId;
         public bool PlayerUsable;
-        public string Name, Pinyin, Icon, MaxGain, Effects, Sources, LinkUri, BookIntro;
+        public string Name, Pinyin, Icon, TrainGain, Effects, Sources, LinkUri, BookIntro;
     }
 
     public sealed class AbilityBookInfo
@@ -179,6 +179,13 @@ namespace WuxiaCodex
         public string Question, CorrectAnswer;
         public string[] Options = new string[0];
         public bool LiveLoaded;
+    }
+
+    public sealed class HeroineEventDef
+    {
+        public int HeroineNpcId, Seq, RoundStart, RoundEnd;
+        public bool IsOptional;
+        public string StepId, Title, Mode, DoneFlags, FailFlags, ReqFlags, ReqStats, ConflictFlags, ConflictText;
     }
 
     public sealed class SearchHit
@@ -226,6 +233,8 @@ namespace WuxiaCodex
         static Dictionary<int, AbilityBookInfo> abilityBookById;
         static List<HeroQuizInfo> heroQuiz;
         static bool heroQuizLiveBound;
+        static List<HeroineEventDef> heroineEvents;
+        static Dictionary<int, List<HeroineEventDef>> heroineEventsByNpc;
 
         // 写实立绘 & 原生游戏图标缓存（BigHead / MapHead / Item / Neigong / AbilityBook / BattleUIAtlas）
         static readonly Dictionary<string, Texture2D> portraitCache =
@@ -425,7 +434,7 @@ namespace WuxiaCodex
                 n.Name = Col(r, 1);
                 n.Pinyin = Col(r, 2);
                 n.ExpTier = ColInt(r, 3, 1);
-                n.MaxGain = Col(r, 4);
+                n.TrainGain = Col(r, 4);
                 n.PerLevel = Col(r, 5);
                 n.Desc = Col(r, 6);
                 n.Sources = Col(r, 7);
@@ -781,7 +790,7 @@ namespace WuxiaCodex
                 n.Icon = Col(r, 3);
                 n.PlayerUsable = ColInt(r, 4, 0) != 0;
                 n.ExpTier = ColInt(r, 5, 1);
-                n.MaxGain = Col(r, 6);
+                n.TrainGain = Col(r, 6);
                 n.Effects = Col(r, 7);
                 n.Sources = Col(r, 8);
                 n.LinkUri = Col(r, 9);
@@ -994,6 +1003,50 @@ namespace WuxiaCodex
             for (int i = 0; i < list.Count; i++)
                 if (list[i].Id == id) return list[i];
             return null;
+        }
+
+        public static List<HeroineEventDef> HeroineEvents()
+        {
+            if (heroineEvents != null) return heroineEvents;
+            heroineEvents = new List<HeroineEventDef>();
+            heroineEventsByNpc = new Dictionary<int, List<HeroineEventDef>>();
+            List<string[]> rows = ReadTsv("heroine_events.tsv");
+            for (int i = 0; i < rows.Count; i++)
+            {
+                string[] r = rows[i];
+                HeroineEventDef e = new HeroineEventDef();
+                e.HeroineNpcId = ColInt(r, 0, 0);
+                e.Seq = ColInt(r, 1, i + 1);
+                e.StepId = Col(r, 2);
+                e.Title = Col(r, 3);
+                e.Mode = Col(r, 4);
+                e.RoundStart = ColInt(r, 5, 1);
+                e.RoundEnd = ColInt(r, 6, 180);
+                e.DoneFlags = Col(r, 7);
+                e.FailFlags = Col(r, 8);
+                e.ReqFlags = Col(r, 9);
+                e.ReqStats = Col(r, 10);
+                e.ConflictFlags = Col(r, 11);
+                e.ConflictText = Col(r, 12);
+                e.IsOptional = ColInt(r, 13, 0) != 0;
+                heroineEvents.Add(e);
+                List<HeroineEventDef> sub;
+                if (!heroineEventsByNpc.TryGetValue(e.HeroineNpcId, out sub))
+                {
+                    sub = new List<HeroineEventDef>();
+                    heroineEventsByNpc[e.HeroineNpcId] = sub;
+                }
+                sub.Add(e);
+            }
+            return heroineEvents;
+        }
+
+        public static List<HeroineEventDef> HeroineEventsFor(int npcId)
+        {
+            HeroineEvents();
+            List<HeroineEventDef> sub;
+            return (heroineEventsByNpc != null && heroineEventsByNpc.TryGetValue(npcId, out sub))
+                ? sub : new List<HeroineEventDef>();
         }
 
         static string CleanQuizRuntimeText(string s)

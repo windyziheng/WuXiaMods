@@ -144,7 +144,7 @@ namespace WuxiaCodex
                 }, 0, 1, null);
 
             CodexUI.RenderBannerCard("内功收集",
-                "全 14 本主角内功实时习得等级与满级总收益，点击直跳前置追踪或攻略。",
+                "全 14 本主角内功实时习得等级与每次练功属性提升，点击直跳前置追踪或攻略。",
                 got + " / " + all.Count + " (" + Pct(got, all.Count) + ")", (float)got / Math.Max(1, all.Count), "");
 
             for (int i = 0; i < shown.Count; i += 2)
@@ -157,13 +157,13 @@ namespace WuxiaCodex
                     a.Id.ToString(), a.Id == focusId, "neigong:" + a.Icon, "内功", a.Name,
                     lva > 0 ? ("已习 Lv." + lva + "/10") : "未收集",
                     lva > 0 ? CondState.Done : CondState.Locked,
-                    a.MaxGain + " · " + CodexData.Trunc(a.Sources, 22),
+                    "每次练功 " + a.TrainGain + " · " + CodexData.Trunc(a.Sources, 18),
                     string.IsNullOrEmpty(a.LinkProgress) ? "查看攻略 →" : "前置追踪 →",
                     string.IsNullOrEmpty(a.LinkProgress) ? ("codex://guide/ng/" + a.Id) : a.LinkProgress,
                     b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, b == null ? "" : ("neigong:" + b.Icon), "内功", b == null ? "" : b.Name,
                     lvb > 0 ? ("已习 Lv." + lvb + "/10") : "未收集",
                     lvb > 0 ? CondState.Done : CondState.Locked,
-                    b == null ? "" : (b.MaxGain + " · " + CodexData.Trunc(b.Sources, 22)),
+                    b == null ? "" : ("每次练功 " + b.TrainGain + " · " + CodexData.Trunc(b.Sources, 18)),
                     b != null && !string.IsNullOrEmpty(b.LinkProgress) ? "前置追踪 →" : "查看攻略 →",
                     b == null ? "" : (string.IsNullOrEmpty(b.LinkProgress) ? ("codex://guide/ng/" + b.Id) : b.LinkProgress));
             }

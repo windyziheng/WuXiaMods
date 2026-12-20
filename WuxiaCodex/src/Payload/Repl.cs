@@ -22,6 +22,7 @@ namespace WuxiaCodex
                 "  codex close             - 关闭百科浮窗\n" +
                 "  codex nav <uri>         - 跳转任意三模块 Deep-Link URI\n" +
                 "  codex back              - 沿历史栈返回上一步\n" +
+                "  codex click <Node/Path> - 触发百科浮窗内控件点击事件\n" +
                 "  codex search <kw>       - 执行统一跨模块搜索（支持中文与简拼）\n" +
                 "  codex scroll <dy>       - 滚动主内容区\n" +
                 "  codex spoiler <0|1>     - 临时开关终局防剧透折叠\n" +
@@ -74,6 +75,13 @@ namespace WuxiaCodex
                 case "back":
                     CodexUI.GoBack();
                     return "OK back uri=" + CodexUI.CurrentRoute.ToUri();
+
+                case "click":
+                    if (string.IsNullOrEmpty(rest)) return "ERR usage: codex click <Node/Path>";
+                    GameObject targetGo = Ngui.FindUnder(CodexUI.RootTransform, rest);
+                    if (targetGo == null) return "ERR no node: " + rest;
+                    Ngui.Press(targetGo);
+                    return "OK clicked " + rest;
 
                 case "search":
                     CodexUI.Search(rest);
@@ -160,8 +168,40 @@ namespace WuxiaCodex
             bool okData = nSc == 10 && nMa == 60 && nNg == 14 && nEq >= 208 && nTa == 14 && nCh == 111 && nAc == 164 &&
                           nRk == 113 && nWp >= 200 && nRt >= 210 && nNgAll >= 130 && nSt >= 20 && nPs == 128 &&
                           dupPs == 0 && okTactics && nCd >= 300 && nAb >= 370;
+
+            // 1a. 主角内功每次练功提升 + 全 14 红颜事件明细校验
+            List<NeigongInfo> ngList = CodexData.Neigongs();
+            bool okNgGain = ngList.Count == 14;
+            Dictionary<int, NeigongInfo> ngMap = new Dictionary<int, NeigongInfo>();
+            for (int i = 0; i < ngList.Count; i++)
+            {
+                ngMap[ngList[i].Id] = ngList[i];
+                if (string.IsNullOrEmpty(ngList[i].TrainGain) || ngList[i].TrainGain.IndexOf("总增", StringComparison.Ordinal) >= 0)
+                    okNgGain = false;
+            }
+            NeigongInfo ng1, ng4, ng8, ng14;
+            if (!ngMap.TryGetValue(60001, out ng1) || ng1.TrainGain.IndexOf("气血+60", StringComparison.Ordinal) < 0) okNgGain = false;
+            if (!ngMap.TryGetValue(60004, out ng4) || ng4.TrainGain.IndexOf("轻功经验+1500", StringComparison.Ordinal) < 0) okNgGain = false;
+            if (!ngMap.TryGetValue(60008, out ng8) || ng8.TrainGain.IndexOf("毒术+4", StringComparison.Ordinal) < 0) okNgGain = false;
+            if (!ngMap.TryGetValue(60014, out ng14) || ng14.TrainGain.IndexOf("气血+100", StringComparison.Ordinal) < 0) okNgGain = false;
+
+            CodexRenderPart2.ClearHeroineExpanded();
+            List<HeroineEventDef> hEv = CodexData.HeroineEvents();
+            ProgressSummaryBanner hBanner;
+            List<ProgressCard> hCards = ProgressEvaluator.EvalHeroines(SnapshotEngine.Get(false), out hBanner);
+            bool okHeroineEv = hEv.Count >= 80 && hCards.Count == 14;
+            bool okHeroineFold = hCards.Count == 14;
+            for (int i = 0; i < hCards.Count; i++)
+            {
+                ProgressCard hc = hCards[i];
+                if (hc.HeroineSteps == null || hc.HeroineSteps.Count == 0) okHeroineEv = false;
+                int pick = CodexRenderPart2.PickCollapsedStepIndex(hc);
+                if (pick < 0 || pick >= hc.HeroineSteps.Count || CodexRenderPart2.IsHeroineExpanded(hc.Id))
+                    okHeroineFold = false;
+            }
+            okData = okData && okNgGain && okHeroineEv && okHeroineFold;
             if (okData) pass++; else fail++;
-            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: rank=" + nRk + " wp=" + nWp + " rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + "(dup=" + dupPs + ") tactics=" + okTactics + " cond=" + nCd);
+            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: rank=" + nRk + " wp=" + nWp + " rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + "(dup=" + dupPs + ") tactics=" + okTactics + " cond=" + nCd + " ngGain=" + okNgGain + " hEv=" + hEv.Count + "(" + okHeroineEv + ") hFold=" + okHeroineFold);
 
             // 1b. 少年英雄会文考 125 题真值与解析校验
             List<HeroQuizInfo> hq = CodexData.HeroQuiz();
@@ -213,10 +253,12 @@ namespace WuxiaCodex
                 "codex://guide/quiz/107",
                 "codex://guide/cond",
                 "codex://progress/heroine",
+                "codex://progress/heroine/100061",
                 "codex://progress/art/60013",
                 "codex://progress/tactic",
                 "codex://progress/combo",
-                "codex://collect/ma"
+                "codex://collect/ma",
+                "codex://collect/ng"
             };
             double maxMs = 0;
             bool okNav = true;

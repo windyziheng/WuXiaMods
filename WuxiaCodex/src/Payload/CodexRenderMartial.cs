@@ -334,7 +334,7 @@ namespace WuxiaCodex
             });
 
             CodexUI.RenderBannerCard("武学绝艺录 · 内功篇",
-                "完整收录 14 门主角可学内功心法（已合并原版「武艺书」心法总纲介绍）与 122 门 NPC 专属战斗功体，清晰标明主角可学/运功状态、满级属性成长与全部功体被动效果。",
+                "收录 14 门主角可学内功（含武艺书介绍）与 122 门 NPC 专属功体，标注每次练功属性提升（Lv.1~9 恒定，总增随修炼次数而异）与功体效果。",
                 shown.Count + " 门内功", 1f, "");
 
             int start = page * perPage;
@@ -399,14 +399,14 @@ namespace WuxiaCodex
                 Color oTx = (learned || bookUnlocked) ? CodexUI.DoneTx : (n.PlayerUsable ? CodexUI.DoneTx : CodexUI.ProgTx);
                 CodexUI.DrawPill(card.transform, xCur + ownW * 0.5f, topY, ownW, 26, ownTxt, oBg, oBd, oTx, 6);
 
-                if (n.PlayerUsable && !string.IsNullOrEmpty(n.MaxGain))
+                if (n.PlayerUsable && !string.IsNullOrEmpty(n.TrainGain))
                 {
                     float gRight = cw * 0.5f - (string.IsNullOrEmpty(n.LinkUri) ? 20f : 162f);
                     int gMaxW = (int)(gRight - (xCur + ownW + 14f));
                     if (gMaxW > 60)
                     {
                         object gL = Ngui.Label(Ngui.Node("Gain", card.transform, new Vector3(xCur + ownW + 14f, topY, 0f)),
-                            CodexUI.UiFont, "满级总增：" + n.MaxGain, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                            CodexUI.UiFont, "每次练功：" + n.TrainGain, 16, new Color(0.84f, 0.94f, 0.88f, 1f), 5, "Left", "Left", false, 0);
                         Ngui.Set(gL, "mEncoding", false);
                         CodexUI.FitSingleLine(gL, gMaxW, 24);
                     }
