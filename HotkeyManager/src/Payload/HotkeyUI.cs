@@ -121,15 +121,17 @@ namespace HotkeyManager
             try
             {
                 Camera cam = uiRoot.GetComponentInChildren<Camera>();
-                if (cam != null && cam.orthographic && Screen.height > 0 && uiRoot.transform.lossyScale.x > 1e-6f)
+                if (cam != null && cam.orthographic && cam.pixelHeight > 1f && uiRoot.transform.lossyScale.x > 1e-6f)
                 {
-                    float ppu = Screen.height / (2f * cam.orthographicSize);
+                    float ppu = cam.pixelHeight / (2f * cam.orthographicSize);
                     float dpp = 1f / (ppu * uiRoot.transform.lossyScale.x);
-                    Wd = Screen.width * dpp;
-                    Hd = Screen.height * dpp;
+                    Wd = cam.pixelWidth * dpp;
+                    Hd = cam.pixelHeight * dpp;
                 }
             }
             catch { }
+            if (Wd < 800f) Wd = 800f;
+            if (Hd < 600f) Hd = 600f;
             Half = Wd * 0.5f;
             F = Wd / 1920f;
             Hv = Hd / 1080f;

@@ -9,23 +9,18 @@
 //   * Drag-resize: Native.EnableResize adds WS_THICKFRAME to the game window so the
 //     OS shows a sizing border; dragging it resizes the window and Unity follows the
 //     new client size. Original window style is restored on disable / fullscreen.
-//   * Explicit sizes: Screen.SetResolution(w,h,false) (REPL ws size / ws scale).
-//     Sizes are clamped to the bounding box of Screen.resolutions (the same list the
-//     game's own resolution dropdown is built from - verified via UISystem.Start IL).
-//   * Every screen camera gets the SAME normalized viewport rect: the largest centered
-//     rect whose aspect equals the game's design aspect (UIRoot manualWidth/manualHeight
-//     = 16:9). A black clear-camera at the lowest depth paints the whole screen black
-//     first, so the area outside the rect is black.
-//   * UIRoot is switched to fitWidth=false / fitHeight=true (Constraint=FitHeight),
-//     making activeHeight == manualHeight CONSTANT (verified live). With the 16:9 rect
-//     this pins the NGUI design space to manualWidth x manualHeight (1920x1080) at every
-//     window size, so the UI scales with the image instead of re-flowing. Original fit
-//     flags are restored on disable / fullscreen.
-//
-// The letterbox is maintained every frame for whatever the current window size is, so
-// drag-resize scales the image live; the mod never forces a size on its own.
+//   * Explicit sizes / clamping use Win32 SetWindowPos (keeps window position).
+//   * Every screen camera (plus disabled battle CameraControl.actionCam) gets the
+//     SAME normalized viewport rect: the largest centered rect matching the game's
+//     16:9 design aspect. A black clear-camera paints the letterbox bars black.
+//   * All active UIRoot instances (both UI Root and battle UI_NGUI) are switched to
+//     fitWidth=false / fitHeight=true so activeHeight == manualHeight stays constant.
+//   * When any camera rect changes, NGUI anchors/onScreenResize are notified.
+//   * OverlayFixer corrects world-to-NGUI projected overlays in Driver.LateUpdate.
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using UnityEngine;
 using WuxiaMod;
@@ -34,13 +29,31 @@ namespace WindowScale
 {
     public static class Engine
     {
+        struct FitState
+        {
+            public bool OrigFitW;
+            public bool OrigFitH;
+        }
+
         static bool applied;
         static Camera blackCam;
         static readonly Dictionary<Camera, Rect> savedRects = new Dictionary<Camera, Rect>();
-        static object uiRoot;
-        static bool uirootSaved;
-        static bool origFitW = true, origFitH = true;
+        static readonly Dictionary<Component, FitState> savedRoots = new Dictionary<Component, FitState>();
+        static readonly List<Component> rootScratch = new List<Component>();
+        static readonly List<Camera> deadCams = new List<Camera>();
+        static readonly List<Component> deadRoots = new List<Component>();
         static Rect lastRect = new Rect(-1, -1, -1, -1);
+
+        // Cached reflection handles for UIRoot.list / Broadcast / UICamera.onScreenResize / CameraControl
+        static bool nguiRefInited;
+        static FieldInfo fUiRootList;
+        static MethodInfo mUiRootBroadcast;
+        static FieldInfo fOnScreenResize;
+        static bool camCtrlRefInited;
+        static Type tCamControl;
+        static FieldInfo fCamCtrlInst;
+        static FieldInfo fCamCtrlMain;
+        static FieldInfo fCamCtrlAction;
 
         // drag-resize state
         static IntPtr hwnd;
@@ -57,10 +70,6 @@ namespace WindowScale
         {
             if (rangeReady) return;
             rangeReady = true;
-            // The window may be ANY size: a small absolute floor up to the monitor bounds.
-            // Do NOT use Screen.resolutions' minimum as a floor - with the thick frame the
-            // real client area is a few px smaller than the logical resolution, so clamping
-            // to that minimum oscillates (and Screen.SetResolution would re-center the window).
             minW = 320; minH = 240;
             maxW = 0; maxH = 0;
             Resolution[] rs = Screen.resolutions;
@@ -73,7 +82,6 @@ namespace WindowScale
                     if (r.height > maxH) maxH = r.height;
                 }
             }
-            // Fill the whole monitor even if Unity's list omits the native ultrawide mode.
             int mw, mh;
             if (Native.MonitorSize(out mw, out mh))
             {
@@ -95,6 +103,7 @@ namespace WindowScale
         public static bool BlackPresent { get { return blackCam != null; } }
         public static bool ResizeOn { get { return resizeOn; } }
         public static float Aspect { get { return DesignAspect(); } }
+        public static Rect LastRect { get { return lastRect; } }
         public static void GetRange(out int mnw, out int mxw, out int mnh, out int mxh)
         {
             EnsureRange(); mnw = minW; mxw = maxW; mnh = minH; mxh = maxH;
@@ -114,7 +123,6 @@ namespace WindowScale
             if (Screen.fullScreen) return "refused: game is fullscreen (switch to windowed first)";
             if (w < 16 || h < 16) return "bad size";
             ClampSize(ref w, ref h);
-            // Resize via Win32 keeping the window position (Screen.SetResolution re-centers).
             if (Screen.width != w || Screen.height != h)
                 Native.ResizeWindow(w, h);
             Log.Line("window size -> " + w + "x" + h);
@@ -128,29 +136,82 @@ namespace WindowScale
             return SetWindowSize(Mathf.RoundToInt(bw * f), Mathf.RoundToInt(bh * f));
         }
 
-        // ---------------------------------------------------------------- design aspect
+        // ---------------------------------------------------------------- multi-UIRoot & design aspect
 
-        static object FindUIRoot()
+        static void EnsureNguiRefs()
         {
-            if (uiRoot != null) return uiRoot;
-            Type t = Ngui.T("UIRoot");
-            if (t == null) return null;
-            uiRoot = UnityEngine.Object.FindObjectOfType(t);
-            return uiRoot;
+            if (nguiRefInited) return;
+            nguiRefInited = true;
+            Type rt = Ngui.T("UIRoot");
+            if (rt != null)
+            {
+                fUiRootList = Util.FindField(rt, "list");
+                mUiRootBroadcast = Util.MethodByArity(rt, "Broadcast", 1);
+            }
+            Type ct = Ngui.T("UICamera");
+            if (ct != null)
+                fOnScreenResize = Util.FindField(ct, "onScreenResize");
         }
 
-        // The game's own design resolution (UIRoot manualWidth/manualHeight = 1920x1080).
-        // Not player-configurable: the image always keeps the game's native 16:9 ratio.
+        static List<Component> GetAllUIRoots()
+        {
+            rootScratch.Clear();
+            EnsureNguiRefs();
+            if (fUiRootList != null)
+            {
+                try
+                {
+                    IList l = fUiRootList.GetValue(null) as IList;
+                    if (l != null)
+                    {
+                        for (int i = 0; i < l.Count; i++)
+                        {
+                            Component c = l[i] as Component;
+                            if (c != null) rootScratch.Add(c);
+                        }
+                    }
+                }
+                catch { }
+            }
+            if (rootScratch.Count == 0)
+            {
+                Type rt = Ngui.T("UIRoot");
+                if (rt != null)
+                {
+                    try
+                    {
+                        UnityEngine.Object[] found = UnityEngine.Object.FindObjectsOfType(rt);
+                        if (found != null)
+                        {
+                            for (int i = 0; i < found.Length; i++)
+                            {
+                                Component c = found[i] as Component;
+                                if (c != null) rootScratch.Add(c);
+                            }
+                        }
+                    }
+                    catch { }
+                }
+            }
+            return rootScratch;
+        }
+
         public static void DesignSize(out int w, out int h)
         {
             w = 1920; h = 1080;
-            object root = FindUIRoot();
-            if (root != null)
+            List<Component> roots = GetAllUIRoots();
+            for (int i = 0; i < roots.Count; i++)
             {
+                Component root = roots[i];
+                if (root == null) continue;
                 object mw = Ngui.Get(root, "manualWidth");
                 object mh = Ngui.Get(root, "manualHeight");
-                if (mw is int && (int)mw > 0) w = (int)mw;
-                if (mh is int && (int)mh > 0) h = (int)mh;
+                if (mw is int && (int)mw > 0 && mh is int && (int)mh > 0)
+                {
+                    w = (int)mw;
+                    h = (int)mh;
+                    return;
+                }
             }
         }
 
@@ -162,7 +223,6 @@ namespace WindowScale
 
         // ---------------------------------------------------------------- active state
 
-        // Driven by Driver (ModManager gate + windowed). Apply when active, else restore.
         public static void SetActive(bool active)
         {
             if (active)
@@ -176,9 +236,6 @@ namespace WindowScale
             }
         }
 
-        // Keep the window inside the allowed range WITHOUT moving it. Uses Win32 resize
-        // (position-preserving) rather than Screen.SetResolution, which re-centers the
-        // window in Unity 4.6 windowed mode and would fight the user moving it.
         static void ClampCurrentToRange()
         {
             EnsureRange();
@@ -190,10 +247,10 @@ namespace WindowScale
 
         // ---------------------------------------------------------------- letterbox
 
-        static void ApplyLetterbox()
+        static Rect ComputeTargetRect()
         {
             int sw = Screen.width, sh = Screen.height;
-            if (sw <= 0 || sh <= 0) return;
+            if (sw <= 0 || sh <= 0) return new Rect(0, 0, 1, 1);
 
             float aspect = DesignAspect();
             float rw, rh;
@@ -201,8 +258,60 @@ namespace WindowScale
             else { rw = sw; rh = sw / aspect; }
             if (rw > sw) rw = sw; if (rh > sh) rh = sh;
             float ox = (sw - rw) * 0.5f, oy = (sh - rh) * 0.5f;
-            Rect norm = new Rect(ox / sw, oy / sh, rw / sw, rh / sh);
+            return new Rect(ox / sw, oy / sh, rw / sw, rh / sh);
+        }
 
+        static bool ApplyRectToCamera(Camera c, Rect norm)
+        {
+            if (c == null || c == blackCam) return false;
+            if (c.targetTexture != null) return false;
+            if (!savedRects.ContainsKey(c)) savedRects[c] = c.rect;
+            if (c.rect != norm)
+            {
+                c.rect = norm;
+                return true;
+            }
+            return false;
+        }
+
+        static void ApplyToBattleControlCameras(Rect norm, ref bool rectChanged)
+        {
+            if (!camCtrlRefInited)
+            {
+                camCtrlRefInited = true;
+                tCamControl = Util.Find("CameraControl");
+                if (tCamControl != null)
+                {
+                    fCamCtrlInst = Util.FindField(tCamControl, "instance");
+                    fCamCtrlMain = Util.FindField(tCamControl, "mainCam");
+                    fCamCtrlAction = Util.FindField(tCamControl, "actionCam");
+                }
+            }
+            if (fCamCtrlInst == null) return;
+            try
+            {
+                UnityEngine.Object inst = fCamCtrlInst.GetValue(null) as UnityEngine.Object;
+                if (inst == null) return;
+                if (fCamCtrlMain != null)
+                {
+                    Camera mc = fCamCtrlMain.GetValue(inst) as Camera;
+                    if (ApplyRectToCamera(mc, norm)) rectChanged = true;
+                }
+                if (fCamCtrlAction != null)
+                {
+                    Camera ac = fCamCtrlAction.GetValue(inst) as Camera;
+                    if (ApplyRectToCamera(ac, norm)) rectChanged = true;
+                }
+            }
+            catch { }
+        }
+
+        static void ApplyLetterbox()
+        {
+            int sw = Screen.width, sh = Screen.height;
+            if (sw <= 0 || sh <= 0) return;
+
+            Rect norm = ComputeTargetRect();
             Camera[] cams = Camera.allCameras;
             float minDepth = float.MaxValue;
             foreach (Camera c in cams)
@@ -213,19 +322,56 @@ namespace WindowScale
             }
             EnsureBlackCam(minDepth == float.MaxValue ? -100f : minDepth - 1f);
 
+            bool rectChanged = (lastRect != norm);
             foreach (Camera c in cams)
             {
-                if (c == null || c == blackCam) continue;
-                if (c.targetTexture != null) continue;
-                if (!savedRects.ContainsKey(c)) savedRects[c] = c.rect;
-                if (c.rect != norm) c.rect = norm;
+                if (ApplyRectToCamera(c, norm)) rectChanged = true;
             }
+            ApplyToBattleControlCameras(norm, ref rectChanged);
             CleanDeadCameras();
 
-            OverrideUIRoot();
+            OverrideUIRoots();
+            if (rectChanged) NotifyNguiResize();
             EnsureDragResize();
             lastRect = norm;
             applied = true;
+        }
+
+        // Re-assert camera rects after Update/Coroutines so newly enabled cameras (such as
+        // battle CameraControl.actionCam) get letterboxed in the very same frame.
+        public static void EnforceCameraRectsLate()
+        {
+            if (!applied) return;
+            Rect norm = lastRect;
+            if (norm.width <= 0f || norm.height <= 0f) return;
+
+            bool rectChanged = false;
+            Camera[] cams = Camera.allCameras;
+            for (int i = 0; i < cams.Length; i++)
+            {
+                if (ApplyRectToCamera(cams[i], norm)) rectChanged = true;
+            }
+            ApplyToBattleControlCameras(norm, ref rectChanged);
+            if (rectChanged) NotifyNguiResize();
+        }
+
+        static void NotifyNguiResize()
+        {
+            EnsureNguiRefs();
+            if (mUiRootBroadcast != null)
+            {
+                try { mUiRootBroadcast.Invoke(null, new object[] { "UpdateAnchors" }); }
+                catch { }
+            }
+            if (fOnScreenResize != null)
+            {
+                try
+                {
+                    Delegate del = fOnScreenResize.GetValue(null) as Delegate;
+                    if (del != null) del.DynamicInvoke(null);
+                }
+                catch { }
+            }
         }
 
         static void EnsureBlackCam(float depth)
@@ -250,22 +396,30 @@ namespace WindowScale
             if (blackCam.rect.width != 1f || blackCam.rect.height != 1f) blackCam.rect = new Rect(0, 0, 1, 1);
         }
 
-        static void OverrideUIRoot()
+        static void OverrideUIRoots()
         {
-            object root = FindUIRoot();
-            if (root == null) return;
-            if (!uirootSaved)
+            List<Component> roots = GetAllUIRoots();
+            for (int i = 0; i < roots.Count; i++)
             {
-                object fw = Ngui.Get(root, "fitWidth");
-                object fh = Ngui.Get(root, "fitHeight");
-                origFitW = fw is bool ? (bool)fw : true;
-                origFitH = fh is bool ? (bool)fh : true;
-                uirootSaved = true;
+                Component root = roots[i];
+                if (root == null) continue;
+                if (!savedRoots.ContainsKey(root))
+                {
+                    object fw = Ngui.Get(root, "fitWidth");
+                    object fh = Ngui.Get(root, "fitHeight");
+                    FitState fs = new FitState
+                    {
+                        OrigFitW = fw is bool ? (bool)fw : true,
+                        OrigFitH = fh is bool ? (bool)fh : true
+                    };
+                    savedRoots[root] = fs;
+                }
+                object curW = Ngui.Get(root, "fitWidth");
+                object curH = Ngui.Get(root, "fitHeight");
+                if (!(curW is bool) || (bool)curW != false) Ngui.Set(root, "fitWidth", false);
+                if (!(curH is bool) || (bool)curH != true) Ngui.Set(root, "fitHeight", true);
             }
-            object curW = Ngui.Get(root, "fitWidth");
-            object curH = Ngui.Get(root, "fitHeight");
-            if (!(curW is bool) || (bool)curW != false) Ngui.Set(root, "fitWidth", false);
-            if (!(curH is bool) || (bool)curH != true) Ngui.Set(root, "fitHeight", true);
+            CleanDeadRoots();
         }
 
         // ---------------------------------------------------------------- drag-resize
@@ -274,9 +428,6 @@ namespace WindowScale
         {
             if (hwnd == IntPtr.Zero) hwnd = Native.GameHwnd();
             if (hwnd == IntPtr.Zero) return;
-            // Unity re-asserts the window style on SetResolution / window recreation,
-            // which drops WS_THICKFRAME. Re-check every frame and re-apply when lost so
-            // the sizing border survives resolution changes.
             if (resizeOn && Native.IsResizable(hwnd)) return;
             origStyle = Native.EnableResize(hwnd);
             bool first = !resizeOn;
@@ -294,26 +445,50 @@ namespace WindowScale
 
         static void CleanDeadCameras()
         {
-            List<Camera> dead = null;
+            if (savedRects.Count == 0) return;
+            deadCams.Clear();
             foreach (KeyValuePair<Camera, Rect> kv in savedRects)
-                if (kv.Key == null) { if (dead == null) dead = new List<Camera>(); dead.Add(kv.Key); }
-            if (dead != null) foreach (Camera c in dead) savedRects.Remove(c);
+                if (kv.Key == null) deadCams.Add(kv.Key);
+            for (int i = 0; i < deadCams.Count; i++) savedRects.Remove(deadCams[i]);
+            deadCams.Clear();
+        }
+
+        static void CleanDeadRoots()
+        {
+            if (savedRoots.Count == 0) return;
+            deadRoots.Clear();
+            foreach (KeyValuePair<Component, FitState> kv in savedRoots)
+                if (kv.Key == null) deadRoots.Add(kv.Key);
+            for (int i = 0; i < deadRoots.Count; i++) savedRoots.Remove(deadRoots[i]);
+            deadRoots.Clear();
         }
 
         // ---------------------------------------------------------------- restore
 
         public static void Restore()
         {
+            bool anyCamRestored = false;
             foreach (KeyValuePair<Camera, Rect> kv in savedRects)
-                if (kv.Key != null) kv.Key.rect = kv.Value;
+            {
+                if (kv.Key != null)
+                {
+                    if (kv.Key.rect != kv.Value) anyCamRestored = true;
+                    kv.Key.rect = kv.Value;
+                }
+            }
             savedRects.Clear();
             if (blackCam != null) { UnityEngine.Object.Destroy(blackCam.gameObject); blackCam = null; }
-            if (uirootSaved && uiRoot != null)
+            foreach (KeyValuePair<Component, FitState> kv in savedRoots)
             {
-                Ngui.Set(uiRoot, "fitWidth", origFitW);
-                Ngui.Set(uiRoot, "fitHeight", origFitH);
+                if (kv.Key != null)
+                {
+                    Ngui.Set(kv.Key, "fitWidth", kv.Value.OrigFitW);
+                    Ngui.Set(kv.Key, "fitHeight", kv.Value.OrigFitH);
+                }
             }
-            uirootSaved = false;
+            savedRoots.Clear();
+            OverlayFixer.ClearCache();
+            if (anyCamRestored) NotifyNguiResize();
             DisableDragResize();
             lastRect = new Rect(-1, -1, -1, -1);
             if (applied) Log.Line("letterbox restored");
@@ -333,13 +508,21 @@ namespace WindowScale
             sb.AppendLine(RangeText());
             sb.AppendLine("designAspect=" + DesignAspect().ToString("0.####") +
                           "  letterboxRect=" + (applied ? lastRect.ToString() : "(none)"));
-            object root = FindUIRoot();
-            if (root != null)
-                sb.AppendLine("UIRoot fitWidth=" + Ngui.Get(root, "fitWidth") + " fitHeight=" + Ngui.Get(root, "fitHeight") +
-                              " activeHeight=" + Ngui.Get(root, "activeHeight") +
-                              " (orig fit " + origFitW + "/" + origFitH + ")");
+            List<Component> roots = GetAllUIRoots();
+            sb.AppendLine("UIRoots tracked=" + savedRoots.Count + " active=" + roots.Count);
+            for (int i = 0; i < roots.Count; i++)
+            {
+                Component root = roots[i];
+                if (root == null) continue;
+                FitState fs;
+                string origStr = savedRoots.TryGetValue(root, out fs) ? (" orig=" + fs.OrigFitW + "/" + fs.OrigFitH) : "";
+                sb.AppendLine("  [" + root.name + "] fitWidth=" + Ngui.Get(root, "fitWidth") +
+                              " fitHeight=" + Ngui.Get(root, "fitHeight") +
+                              " activeHeight=" + Ngui.Get(root, "activeHeight") + origStr);
+            }
             sb.AppendLine("blackCam=" + (blackCam != null ? "yes depth=" + blackCam.depth : "no") +
                           "  trackedCams=" + savedRects.Count);
+            sb.AppendLine(OverlayFixer.Status());
             return sb.ToString();
         }
 

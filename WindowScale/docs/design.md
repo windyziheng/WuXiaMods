@@ -76,14 +76,24 @@
 - 重建触发改为**设计空间变化**（而非 Screen 尺寸）：letterbox 下设计空间恒 1920x1080，拖动缩放不再每帧重建面板（避免闪烁）。
 - 实测：2560x1080 下 ModManager 面板完整 letterbox，底部「確定」及其余按钮全部可见（`shots\mgr-ultrawide-fixed.png`）。
 
-## 4. 已知边界
+## 4. 世界坐标到 NGUI 浮层映射纠偏（`OverlayFixer`）
+- **根因**：游戏战斗血条（`UINGUIOverlay.Update`）、战斗飘字/暴击等 11 类特效（`UINGUIOverlay+<DamageOverlayRoutine>`）、战斗可行走格悬停框（`OnHoverTileEnter`）以及大地图/城内 NPC 头顶气泡与对话图标（`UIStringOverlay.Update/SetTalkImage/SetTalkForm`）全部采用：
+  `localPos = worldCam.WorldToScreenPoint(worldPos) * uiRoot.pixelSizeAdjustment [+ offset]`。
+  在 letterbox 下：`WorldToScreenPoint` 带有黑边起点像素偏移 `(pixelRect.x, pixelRect.y)`，且 `UIRoot.pixelSizeAdjustment` 按 `Screen.height`（而非相机 `pixelHeight`）计算缩放，导致高度/超宽窗口下血条、伤害数字、"暴击"提示与 NPC 气泡相对人物大幅偏移。
+- **方案（`Driver.LateUpdate` 后置修正）**：
+  1. **多 `UIRoot` + 隐藏相机全覆盖**：`WindowScale` 通过 `UIRoot.list` 同时接管主世界 `UI Root` 与战斗 `UI_NGUI`，并同步接管战斗期间平时 `enabled=false` 的特写相机 `CameraControl.actionCam`；相机 `rect` 变动时广播 `UIRoot.Broadcast("UpdateAnchors")` 并触发 `UICamera.onScreenResize`，使 `runOnlyOnce=true` 的 `UIAnchor` 即时重算。
+  2. **逐帧重算**：`unitOverlays` 血条与 `UIStringOverlay.overlayList` 头顶文字直接用 `worldCam.WorldToViewportPoint(worldPos)` 映射回 letterbox 视口设计空间。
+  3. **幂等纠偏**：`DamageOverlayRoutine` 飘字克隆（伤害/治疗/中毒/闪避/暴击/反击/连击/击杀回气/破防/内力不足/眩晕）、战斗格子悬停框 `HoverInfoBox`（跳过静态 HUD `TargetFace`）、以及 `SetTalkImage/SetTalkForm` 一次性头顶气泡均在保留 `localPosition.z` 的前提下做幂等坐标换算，并按 `Transform` 缓存已纠偏位置避免重复缩放（且跳过模板预制体）。
+  4. **防御性光标同步**：若原版 `UICursor` 激活，同步按 `uiCamera.ScreenToViewportPoint` 映射到视口世界坐标。
+
+## 5. 已知边界与联动排查
 - 仅窗口化生效；全屏时 `ws size` 拒绝、拖动边框还原。
 - 滑条/预设等图形控件已按需求移除；精确尺寸用 REPL，配置用 Mod 管理器。
 - 游戏切分辨率可能重播片头覆盖层（游戏行为，公共 playbook P12）。
-- `pixelSizeAdjustment` 仍按 Screen.height（NGUI screenSize 只读）；本游戏固定设计 UI 实测不受影响。
+- 自研 Mod 排查同步修复：`HotkeyUI`（`F11`）与 `FpsOverlay`（`F10`）原本按 `Screen.width/height` 计算设计空间，在非 16:9 letterbox 下会缩放错位或飘出可视区域，已统一改为读取 UI 相机实际 `pixelWidth/pixelHeight`。
 
-## 5. 证据
+## 6. 证据
 - `shots\drag-1394x871.png`：拖动拉伸后 16:9 画面居中、上下黑边。
 - `shots\size-1280x1024.png`：5:4 上下黑边；`shots\size-2560x1080.png`：21:9 左右黑边。
 - `shots\mgr-ultrawide-fixed.png`：超宽下 ModManager「確定」按钮可见。
-- `ws selftest` 6 项 PASS；`TestPayloads.exe` 入口契约 OK；`Test-ModHealth.ps1` 体检。
+- `ws selftest` 6 项 PASS、`ws overlays` 运行态校验；`Test-Manager.ps1`、`Test-ModHealth.ps1` 全绿。

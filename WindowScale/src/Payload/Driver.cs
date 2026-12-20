@@ -4,7 +4,8 @@
 // which would leave the letterbox / sizing border applied with no chance to restore.
 // WindowScale therefore drives itself from a plain (non-gated) MonoBehaviour that
 // reads manager.txt directly: enabled + windowed -> apply; otherwise -> restore.
-// This makes "disable the mod in the ModManager" cleanly turn the effect off.
+// LateUpdate runs after all game Update/Coroutines to keep camera rects locked and
+// remap world-to-NGUI overlay coordinates via OverlayFixer.
 using System;
 using System.IO;
 using UnityEngine;
@@ -50,6 +51,21 @@ namespace WindowScale
             }
             try { Engine.SetActive(gateEnabled && !Screen.fullScreen); }
             catch (Exception e) { Errors.Record("driver", e); Log.Line("driver " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        void LateUpdate()
+        {
+            if (!Engine.IsApplied) return;
+            try
+            {
+                Engine.EnforceCameraRectsLate();
+                OverlayFixer.LateUpdateFix();
+            }
+            catch (Exception e)
+            {
+                Errors.Record("driver.late", e);
+                Log.Line("driver.late " + e.GetType().Name + ": " + e.Message);
+            }
         }
     }
 }

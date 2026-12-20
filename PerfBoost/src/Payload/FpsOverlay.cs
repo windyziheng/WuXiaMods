@@ -88,7 +88,7 @@ namespace PerfBoost
             }
 
             // 窗口缩放热适应
-            MeasureDesignSpace(mountedParent.root.gameObject);
+            MeasureDesignSpace(mountedParent);
             if (Mathf.Abs(Wd - builtW) > 2f || Mathf.Abs(Hd - builtH) > 2f)
             {
                 Transform host = mountedParent;
@@ -120,24 +120,27 @@ namespace PerfBoost
             return null;
         }
 
-        static void MeasureDesignSpace(GameObject uiRootGo)
+        static void MeasureDesignSpace(Transform host)
         {
             Wd = 1920f; Hd = 1080f;
-            if (uiRootGo == null) return;
+            if (host == null) return;
             try
             {
-                Type rt = Ngui.T("UIRoot");
-                Component r = rt != null ? uiRootGo.GetComponent(rt) : null;
-                if (r != null)
+                Camera cam = host.GetComponent<Camera>();
+                if (cam == null && host.root != null)
+                    cam = host.root.gameObject.GetComponentInChildren<Camera>();
+                float s = host.lossyScale.x;
+                if (cam != null && cam.orthographic && cam.pixelHeight > 1f && s > 1e-6f)
                 {
-                    object mh = Ngui.Get(r, "manualHeight");
-                    int h = mh is int && (int)mh > 0 ? (int)mh : 1080;
-                    float aspect = Screen.height > 0 ? (Screen.width / (float)Screen.height) : (16f / 9f);
-                    Hd = (float)h;
-                    Wd = Mathf.Round(Hd * aspect);
+                    float ppu = cam.pixelHeight / (2f * cam.orthographicSize);
+                    float dpp = 1f / (ppu * s);
+                    Wd = cam.pixelWidth * dpp;
+                    Hd = cam.pixelHeight * dpp;
                 }
             }
             catch { }
+            if (Wd < 800f) Wd = 800f;
+            if (Hd < 600f) Hd = 600f;
         }
 
         static void Build(Transform host)
@@ -147,7 +150,7 @@ namespace PerfBoost
             if (uiFont == null) uiFont = Ngui.FindUIFont("ChnieseFont");
             if (uiFont == null) return;
 
-            MeasureDesignSpace(host.root.gameObject);
+            MeasureDesignSpace(host);
             builtW = Wd;
             builtH = Hd;
             mountedParent = host;

@@ -45,6 +45,7 @@ namespace WindowScale
                     }
                 case "range": return Engine.RangeText();
                 case "cams": return Engine.Cams();
+                case "overlays": return OverlayFixer.Status();
                 case "style": return Native.StyleInfo();
                 case "restore": Engine.Restore(); return "restored (driver will re-apply if still enabled+windowed)";
                 case "selftest": return SelfTest();
@@ -62,6 +63,7 @@ namespace WindowScale
                 "ws fit                 - window = game design resolution (no black bars)",
                 "ws range               - supported resolution bounding box",
                 "ws cams                - list active cameras (depth/rect/pixel/clear/mask)",
+                "ws overlays            - show world-to-NGUI overlay coordinate fixer state",
                 "ws style               - window style + border hit-test (resizable check)",
                 "ws restore             - force restore camera rects + UIRoot + window style",
                 "ws selftest            - verification suite",
@@ -87,6 +89,9 @@ namespace WindowScale
                   !Engine.IsApplied || Engine.BlackPresent, "applied=" + Engine.IsApplied + " black=" + Engine.BlackPresent, false);
             Check(sb, ref pass, ref warn, ref fail, "drag-resize on when applied",
                   !Engine.IsApplied || Engine.ResizeOn, "resizeOn=" + Engine.ResizeOn, false);
+            Check(sb, ref pass, ref warn, ref fail, "overlay fixer status readable",
+                  !string.IsNullOrEmpty(OverlayFixer.Status()),
+                  OverlayFixer.Status().Replace("\r", "").Replace("\n", "; "), false);
 
             sb.AppendLine("summary: " + pass + " pass, " + warn + " warn, " + fail + " fail");
             return sb.ToString();
