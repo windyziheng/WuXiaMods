@@ -12,6 +12,7 @@
 //     MonoBehaviour 自读 manager.txt 门控，防止在 F9 停用本 Mod 时因 Runner 挂起而
 //     导致 Time.timeScale 残留。同时在 F9 面板打开或外部 timeScale==0 时自动让出控制。
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -41,16 +42,23 @@ namespace Payload
         // 运行态
         static bool applied;
         static float appliedScale = 1f;
+        static float lastLoggedScale = 1f;
+        static float lastMiningScale = 1f;
         static string activeGame = "";               // "mining" / "hunt" / "herbs" / ""
         static float activeBaseDuration;
         static int activeTargetSeconds;
         static float roundRealStart;
 
-        // 挖矿局跟踪
+        // 挖矿局跟踪与帧率自适应保护
         static object miningLayer;
         static bool miningInRound;
         static float miningBaseDuration = 60f;
         static float miningTailUntil = -1f;
+        static float miningMoleDuration = 1.25f;
+        static float miningFrameDt = 0.016f;
+        static float prevUpdateReal = -1f;
+        static float origMaxDeltaTime = 0.3333333f;
+        static bool maxDtPatched;
 
         // 打猎局跟踪
         static object huntLayer;
@@ -68,11 +76,11 @@ namespace Payload
 
         // 反射缓存（延迟初始化）
         static bool reflReady;
-        static Type miningType, huntType, herbsType, tweenType;
-        static FieldInfo mStart, mEnd, mOverTime, mAllGet, mEndBg;
+        static Type miningType, huntType, herbsType, tweenType, tweenPosType;
+        static FieldInfo mStart, mEnd, mOverTime, mAllGet, mEndBg, mGophersIcons;
         static FieldInfo hStart, hEnd, hOverTime, hLessTime, hEndBg;
         static FieldInfo bStart, bEnd, bOverTime, bEndBg;
-        static FieldInfo fIgnoreTimeScale;
+        static FieldInfo fIgnoreTimeScale, fTweenDuration;
         static PropertyInfo pIgnoreTimeScale;
 
         // 可选检测 ModManager.ManagerUI.IsOpen（零硬依赖）
@@ -81,6 +89,7 @@ namespace Payload
 
         public static bool IsActive { get { return applied; } }
         public static float CurrentScale { get { return applied ? appliedScale : 1f; } }
+        public static float LastMiningScale { get { return lastMiningScale; } }
 
         public static int ParseDuration(string raw)
         {
@@ -134,14 +143,25 @@ namespace Payload
         // 每帧由常驻 SpeedGuard 调用；gateEnabled 来自 manager.txt 门控
         public static void Update(bool gateEnabled)
         {
+            float nowReal = Time.realtimeSinceStartup;
+            float realDt = prevUpdateReal > 0f ? (nowReal - prevUpdateReal) : 0.016f;
+            prevUpdateReal = nowReal;
+            if (realDt < 0.001f) realDt = 0.001f;
+            if (realDt > 0.25f) realDt = 0.25f;
+            // 快升慢降帧耗时包络，避免刚掉帧时单帧双步进过冲断连击
+            float alpha = realDt > miningFrameDt ? 0.6f : 0.05f;
+            miningFrameDt = Mathf.Clamp(miningFrameDt + (realDt - miningFrameDt) * alpha, 0.004f, 0.25f);
+
             // 若游戏/外部主动将 timeScale 置 0（暂停），绝不覆盖，先撤出我方接管
             if (Time.timeScale <= 0.001f)
             {
-                if (applied)
+                if (applied || maxDtPatched)
                 {
                     RestoreTweens();
+                    RestoreMaxDeltaTime();
                     applied = false;
                     appliedScale = 1f;
+                    lastLoggedScale = 1f;
                     activeGame = "";
                     Log.Line("speed: external pause detected (timeScale=0), yielded");
                 }
@@ -152,14 +172,14 @@ namespace Payload
             if (!gateEnabled || !AutoPlay.Master || (!MiningSpeedEnabled && !HuntSpeedEnabled && !HerbsSpeedEnabled))
             {
                 ResetRoundTracking();
-                if (applied || patchedTweens.Count > 0) Restore("disabled");
+                if (applied || patchedTweens.Count > 0 || maxDtPatched) Restore("disabled");
                 return;
             }
 
             // F9 管理器面板打开时临时让回 1.0x（保留本局基准时长，关闭后自动继续）
             if (IsModManagerOpen())
             {
-                if (applied || patchedTweens.Count > 0) Restore("ModManager open");
+                if (applied || patchedTweens.Count > 0 || maxDtPatched) Restore("ModManager open");
                 return;
             }
 
@@ -188,7 +208,7 @@ namespace Payload
 
             if (wantGame.Length == 0 || wantTarget <= 0)
             {
-                if (applied || patchedTweens.Count > 0)
+                if (applied || patchedTweens.Count > 0 || maxDtPatched)
                 {
                     string elapsed = roundRealStart > 0f
                         ? " elapsed=" + (Time.realtimeSinceStartup - roundRealStart).ToString("F2", CultureInfo.InvariantCulture) + "s"
@@ -202,9 +222,19 @@ namespace Payload
             if (scale < 1f) scale = 1f;
             if (scale > MaxScale) scale = MaxScale;
 
+            if (wantGame == "mining")
+            {
+                if (!ReferenceEquals(tweensLayer, wantLayer) || patchedTweens.Count == 0)
+                    ProbeMiningMoleDuration(wantLayer);
+                float maxSafeScale = (0.35f * miningMoleDuration) / miningFrameDt;
+                if (maxSafeScale < 1f) maxSafeScale = 1f;
+                if (scale > maxSafeScale) scale = maxSafeScale;
+                lastMiningScale = scale;
+            }
+
             if (scale <= 1.01f)
             {
-                if (applied || patchedTweens.Count > 0) Restore("scale<=1");
+                if (applied || patchedTweens.Count > 0 || maxDtPatched) Restore("scale<=1");
                 return;
             }
 
@@ -212,14 +242,17 @@ namespace Payload
             if (wantGame == "mining")
             {
                 PatchLayerTweens(wantLayer, mEndBg);
+                ApplyMiningMaxDeltaTime(scale);
             }
             else if (wantGame == "herbs")
             {
+                RestoreMaxDeltaTime();
                 PatchLayerTweens(wantLayer, bEndBg);
             }
-            else if (patchedTweens.Count > 0)
+            else
             {
-                RestoreTweens();
+                RestoreMaxDeltaTime();
+                if (patchedTweens.Count > 0) RestoreTweens();
             }
 
             bool newlyApplied = !applied || activeGame != wantGame;
@@ -235,24 +268,27 @@ namespace Payload
             if (scaleChanged)
             {
                 Time.timeScale = scale;
-                if (newlyApplied || AutoPlay.Verbose)
+                if (newlyApplied || (AutoPlay.Verbose && Math.Abs(lastLoggedScale - scale) > 1.0f))
                 {
+                    lastLoggedScale = scale;
                     Log.Line("speed: apply game=" + wantGame +
                              " base=" + wantBase.ToString("F1", CultureInfo.InvariantCulture) + "s" +
                              " target=" + wantTarget + "s" +
                              " scale=" + scale.ToString("F2", CultureInfo.InvariantCulture) + "x" +
-                             (wantGame == "mining" || wantGame == "herbs" ? " tweens=" + patchedTweens.Count : ""));
+                             (wantGame == "mining" ? " moleDur=" + miningMoleDuration.ToString("F2", CultureInfo.InvariantCulture) + "s tweens=" + patchedTweens.Count
+                                                   : (wantGame == "herbs" ? " tweens=" + patchedTweens.Count : "")));
                 }
             }
         }
 
         public static void Restore(string reason)
         {
-            bool hadWork = applied || patchedTweens.Count > 0;
+            bool hadWork = applied || patchedTweens.Count > 0 || maxDtPatched;
             string prevGame = activeGame;
             float prevScale = appliedScale;
 
             RestoreTweens();
+            RestoreMaxDeltaTime();
 
             if (applied)
             {
@@ -262,6 +298,7 @@ namespace Payload
 
             applied = false;
             appliedScale = 1f;
+            lastLoggedScale = 1f;
             activeGame = "";
             activeBaseDuration = 0f;
             activeTargetSeconds = 0;
@@ -272,6 +309,65 @@ namespace Payload
                 Log.Line("speed: restored to 1.00x (was " + prevGame + " " +
                          prevScale.ToString("F2", CultureInfo.InvariantCulture) + "x, reason=" + reason + ")");
             }
+        }
+
+        static void ApplyMiningMaxDeltaTime(float scale)
+        {
+            if (scale <= 1.01f) return;
+            if (!maxDtPatched)
+            {
+                origMaxDeltaTime = Time.maximumDeltaTime;
+                maxDtPatched = true;
+            }
+            float clampedMaxDt = Mathf.Clamp((0.35f * miningMoleDuration) / scale, 0.015f, origMaxDeltaTime);
+            if (Math.Abs(Time.maximumDeltaTime - clampedMaxDt) > 0.001f)
+                Time.maximumDeltaTime = clampedMaxDt;
+        }
+
+        static void RestoreMaxDeltaTime()
+        {
+            if (!maxDtPatched) return;
+            Time.maximumDeltaTime = origMaxDeltaTime;
+            maxDtPatched = false;
+        }
+
+        static void ProbeMiningMoleDuration(object layer)
+        {
+            float found = 0f;
+            try
+            {
+                if (layer != null && mGophersIcons != null && tweenType != null && fTweenDuration != null)
+                {
+                    IList list = mGophersIcons.GetValue(layer) as IList;
+                    if (list != null && list.Count > 0)
+                    {
+                        GameObject go = Util.ControlGo(list[0]);
+                        if (go != null)
+                        {
+                            Component[] tws = go.GetComponents(tweenType);
+                            float posDur = 0f;
+                            float maxDur = 0f;
+                            for (int i = 0; i < tws.Length; i++)
+                            {
+                                Component tw = tws[i];
+                                if (tw == null) continue;
+                                object dv = fTweenDuration.GetValue(tw);
+                                if (!(dv is float)) continue;
+                                float d = (float)dv;
+                                if (tweenPosType != null && tweenPosType.IsInstanceOfType(tw) && d > posDur)
+                                    posDur = d;
+                                if (d > maxDur) maxDur = d;
+                            }
+                            found = posDur > 0.01f ? posDur : maxDur;
+                        }
+                    }
+                }
+            }
+            catch { }
+            if (found > 0.01f)
+                miningMoleDuration = Mathf.Clamp(found, 0.3f, 5.0f);
+            else
+                miningMoleDuration = 1.25f;
         }
 
         static void ResetRoundTracking()
@@ -530,6 +626,7 @@ namespace Payload
             huntType = Util.Find("Heluo.Wulin.UI.UIHunt");
             herbsType = Util.Find("Heluo.Wulin.UI.UIHerbs");
             tweenType = Util.Find("UITweener");
+            tweenPosType = Util.Find("TweenPosition");
 
             if (miningType != null)
             {
@@ -538,6 +635,7 @@ namespace Payload
                 mOverTime = Field(miningType, "m_fOverTime");
                 mAllGet = Field(miningType, "m_iAllGet");
                 mEndBg = Field(miningType, "m_EndBackground");
+                mGophersIcons = Field(miningType, "m_GophersIconList");
             }
             if (huntType != null)
             {
@@ -558,6 +656,7 @@ namespace Payload
             {
                 fIgnoreTimeScale = Field(tweenType, "ignoreTimeScale");
                 if (fIgnoreTimeScale == null) pIgnoreTimeScale = tweenType.GetProperty("ignoreTimeScale", InstFlags);
+                fTweenDuration = Field(tweenType, "duration");
             }
 
             reflReady = miningType != null && huntType != null && herbsType != null;
@@ -653,6 +752,20 @@ namespace Payload
                 Errors.Record("speed", e);
                 Log.Line("speed error " + e.GetType().Name + ": " + e.Message);
                 SpeedControl.Restore("exception");
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (!gateEnabled || !AutoPlay.Master || !AutoPlay.Mining || !AutoMining.Enabled) return;
+            try
+            {
+                AutoMining.LateTick();
+            }
+            catch (Exception e)
+            {
+                Errors.Record("mining_late", e);
+                Log.Line("mining LateTick error " + e.GetType().Name + ": " + e.Message);
             }
         }
 

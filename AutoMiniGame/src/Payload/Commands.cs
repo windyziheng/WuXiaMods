@@ -62,6 +62,7 @@ namespace Payload
             {
                 if (arg == "on") AutoMining.Enabled = true;
                 else if (arg == "off") AutoMining.Enabled = false;
+                else if (arg == "diag") return AutoMining.Diagnose();
                 return AutoMining.Status();
             }
             if (mode == "herbs")
