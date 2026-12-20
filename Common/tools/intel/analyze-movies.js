@@ -2,6 +2,7 @@
 // Usage: node Mods/Common/tools/intel/analyze-movies.js
 const fs = require('fs');
 const path = require('path');
+const { escapeLiteralTildes } = require('./md-escape');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const A = path.join(ROOT, 'AnswerHighlight', 'analysis');
 const MOV = path.join(ROOT, 'Common', 'docs', 'intel', 'reverse', 'movies');
@@ -359,7 +360,7 @@ for (const b of battleEnd) {
   if (st.length) out += ` | 发起: ` + st.map(s => `${s.scene}/${s.gid}「${s.desc || ''}」N${s.nid}`).join('; ');
   out += '\n';
 }
-fs.writeFileSync(path.join(ROOT, 'Common', 'docs', 'intel', 'reverse', 'ending-analysis.md'), out);
+fs.writeFileSync(path.join(ROOT, 'Common', 'docs', 'intel', 'reverse', 'ending-analysis.md'), escapeLiteralTildes(out));
 console.log('endings found:', ends.join(','));
 console.log('findings:', findings.length, 'mapTalkOnly:', mapTalkOnly.length);
 console.log('wrote reverse/ending-analysis.md', out.length, 'chars');

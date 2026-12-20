@@ -23,6 +23,7 @@ const OUT_DIR = path.join(ROOT, 'Common', 'docs', 'intel', 'data');
 const REVERSE_DIR = path.join(ROOT, 'Common', 'docs', 'intel', 'reverse');
 
 const { loadMovies } = require('./movielib');
+const { escapeLiteralTildes } = require('./md-escape');
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -1540,6 +1541,6 @@ if (auditIdx !== -1 && process.argv[auditIdx + 1]) {
 
   fs.mkdirSync(REVERSE_DIR, { recursive: true });
   const auditPath = path.join(REVERSE_DIR, 'xlsx-audit.md');
-  fs.writeFileSync(auditPath, lines.join('\n') + '\n', 'utf8');
+  fs.writeFileSync(auditPath, escapeLiteralTildes(lines.join('\n') + '\n'), 'utf8');
   console.log(`Wrote audit report -> ${auditPath}`);
 }

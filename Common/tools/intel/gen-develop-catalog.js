@@ -1,6 +1,7 @@
 // Generate classified develop-event catalog (appendix).
 const fs = require('fs');
 const path = require('path');
+const { escapeLiteralTildes } = require('./md-escape');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const A = path.join(ROOT, 'AnswerHighlight', 'analysis');
 // --clean: 不含任何对白/选项原文（可入库）；默认：带首句代称（仅本地，reverse/）
@@ -116,5 +117,6 @@ for (const r of dq.rows.filter(r => ['1', '2', '8', '9'].includes(r[5]))) out +=
 const outPath = CLEAN
   ? path.join(ROOT, 'Common', 'docs', 'intel', 'events-catalog.md')
   : path.join(ROOT, 'Common', 'docs', 'intel', 'reverse', 'develop-catalog.md');
+out = escapeLiteralTildes(out);
 fs.writeFileSync(outPath, out);
 console.log('wrote', outPath, out.length, 'chars');

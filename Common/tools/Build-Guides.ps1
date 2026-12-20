@@ -37,6 +37,12 @@ function HtmlEncode([string]$s) {
   return [System.Net.WebUtility]::HtmlEncode($s)
 }
 
+function Strip-InlineEscapes([string]$s) {
+  if ($null -eq $s) { return '' }
+  # 仅还原为避免 GFM 删除线误判而加的反斜杠转义，用于目录/搜索纯文本
+  return $s.Replace('\~', '~')
+}
+
 function Format-InlineMarkdown([string]$raw, [hashtable]$FileToChapterId) {
   if ([string]::IsNullOrEmpty($raw)) { return '' }
 
@@ -75,6 +81,8 @@ function Format-InlineMarkdown([string]$raw, [hashtable]$FileToChapterId) {
 
   # 3. 转义剩余文本并应用粗体 / 删除线 / 斜体
   $esc = HtmlEncode $step2
+  # Markdown 反斜杠转义：\~ 表示字面量波浪号，先换成实体，避免被删除线规则吞掉
+  $esc = $esc.Replace('\~', '&#126;')
   $esc = [regex]::Replace($esc, '\*\*([^*]+)\*\*', '<strong>$1</strong>')
   $esc = [regex]::Replace($esc, '~~([^~]+)~~', '<del>$1</del>')
   $esc = [regex]::Replace($esc, '(?<![\\*\w])\*([^*]+)\*(?![\w*])', '<em>$1</em>')
@@ -150,7 +158,7 @@ function Convert-GuideMarkdown([string]$mdText, [string]$chId, [hashtable]$FileT
       [void]$sb.AppendLine("<h$lvl id=`"$aid`">$inner</h$lvl>")
       [void]$plain.AppendLine($txt)
       if ($lvl -eq 2 -or $lvl -eq 3) {
-        [void]$toc.Add(@{ id = $aid; level = $lvl; text = $txt })
+        [void]$toc.Add(@{ id = $aid; level = $lvl; text = (Strip-InlineEscapes $txt) })
       }
       $i++
       continue
@@ -240,7 +248,7 @@ function Convert-GuideMarkdown([string]$mdText, [string]$chId, [hashtable]$FileT
 
   return @{
     html  = $sb.ToString()
-    plain = $plain.ToString()
+    plain = (Strip-InlineEscapes $plain.ToString())
     toc   = $toc.ToArray()
   }
 }
@@ -269,7 +277,7 @@ foreach ($f in $mdFiles) {
   $chId = $fileToChapterId[$f.Name]
   $numLabel = if ($f.Name -eq 'README.md') { '总览' } elseif ($f.Name -match '^(\d{2})-') { $Matches[1] } else { '' }
   $titleLine = ($raw -split "`r?`n" | Where-Object { $_ -match '^#\s+(.+)$' } | Select-Object -First 1)
-  $chTitle = if ($titleLine -and $titleLine -match '^#\s+(.+)$') { $Matches[1].Trim() } else { [System.IO.Path]::GetFileNameWithoutExtension($f.Name) }
+  $chTitle = if ($titleLine -and $titleLine -match '^#\s+(.+)$') { Strip-InlineEscapes ($Matches[1].Trim()) } else { [System.IO.Path]::GetFileNameWithoutExtension($f.Name) }
   $shortNav = if ($f.Name -eq 'README.md') { '攻略总览与使用方法' } else { ([System.IO.Path]::GetFileNameWithoutExtension($f.Name) -replace '^\d{2}-', '') }
 
   $parsed = Convert-GuideMarkdown -mdText $raw -chId $chId -FileToChapterId $fileToChapterId

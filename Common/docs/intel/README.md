@@ -21,7 +21,7 @@
 |---|---|---|
 | [data/schema.md](data/schema.md) | 契约文档 | 全部 JSON 字段定义、属性/武器枚举解码 |
 | [data/martial-arts.json](data/martial-arts.json) | 60 门武功 | 主角全可习套路（3 招数值/状态/加成属性%/秘籍/全获取链） |
-| [data/neigong.json](data/neigong.json) | 14 本心法 | 1~10 级成长总属性、被动词条、隐藏真元护体、全获取链 |
+| [data/neigong.json](data/neigong.json) | 14 本心法 | 1\~10 级成长总属性、被动词条、隐藏真元护体、全获取链 |
 | [data/equipment.json](data/equipment.json) | 209 装备 + 37 图纸 + 96 配方 | 武器 9 系/防具/饰品全属性、商店/宝箱/挖矿/打铁/事件全来源（208/208 可获取 100% 覆盖） |
 | [data/tactics.json](data/tactics.json) | 14 天书 + 2 基础 | 策略点、效果、双阶段前置与解锁紧急事件全条件 |
 | [data/talents.json](data/talents.json) | 全 25 天赋 | 开局 16 + 解锁 9 的组别、解锁口径与底层效果元组 |

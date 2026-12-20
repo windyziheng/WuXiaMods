@@ -1,6 +1,7 @@
 // Trace heroine flag quest chains backward through DevelopQuestData.sEndAdd.
 const fs = require('fs');
 const path = require('path');
+const { escapeLiteralTildes } = require('./md-escape');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const A = path.join(ROOT, 'AnswerHighlight', 'analysis');
 function tsv(f) {
@@ -60,5 +61,5 @@ for (const f of flags) {
     frontier = next;
   }
 }
-fs.writeFileSync(path.join(ROOT, 'Common', 'docs', 'intel', 'reverse', 'heroine-chains.md'), out);
+fs.writeFileSync(path.join(ROOT, 'Common', 'docs', 'intel', 'reverse', 'heroine-chains.md'), escapeLiteralTildes(out));
 console.log('wrote heroine-chains.md', out.length, 'chars');

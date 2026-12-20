@@ -108,7 +108,7 @@ Cooking / Flower / Liquor / PuzzleGame` 这些名字会走 `PrefabSmallGame` 直
 `m_iRiverType / m_fMoveSpeed / m_iDirection / m_iDepth`。`ValleyDataManager` 全量数据含 0..6 号节点（见 `AnswerHighlight\analysis\data-ValleyDataManager.txt`，本地-only）；钓点回退只依赖界面真实 `RiverData.m_iRiverType`。
 
 实现：完全复刻抽鱼规则（事件鱼只在游戏设了 `m_iSpecialGame` 时出现）；**每条鱼耗 1 鱼饵**，
-用完自动换玩家拥有的另一种鱼饵（`m_iItemType == 7` 且非鱼竿 100102~100104），耗尽则停止并 `EndGame()`。
+用完自动换玩家拥有的另一种鱼饵（`m_iItemType == 7` 且非鱼竿 100102\~100104），耗尽则停止并 `EndGame()`。
 从养成菜单进入时游戏不设 `m_ValleyDataNode`，驱动读界面真实 `RiverData.m_iRiverType` 回退（等价于玩家点那片水）。
 
 ---
@@ -127,7 +127,7 @@ Cooking / Flower / Liquor / PuzzleGame` 这些名字会走 `PrefabSmallGame` 直
 
 ### 棋盘是 2048 式合成盘（含特殊块）
 
-`AlchemyGameControl`：`iCol×iRow`（实测 5×5）的 `DataArray`，矿石等级 1~N，目标形如"重剑 0/8"，
+`AlchemyGameControl`：`iCol×iRow`（实测 5×5）的 `DataArray`，矿石等级 1\~N，目标形如"重剑 0/8"，
 `totalMoves/maxMoveCount` 是步数。还有蛋/鸡/狐狸/笼子/炸弹等特殊块（`SpawnEgg/CheckChick/CheckCage/...`）。
 
 - `MoveUp/Down/Left/Right` 只算分，**真正的输入入口是 `OnSwipe(string)`**（`Update→OnKey` 与拖拽都转发到它，
@@ -257,7 +257,7 @@ Cooking / Flower / Liquor / PuzzleGame` 这些名字会走 `PrefabSmallGame` 直
 不修改游戏原版倒计时公式、刷怪规则或结算逻辑，仅在局内按 `初始剩余时长 / 目标时长` 推进 Unity `Time.timeScale`，将整局真实耗时等比压缩至 `20秒` / `10秒` / `5秒`（默认各项 `*_speed_enabled=0`、时长均为 `原版`），单位游戏时间收益保持一致；采药另外支持 `一键全挖` 档位（`InstantMode = -1`）：
 
 - **生效前提**：总开关 `enabled=1` + 对应 `*_speed_enabled=1` + 对应玩法自动化开启（`mining=1` / `hunt=1` / `herbs=1`）+ 对应时长非 `原版`。
-- **挖矿同步**：`UIMining` 总时长 `60 + 挖矿技能×0.1`（60~72 秒），每个地鼠洞挂有 `TweenPosition`（`dur=1.30s` 上升/缩回）与 `TweenScale`（`dur=0.50s` 打击缩放，`onFinished` 调 `SetNext`），锤子挂有 `TweenRotation`（`dur=0.20s`，`onFinished` 调 `OnHitAniFinish` 重启地鼠上升 tween）；三者默认均 `ignoreTimeScale=true`。
+- **挖矿同步**：`UIMining` 总时长 `60 + 挖矿技能×0.1`（60\~72 秒），每个地鼠洞挂有 `TweenPosition`（`dur=1.30s` 上升/缩回）与 `TweenScale`（`dur=0.50s` 打击缩放，`onFinished` 调 `SetNext`），锤子挂有 `TweenRotation`（`dur=0.20s`，`onFinished` 调 `OnHitAniFinish` 重启地鼠上升 tween）；三者默认均 `ignoreTimeScale=true`。
   - 开局将 `UIMining`（排除结算面板 `m_EndBackground`）下 40 个 `UITweener` 暂置 `ignoreTimeScale=false` 与 `Time.timeScale` 同步加速；并在局末与离开时精确恢复。
   - **高倍速低帧防过冲**：`PlayGophersIcon` 会同步 `ResetToBeginning()+Play()` 触发第 1 次 `UITweener.Update()`，同帧 `Update()` 触发第 2 次；若在高缩放（如 `WindowScale 1718x1360` 降帧至 25–48 FPS）下再等 `mFactor >= 0.48`，单帧大 `deltaTime` 会令地鼠直接过冲 `1.0` 缩回、把 `m_bHit=true` 带入 `SetNext()` 清零连击 `m_iGet`（导致高阶矿与宝箱无法产出）。现改为：加速态（`SpeedControl.IsActive`）下只要出题即刻命中，配合 `SpeedGuard.LateUpdate()` 同帧补采，并按真实帧耗时快升慢降包络计算 `maxSafeScale = (0.35 * moleDur) / frameDt` 且局内暂钳 `Time.maximumDeltaTime`（离开即还）。
   - **低帧重入防死锁**：`GophersIconOnPress` 在遍历 12 洞的循环内同步 `Play()` 锤子与命中缩放；当单帧 `Time.deltaTime >= 0.20s` / `0.50s` 时，命中动画在循环中途同步完成并执行 `OnHitAniFinish()`（把 12 洞 `enabled` 全置 `true`），随即被后续迭代 `enabled=false` 覆写关闭，导致 `SetNext()` 永不触发、`m_bCheck=true` 彻底卡死。`AutoMining` 在 `GophersIconOnPress` 后及每帧加入死锁检测与 `OnHitAniFinish` 修复看门狗，并对 0 击到期局增加 `m_fOverTime <= 0.001f` 防重开守卫；另提供 `auto mining diag` 诊断命令。
@@ -382,11 +382,11 @@ UI 打开 → PlayerStatus.GetBookIDList(kind, type)
 | 采药基准随技能动态 | 第3局技能 24 → `base=72.0s scale=7.20x`（`60+技能×0.5` 实时读取）✓ |
 | F9 让出/恢复 | 局内 `mgr open` → `restored reason=ModManager open`；`mgr close` → 重新 apply 且基准保留 ✓ |
 | 局内开关 | `speed off` → `restored reason=config disabled`；`speed on` → 重新接管（门控复位后基准按剩余时长重读，与挖矿/打猎同语义）✓ |
-| 采药原版（加速关） | 全程无 apply、无 tween 补丁，实测 63.6s（对比加速局 ~10s，约 6.4x 压缩）；挖完即结算路径 1x 正常 ✓ |
+| 采药原版（加速关） | 全程无 apply、无 tween 补丁，实测 63.6s（对比加速局 \~10s，约 6.4x 压缩）；挖完即结算路径 1x 正常 ✓ |
 | 采药一键全挖（2026-12-19） | 第 1/2 局连续入局均一次性完成全图挖掘与结算：`pairs=25`、`m_iRightCount=25`、`m_HerbsRewardNodeList=6`（共 50 株，采药 `0→12` / 医术 `0→5`）、3s 自动关闭仅触发一次（`dismissed once`）；切回 `10秒` 档回归 `base=72.0s scale=7.20x tweens=300 elapsed=8.27s`，终态 `timeScale=1.00 patchedTweens=0`、全套件 `errors=0`（`chain=8 mod=8`） ✓ |
-| 挖矿回归 | `base=60.0s scale=6.00x tweens=40`、命中 factor 0.48~0.49、`elapsed=10.14s` 还原 ✓ |
-| 挖矿窗口缩放低帧加固（2026-12-20） | `WindowScale 1718x1360` + `5秒` 档全矩阵：144 FPS（23 击/23 连击/5.05s）、48 FPS ×3 局（24/24/25 击/0 断连击/0 死锁/~5.1s）、25 FPS ×2 局（自适应 9.04→11.21x/24/24 击/0 断连击/~5.7s）、15 FPS ×1 局（自适应 6.52x/23 击/23 连击/10.65s）、杜康村 `M0005` 实景 61 FPS 含波动（7.83→11.12x/25 击/25 连击/7.04s）及原版 1x 回归（`factor=0.48 t≈0.62s`），全过程 `CloseGate` 单次关闭、`timeScale=1.00`、`maxDt=0.060` 零残留、`errors=0` ✓ |
+| 挖矿回归 | `base=60.0s scale=6.00x tweens=40`、命中 factor 0.48\~0.49、`elapsed=10.14s` 还原 ✓ |
+| 挖矿窗口缩放低帧加固（2026-12-20） | `WindowScale 1718x1360` + `5秒` 档全矩阵：144 FPS（23 击/23 连击/5.05s）、48 FPS ×3 局（24/24/25 击/0 断连击/0 死锁/\~5.1s）、25 FPS ×2 局（自适应 9.04→11.21x/24/24 击/0 断连击/\~5.7s）、15 FPS ×1 局（自适应 6.52x/23 击/23 连击/10.65s）、杜康村 `M0005` 实景 61 FPS 含波动（7.83→11.12x/25 击/25 连击/7.04s）及原版 1x 回归（`factor=0.48 t≈0.62s`），全过程 `CloseGate` 单次关闭、`timeScale=1.00`、`maxDt=0.060` 零残留、`errors=0` ✓ |
 | 打猎回归 | `mock hunt` → `base=90.0s scale=9.00x`、箭耗尽由游戏结束、`elapsed=2.34s` 还原；测后 `DebugAutoStart` 复位＋`reload` ✓ |
 | 零残留 | 终态 `timeScale=1.00 patchedTweens=0`；`health` errors=0、chain=8 mod=8 ✓ |
 
-> 本机标题界面帧率极高（Runner ~1000 ticks/s），`maxDt=0.060`（PerfBoost physics_guard）未构成瓶颈，实测耗时与目标档位吻合；低帧率机器有效倍率仍受 `Time.maximumDeltaTime` 封顶（见 §11）。
+> 本机标题界面帧率极高（Runner \~1000 ticks/s），`maxDt=0.060`（PerfBoost physics_guard）未构成瓶颈，实测耗时与目标档位吻合；低帧率机器有效倍率仍受 `Time.maximumDeltaTime` 封顶（见 §11）。

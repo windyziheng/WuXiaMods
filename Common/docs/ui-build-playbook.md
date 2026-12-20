@@ -57,7 +57,7 @@ UIPanel，draw call 随根销毁。子面板（滚动区）depth=DepthBase+2/+3�
 锚点 widget 的 `mPivot/mWidth/mHeight/四锚点` 与 SelectLbl 偏移，在补间 `to` 空间定位；
 碰撞体中心按 pivot 补偿（Left→+w/2 等）。
 
-**P3 worldCorners 陷阱**：`worldCorners` 是世界单位（UI Root 带 ~0.0018 微缩放）；
+**P3 worldCorners 陷阱**：`worldCorners` 是世界单位（UI Root 带 \~0.0018 微缩放）；
 `TransformDirection` **忽略 scale**。正解：先 `InverseTransformPoint` 转 local 再按设计单位步进；
 未处理 widget 的 corners 为零，boot 期（Group inactive）不要取值。
 
@@ -104,7 +104,7 @@ F=Wd/1920、K=ClipW/920、Hv=Hd/1080；分辨率变化 → Destroy+**原地重�
 **P13 draw call 归属**：UIDrawCall 的 GameObject 挂在**场景根**（parent=null），不随 panel 节点隐藏；
 排查残留用 `mgr dcdump`（active/renderQueue/verts/chain）而不是猜。
 
-**P14 截图时机**：游戏淡入/过场持续数秒，+2s 截图可能拍到覆盖层而非界面；等 settle（+3~6s）或多拍几张再下结论。
+**P14 截图时机**：游戏淡入/过场持续数秒，+2s 截图可能拍到覆盖层而非界面；等 settle（+3\~6s）或多拍几张再下结论。
 
 **P15 编译约束**：payload 用 csc v3.5（C# 3.0：无插值串、无 `?.`、无可选参数；`??` 可用，Common 源码已在用）；只引用 UnityEngine；
 NGUI 全反射（`Ngui.T/Set/Get`）。Common 源码改动后**所有 Mod payload 都要重编**。
@@ -133,9 +133,9 @@ ClickToMove IL_0015）。原生表单打开时置 true 并把自身名字注册�
 做透明 Hover 底时，子 `UILabel` 会完全隐身。根因：NGUI 按层级累乘 `finalAlpha = parent.finalAlpha * mColor.a`。
 正解：透明/可变色底衬必须挂在**同级独立子节点 `Bg`** 上，绝不挂在文字的父节点上。
 
-**P19 单 `UILabel` 超 Unity 65,535 顶点硬上限导致整页空白**：200 行长日志（~3 万字）塞进一个
+**P19 单 `UILabel` 超 Unity 65,535 顶点硬上限导致整页空白**：200 行长日志（\~3 万字）塞进一个
 `UILabel` 时，右侧整页渲染空白且无任何 C# 异常。根因：每字 4 顶点，Unity 4.6 单 `Mesh` 上限 65,535 顶点
-（约 1.6 万字符），超限后 `UIDrawCall` 网格被静默丢弃。正解：长文本按**每块 ≤ 18~20 行且 ≤ 2200 字符**
+（约 1.6 万字符），超限后 `UIDrawCall` 网格被静默丢弃。正解：长文本按**每块 ≤ 18\~20 行且 ≤ 2200 字符**
 拆为多个 `UILabel`，每帧由 `mHeight` 顺次动态排布并更新 `maxY`。
 
 **P20 `UISprite` / `UITexture` 动态切图必须走属性 setter**：
@@ -144,7 +144,7 @@ ClickToMove IL_0015）。原生表单打开时置 true 并把自身名字注册�
 
 **P21 原生 `UISettingAtlas` 图元辨识**：运行时 `Ngui.FindAtlas("UISettingAtlas")` 可直接复用游戏自带
 美术资产（零资产分发风险）：`UI_install_04`（確定常态）、`UI_install_05`（確定青玉悬停发光）、
-`UI_install_06`（墨迹黑底槽）、**`UI_fight_031`**（高光蓝玉进度填充条，拉伸高度至 10~12px；注意
+`UI_install_06`（墨迹黑底槽）、**`UI_fight_031`**（高光蓝玉进度填充条，拉伸高度至 10\~12px；注意
 `UI_fight_027` 是暗灰底帽，不是蓝条！）。
 
 **P22 无失真圆角与超采样抗锯齿**：

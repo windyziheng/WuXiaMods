@@ -14,7 +14,7 @@
 | 你要查/做什么 | 优先读 JSON（机读） | 补充读 MD（机制/IL 契约） |
 |---|---|---|
 | 全部 60 门主角武功招式、3 招数值、状态、加成属性与获取链 | [data/martial-arts.json](data/martial-arts.json) | [martial-arts.md](martial-arts.md) |
-| 全部 14 本主角内功、1~10 级成长总属性、被动词条与获取链 | [data/neigong.json](data/neigong.json) | [martial-arts.md](martial-arts.md) |
+| 全部 14 本主角内功、1\~10 级成长总属性、被动词条与获取链 | [data/neigong.json](data/neigong.json) | [martial-arts.md](martial-arts.md) |
 | 全部 209 件装备（武器/防具/饰品）、37 图纸、96 打铁配方与获取链 | [data/equipment.json](data/equipment.json) | [equipment.md](equipment.md) |
 | 14 天书策略 + 2 基础策略、前置/解锁双阶段条件 | [data/tactics.json](data/tactics.json) | [tactics-and-titles.md](tactics-and-titles.md) |
 | 全部 25 个天赋（开局 16 + 解锁 9）、解锁条件与效果元组 | [data/talents.json](data/talents.json) | [talents.md](talents.md) |

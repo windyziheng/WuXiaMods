@@ -44,7 +44,7 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
 
 ### 2.3 `Mods\<Mod>\modinfo.txt`（新增，可选，key=value）
 - 展示元数据：`name / version / author / description`
-- 仓库默认策略（入库，用户 `manager.txt` 可覆盖）：`default_enabled`（`0`/`1`，首次集成默认启停）、`default_priority`（整数，默认优先级 20~100）、`load_phase`（`boot`/`title`/`scene`）
+- 仓库默认策略（入库，用户 `manager.txt` 可覆盖）：`default_enabled`（`0`/`1`，首次集成默认启停）、`default_priority`（整数，默认优先级 20\~100）、`load_phase`（`boot`/`title`/`scene`）
 
 ### 2.3b 数据 Mod 契约（`datamods-plan.md` §3.2）
 - `Mods\Library\<id>\datamod.txt`：标记+元数据（source/modversion/gameversion/name/author/description/imported/bytes），**集中存放**于库目录；v1 遗留 `Mods\<id>\datamod.txt` 自动迁移。
@@ -102,7 +102,7 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
   **clone 复位**：UICamera 在 Group 失活时不补发 hover-leave，故 Open() 与 Group 激活边沿
   都强制隐藏 clone（镜像 SystemOpen 对自有 SelectLogo 的逐个 SetActive(false)），否则红圈常显。
   REPL `mgr hover entry|game<N> 0|1` 可无鼠标验证。
-- **主面板全屏**（1920×1080，v6 水墨圆润布局；详见 `Common\docs\ui-build-playbook.md` §2/§3 P18~P24）：
+- **主面板全屏**（1920×1080，v6 水墨圆润布局；详见 `Common\docs\ui-build-playbook.md` §2/§3 P18\~P24）：
   - **背景与分区**：原设置纹理 uvRect 裁剪重组 + 中缝 2px 淡青竖分隔线；标题栏底线位于文字与工具钮正下方（`y=398`），绝不穿字压钮。
   - **左列（Mod 列表）**：顶栏含动态启停计数 + 圆角 `[导入数据]` / `[按优先级排]`；下方表头条（名称/启用/状态/顺序/优先级）；圆角整行底衬（选中青金微光 + 左侧金色胶囊竖条，悬停提亮，整行可点）；代码 Mod 与数据 Mod 间插柔和分组线；独立胶囊徽章（`[核心]`/`[数据]`）不挤压长名；96×96 超采样平滑朱砂红勾复选框（核心 `ModManager` 为不可点金色锁定态，`首位固定`/`固定`）；内置圆头胶囊滚动条。
   - **右列（双 Tab + 概览卡片 + 内容区）**：顶栏 `[动态配置 / 运行日志]` 双 Tab（数据 Mod 自动切为「数据详情」并隐藏日志 Tab，日志态右上固定 `[刷新 / 回顶部 / 到底部]`）；下方圆角半透明深墨概览卡片（Mod 名+版本左对齐、作者右对齐、`TopLeft` 限 3 行简介防撞、宽优先级槽与按类型智能显隐的操作钮）；

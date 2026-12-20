@@ -26,9 +26,9 @@
   - `category` (string): 按 `iWearAmsType`（col 3）解码的 10 大流派（拳掌/指爪/腿法/剑法/刀法/棍法/短柄/暗器/琴功/双武）
   - `wearWeaponType` (int) / `wearWeaponName` (string): 装备武器类型约束
   - `routineType` (int): `RoutineData.iRoutineType`（col 11）
-  - `specialAdd` (`{propGroup, propIndex, propName, percent}` | null): 隐藏伤害加成属性与百分比（col 12~13）
-  - `expTier` (int): 修炼经验档位（`sExp`，1~4）
-  - `skills` (`Skill[]`): 1~3 招，每招含 `skillId, name, learnLevel, minDamage, maxDamage, mpCost, cd, range, aoe, targetArea, targetType, afterMove, conditions[{id, name, desc}]`
+  - `specialAdd` (`{propGroup, propIndex, propName, percent}` | null): 隐藏伤害加成属性与百分比（col 12\~13）
+  - `expTier` (int): 修炼经验档位（`sExp`，1\~4）
+  - `skills` (`Skill[]`): 1\~3 招，每招含 `skillId, name, learnLevel, minDamage, maxDamage, mpCost, cd, range, aoe, targetArea, targetType, afterMove, conditions[{id, name, desc}]`
   - `secretManual` (`{itemId, name, useLimit[]}` | null): 若通过秘籍物品学习（`ItemData.iRecover=20`）
   - `sources` (`Source[]`): 全量获取来源（`develop_talk` / `reward` / `secret_manual`）
 
