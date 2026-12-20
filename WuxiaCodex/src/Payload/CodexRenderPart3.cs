@@ -50,54 +50,211 @@ namespace WuxiaCodex
             return Mathf.RoundToInt(100f * got / total) + "%";
         }
 
-        // ── 1. 武功收集（60，含实时等级）────────────────────────────────────────
+        static readonly string[] MaCatOrder = new string[] {
+            "拳掌", "指爪", "腿法", "剑法", "刀法", "棍法", "短柄", "暗器", "琴功", "双武"
+        };
+
+        static readonly string[] NgCatOrder = new string[] {
+            "师门传承", "商店与城池", "养成奇遇", "终局大地图"
+        };
+
+        static string NgCategoryOf(int id)
+        {
+            if (id == 60001 || id == 60002 || id == 60010) return "师门传承";
+            if (id == 60003 || id == 60004 || id == 60006) return "商店与城池";
+            if (id == 60011 || id == 60012 || id == 60014) return "终局大地图";
+            return "养成奇遇";
+        }
+
+        static readonly string[] EqCatOrder = new string[] {
+            "剑", "刀", "棍", "暗器", "短柄", "拳套", "双武", "琴", "防具", "饰品", "无限制/特殊"
+        };
+
+        static string EqCatDisplay(string c)
+        {
+            return c == "无限制/特殊" ? "特殊" : c;
+        }
+
+        static int OrderIndex(string[] arr, string val)
+        {
+            if (string.IsNullOrEmpty(val)) return 999;
+            for (int i = 0; i < arr.Length; i++)
+                if (arr[i] == val) return i;
+            return 500;
+        }
+
+        static void SplitStateCat(string flt, out string state, out string cat)
+        {
+            state = "";
+            cat = "";
+            if (string.IsNullOrEmpty(flt)) return;
+            int sep = flt.IndexOf(':');
+            if (sep >= 0)
+            {
+                state = flt.Substring(0, sep);
+                cat = flt.Substring(sep + 1);
+            }
+            else
+            {
+                state = flt;
+            }
+        }
+
+        static string CombineStateCat(string state, string cat)
+        {
+            return string.IsNullOrEmpty(cat) ? (state ?? "") : ((state ?? "") + ":" + cat);
+        }
+
+        static List<string> OrderedCategoryKeys(Dictionary<string, int> counts, string[] order)
+        {
+            List<string> keys = new List<string>();
+            for (int i = 0; i < order.Length; i++)
+            {
+                int cnt;
+                if (counts.TryGetValue(order[i], out cnt) && cnt > 0) keys.Add(order[i]);
+            }
+            foreach (KeyValuePair<string, int> kv in counts)
+            {
+                if (OrderIndex(order, kv.Key) >= 500 && kv.Value > 0) keys.Add(kv.Key);
+            }
+            return keys;
+        }
+
+        // ── 1. 武功收集（60，按 10 大流派细分 + 实时等级）──────────────────────
         static void RenderCollectMA(NavRoute route, SaveSnapshot snap)
         {
             List<MartialArtInfo> all = CodexData.MartialArts();
             int focusId; int.TryParse(route.FocusId ?? "", out focusId);
-            string filter = focusId > 0 ? "" : (route.Filter ?? "");
+            string state, cat;
+            SplitStateCat(focusId > 0 ? "" : (route.Filter ?? ""), out state, out cat);
+            if (state != "" && state != "got" && state != "miss") state = "";
 
-            int got = 0;
-            List<MartialArtInfo> shown = new List<MartialArtInfo>();
-            int focusIdx = -1;
+            int gotTotal = 0;
+            Dictionary<string, int> allCatTotal = new Dictionary<string, int>();
+            Dictionary<string, int> allCatGot = new Dictionary<string, int>();
+            Dictionary<string, int> stateCatCounts = new Dictionary<string, int>();
+            List<MartialArtInfo> stateList = new List<MartialArtInfo>();
+
             for (int i = 0; i < all.Count; i++)
             {
-                bool has = snap.RoutineLv(all[i].Id) > 0;
-                if (has) got++;
-                if (filter == "got" && !has) continue;
-                if (filter == "miss" && has) continue;
-                if (all[i].Id == focusId) focusIdx = shown.Count;
-                shown.Add(all[i]);
+                MartialArtInfo m = all[i];
+                bool has = snap.RoutineLv(m.Id) > 0;
+                if (has) gotTotal++;
+                string mc = string.IsNullOrEmpty(m.Category) ? "其他" : m.Category;
+                if (!allCatTotal.ContainsKey(mc)) { allCatTotal[mc] = 0; allCatGot[mc] = 0; }
+                allCatTotal[mc]++;
+                if (has) allCatGot[mc]++;
+
+                if (state == "got" && !has) continue;
+                if (state == "miss" && has) continue;
+                stateList.Add(m);
+                if (!stateCatCounts.ContainsKey(mc)) stateCatCounts[mc] = 0;
+                stateCatCounts[mc]++;
+            }
+
+            if (!string.IsNullOrEmpty(cat) && (!stateCatCounts.ContainsKey(cat) || stateCatCounts[cat] == 0))
+                cat = "";
+
+            List<MartialArtInfo> shown = new List<MartialArtInfo>();
+            for (int i = 0; i < stateList.Count; i++)
+            {
+                MartialArtInfo m = stateList[i];
+                if (!string.IsNullOrEmpty(cat) && m.Category != cat) continue;
+                shown.Add(m);
+            }
+            shown.Sort(delegate(MartialArtInfo a, MartialArtInfo b)
+            {
+                int ra = OrderIndex(MaCatOrder, a.Category);
+                int rb = OrderIndex(MaCatOrder, b.Category);
+                return ra != rb ? ra.CompareTo(rb) : a.Id.CompareTo(b.Id);
+            });
+
+            int focusIdx = -1;
+            if (focusId > 0)
+            {
+                for (int i = 0; i < shown.Count; i++)
+                    if (shown[i].Id == focusId) { focusIdx = i; break; }
             }
 
             int totalPages = Math.Max(1, (shown.Count + CodexUI.PageSize - 1) / CodexUI.PageSize);
             int page = focusIdx >= 0 ? (focusIdx / CodexUI.PageSize) : Math.Min(route.Page, totalPages - 1);
             if (page < 0) page = 0;
 
+            string activeFull = CombineStateCat(state, cat);
             CodexUI.BuildFilterToolbar(
-                new string[] { "全部(" + all.Count + ")", "已习得(" + got + ")", "未收集(" + (all.Count - got) + ")", "刷新快照" },
+                new string[] { "全部(" + all.Count + ")", "已习得(" + gotTotal + ")", "未收集(" + (all.Count - gotTotal) + ")", "刷新快照" },
                 new string[] { "", "got", "miss", "__refresh" },
-                filter, delegate(string v)
+                state, delegate(string v)
                 {
                     if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
-                    NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = ""; nr.Page = 0;
+                    bool keepCat = false;
+                    if (!string.IsNullOrEmpty(cat))
+                    {
+                        for (int i = 0; i < all.Count; i++)
+                        {
+                            bool h = snap.RoutineLv(all[i].Id) > 0;
+                            if ((v == "" || (v == "got" && h) || (v == "miss" && !h)) && all[i].Category == cat) { keepCat = true; break; }
+                        }
+                    }
+                    NavRoute nr = route.Clone(); nr.Filter = keepCat ? CombineStateCat(v, cat) : v; nr.FocusId = ""; nr.Page = 0;
                     CodexUI.NavigateRoute(nr, false);
                 }, page, totalPages, delegate(int p)
                 {
-                    NavRoute nr = route.Clone(); nr.Page = p; nr.FocusId = "";
+                    NavRoute nr = route.Clone(); nr.Filter = activeFull; nr.Page = p; nr.FocusId = "";
                     CodexUI.NavigateRoute(nr, false);
                 });
 
-            CodexUI.RenderBannerCard("武功收集",
-                "已习得武功亮显当前等级 Lv.X/10；点击右侧「查看攻略」直跳获取路径。",
-                got + " / " + all.Count + " (" + Pct(got, all.Count) + ")", (float)got / Math.Max(1, all.Count), "");
+            int bannerGot = string.IsNullOrEmpty(cat) ? gotTotal : (allCatGot.ContainsKey(cat) ? allCatGot[cat] : 0);
+            int bannerTot = string.IsNullOrEmpty(cat) ? all.Count : (allCatTotal.ContainsKey(cat) ? allCatTotal[cat] : 0);
+            CodexUI.RenderBannerCard(string.IsNullOrEmpty(cat) ? "武功收集" : ("武功收集 · " + cat),
+                "已习得武功亮显当前等级 Lv.X/10，按拳掌/指爪/腿法/剑法/刀法/棍法/短柄/暗器/琴功/双武细分展示；点击「查看攻略」直跳获取路径。",
+                bannerGot + " / " + bannerTot + " (" + Pct(bannerGot, bannerTot) + ")", (float)bannerGot / Math.Max(1, bannerTot), "");
+
+            List<string> catKeys = OrderedCategoryKeys(stateCatCounts, MaCatOrder);
+            List<string> cLbls = new List<string>();
+            List<string> cVals = new List<string>();
+            cLbls.Add("全部(" + stateList.Count + ")");
+            cVals.Add("");
+            for (int i = 0; i < catKeys.Count; i++)
+            {
+                string ck = catKeys[i];
+                cLbls.Add(ck + "(" + stateCatCounts[ck] + ")");
+                cVals.Add(ck);
+            }
+            CodexUI.RenderSubCategoryBar("流派细分：", cLbls.ToArray(), cVals.ToArray(), cat, delegate(string v)
+            {
+                NavRoute nr = route.Clone(); nr.Filter = CombineStateCat(state, v); nr.FocusId = ""; nr.Page = 0;
+                CodexUI.NavigateRoute(nr, false);
+            });
+
+            if (shown.Count == 0)
+            {
+                CodexUI.RenderEmptyNotice("当前筛选下暂无武功条目", "请切换顶部收集状态或流派细分标签浏览。");
+                return;
+            }
 
             int start = page * CodexUI.PageSize;
             int end = Math.Min(shown.Count, start + CodexUI.PageSize);
-            for (int i = start; i < end; i += 2)
+            bool grouped = string.IsNullOrEmpty(cat);
+            string prevCat = "";
+            for (int i = start; i < end; )
             {
                 MartialArtInfo a = shown[i];
-                MartialArtInfo b = (i + 1 < end) ? shown[i + 1] : null;
+                string mc = string.IsNullOrEmpty(a.Category) ? "其他" : a.Category;
+                if (grouped && mc != prevCat)
+                {
+                    int cg = allCatGot.ContainsKey(mc) ? allCatGot[mc] : 0;
+                    int ct = allCatTotal.ContainsKey(mc) ? allCatTotal[mc] : 0;
+                    string capCat = mc;
+                    CodexUI.RenderSubGroupHeader("ma_" + mc, mc + " · 已习 " + cg + "/" + ct, "只看" + mc + " →", delegate
+                    {
+                        NavRoute nr = route.Clone(); nr.Filter = CombineStateCat(state, capCat); nr.FocusId = ""; nr.Page = 0;
+                        CodexUI.NavigateRoute(nr, false);
+                    });
+                    prevCat = mc;
+                }
+                MartialArtInfo b = (i + 1 < end && (!grouped || (string.IsNullOrEmpty(shown[i + 1].Category) ? "其他" : shown[i + 1].Category) == mc))
+                    ? shown[i + 1] : null;
                 RenderPairCollectRow(
                     a.Id.ToString(), a.Id == focusId, "routine:" + a.Icon, a.Category, a.Name,
                     snap.RoutineLv(a.Id) > 0 ? ("已习 Lv." + snap.RoutineLv(a.Id) + "/10") : "未收集",
@@ -109,131 +266,313 @@ namespace WuxiaCodex
                     b != null && snap.RoutineLv(b.Id) > 0 ? CondState.Done : CondState.Locked,
                     b == null ? "" : (b.SpecialAdd + " · " + CodexData.Trunc(b.Sources, 28)),
                     "查看攻略 →", b == null ? "" : ("codex://guide/ma/" + b.Id));
+                i += (b != null ? 2 : 1);
             }
             if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
 
-        // ── 2. 内功收集（14，含等级与收益）──────────────────────────────────────
+        // ── 2. 内功收集（14，按 获取阶段与来源 细分 + 实时等级与每次练功收益）────
         static void RenderCollectNG(NavRoute route, SaveSnapshot snap)
         {
             List<NeigongInfo> all = CodexData.Neigongs();
             int focusId; int.TryParse(route.FocusId ?? "", out focusId);
-            string filter = focusId > 0 ? "" : (route.Filter ?? "");
+            string state, cat;
+            SplitStateCat(focusId > 0 ? "" : (route.Filter ?? ""), out state, out cat);
+            if (state != "" && state != "got" && state != "miss") state = "";
 
-            int got = 0;
-            List<NeigongInfo> shown = new List<NeigongInfo>();
-            int focusIdx = -1;
+            int gotTotal = 0;
+            Dictionary<string, int> allCatTotal = new Dictionary<string, int>();
+            Dictionary<string, int> allCatGot = new Dictionary<string, int>();
+            Dictionary<string, int> stateCatCounts = new Dictionary<string, int>();
+            List<NeigongInfo> stateList = new List<NeigongInfo>();
+
             for (int i = 0; i < all.Count; i++)
             {
-                bool has = snap.NeigongLv(all[i].Id) > 0;
-                if (has) got++;
-                if (filter == "got" && !has) continue;
-                if (filter == "miss" && has) continue;
-                if (all[i].Id == focusId) focusIdx = shown.Count;
-                shown.Add(all[i]);
+                NeigongInfo n = all[i];
+                bool has = snap.NeigongLv(n.Id) > 0;
+                if (has) gotTotal++;
+                string nc = NgCategoryOf(n.Id);
+                if (!allCatTotal.ContainsKey(nc)) { allCatTotal[nc] = 0; allCatGot[nc] = 0; }
+                allCatTotal[nc]++;
+                if (has) allCatGot[nc]++;
+
+                if (state == "got" && !has) continue;
+                if (state == "miss" && has) continue;
+                stateList.Add(n);
+                if (!stateCatCounts.ContainsKey(nc)) stateCatCounts[nc] = 0;
+                stateCatCounts[nc]++;
+            }
+
+            if (!string.IsNullOrEmpty(cat) && (!stateCatCounts.ContainsKey(cat) || stateCatCounts[cat] == 0))
+                cat = "";
+
+            List<NeigongInfo> shown = new List<NeigongInfo>();
+            for (int i = 0; i < stateList.Count; i++)
+            {
+                NeigongInfo n = stateList[i];
+                if (!string.IsNullOrEmpty(cat) && NgCategoryOf(n.Id) != cat) continue;
+                shown.Add(n);
+            }
+            shown.Sort(delegate(NeigongInfo a, NeigongInfo b)
+            {
+                int ra = OrderIndex(NgCatOrder, NgCategoryOf(a.Id));
+                int rb = OrderIndex(NgCatOrder, NgCategoryOf(b.Id));
+                return ra != rb ? ra.CompareTo(rb) : a.Id.CompareTo(b.Id);
+            });
+
+            int focusIdx = -1;
+            if (focusId > 0)
+            {
+                for (int i = 0; i < shown.Count; i++)
+                    if (shown[i].Id == focusId) { focusIdx = i; break; }
             }
 
             CodexUI.BuildFilterToolbar(
-                new string[] { "全部(14)", "已习得(" + got + ")", "未收集(" + (all.Count - got) + ")", "刷新快照" },
+                new string[] { "全部(" + all.Count + ")", "已习得(" + gotTotal + ")", "未收集(" + (all.Count - gotTotal) + ")", "刷新快照" },
                 new string[] { "", "got", "miss", "__refresh" },
-                filter, delegate(string v)
+                state, delegate(string v)
                 {
                     if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
-                    NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
+                    bool keepCat = false;
+                    if (!string.IsNullOrEmpty(cat))
+                    {
+                        for (int i = 0; i < all.Count; i++)
+                        {
+                            bool h = snap.NeigongLv(all[i].Id) > 0;
+                            if ((v == "" || (v == "got" && h) || (v == "miss" && !h)) && NgCategoryOf(all[i].Id) == cat) { keepCat = true; break; }
+                        }
+                    }
+                    NavRoute nr = route.Clone(); nr.Filter = keepCat ? CombineStateCat(v, cat) : v; nr.FocusId = "";
                     CodexUI.NavigateRoute(nr, false);
                 }, 0, 1, null);
 
-            CodexUI.RenderBannerCard("内功收集",
-                "全 14 本主角内功实时习得等级与每次练功属性提升，点击直跳前置追踪或攻略。",
-                got + " / " + all.Count + " (" + Pct(got, all.Count) + ")", (float)got / Math.Max(1, all.Count), "");
+            int bannerGot = string.IsNullOrEmpty(cat) ? gotTotal : (allCatGot.ContainsKey(cat) ? allCatGot[cat] : 0);
+            int bannerTot = string.IsNullOrEmpty(cat) ? all.Count : (allCatTotal.ContainsKey(cat) ? allCatTotal[cat] : 0);
+            CodexUI.RenderBannerCard(string.IsNullOrEmpty(cat) ? "内功收集" : ("内功收集 · " + cat),
+                "全 14 本主角内功按师门传承 / 商店与城池 / 养成奇遇 / 终局大地图细分，展示实时等级与每次练功属性提升。",
+                bannerGot + " / " + bannerTot + " (" + Pct(bannerGot, bannerTot) + ")", (float)bannerGot / Math.Max(1, bannerTot), "");
 
-            for (int i = 0; i < shown.Count; i += 2)
+            List<string> catKeys = OrderedCategoryKeys(stateCatCounts, NgCatOrder);
+            List<string> cLbls = new List<string>();
+            List<string> cVals = new List<string>();
+            cLbls.Add("全部(" + stateList.Count + ")");
+            cVals.Add("");
+            for (int i = 0; i < catKeys.Count; i++)
+            {
+                string ck = catKeys[i];
+                cLbls.Add(ck + "(" + stateCatCounts[ck] + ")");
+                cVals.Add(ck);
+            }
+            CodexUI.RenderSubCategoryBar("获取分类：", cLbls.ToArray(), cVals.ToArray(), cat, delegate(string v)
+            {
+                NavRoute nr = route.Clone(); nr.Filter = CombineStateCat(state, v); nr.FocusId = "";
+                CodexUI.NavigateRoute(nr, false);
+            });
+
+            if (shown.Count == 0)
+            {
+                CodexUI.RenderEmptyNotice("当前筛选下暂无内功条目", "请切换顶部收集状态或分类标签浏览。");
+                return;
+            }
+
+            bool grouped = string.IsNullOrEmpty(cat);
+            string prevCat = "";
+            for (int i = 0; i < shown.Count; )
             {
                 NeigongInfo a = shown[i];
-                NeigongInfo b = (i + 1 < shown.Count) ? shown[i + 1] : null;
+                string nca = NgCategoryOf(a.Id);
+                if (grouped && nca != prevCat)
+                {
+                    int cg = allCatGot.ContainsKey(nca) ? allCatGot[nca] : 0;
+                    int ct = allCatTotal.ContainsKey(nca) ? allCatTotal[nca] : 0;
+                    string capCat = nca;
+                    CodexUI.RenderSubGroupHeader("ng_" + nca, nca + " · 已习 " + cg + "/" + ct, "只看" + nca + " →", delegate
+                    {
+                        NavRoute nr = route.Clone(); nr.Filter = CombineStateCat(state, capCat); nr.FocusId = "";
+                        CodexUI.NavigateRoute(nr, false);
+                    });
+                    prevCat = nca;
+                }
+                NeigongInfo b = (i + 1 < shown.Count && (!grouped || NgCategoryOf(shown[i + 1].Id) == nca)) ? shown[i + 1] : null;
                 int lva = snap.NeigongLv(a.Id);
                 int lvb = b != null ? snap.NeigongLv(b.Id) : 0;
                 RenderPairCollectRow(
-                    a.Id.ToString(), a.Id == focusId, "neigong:" + a.Icon, "内功", a.Name,
+                    a.Id.ToString(), a.Id == focusId, "neigong:" + a.Icon, nca, a.Name,
                     lva > 0 ? ("已习 Lv." + lva + "/10") : "未收集",
                     lva > 0 ? CondState.Done : CondState.Locked,
                     "每次练功 " + a.TrainGain + " · " + CodexData.Trunc(a.Sources, 18),
                     string.IsNullOrEmpty(a.LinkProgress) ? "查看攻略 →" : "前置追踪 →",
                     string.IsNullOrEmpty(a.LinkProgress) ? ("codex://guide/ng/" + a.Id) : a.LinkProgress,
-                    b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, b == null ? "" : ("neigong:" + b.Icon), "内功", b == null ? "" : b.Name,
+                    b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, b == null ? "" : ("neigong:" + b.Icon), b == null ? "" : NgCategoryOf(b.Id), b == null ? "" : b.Name,
                     lvb > 0 ? ("已习 Lv." + lvb + "/10") : "未收集",
                     lvb > 0 ? CondState.Done : CondState.Locked,
                     b == null ? "" : ("每次练功 " + b.TrainGain + " · " + CodexData.Trunc(b.Sources, 18)),
                     b != null && !string.IsNullOrEmpty(b.LinkProgress) ? "前置追踪 →" : "查看攻略 →",
                     b == null ? "" : (string.IsNullOrEmpty(b.LinkProgress) ? ("codex://guide/ng/" + b.Id) : b.LinkProgress));
+                i += (b != null ? 2 : 1);
             }
             if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
 
-        // ── 3. 神兵与装备收集（209，三态：已持有 / 已学图纸可打铁 / 未收集）────
+        // ── 3. 神兵与装备收集（209，按 11 装备品目细分 + 三态持有/打铁识别）──
         static void RenderCollectEQ(NavRoute route, SaveSnapshot snap)
         {
             List<EquipInfo> all = CodexData.Equips();
             int focusId; int.TryParse(route.FocusId ?? "", out focusId);
-            string filter = focusId > 0 ? "" : (route.Filter ?? "");
+            string state, cat;
+            SplitStateCat(focusId > 0 ? "" : (route.Filter ?? ""), out state, out cat);
+            if (state != "" && state != "got" && state != "rec" && state != "miss" && state != "blank") state = "";
 
-            int owned = 0, craftable = 0;
-            List<EquipInfo> shown = new List<EquipInfo>();
-            int focusIdx = -1;
+            int ownedTotal = 0, craftableTotal = 0;
+            Dictionary<string, int> allCatTotal = new Dictionary<string, int>();
+            Dictionary<string, int> allCatOwned = new Dictionary<string, int>();
+            Dictionary<string, int> stateCatCounts = new Dictionary<string, int>();
+            List<EquipInfo> stateList = new List<EquipInfo>();
+
             for (int i = 0; i < all.Count; i++)
             {
                 EquipInfo e = all[i];
                 bool own = snap.OwnsItem(e.Id);
                 bool rec = !own && e.RecipeId > 0 && snap.HasAbility(e.RecipeId);
-                if (own) owned++;
-                else if (rec) craftable++;
+                if (own) ownedTotal++;
+                else if (rec) craftableTotal++;
 
-                if (filter == "got" && !own) continue;
-                if (filter == "rec" && !rec) continue;
-                if (filter == "miss" && (own || rec)) continue;
-                if (filter == "blank" && !e.IsBlank) continue;
-                if (e.Id == focusId) focusIdx = shown.Count;
+                string ec = string.IsNullOrEmpty(e.Category) ? "无限制/特殊" : e.Category;
+                if (!allCatTotal.ContainsKey(ec)) { allCatTotal[ec] = 0; allCatOwned[ec] = 0; }
+                allCatTotal[ec]++;
+                if (own) allCatOwned[ec]++;
+
+                if (state == "got" && !own) continue;
+                if (state == "rec" && !rec) continue;
+                if (state == "miss" && (own || rec)) continue;
+                if (state == "blank" && !e.IsBlank) continue;
+                stateList.Add(e);
+                if (!stateCatCounts.ContainsKey(ec)) stateCatCounts[ec] = 0;
+                stateCatCounts[ec]++;
+            }
+
+            if (!string.IsNullOrEmpty(cat) && (!stateCatCounts.ContainsKey(cat) || stateCatCounts[cat] == 0))
+                cat = "";
+
+            List<EquipInfo> shown = new List<EquipInfo>();
+            for (int i = 0; i < stateList.Count; i++)
+            {
+                EquipInfo e = stateList[i];
+                string ec = string.IsNullOrEmpty(e.Category) ? "无限制/特殊" : e.Category;
+                if (!string.IsNullOrEmpty(cat) && ec != cat) continue;
                 shown.Add(e);
+            }
+            shown.Sort(delegate(EquipInfo a, EquipInfo b)
+            {
+                string ca = string.IsNullOrEmpty(a.Category) ? "无限制/特殊" : a.Category;
+                string cb = string.IsNullOrEmpty(b.Category) ? "无限制/特殊" : b.Category;
+                int ra = OrderIndex(EqCatOrder, ca);
+                int rb = OrderIndex(EqCatOrder, cb);
+                return ra != rb ? ra.CompareTo(rb) : a.Id.CompareTo(b.Id);
+            });
+
+            int focusIdx = -1;
+            if (focusId > 0)
+            {
+                for (int i = 0; i < shown.Count; i++)
+                    if (shown[i].Id == focusId) { focusIdx = i; break; }
             }
 
             int totalPages = Math.Max(1, (shown.Count + CodexUI.PageSize - 1) / CodexUI.PageSize);
             int page = focusIdx >= 0 ? (focusIdx / CodexUI.PageSize) : Math.Min(route.Page, totalPages - 1);
             if (page < 0) page = 0;
 
+            string activeFull = CombineStateCat(state, cat);
             CodexUI.BuildFilterToolbar(
-                new string[] { "全部(" + all.Count + ")", "已持有(" + owned + ")", "已学图纸(" + craftable + ")", "未收集(" + (all.Count - owned - craftable) + ")", "重铸胚子" },
+                new string[] { "全部(" + all.Count + ")", "已持有(" + ownedTotal + ")", "已学图纸(" + craftableTotal + ")", "未收集(" + (all.Count - ownedTotal - craftableTotal) + ")", "重铸胚子" },
                 new string[] { "", "got", "rec", "miss", "blank" },
-                filter, delegate(string v)
+                state, delegate(string v)
                 {
-                    NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = ""; nr.Page = 0;
+                    bool keepCat = false;
+                    if (!string.IsNullOrEmpty(cat))
+                    {
+                        for (int i = 0; i < all.Count; i++)
+                        {
+                            EquipInfo e = all[i];
+                            string ec = string.IsNullOrEmpty(e.Category) ? "无限制/特殊" : e.Category;
+                            if (ec != cat) continue;
+                            bool own = snap.OwnsItem(e.Id);
+                            bool rec = !own && e.RecipeId > 0 && snap.HasAbility(e.RecipeId);
+                            if (v == "" || (v == "got" && own) || (v == "rec" && rec) || (v == "miss" && !own && !rec) || (v == "blank" && e.IsBlank))
+                            { keepCat = true; break; }
+                        }
+                    }
+                    NavRoute nr = route.Clone(); nr.Filter = keepCat ? CombineStateCat(v, cat) : v; nr.FocusId = ""; nr.Page = 0;
                     CodexUI.NavigateRoute(nr, false);
                 }, page, totalPages, delegate(int p)
                 {
-                    NavRoute nr = route.Clone(); nr.Page = p; nr.FocusId = "";
+                    NavRoute nr = route.Clone(); nr.Filter = activeFull; nr.Page = p; nr.FocusId = "";
                     CodexUI.NavigateRoute(nr, false);
                 });
 
-            CodexUI.RenderBannerCard("装备与图纸收集",
-                "三态实时区分「已持有/穿戴中」「已学图纸可打铁(" + craftable + ")」「未收集」；点击直跳获取与打铁材料。",
-                "已持 " + owned + " / " + all.Count, (float)owned / Math.Max(1, all.Count), "");
+            int bannerOwned = string.IsNullOrEmpty(cat) ? ownedTotal : (allCatOwned.ContainsKey(cat) ? allCatOwned[cat] : 0);
+            int bannerTot = string.IsNullOrEmpty(cat) ? all.Count : (allCatTotal.ContainsKey(cat) ? allCatTotal[cat] : 0);
+            CodexUI.RenderBannerCard(string.IsNullOrEmpty(cat) ? "装备与图纸收集" : ("装备与图纸收集 · " + EqCatDisplay(cat)),
+                "按剑/刀/棍/暗器/短柄/拳套/双武/琴/防具/饰品/特殊细分，三态实时区分「已持有」「已学图纸可打铁(" + craftableTotal + ")」「未收集」。",
+                "已持 " + bannerOwned + " / " + bannerTot, (float)bannerOwned / Math.Max(1, bannerTot), "");
+
+            List<string> catKeys = OrderedCategoryKeys(stateCatCounts, EqCatOrder);
+            List<string> cLbls = new List<string>();
+            List<string> cVals = new List<string>();
+            cLbls.Add("全部(" + stateList.Count + ")");
+            cVals.Add("");
+            for (int i = 0; i < catKeys.Count; i++)
+            {
+                string ck = catKeys[i];
+                cLbls.Add(EqCatDisplay(ck) + "(" + stateCatCounts[ck] + ")");
+                cVals.Add(ck);
+            }
+            CodexUI.RenderSubCategoryBar("装备细分：", cLbls.ToArray(), cVals.ToArray(), cat, delegate(string v)
+            {
+                NavRoute nr = route.Clone(); nr.Filter = CombineStateCat(state, v); nr.FocusId = ""; nr.Page = 0;
+                CodexUI.NavigateRoute(nr, false);
+            });
+
+            if (shown.Count == 0)
+            {
+                CodexUI.RenderEmptyNotice("当前筛选下暂无神兵装备", "请切换顶部持有状态或装备细分标签浏览。");
+                return;
+            }
 
             int start = page * CodexUI.PageSize;
             int end = Math.Min(shown.Count, start + CodexUI.PageSize);
-            for (int i = start; i < end; i += 2)
+            bool grouped = string.IsNullOrEmpty(cat);
+            string prevCat = "";
+            for (int i = start; i < end; )
             {
                 EquipInfo a = shown[i];
-                EquipInfo b = (i + 1 < end) ? shown[i + 1] : null;
+                string ca = string.IsNullOrEmpty(a.Category) ? "无限制/特殊" : a.Category;
+                if (grouped && ca != prevCat)
+                {
+                    int co = allCatOwned.ContainsKey(ca) ? allCatOwned[ca] : 0;
+                    int ct = allCatTotal.ContainsKey(ca) ? allCatTotal[ca] : 0;
+                    string capCat = ca;
+                    CodexUI.RenderSubGroupHeader("eq_" + ca, EqCatDisplay(ca) + " · 已持 " + co + "/" + ct, "只看" + EqCatDisplay(ca) + " →", delegate
+                    {
+                        NavRoute nr = route.Clone(); nr.Filter = CombineStateCat(state, capCat); nr.FocusId = ""; nr.Page = 0;
+                        CodexUI.NavigateRoute(nr, false);
+                    });
+                    prevCat = ca;
+                }
+                EquipInfo b = (i + 1 < end && (!grouped || (string.IsNullOrEmpty(shown[i + 1].Category) ? "无限制/特殊" : shown[i + 1].Category) == ca))
+                    ? shown[i + 1] : null;
                 CondState sa = EqState(snap, a);
                 CondState sb = b != null ? EqState(snap, b) : CondState.Locked;
                 RenderPairCollectRow(
-                    a.Id.ToString(), a.Id == focusId, "item:" + a.Icon, a.IsBlank ? (a.Category + "·胚") : a.Category, a.Name,
+                    a.Id.ToString(), a.Id == focusId, "item:" + a.Icon, a.IsBlank ? (EqCatDisplay(ca) + "·胚") : EqCatDisplay(ca), a.Name,
                     EqBadge(snap, a), sa,
                     CodexData.Trunc(a.Stats + " · " + a.Sources, 32),
                     "查看攻略 →", "codex://guide/eq/" + a.Id,
-                    b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, b == null ? "" : ("item:" + b.Icon), b == null ? "" : (b.IsBlank ? (b.Category + "·胚") : b.Category), b == null ? "" : b.Name,
+                    b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, b == null ? "" : ("item:" + b.Icon), b == null ? "" : (b.IsBlank ? (EqCatDisplay(ca) + "·胚") : EqCatDisplay(ca)), b == null ? "" : b.Name,
                     b == null ? "" : EqBadge(snap, b), sb,
                     b == null ? "" : CodexData.Trunc(b.Stats + " · " + b.Sources, 32),
                     "查看攻略 →", b == null ? "" : ("codex://guide/eq/" + b.Id));
+                i += (b != null ? 2 : 1);
             }
             if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
@@ -430,57 +769,103 @@ namespace WuxiaCodex
             if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
 
-        // ── 7. 同伴与 5 只隐藏动物伙伴收集（38）─────────────────────────────────
+        // ── 7. 终局大地图入队同伴与 5 只隐藏动物伙伴收集（36，仅含队伍栏可入队角色）────
         static void RenderCollectCompanions(NavRoute route, SaveSnapshot snap)
         {
             List<CompanionInfo> all = CodexData.Companions();
             string filter = route.Filter ?? "";
-            int got = 0;
+            if (filter == "animal") filter = "隐藏动物伙伴";
+
+            int got = 0, cntH = 0, cntR = 0, cntE = 0, cntA = 0;
+            Dictionary<string, int> catTotal = new Dictionary<string, int>();
+            Dictionary<string, int> catGot = new Dictionary<string, int>();
             List<CompanionInfo> shown = new List<CompanionInfo>();
+
             for (int i = 0; i < all.Count; i++)
             {
-                bool has = snap.HasCompanion(all[i].CharId);
+                CompanionInfo c = all[i];
+                bool has = snap.HasCompanion(c.CharId);
                 if (has) got++;
-                if (filter == "animal" && !all[i].IsAnimal) continue;
+                string cat = string.IsNullOrEmpty(c.Category) ? (c.IsAnimal ? "隐藏动物伙伴" : "正派侠友") : c.Category;
+                if (cat == "隐藏动物伙伴") cntA++;
+                else if (cat == "红颜同伴") cntH++;
+                else if (cat == "正派侠友") cntR++;
+                else cntE++;
+
+                if (!catTotal.ContainsKey(cat)) { catTotal[cat] = 0; catGot[cat] = 0; }
+                catTotal[cat]++;
+                if (has) catGot[cat]++;
+
                 if (filter == "got" && !has) continue;
-                shown.Add(all[i]);
+                if (!string.IsNullOrEmpty(filter) && filter != "got" && cat != filter) continue;
+                shown.Add(c);
             }
 
             int totalPages = Math.Max(1, (shown.Count + CodexUI.PageSize - 1) / CodexUI.PageSize);
             int page = Math.Min(route.Page, totalPages - 1); if (page < 0) page = 0;
 
             CodexUI.BuildFilterToolbar(
-                new string[] { "全部(" + all.Count + ")", "5只隐藏动物伙伴", "当前已入队(" + got + ")" },
-                new string[] { "", "animal", "got" },
+                new string[] { "全部(" + all.Count + ")", "红颜同伴(" + cntH + ")", "正派侠友(" + cntR + ")", "邪派/龙王(" + cntE + ")", "动物伙伴(" + cntA + ")", "当前在队(" + got + ")" },
+                new string[] { "", "红颜同伴", "正派侠友", "邪派/龙王同伴", "隐藏动物伙伴", "got" },
                 filter, delegate(string v)
                 {
                     NavRoute nr = route.Clone(); nr.Filter = v; nr.Page = 0;
                     CodexUI.NavigateRoute(nr, false);
                 }, page, totalPages, delegate(int p)
                 {
-                    NavRoute nr = route.Clone(); nr.Page = p;
+                    NavRoute nr = route.Clone(); nr.Filter = filter; nr.Page = p;
                     CodexUI.NavigateRoute(nr, false);
                 });
 
-            CodexUI.RenderBannerCard("同伴与动物伙伴",
-                "大地图入队同伴与 5 只隐藏动物伙伴（鳄鱼佬二/白狼/小黑狼/小猴子/鸡师傅已置顶）。",
+            CodexUI.RenderBannerCard("终局大地图入队同伴与动物",
+                "仅收录终局大地图可正式入队并显示在「状态栏 → 队伍」的 " + (cntH + cntR + cntE) + " 位江湖同伴与 " + cntA + " 只隐藏动物伙伴（不含黑风寨史义等过场临时助战）。",
                 "当前在队 " + got + " / " + all.Count, (float)got / Math.Max(1, all.Count), "");
+
+            if (shown.Count == 0)
+            {
+                CodexUI.RenderEmptyNotice("当前筛选下暂无在队同伴", "进入第四年终局大地图招募同伴/动物后，此处将实时亮显在队成员。");
+                return;
+            }
 
             int start = page * CodexUI.PageSize;
             int end = Math.Min(shown.Count, start + CodexUI.PageSize);
-            for (int i = start; i < end; i += 2)
+            bool grouped = string.IsNullOrEmpty(filter);
+            string prevCat = "";
+            for (int i = start; i < end; )
             {
                 CompanionInfo a = shown[i];
-                CompanionInfo b = (i + 1 < end) ? shown[i + 1] : null;
+                string catA = string.IsNullOrEmpty(a.Category) ? (a.IsAnimal ? "隐藏动物伙伴" : "正派侠友") : a.Category;
+                if (grouped && catA != prevCat)
+                {
+                    int cg = catGot.ContainsKey(catA) ? catGot[catA] : 0;
+                    int ct = catTotal.ContainsKey(catA) ? catTotal[catA] : 0;
+                    string capCat = catA;
+                    string shortName = catA == "隐藏动物伙伴" ? "动物伙伴" : (catA == "邪派/龙王同伴" ? "邪派/龙王" : catA);
+                    CodexUI.RenderSubGroupHeader("comp_" + catA, catA + " · 当前在队 " + cg + "/" + ct, "只看" + shortName + " →", delegate
+                    {
+                        NavRoute nr = route.Clone(); nr.Filter = capCat; nr.Page = 0;
+                        CodexUI.NavigateRoute(nr, false);
+                    });
+                    prevCat = catA;
+                }
+                CompanionInfo b = null;
+                if (i + 1 < end)
+                {
+                    CompanionInfo nb = shown[i + 1];
+                    string catB = string.IsNullOrEmpty(nb.Category) ? (nb.IsAnimal ? "隐藏动物伙伴" : "正派侠友") : nb.Category;
+                    if (!grouped || catB == catA) b = nb;
+                }
                 bool ga = snap.HasCompanion(a.CharId);
                 bool gb = b != null && snap.HasCompanion(b.CharId);
+                string catBDisp = b == null ? "" : (string.IsNullOrEmpty(b.Category) ? (b.IsAnimal ? "隐藏动物伙伴" : "正派侠友") : b.Category);
                 RenderPairCollectRow(
-                    a.CharId.ToString(), false, "avatar:" + a.Portrait, a.IsAnimal ? "动物伙伴" : "江湖同伴", a.Name,
+                    a.CharId.ToString(), false, "avatar:" + a.Portrait, catA, a.Name,
                     ga ? "已在队伍" : "未入队", ga ? CondState.Done : (a.IsAnimal ? CondState.InProgress : CondState.Locked),
-                    CodexData.Trunc(a.Guide, 30), a.IsAnimal ? "动物攻略 →" : "", a.IsAnimal ? "codex://guide/scene/end_animals" : "",
-                    b == null ? null : b.CharId.ToString(), false, b == null ? "" : ("avatar:" + b.Portrait), b == null ? "" : (b.IsAnimal ? "动物伙伴" : "江湖同伴"), b == null ? "" : b.Name,
+                    CodexData.Trunc(a.Guide, 38), a.IsAnimal ? "动物攻略 →" : "", a.IsAnimal ? "codex://guide/scene/end_animals" : "",
+                    b == null ? null : b.CharId.ToString(), false, b == null ? "" : ("avatar:" + b.Portrait), catBDisp, b == null ? "" : b.Name,
                     gb ? "已在队伍" : "未入队", gb ? CondState.Done : (b != null && b.IsAnimal ? CondState.InProgress : CondState.Locked),
-                    b == null ? "" : CodexData.Trunc(b.Guide, 30), b != null && b.IsAnimal ? "动物攻略 →" : "", b != null && b.IsAnimal ? "codex://guide/scene/end_animals" : "");
+                    b == null ? "" : CodexData.Trunc(b.Guide, 38), b != null && b.IsAnimal ? "动物攻略 →" : "", b != null && b.IsAnimal ? "codex://guide/scene/end_animals" : "");
+                i += (b != null ? 2 : 1);
             }
         }
 

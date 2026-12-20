@@ -881,7 +881,7 @@ namespace WuxiaCodex
 
             banner = new ProgressSummaryBanner();
             banner.Title = "顶级绝学前置";
-            banner.Subtitle = "追踪凌波微步(11前置)、辟邪剑法(13项红颜红线)、六脉神剑(6基本功)及 6 门高人气易漏神功。";
+            banner.Subtitle = "追踪凌波微步(11前置)、辟邪剑法(求剑前置+零红颜)、六脉神剑(6基本功)及 6 门高人气易漏神功。";
             banner.CounterText = "已习 " + learned + " / 9 组";
             banner.Ratio = learned / 9f;
 
@@ -912,24 +912,110 @@ namespace WuxiaCodex
             if (hasLb) { lb.OverallState = CondState.Done; lb.ProgressRatio = 1f; lb.RatioText = "已习得"; }
             list.Add(lb);
 
-            // 2. 辟邪剑法 (70052) — 13 项红颜零攻略红线
+            // 2. 辟邪剑法 (70052) — 求剑全前置链 + 13 项红颜零攻略红线 + 七夕练功自宫
             ProgressCard px = new ProgressCard();
             px.Id = "70052"; px.Title = "辟邪剑法";
             bool hasPx = s.RoutineLv(70052) > 0;
-            px.Badge = hasPx ? ("已习 Lv." + s.RoutineLv(70052)) : "4年7月七夕自宫";
-            px.Summary = "连击连斩天花板！源码 M0004 20400007 实测：13 项红颜标记任一为真即锁死（独追仙音 M99000166 不在其中，可兼容）。";
+            bool has9403 = s.HasFlag("9009403");
+            bool fail9403Choice = !has9403 && (s.HasFlag("9009407") || s.HasFlag("9009402") || s.HasFlag("9009401"));
+            bool miss9403Time = !has9403 && !hasPx && s.Round > 72;
+            bool qiujianPreBlocked = fail9403Choice || miss9403Time;
+
+            bool has7920029 = s.HasFlag("7920029");
+            bool hasRawSword = s.OwnsItem(600052);
+            bool hasAwakenSword = s.OwnsItem(600053);
+            bool doneQiujian = hasPx || has7920029 || hasRawSword || hasAwakenSword;
+            bool failQiujianWrong = !doneQiujian && s.HasFlag("7920002");
+            bool missQiujianTime = !doneQiujian && !hasPx && s.Round > 156;
+            List<string> blockers = FindTriggeredHeroines(s, "");
+
+            px.Summary = "连击连斩天花板！完整链：2年市集劝齐丽屈服(9009403) → 4年1~4月剑法≥70逍遥谷求剑选「斑驳的牢房」(7920029) → 4年7月初七夕零红颜自宫(20400007，独追仙音可兼容)。";
             px.AvatarQHead = "100094_01"; px.AvatarChar = "辟"; px.IconSpec = RoutineIconSpec(70052);
             px.ActionLabel = "查看武功详情 →"; px.ActionUri = "codex://guide/ma/70052";
-            List<string> blockers = FindTriggeredHeroines(s, "");
+
+            // 1) 求剑前置：2年市集劝齐丽父女屈服 (9009403)
+            if (has9403 || doneQiujian)
+                px.Conds.Add(MakeCond("① 求剑前置·市集劝齐丽(9009403)", "已达成 (9009403)", CondState.Done, -1f, "codex://progress/heroine/100060"));
+            else if (fail9403Choice)
+                px.Conds.Add(MakeCond("① 求剑前置·市集劝齐丽(9009403)", "已锁死(选帮齐丽9009407)", CondState.Failed, -1f, "codex://progress/heroine/100060"));
+            else if (miss9403Time)
+                px.Conds.Add(MakeCond("① 求剑前置·市集劝齐丽(9009403)", "已错过(止2年11月上旬/R72)", CondState.Failed, -1f, "codex://progress/heroine/100060"));
+            else if (s.Round >= 50)
+                px.Conds.Add(MakeCond("① 求剑前置·市集劝齐丽(9009403)", "可做·市集选劝屈服(剩" + (72 - s.Round + 1) + "回)", CondState.InProgress, -1f, "codex://progress/heroine/100060"));
+            else
+                px.Conds.Add(MakeCond("① 求剑前置·市集劝齐丽(9009403)", "2年6月底~11月上旬(R50~72)市集", CondState.Locked, -1f, "codex://progress/heroine/100060"));
+
+            // 2) 求剑硬门槛：剑法 ≥ 70
+            if (doneQiujian && s.Prop(2, 3) < 70)
+                px.Conds.Add(MakeCond("② 求剑硬门槛·剑法≥70", "已过求剑 (" + s.Prop(2, 3) + "/70)", CondState.Done, 1f, ""));
+            else
+                px.Conds.Add(PropCond(s, "② 求剑硬门槛·剑法≥70", 2, 3, 70, ""));
+
+            // 3) 铸剑求剑选「斑驳的牢房」(7920029 / 600052)
+            if (doneQiujian)
+            {
+                string qjMsg = hasPx ? "已完成求剑并习得剑法" :
+                               (hasRawSword ? "已持铁剑辟邪(600052)" :
+                               (hasAwakenSword ? "已觉醒连斩剑(600053)" : "已达成 (7920029)"));
+                px.Conds.Add(MakeCond("③ 铸剑求剑·斑驳牢房(7920029)", qjMsg, CondState.Done, -1f, "codex://collect/eq/600052"));
+            }
+            else if (failQiujianWrong)
+                px.Conds.Add(MakeCond("③ 铸剑求剑·斑驳牢房(7920029)", "已锁死(未选牢房/战败)", CondState.Failed, -1f, "codex://collect/eq/600052"));
+            else if (qiujianPreBlocked)
+                px.Conds.Add(MakeCond("③ 铸剑求剑·斑驳牢房(7920029)", "上游已断(缺9009403)", CondState.Failed, -1f, "codex://collect/eq/600052"));
+            else if (missQiujianTime)
+                px.Conds.Add(MakeCond("③ 铸剑求剑·斑驳牢房(7920029)", "已错过(止4年4月初/R156)", CondState.Failed, -1f, "codex://collect/eq/600052"));
+            else if (s.Round >= 141)
+            {
+                string wMsg = (has9403 && s.Prop(2, 3) >= 70)
+                    ? ("可做·逍遥谷选三(剩" + (156 - s.Round + 1) + "回)")
+                    : ("窗口内·缺前置/剑法(剩" + (156 - s.Round + 1) + "回)");
+                px.Conds.Add(MakeCond("③ 铸剑求剑·斑驳牢房(7920029)", wMsg, CondState.InProgress, -1f, "codex://collect/eq/600052"));
+            }
+            else
+                px.Conds.Add(MakeCond("③ 铸剑求剑·斑驳牢房(7920029)", "4年1月初~4月初(R141~156)逍遥谷", CondState.Locked, -1f, "codex://collect/eq/600052"));
+
+            // 4) 求剑减难：花卉 ≥ 50 破曼陀罗幻觉
+            if (doneQiujian)
+                px.Conds.Add(MakeCond("④ 求剑减难·花卉≥50(破幻觉)", "已过考验 (" + s.Prop(4, 7) + "/50)", CondState.Done, 1f, ""));
+            else
+                px.Conds.Add(PropCond(s, "④ 求剑减难·花卉≥50(破幻觉)", 4, 7, 50, ""));
+
+            // 5) 13 项红颜零攻略红线
             px.Conds.Add(blockers.Count > 0
-                ? MakeCond("13 项红颜零攻略红线", "已锁死！冲突：" + string.Join("、", blockers.ToArray()), CondState.Failed, -1f, "codex://progress/heroine/summary")
-                : MakeCond("13 项红颜零攻略红线", "全未触发 · 满足自宫条件", CondState.Done, -1f, ""));
-            bool hasSword = s.OwnsItem(600053);
-            px.Conds.Add(MakeCond("持有铸剑「辟邪」剑", hasSword ? "已持有" : "闲逛铸剑求剑(7920002)选辟邪", hasSword ? CondState.Done : CondState.InProgress, -1f, "codex://collect/eq/600053"));
-            px.Conds.Add(PropCond(s, "铸剑求剑硬门槛·剑法≥70", 2, 3, 70, ""));
-            px.Conds.Add(PropCond(s, "花卉修为(引出七夕/铸剑)", 4, 7, 50, ""));
+                ? MakeCond("⑤ 13项红颜零攻略红线", "已锁死！冲突：" + string.Join("、", blockers.ToArray()), CondState.Failed, -1f, "codex://progress/heroine")
+                : MakeCond("⑤ 13项红颜零攻略红线", "全未触发 · 满足自宫条件", CondState.Done, -1f, ""));
+
+            // 6) 七夕选练功(3071009)三连自宫(20400007)
+            if (hasPx)
+                px.Conds.Add(MakeCond("⑥ 七夕自宫·选练功(3071009)", "已习得 Lv." + s.RoutineLv(70052) + "/10", CondState.Done, -1f, ""));
+            else if (s.HasFlag("3071008") || hasAwakenSword)
+                px.Conds.Add(MakeCond("⑥ 七夕自宫·选练功(3071009)", "已弃自宫(选3071008/600053)", CondState.Failed, -1f, ""));
+            else if (s.Round > 172)
+                px.Conds.Add(MakeCond("⑥ 七夕自宫·选练功(3071009)", "已过4年7月七夕(未自宫)", CondState.Failed, -1f, ""));
+            else if (failQiujianWrong || qiujianPreBlocked || missQiujianTime || blockers.Count > 0)
+                px.Conds.Add(MakeCond("⑥ 七夕自宫·选练功(3071009)", "前置已断，无法触发自宫", CondState.Failed, -1f, ""));
+            else if (doneQiujian)
+                px.Conds.Add(MakeCond("⑥ 七夕自宫·选练功(3071009)", "就绪·4年7月初选二三连自宫", CondState.InProgress, -1f, ""));
+            else
+                px.Conds.Add(MakeCond("⑥ 七夕自宫·选练功(3071009)", "待求剑且零红颜后4年7月触发", CondState.Locked, -1f, ""));
+
             FinalizeCardRatio(px);
-            if (hasPx) { px.OverallState = CondState.Done; px.ProgressRatio = 1f; px.RatioText = "已习得"; }
+            if (hasPx)
+            {
+                px.Badge = "已习 Lv." + s.RoutineLv(70052);
+                px.OverallState = CondState.Done;
+                px.ProgressRatio = 1f;
+                px.RatioText = "已习得";
+            }
+            else if (px.OverallState == CondState.Failed)
+                px.Badge = "已锁死/错过";
+            else if (!has9403)
+                px.Badge = (s.Round >= 50 && s.Round <= 72) ? "可做·市集劝屈服" : "先做求剑前置";
+            else if (!doneQiujian)
+                px.Badge = (s.Round >= 141 && s.Round <= 156) ? "当前可做·求剑" : "待4年1~4月求剑";
+            else
+                px.Badge = "待4年7月七夕自宫";
             list.Add(px);
 
             // 3. 六脉神剑 (70012) — 6 项基本功全 100 + 蓝婷 80

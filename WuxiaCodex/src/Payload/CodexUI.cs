@@ -1183,8 +1183,8 @@ namespace WuxiaCodex
 
         static string CountOwnedCompBadge(SaveSnapshot s)
         {
-            if (s == null || !s.HasSave) return "38";
             List<CompanionInfo> all = CodexData.Companions();
+            if (s == null || !s.HasSave) return all.Count.ToString();
             int c = 0;
             for (int i = 0; i < all.Count; i++) if (s.HasCompanion(all[i].CharId)) c++;
             return c + "/" + all.Count;
@@ -1840,6 +1840,116 @@ namespace WuxiaCodex
             WireMainScroll(btn);
             string captured = uri;
             Ngui.Click(btn, delegate { Navigate(captured, true); });
+        }
+
+        public static void RenderSubCategoryBar(string headerLabel, string[] labels, string[] values, string activeVal, Action<string> onSelect)
+        {
+            if (labels == null || values == null || labels.Length == 0) return;
+            EnqueueRender(delegate
+            {
+                int cw = WorkW - 56;
+                int innerW = cw - 32;
+                const int chipH = 30;
+                const int gapX = 8;
+                const int gapY = 8;
+                int headerTagW = MakeEven(Mathf.Max(78, Mathf.RoundToInt(EstimateTextWidth(headerLabel, 16)) + 10));
+
+                int[] chipWs = new int[labels.Length];
+                int[] chipRow = new int[labels.Length];
+                float[] chipRelX = new float[labels.Length];
+
+                int row = 0;
+                float x = headerTagW;
+                for (int i = 0; i < labels.Length; i++)
+                {
+                    int wChip = MakeEven(Mathf.Max(70, Mathf.RoundToInt(EstimateTextWidth(labels[i], 16)) + 24));
+                    if (x + wChip > innerW && x > 0f)
+                    {
+                        row++;
+                        x = 0f;
+                    }
+                    chipWs[i] = wChip;
+                    chipRow[i] = row;
+                    chipRelX[i] = x + wChip * 0.5f;
+                    x += wChip + gapX;
+                }
+
+                int rowCount = row + 1;
+                int h = MakeEven(rowCount * chipH + (rowCount - 1) * gapY + 20);
+                float cy = AllocCursorY(h, 10f);
+
+                GameObject bar = Ngui.Node("SubCatBar", MainContentParent, new Vector3(-8f, cy, 0f));
+                UiKit.RoundSolid(bar.transform, "Bg", Vector3.zero, cw, h, 10, new Color(0.024f, 0.068f, 0.088f, 0.90f), 2);
+                UiKit.RoundFrame(bar.transform, "Bd", Vector3.zero, cw, h, 10, 1, new Color(0.14f, 0.44f, 0.50f, 0.65f), 3);
+
+                float leftEdge = -innerW * 0.5f;
+                float topRowY = h * 0.5f - 10f - chipH * 0.5f;
+
+                object hdrLbl = Ngui.Label(Ngui.Node("HdrLbl", bar.transform, new Vector3(leftEdge, topRowY, 0f)),
+                    UiFont, headerLabel, 16, Gold, 6, "Left", "Left", false, 0);
+                Ngui.Set(hdrLbl, "mEncoding", false);
+
+                for (int i = 0; i < labels.Length; i++)
+                {
+                    string v = values[i];
+                    bool act = string.Equals(activeVal ?? "", v ?? "", StringComparison.Ordinal);
+                    int wChip = chipWs[i];
+                    float cx = leftEdge + chipRelX[i];
+                    float ry = topRowY - chipRow[i] * (chipH + gapY);
+
+                    GameObject chip = Ngui.Node("SubChip_" + i, bar.transform, new Vector3(cx, ry, 0f));
+                    Color bgN = act ? new Color(0.12f, 0.36f, 0.40f, 0.96f) : new Color(0.032f, 0.090f, 0.118f, 0.86f);
+                    Color bgH = act ? bgN : new Color(0.075f, 0.22f, 0.27f, 0.94f);
+                    Color bdN = act ? Gold : new Color(0.15f, 0.46f, 0.54f, 0.65f);
+                    RoundRef bgR = UiKit.RoundSolid(chip.transform, "Bg", Vector3.zero, wChip, chipH, 15, bgN, 6);
+                    RoundRef bdR = UiKit.RoundFrame(chip.transform, "Bd", Vector3.zero, wChip, chipH, 15, 1, bdN, 7);
+                    object cl = Ngui.Label(Ngui.Node("Lbl", chip.transform, Vector3.zero),
+                        UiFont, labels[i], 16, act ? Gold : MistText, 8, "Center", "Center", false, 0);
+                    Ngui.Set(cl, "mEncoding", false);
+                    Ngui.Box(chip, wChip, chipH, Style.Trigger);
+                    UiKit.AddRoundHover(chip, bgR, bgN, bgH, bdR, bdN, Gold);
+                    WireMainScroll(chip);
+                    string capV = v;
+                    Ngui.Click(chip, delegate { if (onSelect != null) onSelect(capV); });
+                }
+
+                Ngui.Box(bar, cw, h, Style.Trigger);
+                WireMainScroll(bar);
+            });
+        }
+
+        public static void RenderSubGroupHeader(string key, string titleText, string quickBtnLabel, Action onQuickClick)
+        {
+            EnqueueRender(delegate
+            {
+                int cw = WorkW - 56;
+                const int h = 34;
+                float cy = AllocCursorY(h, 6f);
+                GameObject row = Ngui.Node("SubHdr_" + key, MainContentParent, new Vector3(-8f, cy, 0f));
+
+                UiKit.RoundSolid(row.transform, "Dot", new Vector3(-cw * 0.5f + 8f, 0f, 0f), 6, 20, 3, Gold, 4);
+                object tl = Ngui.Label(Ngui.Node("T", row.transform, new Vector3(-cw * 0.5f + 22f, 0f, 0f)),
+                    UiFont, titleText, 19, Gold, 5, "Left", "Left", false, 0);
+                Ngui.Set(tl, "mEncoding", false);
+
+                if (!string.IsNullOrEmpty(quickBtnLabel) && onQuickClick != null)
+                {
+                    int qw = MakeEven(Mathf.Max(92, Mathf.RoundToInt(EstimateTextWidth(quickBtnLabel, 15)) + 22));
+                    GameObject qBtn = Ngui.Node("Only_" + key, row.transform, new Vector3(cw * 0.5f - 10f - qw * 0.5f, 0f, 0f));
+                    Color bgN = new Color(0.045f, 0.145f, 0.175f, 0.88f);
+                    Color bgH = new Color(0.095f, 0.28f, 0.33f, 0.96f);
+                    RoundRef bgR = UiKit.RoundSolid(qBtn.transform, "Bg", Vector3.zero, qw, 26, 13, bgN, 6);
+                    RoundRef bdR = UiKit.RoundFrame(qBtn.transform, "Bd", Vector3.zero, qw, 26, 13, 1, TealBright, 7);
+                    object ql = Ngui.Label(Ngui.Node("Lbl", qBtn.transform, Vector3.zero),
+                        UiFont, quickBtnLabel, 15, Ivory, 8, "Center", "Center", false, 0);
+                    Ngui.Set(ql, "mEncoding", false);
+                    Ngui.Box(qBtn, qw, 26, Style.Trigger);
+                    UiKit.AddRoundHover(qBtn, bgR, bgN, bgH, bdR, TealBright, Gold);
+                    WireMainScroll(qBtn);
+                    Action capAct = onQuickClick;
+                    Ngui.Click(qBtn, delegate { capAct(); });
+                }
+            });
         }
 
         public static void GetStateColors(CondState st, out Color bg, out Color bd, out Color tx)

@@ -14,6 +14,50 @@ namespace WuxiaCodex
 {
     public static class CodexRenderMartial
     {
+        static readonly string[] StyleOrder = new string[] {
+            "拳掌", "指爪", "腿法", "剑法", "刀法", "棍法", "短柄", "暗器", "琴功", "双武", "鞭法", "绝技"
+        };
+
+        static int StyleRank(string wt)
+        {
+            if (string.IsNullOrEmpty(wt)) return 999;
+            for (int i = 0; i < StyleOrder.Length; i++)
+                if (StyleOrder[i] == wt) return i;
+            return 500;
+        }
+
+        static void SplitRoutineFilter(string flt, out string scope, out string style)
+        {
+            scope = "rt_player";
+            style = "";
+            if (string.IsNullOrEmpty(flt)) return;
+            int sep = flt.IndexOf(':');
+            if (sep > 0)
+            {
+                scope = flt.Substring(0, sep);
+                style = flt.Substring(sep + 1);
+            }
+            else
+            {
+                scope = flt;
+            }
+            if (scope != "rt_player" && scope != "rt_all" && scope != "rt_npc")
+                scope = "rt_player";
+        }
+
+        static bool HasStyleInScope(List<TongjianRoutineInfo> all, string scope, string style)
+        {
+            if (string.IsNullOrEmpty(style)) return false;
+            for (int i = 0; i < all.Count; i++)
+            {
+                TongjianRoutineInfo m = all[i];
+                if (scope == "rt_player" && !m.PlayerUsable) continue;
+                if (scope == "rt_npc" && m.PlayerUsable) continue;
+                if (m.WeaponType == style) return true;
+            }
+            return false;
+        }
+
         public static void Render(NavRoute route, SaveSnapshot snap)
         {
             if (snap == null) snap = SnapshotEngine.Get(false);
@@ -29,9 +73,16 @@ namespace WuxiaCodex
             List<TongjianRoutineInfo> allRt = CodexData.TongjianRoutines();
             List<TongjianNeigongInfo> allNg = CodexData.TongjianNeigongs();
 
+            int playerRtCount = 0;
+            for (int i = 0; i < allRt.Count; i++)
+                if (allRt[i].PlayerUsable) playerRtCount++;
+            int playerNgCount = 0;
+            for (int i = 0; i < allNg.Count; i++)
+                if (allNg[i].PlayerUsable) playerNgCount++;
+
             string[] lbls = new string[] {
-                "主角招式(60)", "全部招式(" + allRt.Count + ")", "NPC专属招式",
-                "主角内功(14)", "全部内功(" + allNg.Count + ")", "NPC专属内功"
+                "主角招式(" + playerRtCount + ")", "全部招式(" + allRt.Count + ")", "NPC专属招式",
+                "主角内功(" + playerNgCount + ")", "全部内功(" + allNg.Count + ")", "NPC专属内功"
             };
             string[] vals = new string[] { "rt_player", "rt_all", "rt_npc", "ng_player", "ng_all", "ng_npc" };
 
@@ -44,6 +95,9 @@ namespace WuxiaCodex
         static void RenderRoutines(NavRoute route, SaveSnapshot snap, bool hasSave, List<TongjianRoutineInfo> all,
             string[] tLbls, string[] tVals, string flt)
         {
+            string scope, style;
+            SplitRoutineFilter(flt, out scope, out style);
+
             string focus = route.FocusId ?? "";
             if (!string.IsNullOrEmpty(focus))
             {
@@ -52,27 +106,68 @@ namespace WuxiaCodex
                     TongjianRoutineInfo m = all[i];
                     if (string.Equals(m.Name, focus, StringComparison.OrdinalIgnoreCase) || m.Id.ToString() == focus)
                     {
-                        if (!m.PlayerUsable && flt == "rt_player") flt = "rt_npc";
-                        else if (m.PlayerUsable && flt == "rt_npc") flt = "rt_player";
+                        if (!m.PlayerUsable && scope == "rt_player") scope = "rt_npc";
+                        else if (m.PlayerUsable && scope == "rt_npc") scope = "rt_player";
+                        if (!string.IsNullOrEmpty(style) && m.WeaponType != style) style = "";
                         break;
                     }
                 }
             }
-            List<TongjianRoutineInfo> shown = new List<TongjianRoutineInfo>();
-            int focusIdx = -1;
+
+            List<TongjianRoutineInfo> scopeList = new List<TongjianRoutineInfo>();
+            Dictionary<string, int> styleCounts = new Dictionary<string, int>();
+            Dictionary<string, int> styleLearned = new Dictionary<string, int>();
+            int scopePlayerCnt = 0, scopeNpcCnt = 0;
 
             for (int i = 0; i < all.Count; i++)
             {
                 TongjianRoutineInfo m = all[i];
-                bool matchFocus = !string.IsNullOrEmpty(focus) &&
-                    (string.Equals(m.Name, focus, StringComparison.OrdinalIgnoreCase) || m.Id.ToString() == focus);
-                if (!matchFocus)
-                {
-                    if (flt == "rt_player" && !m.PlayerUsable) continue;
-                    if (flt == "rt_npc" && m.PlayerUsable) continue;
-                }
-                if (matchFocus) focusIdx = shown.Count;
+                if (scope == "rt_player" && !m.PlayerUsable) continue;
+                if (scope == "rt_npc" && m.PlayerUsable) continue;
+                scopeList.Add(m);
+                if (m.PlayerUsable) scopePlayerCnt++; else scopeNpcCnt++;
+
+                string wt = string.IsNullOrEmpty(m.WeaponType) ? "其他" : m.WeaponType;
+                if (!styleCounts.ContainsKey(wt)) { styleCounts[wt] = 0; styleLearned[wt] = 0; }
+                styleCounts[wt]++;
+                if (hasSave && m.PlayerUsable && snap.RoutineLv(m.Id) > 0)
+                    styleLearned[wt]++;
+            }
+
+            if (!string.IsNullOrEmpty(style) && (!styleCounts.ContainsKey(style) || styleCounts[style] == 0))
+                style = "";
+
+            List<TongjianRoutineInfo> shown = new List<TongjianRoutineInfo>();
+            for (int i = 0; i < scopeList.Count; i++)
+            {
+                TongjianRoutineInfo m = scopeList[i];
+                if (!string.IsNullOrEmpty(style) && m.WeaponType != style) continue;
                 shown.Add(m);
+            }
+
+            shown.Sort(delegate(TongjianRoutineInfo a, TongjianRoutineInfo b)
+            {
+                int ra = StyleRank(a.WeaponType);
+                int rb = StyleRank(b.WeaponType);
+                if (ra != rb) return ra.CompareTo(rb);
+                int pa = a.PlayerUsable ? 0 : 1;
+                int pb = b.PlayerUsable ? 0 : 1;
+                if (pa != pb) return pa.CompareTo(pb);
+                return a.Id.CompareTo(b.Id);
+            });
+
+            int focusIdx = -1;
+            if (!string.IsNullOrEmpty(focus))
+            {
+                for (int i = 0; i < shown.Count; i++)
+                {
+                    TongjianRoutineInfo m = shown[i];
+                    if (string.Equals(m.Name, focus, StringComparison.OrdinalIgnoreCase) || m.Id.ToString() == focus)
+                    {
+                        focusIdx = i;
+                        break;
+                    }
+                }
             }
 
             const int perPage = 16;
@@ -80,32 +175,213 @@ namespace WuxiaCodex
             int page = focusIdx >= 0 ? (focusIdx / perPage) : Math.Min(route.Page, totalPages - 1);
             if (page < 0) page = 0;
 
-            CodexUI.BuildFilterToolbar(tLbls, tVals, flt, delegate(string v)
+            string activeFullFilter = string.IsNullOrEmpty(style) ? scope : (scope + ":" + style);
+
+            CodexUI.BuildFilterToolbar(tLbls, tVals, scope, delegate(string v)
             {
-                NavRoute nr = CodexUI.ParseUri(v.StartsWith("ng_") ? "codex://tongjian/neigong" : "codex://tongjian/martial");
-                nr.Filter = v; nr.Page = 0;
-                CodexUI.NavigateRoute(nr, false);
+                if (v.StartsWith("ng_"))
+                {
+                    NavRoute nr = CodexUI.ParseUri("codex://tongjian/neigong");
+                    nr.Filter = v; nr.Page = 0;
+                    CodexUI.NavigateRoute(nr, false);
+                    return;
+                }
+                NavRoute nr2 = CodexUI.ParseUri("codex://tongjian/martial");
+                bool keepStyle = !string.IsNullOrEmpty(style) && HasStyleInScope(all, v, style);
+                nr2.Filter = keepStyle ? (v + ":" + style) : v;
+                nr2.Page = 0;
+                CodexUI.NavigateRoute(nr2, false);
             }, page, totalPages, delegate(int p)
             {
-                NavRoute nr = route.Clone(); nr.Filter = flt; nr.FocusId = ""; nr.Page = p;
+                NavRoute nr = route.Clone(); nr.Filter = activeFullFilter; nr.FocusId = ""; nr.Page = p;
                 CodexUI.NavigateRoute(nr, false);
             });
 
-            CodexUI.RenderBannerCard("武学绝艺录 · 招式篇",
-                "徐子易《武学篇》融合人物状态页原版「武艺书」功法总纲与逐式式解：完整收录 60 门主角可学套路与 152 门 NPC 专属绝技，逐式列出伤害、耗内、冷却、攻击范围、附加状态与招式出处。",
-                shown.Count + " 门招式", 1f, "");
+            int learnedShown = 0;
+            for (int i = 0; i < shown.Count; i++)
+                if (hasSave && shown[i].PlayerUsable && snap.RoutineLv(shown[i].Id) > 0) learnedShown++;
+
+            string bannerTitle = string.IsNullOrEmpty(style)
+                ? "武学绝艺录 · 招式篇"
+                : ("武学绝艺录 · 招式篇 · " + style);
+            string bannerSub = scope == "rt_player"
+                ? ("徐子易《武学篇》融合原版「武艺书」功法总纲与逐式式解：按拳掌/指爪/腿法/剑法/刀法/棍法/短柄/暗器/琴功/双武细分收录 " + scopePlayerCnt + " 门主角可学套路。")
+                : (scope == "rt_npc"
+                    ? ("收录 " + scopeNpcCnt + " 门 NPC 专属绝技，涵盖拳掌/指爪/剑法/刀法/鞭法/绝技等各路武学与战斗状态效果。")
+                    : ("徐子易《武学篇》融合原版「武艺书」功法总纲与逐式式解：按流派细分收录 " + scopePlayerCnt + " 门主角可学套路与 " + scopeNpcCnt + " 门 NPC 专属绝技。"));
+            string bannerCounter = (hasSave && scope == "rt_player")
+                ? ("已习 " + learnedShown + "/" + shown.Count + " 门")
+                : (shown.Count + " 门" + (string.IsNullOrEmpty(style) ? "招式" : style));
+            float bannerRatio = (hasSave && scope == "rt_player" && shown.Count > 0)
+                ? ((float)learnedShown / shown.Count) : 1f;
+            CodexUI.RenderBannerCard(bannerTitle, bannerSub, bannerCounter, bannerRatio, "");
+
+            RenderStyleFilterCard(route, scope, style, scopeList.Count, styleCounts);
 
             int start = page * perPage;
             int end = Math.Min(shown.Count, start + perPage);
+            string prevWt = "";
             for (int i = start; i < end; i++)
             {
                 TongjianRoutineInfo m = shown[i];
+                if (string.IsNullOrEmpty(style) && m.WeaponType != prevWt)
+                {
+                    int wtCnt = styleCounts.ContainsKey(m.WeaponType) ? styleCounts[m.WeaponType] : 0;
+                    int wtLearned = styleLearned.ContainsKey(m.WeaponType) ? styleLearned[m.WeaponType] : 0;
+                    RenderStyleGroupHeader(m.WeaponType, wtCnt, wtLearned, hasSave && scope != "rt_npc", route, scope);
+                    prevWt = m.WeaponType;
+                }
                 bool isFocus = !string.IsNullOrEmpty(focus) &&
                     (string.Equals(m.Name, focus, StringComparison.OrdinalIgnoreCase) || m.Id.ToString() == focus);
                 RenderFullRoutineCard(m, hasSave, snap, isFocus);
             }
 
             if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
+        }
+
+        static void RenderStyleFilterCard(NavRoute route, string scope, string activeStyle, int scopeTotal, Dictionary<string, int> styleCounts)
+        {
+            List<string> cLbls = new List<string>();
+            List<string> cVals = new List<string>();
+            cLbls.Add("全部(" + scopeTotal + ")");
+            cVals.Add("");
+            for (int i = 0; i < StyleOrder.Length; i++)
+            {
+                string wt = StyleOrder[i];
+                int cnt;
+                if (styleCounts.TryGetValue(wt, out cnt) && cnt > 0)
+                {
+                    cLbls.Add(wt + "(" + cnt + ")");
+                    cVals.Add(wt);
+                }
+            }
+            foreach (KeyValuePair<string, int> kv in styleCounts)
+            {
+                if (StyleRank(kv.Key) >= 500 && kv.Value > 0)
+                {
+                    cLbls.Add(kv.Key + "(" + kv.Value + ")");
+                    cVals.Add(kv.Key);
+                }
+            }
+
+            CodexUI.EnqueueRender(delegate
+            {
+                int cw = CodexUI.WorkW - 56;
+                int innerW = cw - 32;
+                const int chipH = 30;
+                const int gapX = 8;
+                const int gapY = 8;
+                const int headerTagW = 84;
+
+                int[] chipWs = new int[cLbls.Count];
+                int[] chipRow = new int[cLbls.Count];
+                float[] chipRelX = new float[cLbls.Count];
+
+                int row = 0;
+                float x = headerTagW;
+                for (int i = 0; i < cLbls.Count; i++)
+                {
+                    int wChip = CodexUI.MakeEven(Mathf.Max(74, Mathf.RoundToInt(CodexUI.EstimateTextWidth(cLbls[i], 16)) + 24));
+                    if (x + wChip > innerW && x > 0f)
+                    {
+                        row++;
+                        x = 0f;
+                    }
+                    chipWs[i] = wChip;
+                    chipRow[i] = row;
+                    chipRelX[i] = x + wChip * 0.5f;
+                    x += wChip + gapX;
+                }
+
+                int rowCount = row + 1;
+                int h = CodexUI.MakeEven(rowCount * chipH + (rowCount - 1) * gapY + 20);
+                float cy = CodexUI.AllocCursorY(h, 10f);
+
+                GameObject bar = Ngui.Node("StyleBar", CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
+                UiKit.RoundSolid(bar.transform, "Bg", Vector3.zero, cw, h, 10, new Color(0.024f, 0.068f, 0.088f, 0.90f), 2);
+                UiKit.RoundFrame(bar.transform, "Bd", Vector3.zero, cw, h, 10, 1, new Color(0.14f, 0.44f, 0.50f, 0.65f), 3);
+
+                float leftEdge = -innerW * 0.5f;
+                float topRowY = h * 0.5f - 10f - chipH * 0.5f;
+
+                object hdrLbl = Ngui.Label(Ngui.Node("HdrLbl", bar.transform, new Vector3(leftEdge, topRowY, 0f)),
+                    CodexUI.UiFont, "流派细分：", 16, CodexUI.Gold, 6, "Left", "Left", false, 0);
+                Ngui.Set(hdrLbl, "mEncoding", false);
+
+                for (int i = 0; i < cLbls.Count; i++)
+                {
+                    string wtVal = cVals[i];
+                    bool act = string.Equals(activeStyle ?? "", wtVal ?? "", StringComparison.Ordinal);
+                    int wChip = chipWs[i];
+                    float cx = leftEdge + chipRelX[i];
+                    float ry = topRowY - chipRow[i] * (chipH + gapY);
+
+                    GameObject chip = Ngui.Node("StyleChip_" + i, bar.transform, new Vector3(cx, ry, 0f));
+                    Color bgN = act ? new Color(0.12f, 0.36f, 0.40f, 0.96f) : new Color(0.032f, 0.090f, 0.118f, 0.86f);
+                    Color bgH = act ? bgN : new Color(0.075f, 0.22f, 0.27f, 0.94f);
+                    Color bdN = act ? CodexUI.Gold : new Color(0.15f, 0.46f, 0.54f, 0.65f);
+                    RoundRef bgR = UiKit.RoundSolid(chip.transform, "Bg", Vector3.zero, wChip, chipH, 15, bgN, 6);
+                    RoundRef bdR = UiKit.RoundFrame(chip.transform, "Bd", Vector3.zero, wChip, chipH, 15, 1, bdN, 7);
+                    object cl = Ngui.Label(Ngui.Node("Lbl", chip.transform, Vector3.zero),
+                        CodexUI.UiFont, cLbls[i], 16, act ? CodexUI.Gold : CodexUI.MistText, 8, "Center", "Center", false, 0);
+                    Ngui.Set(cl, "mEncoding", false);
+                    Ngui.Box(chip, wChip, chipH, CodexUI.Style.Trigger);
+                    UiKit.AddRoundHover(chip, bgR, bgN, bgH, bdR, bdN, CodexUI.Gold);
+                    CodexUI.WireMainScroll(chip);
+                    string capWt = wtVal;
+                    Ngui.Click(chip, delegate
+                    {
+                        NavRoute nr = route.Clone();
+                        nr.Filter = string.IsNullOrEmpty(capWt) ? scope : (scope + ":" + capWt);
+                        nr.FocusId = "";
+                        nr.Page = 0;
+                        CodexUI.NavigateRoute(nr, false);
+                    });
+                }
+
+                Ngui.Box(bar, cw, h, CodexUI.Style.Trigger);
+                CodexUI.WireMainScroll(bar);
+            });
+        }
+
+        static void RenderStyleGroupHeader(string wt, int cnt, int learned, bool showLearned, NavRoute route, string scope)
+        {
+            CodexUI.EnqueueRender(delegate
+            {
+                int cw = CodexUI.WorkW - 56;
+                const int h = 34;
+                float cy = CodexUI.AllocCursorY(h, 6f);
+                GameObject row = Ngui.Node("StyleHdr_" + wt, CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
+
+                UiKit.RoundSolid(row.transform, "Dot", new Vector3(-cw * 0.5f + 8f, 0f, 0f), 6, 20, 3, CodexUI.Gold, 4);
+                string txt = wt + " · 共 " + cnt + " 门" + (showLearned && cnt > 0 ? ("（主角已习 " + learned + "/" + cnt + "）") : "");
+                object tl = Ngui.Label(Ngui.Node("T", row.transform, new Vector3(-cw * 0.5f + 22f, 0f, 0f)),
+                    CodexUI.UiFont, txt, 19, CodexUI.Gold, 5, "Left", "Left", false, 0);
+                Ngui.Set(tl, "mEncoding", false);
+
+                string qTxt = "只看" + wt + " →";
+                int qw = CodexUI.MakeEven(Mathf.Max(92, Mathf.RoundToInt(CodexUI.EstimateTextWidth(qTxt, 15)) + 22));
+                GameObject qBtn = Ngui.Node("Only_" + wt, row.transform, new Vector3(cw * 0.5f - 10f - qw * 0.5f, 0f, 0f));
+                Color bgN = new Color(0.045f, 0.145f, 0.175f, 0.88f);
+                Color bgH = new Color(0.095f, 0.28f, 0.33f, 0.96f);
+                RoundRef bgR = UiKit.RoundSolid(qBtn.transform, "Bg", Vector3.zero, qw, 26, 13, bgN, 6);
+                RoundRef bdR = UiKit.RoundFrame(qBtn.transform, "Bd", Vector3.zero, qw, 26, 13, 1, CodexUI.TealBright, 7);
+                object ql = Ngui.Label(Ngui.Node("Lbl", qBtn.transform, Vector3.zero),
+                    CodexUI.UiFont, qTxt, 15, CodexUI.Ivory, 8, "Center", "Center", false, 0);
+                Ngui.Set(ql, "mEncoding", false);
+                Ngui.Box(qBtn, qw, 26, CodexUI.Style.Trigger);
+                UiKit.AddRoundHover(qBtn, bgR, bgN, bgH, bdR, CodexUI.TealBright, CodexUI.Gold);
+                CodexUI.WireMainScroll(qBtn);
+                string capWt = wt;
+                Ngui.Click(qBtn, delegate
+                {
+                    NavRoute nr = route.Clone();
+                    nr.Filter = scope + ":" + capWt;
+                    nr.FocusId = "";
+                    nr.Page = 0;
+                    CodexUI.NavigateRoute(nr, false);
+                });
+            });
         }
 
         static void RenderFullRoutineCard(TongjianRoutineInfo m, bool hasSave, SaveSnapshot snap, bool isFocus)

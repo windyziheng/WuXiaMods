@@ -1588,7 +1588,7 @@ namespace WuxiaCodex
                 new string[] { "情圣结局与全14红颜进度", "qsjjqhy", "情圣 后宫 女主 好感 夜叉 沈澜 薇霓 仙音", "codex://progress/heroine/summary", "红颜进度" },
                 new string[] { "再世孟尝（15位男性好友好感）", "zsmc", "孟尝 男好友 15人 酒馆 毒龙教", "codex://progress/mengchang", "孟尝进度" },
                 new string[] { "凌波微步获取进度（11项硬前置）", "lbwb", "凌波 微步 小无相功 忘忧七贤 60013", "codex://progress/art/60013", "绝学进度" },
-                new string[] { "辟邪剑法获取进度（13项红颜红线）", "pxjf", "辟邪 自宫 铸剑 70052", "codex://progress/art/70052", "绝学进度" },
+                new string[] { "辟邪剑法获取进度（求剑前置+零红颜）", "pxjf", "辟邪 自宫 求剑 铸剑 9009403 7920002 70052", "codex://progress/art/70052", "绝学进度" },
                 new string[] { "六脉神剑获取进度（6基本功全满）", "lmsj", "六脉 剑湖宫 蓝婷 少商剑法 70012", "codex://progress/art/70012", "绝学进度" },
                 new string[] { "降龙十八掌 / 无敌极限流 / 情意七剑 / 野球拳", "xlsbzwdjxlqyqjyqq", "降龙 无敌 情意 野球 小无相 九阳 北冥 洗髓", "codex://progress/art/70007", "绝学进度" },
                 new string[] { "十四天书策略总控（含唯我毒尊互斥）", "sstswwdz", "天书 唯我毒尊 沈澜 互斥 策略", "codex://progress/tactic", "天书进度" },

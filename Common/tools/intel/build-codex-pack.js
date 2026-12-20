@@ -670,42 +670,77 @@ for (const nid of trackedNpcIds) {
 }
 writeTsv('gifts_top.tsv', ['npcId', 'npcName', 'pinyin', 'group', 'qhead', 'topGifts', 'avoidGifts', 'topGiftIcon'], giftRows);
 
-// ── 13. 同伴与 5 只动物伙伴（companions.tsv）──────────────────────────────────
+// ── 13. 终局大地图可入队同伴与 5 只动物伙伴（companions.tsv）─────────────────
+// 仅保留终局大地图中可正式加入队伍、且在「状态栏 → 队伍」显示并可出战的 36 名同伴（5 只动物 + 31 名江湖同伴）；
+// 剔除 10001401(主角)、10006603(黑风寨临时史义)、10029902(青城派过场旧燕宇)。
 const wqJson = readJson('world-quests.json');
-const ANIMAL_GUIDE = {
-  '佬二': '铸剑山庄右上角，携带巨兔肉×1与饲养员及鳄鱼对话入队（5000血超级肉盾）',
-  '鳄鱼': '铸剑山庄右上角，携带巨兔肉×1与饲养员及鳄鱼对话入队（5000血超级肉盾）',
-  '白狼': '大地图打狼任务时队伍中带纪玟对话收服（3600血）',
-  '小黑狼': '大地图打狼任务时队伍中带纪玟对话收服（2500血）',
-  '小猴子': '忘忧谷曾以醉生梦死触发阿猴挽仙桃后，大地图回忘忧悬崖反复对话多次入队',
-  '猴': '忘忧谷曾以醉生梦死触发阿猴挽仙桃后，大地图回忘忧悬崖反复对话多次入队',
-  '鸡师傅': '杜康村曾习得杜康鸡神功后，大地图回杜康村与母鸡/鸡师傅对话入队',
-  '鸡': '杜康村曾习得杜康鸡神功后，大地图回杜康村与母鸡/鸡师傅对话入队'
+const EXCLUDE_TEMP_COMPANIONS = new Set([10001401, 10006603, 10029902]);
+const COMPANION_META = {
+  // 隐藏动物伙伴 (5, order 0)
+  91000402: { isAnimal: 1, cat: '隐藏动物伙伴', order: 0, guide: '铸剑山庄右上角，携带巨兔肉×1与饲养员及鳄鱼对话入队（5000血超级肉盾）' },
+  91000701: { isAnimal: 1, cat: '隐藏动物伙伴', order: 0, guide: '大地图打狼任务时队伍中带纪玟对话收服（3600血）' },
+  91000601: { isAnimal: 1, cat: '隐藏动物伙伴', order: 0, guide: '大地图打狼任务时队伍中带纪玟对话收服（2500血）' },
+  36003201: { isAnimal: 1, cat: '隐藏动物伙伴', order: 0, guide: '忘忧谷曾以醉生梦死触发阿猴挽仙桃后，大地图回忘忧悬崖反复对话入队' },
+  91001202: { isAnimal: 1, cat: '隐藏动物伙伴', order: 0, guide: '杜康村曾习得杜康鸡神功后，大地图回杜康村与母鸡/鸡师傅对话入队' },
+
+  // 红颜同伴 (12, order 1)
+  10002104: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '盟主/天王线 · 好感100于逍遥谷谷口对话入队' },
+  10003503: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '盟主/天王线 · 好感100于忘忧谷神医居对话入队（主力群奶）' },
+  10005403: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '盟主/天王线 · 好感100于剑庐西侧对话入队' },
+  10005502: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '盟主/天王线 · 好感≥10于忘忧谷仙音居对话入队' },
+  10005603: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '盟主/天王(好感100)或龙王线(好感≥10) · 成都兽皮店外对话入队' },
+  10005703: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '盟主(好感100)/天王线 · 杭州霹雳堂大厅对话入队' },
+  10005803: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '盟主(好感100)/天王线 · 毒龙教大厅对话入队' },
+  10005902: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '盟主/天王线 · 好感100于逍遥谷入口西侧对话入队' },
+  10006003: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '盟主/天王线 · 好感100于洛阳野拳门对话入队' },
+  10006103: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '正/邪线皆可 · 好感≥10于忘忧谷竹林道对话入队' },
+  10002903: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '天王线专属 · 完成西域与蜀锦情订支线(M99000166)后于忘忧谷对话入队' },
+  10003303: { isAnimal: 0, cat: '红颜同伴', order: 1, guide: '天王线专属 · 好感100于北丑居/忘忧谷对话入队' },
+
+  // 正派侠友 (13, order 2)
+  10009204: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主/天王线 · 好感100于杜康村河边码头对话入队' },
+  10009103: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主/天王线 · 好感100于杜康村/大地图对话入队' },
+  10009403: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主(好感100)或龙王线威逼 · 铸剑山庄对话入队' },
+  10003604: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主(好感100)/天王线 · 武当/天山冰湖对话入队' },
+  10004304: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主(好感100)/天王线 · 少林寺大殿对话入队' },
+  10009803: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主(好感100)/天王线 · 杭州/北丑居对话入队' },
+  10029703: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主(好感100)/天王线 · 杭州/金风镖局对话入队' },
+  10029903: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主(好感100)/天王线 · 青城派对话入队' },
+  10007203: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主(好感100)或龙王线威逼 · 洛阳天剑门对话入队' },
+  10008503: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主(好感100)或龙王线威逼 · 成都绝刀门对话入队' },
+  10007803: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主(好感100)或龙王线威逼 · 洛阳长虹镖局对话入队' },
+  10008202: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主/天王线 · 好感100于成都唐门大院对话入队' },
+  10041903: { isAnimal: 0, cat: '正派侠友', order: 2, guide: '盟主/天王线 · 好感100于忘忧谷花圃对话入队' },
+
+  // 邪派/龙王同伴 (6, order 3)
+  10009603: { isAnimal: 0, cat: '邪派/龙王同伴', order: 3, guide: '三线皆可 · 盟主(好感100)/天王/龙王线于成都百草门对话入队' },
+  10008103: { isAnimal: 0, cat: '邪派/龙王同伴', order: 3, guide: '龙王线专属 · 收服成都唐门后命令入队' },
+  10008903: { isAnimal: 0, cat: '邪派/龙王同伴', order: 3, guide: '龙王线专属 · 收服八卦门/江府后命令入队' },
+  10004802: { isAnimal: 0, cat: '邪派/龙王同伴', order: 3, guide: '龙王线专属 · 洛阳地下格斗场对话入队' },
+  10010903: { isAnimal: 0, cat: '邪派/龙王同伴', order: 3, guide: '龙王线专属 · 天龙教入队' },
+  10011003: { isAnimal: 0, cat: '邪派/龙王同伴', order: 3, guide: '龙王线专属 · 天龙教入队' }
 };
 const compSeen = new Set();
-const compRows = [];
+const compEntries = [];
 for (const c of (wqJson.companions || [])) {
   const cid = c.charId || c.npcId || c.id;
-  if (!cid || cid === 10001401 || compSeen.has(cid)) continue;
+  if (!cid || EXCLUDE_TEMP_COMPANIONS.has(cid) || compSeen.has(cid)) continue;
+  const meta = COMPANION_META[cid];
+  if (!meta) continue;
   compSeen.add(cid);
   const name = c.name || npcNameById.get(Math.floor(cid / 100)) || ('同伴#' + cid);
-  let isAnimal = /鳄|佬二|狼|猴|鸡/.test(name) ? 1 : 0;
-  let guide = '';
-  for (const [k, v] of Object.entries(ANIMAL_GUIDE)) {
-    if (name.includes(k)) { isAnimal = 1; guide = v; break; }
-  }
   const statInfo = (c.hp || c.mp) ? `[${c.rank || '侠'}级 · 血${c.hp || 0}/蓝${c.mp || 0}] ` : '';
-  if (!guide) {
-    guide = statInfo + '大地图高好感或完成对应门派/角色支线后对话入队';
-  } else {
-    guide = statInfo + guide;
-  }
+  const guide = statInfo + meta.guide;
   const baseNpc = Math.floor(cid / 100);
   const compPort = earlyNpcPortById.get(baseNpc) || earlyNpcPortById.get(cid) || earlyNpcPortByName.get(name) || '';
-  compRows.push([cid, name, toPinyinInitials(name), isAnimal, isAnimal ? '隐藏动物伙伴' : '江湖同伴', guide, compPort]);
+  compEntries.push({
+    order: meta.order,
+    cid,
+    row: [cid, name, toPinyinInitials(name), meta.isAnimal, meta.cat, guide, compPort]
+  });
 }
-// 动物伙伴置顶排序，方便一眼查收编条件
-compRows.sort((a, b) => (b[3] - a[3]) || (a[0] - b[0]));
+compEntries.sort((a, b) => (a.order - b.order) || (a.cid - b.cid));
+const compRows = compEntries.map(x => x.row);
 writeTsv('companions.tsv', ['charId', 'name', 'pinyin', 'isAnimal', 'category', 'guide', 'portrait'], compRows);
 
 // ── 14. 全 164 成就与 32 江湖历练（achievements.tsv）──────────────────────────
@@ -1153,7 +1188,7 @@ for (const r of bcdRaw) {
 }
 
 // 构造「武学绝艺录 · 招式篇」（tongjian_routines.tsv：60主角可学 + 全去重NPC专属绝技）
-const WEAPON_TYPE_CN = { 1: '拳掌', 2: '指爪', 3: '腿法', 4: '剑法', 5: '刀法', 6: '棍法', 7: '短柄', 8: '暗器', 9: '琴功', 10: '双武' };
+const WEAPON_TYPE_CN = { 1: '拳掌', 2: '指爪', 3: '腿法', 4: '剑法', 5: '刀法', 6: '棍法', 7: '短柄', 8: '暗器', 9: '琴功', 10: '鞭法', 14: '双武' };
 const maJsonById = new Map(maJson.items.map(m => [m.id, m]));
 const rtdRaw = readRawTsv('textfile-RoutineData.txt');
 const rtdById = new Map();

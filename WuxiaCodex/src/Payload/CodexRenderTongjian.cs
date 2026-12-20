@@ -31,22 +31,119 @@ namespace WuxiaCodex
 
         // ---------------------------------------------------------------- 神兵利器谱（三列珍宝展柜 + 原生游戏图标）
 
+        static readonly string[] WeaponCatOrder = new string[] {
+            "剑", "刀", "棍", "暗器", "短柄", "拳套", "双武", "琴", "护甲", "饰品", "双绝", "传奇", "无限制/特殊"
+        };
+
+        static string WeaponCatDisplay(string cat)
+        {
+            return cat == "无限制/特殊" ? "特殊" : cat;
+        }
+
+        static int WeaponCatRank(string cat)
+        {
+            if (string.IsNullOrEmpty(cat)) return 999;
+            for (int i = 0; i < WeaponCatOrder.Length; i++)
+                if (WeaponCatOrder[i] == cat) return i;
+            return 500;
+        }
+
+        static void SplitWeaponFilter(string flt, out string scope, out string cat)
+        {
+            scope = "";
+            cat = "";
+            if (string.IsNullOrEmpty(flt)) return;
+            if (flt == "sword") { cat = "剑"; return; }
+            if (flt == "blade") { cat = "刀"; return; }
+            if (flt == "gear") { cat = "护甲"; return; }
+            if (flt == "other") { cat = "棍"; return; }
+            int sep = flt.IndexOf(':');
+            if (sep >= 0)
+            {
+                scope = flt.Substring(0, sep);
+                cat = flt.Substring(sep + 1);
+            }
+            else
+            {
+                scope = flt;
+            }
+            if (scope != "" && scope != "xu" && scope != "player" && scope != "npc")
+                scope = "";
+        }
+
+        static string CombineWeaponFilter(string scope, string cat)
+        {
+            return string.IsNullOrEmpty(cat) ? (scope ?? "") : ((scope ?? "") + ":" + cat);
+        }
+
+        static bool MatchWeaponScope(TongjianWeaponInfo w, string scope)
+        {
+            if (string.IsNullOrEmpty(scope)) return true;
+            if (scope == "xu") return w.Tier == "徐氏点名";
+            if (scope == "player") return w.PlayerUsable;
+            if (scope == "npc") return !w.PlayerUsable;
+            return true;
+        }
+
+        static bool HasWeaponCatInScope(List<TongjianWeaponInfo> all, string scope, string cat)
+        {
+            if (string.IsNullOrEmpty(cat)) return false;
+            for (int i = 0; i < all.Count; i++)
+                if (MatchWeaponScope(all[i], scope) && all[i].Category == cat) return true;
+            return false;
+        }
+
         static void RenderWeapons(NavRoute route, SaveSnapshot snap)
         {
             List<TongjianWeaponInfo> all = CodexData.TongjianWeapons();
-            string flt = route.Filter ?? "";
+            string scope, cat;
+            SplitWeaponFilter(route.Filter ?? "", out scope, out cat);
             string focus = route.FocusId ?? "";
             bool hasSave = snap != null && snap.HasSave;
 
-            List<TongjianWeaponInfo> shown = new List<TongjianWeaponInfo>();
-            int focusIdx = -1;
+            if (!string.IsNullOrEmpty(focus))
+            {
+                for (int i = 0; i < all.Count; i++)
+                {
+                    TongjianWeaponInfo w = all[i];
+                    if (string.Equals(w.Name, focus, StringComparison.OrdinalIgnoreCase) || (w.ItemId > 0 && w.ItemId.ToString() == focus))
+                    {
+                        if (!MatchWeaponScope(w, scope)) scope = "";
+                        if (!string.IsNullOrEmpty(cat) && w.Category != cat) cat = "";
+                        break;
+                    }
+                }
+            }
+
+            int xuCount = 0, playerCount = 0, npcCount = 0;
+            List<TongjianWeaponInfo> scopeList = new List<TongjianWeaponInfo>();
+            Dictionary<string, int> catCounts = new Dictionary<string, int>();
             for (int i = 0; i < all.Count; i++)
             {
                 TongjianWeaponInfo w = all[i];
-                bool isFoc = !string.IsNullOrEmpty(focus) &&
-                    (string.Equals(w.Name, focus, StringComparison.OrdinalIgnoreCase) || (w.ItemId > 0 && w.ItemId.ToString() == focus));
-                if (!isFoc && !MatchWeaponFilter(w, flt)) continue;
-                if (isFoc) focusIdx = shown.Count;
+                if (w.Tier == "徐氏点名") xuCount++;
+                if (w.PlayerUsable) playerCount++; else npcCount++;
+                if (!MatchWeaponScope(w, scope)) continue;
+                scopeList.Add(w);
+                string wc = string.IsNullOrEmpty(w.Category) ? "其他" : w.Category;
+                if (!catCounts.ContainsKey(wc)) catCounts[wc] = 0;
+                catCounts[wc]++;
+            }
+
+            if (!string.IsNullOrEmpty(cat) && (!catCounts.ContainsKey(cat) || catCounts[cat] == 0))
+                cat = "";
+
+            List<TongjianWeaponInfo> shown = new List<TongjianWeaponInfo>();
+            int focusIdx = -1;
+            for (int i = 0; i < scopeList.Count; i++)
+            {
+                TongjianWeaponInfo w = scopeList[i];
+                if (!string.IsNullOrEmpty(cat) && w.Category != cat) continue;
+                if (!string.IsNullOrEmpty(focus) &&
+                    (string.Equals(w.Name, focus, StringComparison.OrdinalIgnoreCase) || (w.ItemId > 0 && w.ItemId.ToString() == focus)))
+                {
+                    focusIdx = shown.Count;
+                }
                 shown.Add(w);
             }
 
@@ -55,23 +152,57 @@ namespace WuxiaCodex
             int page = focusIdx >= 0 ? (focusIdx / perPage) : Math.Min(route.Page, totalPages - 1);
             if (page < 0) page = 0;
 
+            string activeFull = CombineWeaponFilter(scope, cat);
             string[] lbls = new string[] {
-                "全部(" + all.Count + ")", "徐氏点名", "主角可用", "NPC专属/传说", "剑", "刀", "棍·暗器·双武", "宝甲·饰品"
+                "全部(" + all.Count + ")", "徐氏点名(" + xuCount + ")", "主角可用(" + playerCount + ")", "NPC专属/传说(" + npcCount + ")"
             };
-            string[] vals = new string[] { "", "xu", "player", "npc", "sword", "blade", "other", "gear" };
-            CodexUI.BuildFilterToolbar(lbls, vals, flt, delegate(string v)
+            string[] vals = new string[] { "", "xu", "player", "npc" };
+            CodexUI.BuildFilterToolbar(lbls, vals, scope, delegate(string v)
             {
-                NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = ""; nr.Page = 0;
+                bool keepCat = !string.IsNullOrEmpty(cat) && HasWeaponCatInScope(all, v, cat);
+                NavRoute nr = route.Clone(); nr.Filter = keepCat ? CombineWeaponFilter(v, cat) : v; nr.FocusId = ""; nr.Page = 0;
                 CodexUI.NavigateRoute(nr, false);
             }, page, totalPages, delegate(int p)
             {
-                NavRoute nr = route.Clone(); nr.FocusId = ""; nr.Page = p;
+                NavRoute nr = route.Clone(); nr.Filter = activeFull; nr.FocusId = ""; nr.Page = p;
                 CodexUI.NavigateRoute(nr, false);
             });
 
-            CodexUI.RenderBannerCard("神兵利器谱 · 徐子易兵器阁",
+            string bannerTitle = string.IsNullOrEmpty(cat) ? "神兵利器谱 · 徐子易兵器阁" : ("神兵利器谱 · " + WeaponCatDisplay(cat));
+            CodexUI.RenderBannerCard(bannerTitle,
                 "徐子易洛阳茶馆亲述：「榜上有名的兵器大多是铸剑山庄的手笔，如任浩然之幽冥、何未峰之白华、青霞子之松竹；另有乐山佛剑魔刀双绝传说。然天下第一兵器，却并非出自铸剑山庄之手……」",
                 "陈列 " + shown.Count + " 件珍宝", 1f, "");
+
+            List<string> cLbls = new List<string>();
+            List<string> cVals = new List<string>();
+            cLbls.Add("全部(" + scopeList.Count + ")");
+            cVals.Add("");
+            for (int i = 0; i < WeaponCatOrder.Length; i++)
+            {
+                string wc = WeaponCatOrder[i];
+                int cnt;
+                if (catCounts.TryGetValue(wc, out cnt) && cnt > 0)
+                {
+                    cLbls.Add(WeaponCatDisplay(wc) + "(" + cnt + ")");
+                    cVals.Add(wc);
+                }
+            }
+            foreach (KeyValuePair<string, int> kv in catCounts)
+            {
+                if (WeaponCatRank(kv.Key) >= 500 && kv.Value > 0)
+                {
+                    cLbls.Add(WeaponCatDisplay(kv.Key) + "(" + kv.Value + ")");
+                    cVals.Add(kv.Key);
+                }
+            }
+            CodexUI.RenderSubCategoryBar("品目细分：", cLbls.ToArray(), cVals.ToArray(), cat, delegate(string v)
+            {
+                NavRoute nr = route.Clone();
+                nr.Filter = CombineWeaponFilter(scope, v);
+                nr.FocusId = "";
+                nr.Page = 0;
+                CodexUI.NavigateRoute(nr, false);
+            });
 
             if (shown.Count == 0)
             {
@@ -118,19 +249,6 @@ namespace WuxiaCodex
             }
 
             if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
-        }
-
-        static bool MatchWeaponFilter(TongjianWeaponInfo w, string flt)
-        {
-            if (string.IsNullOrEmpty(flt)) return true;
-            if (flt == "xu") return w.Tier == "徐氏点名";
-            if (flt == "player") return w.PlayerUsable;
-            if (flt == "npc") return !w.PlayerUsable;
-            if (flt == "sword") return w.Category == "剑" || w.Category == "双绝" || w.Category == "传奇";
-            if (flt == "blade") return w.Category == "刀" || w.Category == "双绝";
-            if (flt == "gear") return w.Category == "护甲" || w.Category == "饰品" || w.Slot == "armor" || w.Slot == "accessory";
-            if (flt == "other") return w.Category != "剑" && w.Category != "刀" && w.Category != "护甲" && w.Category != "饰品" && w.Category != "传奇" && w.Category != "双绝";
-            return true;
         }
 
         static void RenderSectionDivider(string title, string sub)

@@ -199,9 +199,39 @@ namespace WuxiaCodex
                 if (pick < 0 || pick >= hc.HeroineSteps.Count || CodexRenderPart2.IsHeroineExpanded(hc.Id))
                     okHeroineFold = false;
             }
-            okData = okData && okNgGain && okHeroineEv && okHeroineFold;
+            ProgressSummaryBanner aBanner;
+            List<ProgressCard> aCards = ProgressEvaluator.EvalKeyArts(SnapshotEngine.Get(false), out aBanner);
+            bool okPixie = false;
+            for (int i = 0; i < aCards.Count; i++)
+            {
+                ProgressCard ac = aCards[i];
+                if (ac.Id == "70052" && ac.Conds != null && ac.Conds.Count >= 6)
+                {
+                    bool has9403Lbl = false, has7920029Lbl = false;
+                    for (int ci = 0; ci < ac.Conds.Count; ci++)
+                    {
+                        if (ac.Conds[ci].Label.IndexOf("9009403", StringComparison.Ordinal) >= 0) has9403Lbl = true;
+                        if (ac.Conds[ci].Label.IndexOf("7920029", StringComparison.Ordinal) >= 0) has7920029Lbl = true;
+                    }
+                    okPixie = has9403Lbl && has7920029Lbl;
+                }
+            }
+
+            List<CompanionInfo> comps = CodexData.Companions();
+            bool hasEndYanyu = false, hasLaoEr = false, hasTempShiyi = false, hasOldYanyu = false;
+            for (int i = 0; i < comps.Count; i++)
+            {
+                int cid = comps[i].CharId;
+                if (cid == 10029903) hasEndYanyu = true;
+                else if (cid == 91000402) hasLaoEr = true;
+                else if (cid == 10006603) hasTempShiyi = true;
+                else if (cid == 10029902) hasOldYanyu = true;
+            }
+            bool okComp = comps.Count == 36 && hasEndYanyu && hasLaoEr && !hasTempShiyi && !hasOldYanyu;
+
+            okData = okData && okNgGain && okHeroineEv && okHeroineFold && okPixie && okComp;
             if (okData) pass++; else fail++;
-            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: rank=" + nRk + " wp=" + nWp + " rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + "(dup=" + dupPs + ") tactics=" + okTactics + " cond=" + nCd + " ngGain=" + okNgGain + " hEv=" + hEv.Count + "(" + okHeroineEv + ") hFold=" + okHeroineFold);
+            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: rank=" + nRk + " wp=" + nWp + " rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + "(dup=" + dupPs + ") tactics=" + okTactics + " cond=" + nCd + " ngGain=" + okNgGain + " hEv=" + hEv.Count + "(" + okHeroineEv + ") hFold=" + okHeroineFold + " pixie=" + okPixie + " comp=" + comps.Count + "(" + okComp + ")");
 
             // 1b. 少年英雄会文考 125 题真值与解析校验
             List<HeroQuizInfo> hq = CodexData.HeroQuiz();
@@ -241,7 +271,9 @@ namespace WuxiaCodex
                 "codex://tongjian/rank",
                 "codex://tongjian/player",
                 "codex://tongjian/weapons",
+                "codex://tongjian/weapons?filter=:剑",
                 "codex://tongjian/martial",
+                "codex://tongjian/martial?filter=rt_player:剑法",
                 "codex://tongjian/neigong",
                 "codex://tongjian/skills",
                 "codex://tongjian/sects",
@@ -255,10 +287,15 @@ namespace WuxiaCodex
                 "codex://progress/heroine",
                 "codex://progress/heroine/100061",
                 "codex://progress/art/60013",
+                "codex://progress/art/70052",
                 "codex://progress/tactic",
                 "codex://progress/combo",
                 "codex://collect/ma",
-                "codex://collect/ng"
+                "codex://collect/ma?filter=:剑法",
+                "codex://collect/ng",
+                "codex://collect/ng?filter=:养成奇遇",
+                "codex://collect/eq?filter=:暗器",
+                "codex://collect/comp"
             };
             double maxMs = 0;
             bool okNav = true;
@@ -271,7 +308,8 @@ namespace WuxiaCodex
                 NavRoute cur = CodexUI.CurrentRoute;
                 bool matched = CodexUI.IsOpen && cur != null && exp != null &&
                                cur.Module == exp.Module &&
-                               string.Equals(cur.SubKey, exp.SubKey, StringComparison.OrdinalIgnoreCase);
+                               string.Equals(cur.SubKey, exp.SubKey, StringComparison.OrdinalIgnoreCase) &&
+                               (string.IsNullOrEmpty(exp.Filter) || string.Equals(cur.Filter, exp.Filter, StringComparison.OrdinalIgnoreCase));
                 if (!matched)
                 {
                     okNav = false;
