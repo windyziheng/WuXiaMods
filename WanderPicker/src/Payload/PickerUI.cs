@@ -172,7 +172,8 @@ namespace WanderPicker
 
         public static void Open(Component uid, LocInfo loc, List<Candidate> candidates)
         {
-            if (uid == null || loc == null || candidates == null || candidates.Count == 0)
+            if (uid == null || loc == null || candidates == null || candidates.Count == 0 ||
+                !WanderHook.IsLocationUnlocked(uid, loc.BtnId))
             {
                 Close();
                 return;
@@ -197,9 +198,9 @@ namespace WanderPicker
         {
             if (!IsOpen || CurrentLoc == null) return;
             Component uid = WanderHook.FindActiveUIDevelop();
-            if (uid == null) { Close(); return; }
+            if (uid == null || !WanderHook.IsLocationUnlocked(uid, CurrentLoc.BtnId)) { Close(); return; }
             EventCatalog.Load(false);
-            List<Candidate> cands = WanderHook.QueryCandidates(uid, CurrentLoc.IType);
+            List<Candidate> cands = WanderHook.QueryCandidates(uid, CurrentLoc.IType, false);
             if (cands.Count == 0) { Close(); return; }
             currentUid = uid;
             currentCandidates = cands;
@@ -415,16 +416,19 @@ namespace WanderPicker
                 if (Time.frameCount > openFrame) Close();
             });
 
-            // 收集顶部快捷切地点信息（有可触发事件的地点 + 当前地点）
+            // 收集顶部快捷切地点信息（仅含按游戏进度已解锁且有可触发事件的地点 + 当前地点）
             List<LocTabInfo> locTabs = new List<LocTabInfo>();
             if (Config.QuickLocTabs && currentUid != null)
             {
+                Dictionary<int, bool> unlockMap = WanderHook.GetLocationUnlockMap(currentUid);
                 for (int i = 0; i < WanderHook.Locations.Length; i++)
                 {
                     LocInfo li = WanderHook.Locations[i];
+                    bool unlocked;
+                    if (!unlockMap.TryGetValue(li.BtnId, out unlocked) || !unlocked) continue;
                     List<Candidate> lc = li.IType == CurrentLoc.IType
                         ? currentCandidates
-                        : WanderHook.QueryCandidates(currentUid, li.IType);
+                        : WanderHook.QueryCandidates(currentUid, li.IType, false);
                     if (lc.Count == 0 && li.IType != CurrentLoc.IType) continue;
                     int endCnt = 0;
                     for (int j = 0; j < lc.Count; j++)
@@ -654,8 +658,9 @@ namespace WanderPicker
             if (targetLoc == null) return;
             Component uid = WanderHook.FindActiveUIDevelop();
             if (uid == null) { Close(); return; }
+            if (!WanderHook.IsLocationUnlocked(uid, targetLoc.BtnId)) return;
             EventCatalog.Load(false);
-            List<Candidate> cands = WanderHook.QueryCandidates(uid, targetLoc.IType);
+            List<Candidate> cands = WanderHook.QueryCandidates(uid, targetLoc.IType, false);
             if (cands.Count == 0) return;
             currentUid = uid;
             CurrentLoc = targetLoc;

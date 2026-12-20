@@ -67,6 +67,8 @@ namespace WuxiaCodex
         public bool IsSpoiler;
         public int NpcId;
         public int LiveAff = -999;  // >= -1 时用于「仅看未满100」筛选
+        public string MeetGuide;    // 结识方法（再世孟尝 15 位男性好友卡片展示）
+        public string StepsLabel;   // 自定义时间轴区标签（如 "前置步骤" / "倒推步骤"，空则默认 "关键事件"）
         public List<CondItem> Conds = new List<CondItem>();
         public List<HeroineStepItem> HeroineSteps = new List<HeroineStepItem>();
         public int StepsDone, StepsAvailable, StepsBlocked, StepsMissed, StepsConflict;
@@ -128,6 +130,126 @@ namespace WuxiaCodex
             if (anyFail) card.OverallState = CondState.Failed;
             else if (done == card.Conds.Count) card.OverallState = CondState.Done;
             else card.OverallState = CondState.InProgress;
+        }
+
+        static HeroineStepItem BuildStepItem(SaveSnapshot s, int seq, string stepId, string title, string mode,
+            int rs, int re, bool done, string doneBadgeOverride, string conflictReason, string upstreamBrokenReason,
+            bool allReqsOk, string reqSummary, string conflictText)
+        {
+            bool hasSave = s != null && s.HasSave;
+            HeroineStepItem item = new HeroineStepItem();
+            item.Seq = seq;
+            item.StepId = stepId ?? "";
+            item.Title = title;
+            item.Mode = mode;
+            item.RoundStart = rs;
+            item.RoundEnd = re;
+            item.WindowText = FormatRoundWindow(rs, re);
+            item.ReqSummary = string.IsNullOrEmpty(reqSummary) ? "无前置门槛" : reqSummary;
+            item.ConflictText = conflictText ?? "";
+
+            if (!hasSave)
+            {
+                item.State = HeroineStepState.Upcoming;
+                item.StatusBadge = rs >= 181 ? "○ 终局大地图" : ("○ " + ShortCnDate(rs) + "开");
+                return item;
+            }
+
+            if (done)
+            {
+                item.State = HeroineStepState.Done;
+                item.StatusBadge = string.IsNullOrEmpty(doneBadgeOverride) ? "✓ 已完成" : doneBadgeOverride;
+            }
+            else if (!string.IsNullOrEmpty(conflictReason))
+            {
+                item.State = HeroineStepState.Conflict;
+                item.TriggeredReason = conflictReason;
+                item.StatusBadge = "✗ 已冲突断链";
+            }
+            else if (!string.IsNullOrEmpty(upstreamBrokenReason))
+            {
+                item.IsUpstreamCascade = true;
+                item.State = HeroineStepState.Conflict;
+                item.TriggeredReason = upstreamBrokenReason;
+                item.StatusBadge = "✗ 上游已断";
+            }
+            else if (s.Round > 0 && re > 0 && s.Round > re)
+            {
+                item.State = HeroineStepState.Missed;
+                item.StatusBadge = "✗ 已错过";
+            }
+            else if (rs <= 0 || (s.Round >= rs && (re <= 0 || s.Round <= re)))
+            {
+                int rem = re > 0 ? (re - s.Round + 1) : 99;
+                if (allReqsOk)
+                {
+                    item.State = HeroineStepState.AvailableNow;
+                    item.IsUrgent = (rs == re) || (re > 0 && rem <= 5);
+                    if (rs == re && rs > 0) item.StatusBadge = "● 本回合触发!";
+                    else if (re > 0) item.StatusBadge = "● 可做·剩" + rem + "回";
+                    else item.StatusBadge = "● 当前可做";
+                }
+                else
+                {
+                    item.State = HeroineStepState.InWindowBlocked;
+                    if (rs == re && rs > 0) item.StatusBadge = "▲ 缺前置·本回";
+                    else if (re > 0) item.StatusBadge = "▲ 缺前置·剩" + rem + "回";
+                    else item.StatusBadge = "▲ 缺前置";
+                }
+            }
+            else
+            {
+                item.State = HeroineStepState.Upcoming;
+                item.StatusBadge = s.Round > 0 ? ("○ 差" + (rs - s.Round) + "回") : ("○ " + ShortCnDate(rs) + "开");
+            }
+            return item;
+        }
+
+        static void AddStepAndTally(ProgressCard card, HeroineStepItem item)
+        {
+            if (item.State == HeroineStepState.Done) card.StepsDone++;
+            else if (item.State == HeroineStepState.AvailableNow) card.StepsAvailable++;
+            else if (item.State == HeroineStepState.InWindowBlocked) card.StepsBlocked++;
+            else if (item.State == HeroineStepState.Missed) card.StepsMissed++;
+            else if (item.State == HeroineStepState.Conflict) card.StepsConflict++;
+            card.HeroineSteps.Add(item);
+        }
+
+        static void FinalizeCustomTimeline(ProgressCard card, bool allDone, string doneBadge, string waitBadge)
+        {
+            if (card.HeroineSteps.Count == 0) return;
+            bool hasDirectConflict = false;
+            for (int i = 0; i < card.HeroineSteps.Count; i++)
+            {
+                HeroineStepItem st = card.HeroineSteps[i];
+                if (st.State == HeroineStepState.Conflict && !st.IsUpstreamCascade) hasDirectConflict = true;
+            }
+            card.ProgressRatio = (float)card.StepsDone / card.HeroineSteps.Count;
+            if (allDone)
+            {
+                card.OverallState = CondState.Done;
+                card.Badge = doneBadge;
+                card.ProgressRatio = 1f;
+                card.RatioText = doneBadge;
+            }
+            else if (card.StepsConflict > 0 || card.StepsMissed > 0)
+            {
+                card.OverallState = CondState.Failed;
+                card.Badge = hasDirectConflict ? "已冲突断链" : (card.StepsMissed > 0 ? "有事件错过" : "已冲突断链");
+                card.RatioText = card.StepsDone + "/" + card.HeroineSteps.Count + " 步";
+            }
+            else if (card.StepsAvailable > 0)
+            {
+                card.OverallState = CondState.InProgress;
+                card.Badge = "当前可做 " + card.StepsAvailable + " 项";
+                card.RatioText = card.StepsDone + "/" + card.HeroineSteps.Count + " 步";
+            }
+            else
+            {
+                card.OverallState = CondState.InProgress;
+                card.Badge = string.IsNullOrEmpty(waitBadge) ? ("进行中 " + card.StepsDone + "/" + card.HeroineSteps.Count) : waitBadge;
+                card.RatioText = card.StepsDone + "/" + card.HeroineSteps.Count + " 步";
+            }
         }
 
         // 检查 12 项红颜零攻略红线（供辟邪剑法、仙音、沈澜紫兮衣兮共用）
@@ -773,24 +895,39 @@ namespace WuxiaCodex
             }
         }
 
-        // ── 组 3 · 再世孟尝（4 硬标记 + 15 男实时好感矩阵）──────────────────────
-        struct MaleDef { public int NpcId; public string Name, QHead, Trait; }
+        // ── 组 3 · 再世孟尝（4 条倒推事件链 + 15 位男性好友结识方法与好感矩阵）─────────
+        struct MaleDef { public int NpcId; public string Name, QHead, Trait, Meet; }
         static readonly MaleDef[] Mengchang15 = new MaleDef[] {
-            new MaleDef { NpcId=100091, Name="杨云", QHead="100091_01", Trait="爱美酒(百年酒+100)" },
-            new MaleDef { NpcId=100092, Name="傅剑寒", QHead="100092_01", Trait="爱美酒(百年酒+100)" },
-            new MaleDef { NpcId=100094, Name="任剑南", QHead="100094_01", Trait="爱琴谱/名画/百鸟朝凤" },
-            new MaleDef { NpcId=100098, Name="萧遥", QHead="100098_01", Trait="爱美食/古籍" },
-            new MaleDef { NpcId=100297, Name="陆少临", QHead="B100297", Trait="爱黄纸/美酒" },
-            new MaleDef { NpcId=100299, Name="燕宇", QHead="100299_01", Trait="爱名剑/古董" },
-            new MaleDef { NpcId=100072, Name="西门峰", QHead="100072_01", Trait="爱名剑/古董" },
-            new MaleDef { NpcId=100085, Name="夏侯非", QHead="100085_01", Trait="爱茶叶/名刀" },
-            new MaleDef { NpcId=100078, Name="关伟", QHead="100078_01", Trait="爱字帖/名刀" },
-            new MaleDef { NpcId=100036, Name="古实", QHead="100036_01", Trait="爱茶叶/紫砂壶" },
-            new MaleDef { NpcId=100043, Name="虚真", QHead="100043_02", Trait="爱经书/茶叶" },
-            new MaleDef { NpcId=100089, Name="商仲仁", QHead="100089_01", Trait="爱字帖/刀剑" },
-            new MaleDef { NpcId=100081, Name="唐冠南", QHead="100081_01", Trait="爱暗器/毒物/古玩" },
-            new MaleDef { NpcId=100096, Name="巩光杰", QHead="100096_02", Trait="爱古董/药材" },
-            new MaleDef { NpcId=100066, Name="史义", QHead="100066_01", Trait="爱美酒(百年酒+100)" }
+            new MaleDef { NpcId=100091, Name="杨云", QHead="100091_01", Trait="爱美酒(百年酒+100)",
+                Meet="2年3月初起湖畔先识傅剑寒(8000000)，再于2年2月底~3年6月底闲逛酒馆由傅剑寒引荐(9009101)" },
+            new MaleDef { NpcId=100092, Name="傅剑寒", QHead="100092_01", Trait="爱美酒(百年酒+100)",
+                Meet="2年3月初~3年2月底闲逛湖畔遇其练剑(8000000)，选切磋或深入结交并答应赴酒馆对饮即结识" },
+            new MaleDef { NpcId=100094, Name="任剑南", QHead="100094_01", Trait="爱琴谱/名画/百鸟朝凤",
+                Meet="2年2月底洛阳江府寿宴对话结识；亦可在2年2月底~3年11月底闲逛酒馆由傅剑寒引荐(9009002)" },
+            new MaleDef { NpcId=100098, Name="萧遥", QHead="100098_01", Trait="爱美食/古籍",
+                Meet="2年11月上旬~4年6月底闲逛市集遇其讨食(8004001)，选施舍并邀常来；2年11月杭州亦可提前结交" },
+            new MaleDef { NpcId=100297, Name="陆少临", QHead="B100297", Trait="爱黄纸/美酒",
+                Meet="2年11月中旬~3年8月底闲逛市集遇丐帮抢虚真(9010001)，必选「出手相助」打赢(9010005)方结识" },
+            new MaleDef { NpcId=100299, Name="燕宇", QHead="100299_01", Trait="爱名剑/古董",
+                Meet="2年2月底洛阳江府寿宴对话结识；2年3月初~11月初闲逛森林亦可助其击退天龙教众(7920137)" },
+            new MaleDef { NpcId=100072, Name="西门峰", QHead="100072_01", Trait="爱名剑/古董",
+                Meet="2年2月底洛阳城客栈或江府寿宴对话结识；2年2月底~3年8月底闲逛城镇「刀剑之争」亦可互动" },
+            new MaleDef { NpcId=100085, Name="夏侯非", QHead="100085_01", Trait="爱茶叶/名刀",
+                Meet="2年2月底洛阳江府寿宴对话结识；2年2月底~3年8月底城镇「刀剑之争」与逍遥谷登门亦可互动" },
+            new MaleDef { NpcId=100078, Name="关伟", QHead="100078_01", Trait="爱字帖/名刀",
+                Meet="2年2月底洛阳长虹镖局或江府寿宴对话结识；2年6月初~3年8月底城镇/森林镖局事件亦可升好感" },
+            new MaleDef { NpcId=100036, Name="古实", QHead="100036_01", Trait="爱茶叶/紫砂壶",
+                Meet="2年2月底洛阳城郊或江府寿宴对话结识；2年6月初~3年9月初闲逛湖畔帮其解围(9100020)好感+30" },
+            new MaleDef { NpcId=100043, Name="虚真", QHead="100043_02", Trait="爱经书/茶叶",
+                Meet="2年2月底洛阳白马寺或江府寿宴对话结识；2年11月中旬市集助虚真及3年5月初来访均可升好感" },
+            new MaleDef { NpcId=100089, Name="商仲仁", QHead="100089_01", Trait="爱字帖/刀剑",
+                Meet="2年2月底洛阳城擂台或江府寿宴对话结识（记得4年1月底前送礼拉至≥90，供森林事件7900127）" },
+            new MaleDef { NpcId=100081, Name="唐冠南", QHead="100081_01", Trait="爱暗器/毒物/古玩",
+                Meet="2年2月底洛阳江府寿宴对话结识（3年5月成都勿帮唐中慧；4年1月底前送礼拉至≥90）" },
+            new MaleDef { NpcId=100096, Name="巩光杰", QHead="100096_02", Trait="爱古董/药材",
+                Meet="2年2月底洛阳江府寿宴对话结识；市集囤药(9009830)与忘忧谷寻怪医(9009801)亦可大幅升好感" },
+            new MaleDef { NpcId=100066, Name="史义", QHead="100066_01", Trait="爱美酒(百年酒+100)",
+                Meet="最稳：大师兄≥50于3年2月上黑风寨(4023001)牢房救出直满100；或2年11月杭州城对话结识(勿信森林杀豹)" }
         };
 
         public static List<ProgressCard> EvalMengchang(SaveSnapshot s, bool onlyUnfinished, out ProgressSummaryBanner banner)
@@ -800,30 +937,215 @@ namespace WuxiaCodex
             for (int i = 0; i < Mengchang15.Length; i++)
                 if (s.Aff(Mengchang15[i].NpcId) >= 100) maxed++;
 
-            int flagDone = (s.HasFlag("7920123") ? 1 : 0) + (s.HasFlag("7900129") ? 1 : 0) +
-                           (s.HasCollection("10007001") ? 1 : 0) + (s.HasFlag("4050001") ? 1 : 0);
+            bool d1 = s.HasFlag("7920123"), d2 = s.HasFlag("7900129"),
+                 d3 = s.HasFlag("10007001"), d4 = s.HasFlag("4050001");
+            int flagDone = (d1 ? 1 : 0) + (d2 ? 1 : 0) + (d3 ? 1 : 0) + (d4 ? 1 : 0);
+
+            // ── 链 1：7920123 酒馆豪饮终章（傅剑寒×陆少临）完整 8 步倒推 ──
+            ProgressCard c1 = new ProgressCard();
+            c1.Id = "mc_chain_1";
+            c1.Title = "硬条件 ① · 酒馆豪饮终章（傅剑寒×陆少临）";
+            c1.Summary = "4年4~8月闲逛酒馆(7920123)：需傅/杨/任/萧/燕/陆六人全结交+饮中四侠+萧遥三访+青城捉妖+不帮荆棘。";
+            c1.AvatarQHead = "100092_01"; c1.AvatarChar = "酒";
+            c1.StepsLabel = "倒推步骤";
+            int drink3Ok = (s.Aff(100091) >= 100 ? 1 : 0) + (s.Aff(100092) >= 100 ? 1 : 0) + (s.Aff(100094) >= 100 ? 1 : 0);
+            int gang3Ok = (s.Aff(100098) >= 100 ? 1 : 0) + (s.Aff(100299) >= 100 ? 1 : 0) + (s.Aff(100297) >= 100 ? 1 : 0);
+            c1.Conds.Add(MakeCond("饮中三友好感(杨/傅/任=100)", drink3Ok + "/3 人满百", drink3Ok == 3 ? CondState.Done : CondState.InProgress, drink3Ok / 3f, ""));
+            c1.Conds.Add(MakeCond("斗酒三友好感(萧/燕/陆=100)", gang3Ok + "/3 人满百", gang3Ok == 3 ? CondState.Done : CondState.InProgress, gang3Ok / 3f, ""));
+
+            bool f8000000 = s.HasFlag("8000000");
+            bool f9009101 = s.HasFlag("9009101");
+            bool s1Done = d1 || s.HasFlag("7900003") || (f8000000 && (f9009101 || s.Aff(100091) >= 0));
+            string s1Up = (!s1Done && !f8000000 && s.Round > 90) ? "湖畔初识傅剑寒(8000000)已过3年2月底截止，酒馆无法引荐杨云" : "";
+            AddStepAndTally(c1, BuildStepItem(s, 1, "8000000→9009101", "湖畔初识傅剑寒 & 酒馆引荐杨云", "湖畔/酒馆闲逛",
+                30, 110, s1Done, "", "", s1Up, f8000000 || s.Round <= 90,
+                "3年2月底(R90)前先闲逛湖畔初识傅剑寒(" + (f8000000 ? "✓" : "缺") + ")，再去酒馆引荐杨云(" + (f9009101 ? "✓" : "缺") + ")",
+                "杨云(" + Math.Max(0, s.Aff(100091)) + ")/傅剑寒(" + Math.Max(0, s.Aff(100092)) + ") 皆为「饮中四侠」必经源头"));
+
+            bool s2Done = d1 || s.HasFlag("9010005");
+            string s2Conf = (!s2Done && (s.HasFlag("9010003") || s.HasFlag("9010006"))) ? "已在市集选看热闹或战败，未得陆少临标记(9010005)" : "";
+            AddStepAndTally(c1, BuildStepItem(s, 2, "9010005", "市集丐帮抢虚真·结识陆少临", "市集闲逛",
+                73, 120, s2Done, "", s2Conf, "", true,
+                "2年11月中旬~3年8月底(R73~120)闲逛市集(9010001)，战丐帮救虚真得 9010005 并结识陆少临",
+                "必选一「出手相助」并打赢；选二看热闹则错过陆少临结识"));
+
+            bool f8004004 = s.HasFlag("8004004"), f8004012 = s.HasFlag("8004012");
+            bool s3Done = d1 || s.HasFlag("8004041") || (f8004004 && f8004012);
+            string s3Conf = (!s3Done && (s.HasFlag("8004005") || s.HasFlag("8004013") || s.HasFlag("8004014"))) ? "市集拒施舍或上门未下厨做菜，萧遥线已断" : "";
+            string s3Up = (!s3Done && !f8004004 && s.Round > 99) ? "未在3年4月下旬(R99)前市集施舍萧遥(8004004)，首次上门(8004011)已错过" : "";
+            AddStepAndTally(c1, BuildStepItem(s, 3, "8004004→8004012", "市集赠饭萧遥 & 首次上门下厨", "市集→自动剧情",
+                72, 99, s3Done, "", s3Conf, s3Up, f8004004 || s.Round <= 98,
+                "3年4月下旬(R98)前市集遇萧遥选「施舍→欢迎常来」(" + (f8004004 ? "✓" : "缺") + ")；R99 自动上门(" + (f8004012 ? "✓" : "待") + ")",
+                "首次上门(8004011)必选一「下厨做菜」写 8004012；选干粮/赶走直接断链"));
+
+            bool fCook = s.HasFlag("900192001"), f8004022 = s.HasFlag("8004022"), f8004041 = s.HasFlag("8004041");
+            bool s4Done = d1 || f8004041;
+            string s4Up = (!s4Done && s3Done == false && (!string.IsNullOrEmpty(s3Conf) || !string.IsNullOrEmpty(s3Up) || s.Round > 99))
+                ? "上游「萧遥首访下厨(8004012)」未达成，无法触发二/三访"
+                : ((!s4Done && !fCook && s.Round > 101) ? "3年5月初(R101)成都厨艺大赛未夺冠(缺900192001)，无法触发萧遥二访" : "");
+            AddStepAndTally(c1, BuildStepItem(s, 4, "900192001→8004041", "成都厨艺夺冠 & 萧遥二/三访", "成都→自动剧情",
+                101, 138, s4Done, "", "", s4Up, f8004012 && (fCook || s.Round <= 101),
+                "3年5月初成都助芙蓉坊夺冠(" + (fCook ? "✓" : "缺") + ")→3年7月下自动二访(" + (f8004022 ? "✓" : "待") + ")→3年12月中自动三访(" + (f8004041 ? "✓" : "待") + ")",
+                "成都务必帮年老集齐5食材夺冠写 900192001（否则8004021后无法完成8004022）"));
+
+            bool f9009014 = s.HasFlag("9009014"), f7900003 = s.HasFlag("7900003");
+            bool s5Done = d1 || f7900003;
+            string s5Conf = (!s5Done && f9009014) ? "已触发 9009014（指责傅剑寒违规参赛并好感暴跌），永久无法共饮杜康！" : "";
+            string s5Up = (!s5Done && string.IsNullOrEmpty(s5Conf) && !s1Done && s.Round > 110) ? "未结识杨云/傅剑寒，无法凑齐饮中四侠好感100" : "";
+            bool s5ReqOk = (drink3Ok == 3) && !f9009014;
+            AddStepAndTally(c1, BuildStepItem(s, 5, "7900003", "酒馆·饮中四侠痛击恶丐", "酒馆闲逛",
+                145, 167, s5Done, "", s5Conf, s5Up, s5ReqOk,
+                "杨云(" + Math.Max(0, s.Aff(100091)) + "/100) · 傅剑寒(" + Math.Max(0, s.Aff(100092)) + "/100) · 任剑南(" + Math.Max(0, s.Aff(100094)) + "/100) 全满且胜战(700005)",
+                "4年1月下旬(R144)自动剧情切莫指责傅剑寒违规参赛(9009014)，否则直接断链"));
+
+            bool fQing = s.HasFlag("M00180005");
+            bool s6Done = d1 || fQing;
+            string s6Conf = (!s6Done && s.HasFlag("M00180001")) ? "在青城派后山选择见死不救燕宇(M00180001)，无法搜出妖人" : "";
+            AddStepAndTally(c1, BuildStepItem(s, 6, "M00180005", "青城派大典救燕宇·抓妖人", "自动·青城派",
+                149, 149, s6Done, "", s6Conf, "", true,
+                "4年2月下旬自动赴青城(4033001)：后山选一「必须帮助燕兄！」再于午时前在派内揪出并击败摩呼罗迦",
+                "青城派大地图为一次性剧情，错过找到妖人(M00180005)即锁死酒馆终章"));
+
+            bool f10016002 = s.HasFlag("10016002");
+            bool s7Done = !f10016002 && (d1 || s.HasFlag("10016001") || (s.Round > 168));
+            string s7Conf = f10016002 ? "已在乐山大佛选帮荆棘(10016002)，酒馆终章(7920123)永久锁死！" : "";
+            AddStepAndTally(c1, BuildStepItem(s, 7, "!10016002", "乐山佛剑魔刀避雷(切勿帮荆棘)", "自动·乐山",
+                168, 168, s7Done, "✓ 安全避雷", s7Conf, "", true,
+                "无需前期属性；若已于4年4月初~6月上旬提前完成终章(7920123)则不再受此限制",
+                "4年6月中旬乐山大佛遇荆棘强抢双刃，必选一「不该强取」；选二帮荆棘(10016002)立刻锁死！"));
+
+            bool s8AllPre = s5Done && s6Done && s4Done && s2Done && !f10016002 && (gang3Ok == 3);
+            string s8Conf = f10016002 ? "已触发「佛剑魔刀帮荆棘(10016002)」，本事件永久不开启" : "";
+            string s8Up = "";
+            if (!d1 && string.IsNullOrEmpty(s8Conf))
+            {
+                for (int si = 0; si < c1.HeroineSteps.Count; si++)
+                {
+                    if (c1.HeroineSteps[si].State == HeroineStepState.Missed || c1.HeroineSteps[si].State == HeroineStepState.Conflict)
+                    { s8Up = "上游「" + c1.HeroineSteps[si].Title + "」已错过或断链"; break; }
+                }
+            }
+            AddStepAndTally(c1, BuildStepItem(s, 8, "7920123", "终章·酒馆傅剑寒与陆少临斗酒", "酒馆闲逛",
+                156, 176, d1, "", s8Conf, s8Up, s8AllPre,
+                "饮中四侠(" + (f7900003 ? "✓" : "缺") + ") · 萧遥三访(" + (f8004041 ? "✓" : "缺") + ") · 陆少临(" + (s2Done ? "✓" : "缺") + ") · 青城(" + (fQing ? "✓" : "缺") + ") · 萧/燕/陆=" + gang3Ok + "/3",
+                "4年4月初~8月初(R156~176)闲逛酒馆；建议赶在4年6月中旬乐山之前完成，押注任一方均写入7920123"));
+            FinalizeCustomTimeline(c1, d1, "✓ 终章已成", "待前置/时机");
+            list.Add(c1);
+
+            // ── 链 2：7900129 森林助唐冠南与商仲仁退敌 完整 3 步倒推 ──
+            ProgressCard c2 = new ProgressCard();
+            c2.Id = "mc_chain_2";
+            c2.Title = "硬条件 ② · 森林助唐冠南与商仲仁退敌";
+            c2.Summary = "4年1月底~8月底闲逛森林(7900127→7900129)：需成都未帮唐中慧且唐冠南、商仲仁好感双≥90。";
+            c2.AvatarQHead = "100081_01"; c2.AvatarChar = "唐";
+            c2.StepsLabel = "倒推步骤";
+            c2.Conds.Add(AffCond(s, "唐冠南好感≥90", 100081, 90));
+            c2.Conds.Add(AffCond(s, "商仲仁好感≥90", 100089, 90));
+
+            bool f10019002 = s.HasFlag("10019002");
+            bool c2s1Done = !f10019002 && (d2 || s.Round > 101);
+            string c2s1Conf = f10019002 ? "成都毒尸案已选帮唐中慧(10019002)，森林战(7900127)永久锁死！" : "";
+            AddStepAndTally(c2, BuildStepItem(s, 1, "!10019002", "成都毒尸案避雷(切勿帮唐中慧)", "大地图·成都",
+                101, 101, c2s1Done, "✓ 安全通过", c2s1Conf, "", true,
+                "3年5月初自动赴成都(4041001)查毒尸案：遇唐冠南兄妹争执时，勿选一「绳之以法」",
+                "唐门侧房若选帮唐中慧写入 10019002，将永久锁死 7900127！请选二「当作没看见」或不进侧房"));
+
+            bool c2AffOk = s.Aff(100081) >= 90 && s.Aff(100089) >= 90;
+            AddStepAndTally(c2, BuildStepItem(s, 2, "好感≥90", "唐冠南 & 商仲仁好感双双 ≥ 90", "送礼/闲逛",
+                30, 180, d2 || c2AffOk, "", "", c2s1Conf, c2AffOk,
+                "唐冠南(" + Math.Max(0, s.Aff(100081)) + "/90) · 商仲仁(" + Math.Max(0, s.Aff(100089)) + "/90)，2年2月底洛阳后可随时驿站送礼",
+                "唐冠南爱暗器/毒物/古玩，商仲仁爱字帖/刀剑；二人须在 4年8月底前均达到 90"));
+
+            AddStepAndTally(c2, BuildStepItem(s, 3, "7900129", "终章·森林助唐冠南/商仲仁退敌", "森林闲逛",
+                145, 180, d2, "", c2s1Conf, "", c2AffOk && !f10019002,
+                "4年1月底~养成末(R145~180)闲逛森林(7900127)胜战 700016 写入 7900129",
+                "开战务必打赢，胜后同时可得暗器绝学《唐门大散手》与《暴雨梨花》"));
+            FinalizeCustomTimeline(c2, d2, "✓ 终章已成", "待好感≥90");
+            list.Add(c2);
+
+            // ── 链 3：10007001 武当寿宴力挺古实 完整 2 步倒推 ──
+            ProgressCard c3 = new ProgressCard();
+            c3.Id = "mc_chain_3";
+            c3.Title = "硬条件 ③ · 武当寿宴力挺古实";
+            c3.Summary = "4年3月底自动赴武当寿宴(4063001)：面对方云华诬陷时力挺古实，获收集标记 10007001。";
+            c3.AvatarQHead = "100036_01"; c3.AvatarChar = "古";
+            c3.StepsLabel = "倒推步骤";
+            c3.Conds.Add(s.HasCollection("10007001")
+                ? MakeCond("收集标记 10007001(武当帮古实)", "已达成", CondState.Done, -1f, "")
+                : (s.HasFlag("10007002") || (s.Round > 155)
+                    ? MakeCond("收集标记 10007001(武当帮古实)", s.HasFlag("10007002") ? "已选不帮古实(10007002)" : "已过4年3月底武当寿宴", CondState.Failed, -1f, "")
+                    : MakeCond("收集标记 10007001(武当帮古实)", "待4年3月底(R155)触发", CondState.InProgress, -1f, "")));
+
+            bool c3s1Done = d3 || s.HasFlag("4063001") || s.Round > 155;
+            AddStepAndTally(c3, BuildStepItem(s, 1, "4063001", "4年3月底自动触发武当贺寿", "自动·大地图",
+                155, 155, c3s1Done, "", "", "", true,
+                "4年3月底(R155)师父自动派你赴武当山祝寿，无额外属性或好感前置门槛",
+                "提前准备好战力与丹药；进武当山后为一整套连贯支线"));
+
+            bool f10007002 = s.HasFlag("10007002");
+            string c3Conf = (!d3 && f10007002) ? "武当寿宴选择「别贸然出手」(10007002)，再世孟尝已锁死！" : "";
+            AddStepAndTally(c3, BuildStepItem(s, 2, "10007001", "方云华诬陷时选择力挺古实", "大地图·武当",
+                155, 155, d3, "", c3Conf, "", true,
+                "剧情 20710003 遇方云华反咬古实时，必选二「在下相信古兄为人。」并帮古实搜证清白",
+                "切勿选一「别贸然出手」写 10007002；选对后帮到底写 10007001 即永不丢失"));
+            FinalizeCustomTimeline(c3, d3, "✓ 已力挺古实", "4年3月底触发");
+            list.Add(c3);
+
+            // ── 链 4：4050001 助巩光杰攻打毒龙教 完整 3 步倒推（含蓝婷/情圣互斥） ──
+            ProgressCard c4 = new ProgressCard();
+            c4.Id = "mc_chain_4";
+            c4.Title = "硬条件 ④ · 助巩光杰攻打毒龙教（路线互斥）";
+            c4.Summary = "4年4月上旬前巩光杰≥50 → R157选答应帮忙(9009896) → R159随攻毒龙教(4050001)；本链与蓝婷/情圣互斥！";
+            c4.AvatarQHead = "100096_02"; c4.AvatarChar = "巩";
+            c4.StepsLabel = "倒推步骤";
+            c4.Conds.Add(AffCond(s, "巩光杰好感≥50", 100096, 50));
+            bool hasLanting = s.HasFlag("10015003") || s.HasFlag("4050090") || s.HasFlag("9009899");
+            c4.Conds.Add(hasLanting
+                ? MakeCond("与蓝婷/情圣路线互斥", "已走护毒龙教/蓝婷线，本链已锁！", CondState.Failed, -1f, "codex://progress/heroine/100058")
+                : MakeCond("与蓝婷/情圣路线互斥", "必弃蓝婷线（情圣10女主不可兼得）", d4 ? CondState.Done : CondState.InProgress, -1f, "codex://progress/heroine/100058"));
+
+            bool gongAffOk = s.Aff(100096) >= 50;
+            bool f9009896 = s.HasFlag("9009896");
+            bool f9009897 = s.HasFlag("9009897") || s.HasFlag("9009899");
+            bool f4050090 = s.HasFlag("4050090");
+            bool c4s1Done = d4 || f9009896 || gongAffOk;
+            AddStepAndTally(c4, BuildStepItem(s, 1, "好感≥50", "4年4月上旬前巩光杰好感 ≥ 50", "送礼/事件",
+                30, 157, c4s1Done, "", "", "", gongAffOk,
+                "当前巩光杰好感 " + Math.Max(0, s.Aff(100096)) + "/50；2年2月底洛阳后可送古董/药材，或走市集囤药(9009830)/百草争(9009890)拿大把好感",
+                "R157 自动触发 9009895 的硬门槛为巩光杰 ≥ 50，未达 50 将根本不登门！"));
+
+            string c4s2Conf = (!f9009896 && f9009897) ? "4年4月上旬已拒绝巩光杰(9009897)，攻毒龙教线已断！" : "";
+            string c4s2Up = (!f9009896 && !d4 && !gongAffOk && s.Round > 157) ? "4年4月上旬前巩光杰好感未达50，未触发登门邀约" : "";
+            AddStepAndTally(c4, BuildStepItem(s, 2, "9009896", "4年4月上旬巩光杰登门·选帮助他", "自动剧情",
+                157, 157, d4 || f9009896, "", c4s2Conf, c4s2Up, gongAffOk,
+                "需巩光杰好感(" + Math.Max(0, s.Aff(100096)) + "/50)，剧情 9009895 必选一「帮助巩光杰」写 9009896",
+                "若选二「拒绝巩光杰」写入 9009897，会在 4年4月下旬自动触发守毒龙教而断再世孟尝"));
+
+            string c4s3Conf = (!d4 && (f4050090 || f9009897)) ? "已走向保护毒龙教(4050090/9009897)，本档无法再达成再世孟尝！" : "";
+            string c4s3Up = (!d4 && string.IsNullOrEmpty(c4s3Conf) && !f9009896 && s.Round > 157) ? "上游 9009896 未达成，无法进入助巩攻打分支" : "";
+            AddStepAndTally(c4, BuildStepItem(s, 3, "4050001", "终章·4年4月下旬随巩攻毒龙教", "自动·毒龙教",
+                159, 159, d4, "", c4s3Conf, c4s3Up, f9009896,
+                "4年4月下旬(R159)自动触发 4050001 并前往毒龙教(M0015)协助百草门",
+                "重要互斥：攻打毒龙教将永久断绝蓝婷线，因此「再世孟尝」与「情圣/蓝婷结局」冲突！"));
+            FinalizeCustomTimeline(c4, d4, "✓ 已攻毒龙教", "4年4月触发");
+            list.Add(c4);
+
+            // 检查全局预警
+            List<string> mcWarns = new List<string>();
+            if (c1.OverallState == CondState.Failed) mcWarns.Add("链①酒馆终章已断/错过");
+            if (c2.OverallState == CondState.Failed) mcWarns.Add("链②森林唐商战已锁死");
+            if (c3.OverallState == CondState.Failed) mcWarns.Add("链③武当古实已失");
+            if (c4.OverallState == CondState.Failed) mcWarns.Add("链④毒龙教助巩已锁");
 
             banner = new ProgressSummaryBanner();
             banner.Title = "再世孟尝";
-            banner.Subtitle = "子结局 79 · 4 项硬性剧情标记 " + flagDone + "/4 · 15 位男性好友生死之交 " + maxed + "/15（点击任意角色直跳最爱礼物）";
+            banner.Subtitle = "子结局 79 · 4 条硬性剧情链 " + flagDone + "/4 · 15 位男性好友生死之交 " + maxed + "/15 · 下方附全员结识方法与点击送礼";
             banner.CounterText = maxed + " / 15 满百";
             banner.Ratio = (maxed + flagDone) / 19f;
-
-            // 顶部 4 项硬性事件总卡
-            ProgressCard flagCard = new ProgressCard();
-            flagCard.Id = "mc_flags";
-            flagCard.Title = "硬性剧情与收集标记";
-            flagCard.Badge = flagDone == 4 ? "全部达标" : ("已完成 " + flagDone + "/4");
-            flagCard.Summary = "除 15 位男性好友全部好感 100 外，必须同时完成以下 4 个核心标记方可触发再世孟尝！";
-            flagCard.AvatarQHead = "100092_01"; flagCard.AvatarChar = "孟"; flagCard.EndingImage = "Achi22010";
-            flagCard.Conds.Add(FlagCond(s, "1. 酒馆豪饮终章(7920123 · 回合156~176)", "7920123", 176, ""));
-            flagCard.Conds.Add(FlagCond(s, "2. 森林唐冠南/商仲仁战(7900129 · 需二人≥90)", "7900129", 180, ""));
-            flagCard.Conds.Add(s.HasCollection("10007001")
-                ? MakeCond("3. 武当寿宴相助古实(收集10007001)", "已达成", CondState.Done, -1f, "")
-                : MakeCond("3. 武当寿宴相助古实(收集10007001)", "待触发", CondState.InProgress, -1f, ""));
-            flagCard.Conds.Add(FlagCond(s, "4. 助巩光杰攻毒龙教(4050001 · 前置9009896)", "4050001", 170, ""));
-            FinalizeCardRatio(flagCard);
-            list.Add(flagCard);
+            banner.BannerImage = "Achi22010";
+            banner.WarningText = mcWarns.Count > 0
+                ? ("【断链预警】" + string.Join("；", mcWarns.ToArray()) + "！点下方对应卡片展开可看具体断链步骤。")
+                : "提示：硬条件④助巩光杰攻毒龙教(4050001)会与蓝婷告白/情圣线互斥，请在本周目提前规划路线！";
 
             // 15 位男性好友卡片
             for (int i = 0; i < Mengchang15.Length; i++)
@@ -839,6 +1161,7 @@ namespace WuxiaCodex
                 c.Title = m.Name;
                 c.Badge = aff >= 100 ? "生死之交" : (aff < 0 ? "未结识" : ("差 " + (100 - aff)));
                 c.Summary = m.Trait;
+                c.MeetGuide = m.Meet;
                 c.AvatarQHead = m.QHead;
                 c.AvatarChar = m.Name.Substring(0, 1);
                 c.OverallState = aff >= 100 ? CondState.Done : (aff < 0 ? CondState.Locked : CondState.InProgress);
@@ -885,31 +1208,134 @@ namespace WuxiaCodex
             banner.CounterText = "已习 " + learned + " / 9 组";
             banner.Ratio = learned / 9f;
 
-            // 1. 凌波微步 (60013) — 11 项实测硬前置
+            // 1. 凌波微步 (60013) — 11 项硬前置 + 终章共 12 步通俗全解
             ProgressCard lb = new ProgressCard();
             lb.Id = "60013"; lb.Title = "凌波微步";
             bool hasLb = s.NeigongLv(60013) > 0;
-            lb.Badge = hasLb ? ("已习 Lv." + s.NeigongLv(60013)) : "11项硬前置";
-            lb.Summary = "闪避续航神功！闲逛逍遥谷事件 7920111（4年1月初~4年6月底）必须全部满足以下 11 项前置标记。";
+            lb.Summary = "闪避续航神功！须集齐「逍遥三艺 + 忘忧七贤全毕业 + 2年4月底忘忧谷喂猴醉生梦死」共11项前置，4年1~6月闲逛逍遥谷习得。";
             lb.AvatarQHead = "100017_01"; lb.AvatarChar = "凌"; lb.IconSpec = NeigongIconSpec(60013);
+            lb.StepsLabel = "前置步骤";
             lb.ActionLabel = "查看内功详情 →"; lb.ActionUri = "codex://guide/ng/60013";
-            string[][] lbReqs = new string[][] {
-                new string[] { "习得小无相功(1010607)", "1010607" },
-                new string[] { "师父传艺前置(1010007)", "1010007" },
-                new string[] { "忘忧前置·七贤(7900013)", "7900013" },
-                new string[] { "忘忧书画链(2063004)", "2063004" },
-                new string[] { "忘忧进阶链(7900008)", "7900008" },
-                new string[] { "醉仙忘忧链(7700401)", "7700401" },
-                new string[] { "忘忧汇合前置(7920001)", "7920001" },
-                new string[] { "橘叟棋艺链①(7100151)", "7100151" },
-                new string[] { "橘叟棋艺链②(7100171)", "7100171" },
-                new string[] { "仙音乐理链(7000311)", "7000311" },
-                new string[] { "忘忧收集标记(M00310014)", "M00310014" }
-            };
-            for (int i = 0; i < lbReqs.Length; i++)
-                lb.Conds.Add(FlagCond(s, lbReqs[i][0], lbReqs[i][1], hasLb ? 0 : 170, ""));
-            FinalizeCardRatio(lb);
-            if (hasLb) { lb.OverallState = CondState.Done; lb.ProgressRatio = 1f; lb.RatioText = "已习得"; }
+
+            bool lb1 = hasLb || s.HasFlag("2063004") || s.RoutineLv(70041) > 0; // 桃花扇
+            bool lb2 = hasLb || s.HasFlag("M00310014") || s.RoutineLv(70047) > 0 || s.HasMartialBook(21103); // 分牠一口
+            bool lb3 = hasLb || s.HasFlag("1010607") || s.NeigongLv(60010) > 0; // 小无相功
+            bool lb4 = hasLb || s.HasFlag("7900013") || s.RoutineLv(70040) > 0; // 逍遥扇
+            bool lb5 = hasLb || s.HasFlag("1010007") || s.RoutineLv(70003) > 0; // 天山六阳掌
+            bool lb6 = hasLb || s.HasFlag("7100151") || s.RoutineLv(70025) > 0; // 满天流星
+            bool lb7 = hasLb || s.HasFlag("7100171") || s.OwnsItem(920020) || s.RoutineLv(70026) > 0;     // 橘叟考核③·霹雳九天
+            bool lb8 = hasLb || s.HasFlag("7000311") || s.RoutineLv(70029) > 0; // 悲欢离合曲
+            bool lb9 = hasLb || s.HasFlag("7700401") || s.RoutineLv(70004) > 0; // 醉拳
+            bool lb10 = hasLb || s.HasFlag("7920001") || s.RoutineLv(70059) > 0; // 药王神针
+            bool lb11 = hasLb || s.HasFlag("7900008") || s.RoutineLv(70045) > 0; // 墨笔三绝
+            bool lb12 = hasLb || s.HasFlag("7920111");                           // 终章·擂鼓山
+
+            bool[] lbPreFlags = new bool[] { lb1, lb2, lb3, lb4, lb5, lb6, lb7, lb8, lb9, lb10, lb11 };
+            int lbPreDone = 0;
+            for (int pi = 0; pi < lbPreFlags.Length; pi++) if (lbPreFlags[pi]) lbPreDone++;
+
+            lb.Conds.Add(MakeCond("《凌波微步》前置汇总", hasLb ? ("已习 Lv." + s.NeigongLv(60013)) : ("已完成 " + lbPreDone + "/11 项硬前置"),
+                hasLb ? CondState.Done : CondState.InProgress, hasLb ? 1f : (lbPreDone / 11f), ""));
+
+            // 早期 2 年 4~5 月三大高危防错过项汇总
+            bool hasRy2 = s.NeigongLv(60002) > 0 || (!lb3 && s.HasFlag("1010608"));
+            List<string> earlyLost = new List<string>();
+            if (!lb1 && s.Round > 39) earlyLost.Add("桃花扇(止R39)");
+            if (!lb2 && s.Round > 40) earlyLost.Add("忘忧喂猴(R40)");
+            if (!lb3 && (hasRy2 || s.Round > 42)) earlyLost.Add(hasRy2 ? "已转日月神功" : "小无相功(R42)");
+            lb.Conds.Add(earlyLost.Count > 0
+                ? MakeCond("2年4~5月三大防断链红线", "已断：" + string.Join("·", earlyLost.ToArray()), CondState.Failed, -1f, "")
+                : MakeCond("2年4~5月三大防断链红线", (lb1 && lb2 && lb3) ? "三大早期前置全过 ✓" : "均仍在可保范围",
+                    (lb1 && lb2 && lb3) ? CondState.Done : CondState.InProgress, -1f, ""));
+
+            // 12 步通俗全解
+            bool f1101001 = s.HasFlag("1101001");
+            string lb1Up = (!lb1 && !f1101001 && s.Round > 30) ? "未在2年2月底(R30)前闲逛逍遥谷练字(1101001)，湖畔不再遇书生" : "";
+            string lb1Conf = (!lb1 && s.HasFlag("2063005")) ? "湖畔遇书生时选了拒绝切磋(2063005)" : "";
+            AddStepAndTally(lb, BuildStepItem(s, 1, "2063004", "湖畔遇书生切磋·学《桃花扇》", "湖畔闲逛",
+                21, 39, lb1, "", lb1Conf, lb1Up, f1101001,
+                "先在2年2月底(R30)前闲逛逍遥谷触发师父谈练字 1101001(" + (f1101001 ? "✓" : "缺") + ")，再去湖畔遇书生选「答应」过招胜战",
+                "仅2年1月初~4月下旬(R21~39)有效；选拒绝或错过练字前置均断链"));
+
+            AddStepAndTally(lb, BuildStepItem(s, 2, "M00310014", "忘忧谷大地图·给小猴「分牠一口」", "自动·忘忧谷",
+                40, 40, lb2, "", "", "", true,
+                "2年4月底(R40)送茶赴忘忧谷：找醉仙连选干杯拼酒获【醉生梦死】（酒艺建议≥45）→ 再找花痴旁小猴对话必选一「分牠一口」",
+                "一次性大地图剧情！切勿点错「赶走猴子」，错过2年4月底永久无法补救"));
+
+            bool[] b5 = new bool[] { s.Prop(1, 0) >= 60, s.Prop(1, 1) >= 60, s.Prop(1, 2) >= 60, s.Prop(1, 3) >= 60, s.Prop(1, 4) >= 60 };
+            bool b5All = b5[0] && b5[1] && b5[2] && b5[3] && b5[4];
+            string lb3Conf = (!lb3 && hasRy2) ? "已转习《日月神功》(60002)，本档无法再习小无相功与凌波微步！" : "";
+            AddStepAndTally(lb, BuildStepItem(s, 3, "1010607", "师父传功·习得《小无相功》", "自动剧情",
+                42, 42, lb3, "", lb3Conf, "", b5All,
+                "第42回合(2年5月上旬)眼" + s.Prop(1, 0) + "/耳" + s.Prop(1, 1) + "/软" + s.Prop(1, 2) + "/硬" + s.Prop(1, 3) + "/轻" + s.Prop(1, 4) + " 五项基本功须全≥60（不含内功）",
+                "5项基本功任一项不足60会改传《日月神功》(60002)，直接锁死《凌波微步》"));
+
+            AddStepAndTally(lb, BuildStepItem(s, 4, "7900013", "逍遥谷替师父磨墨·学《逍遥扇》", "逍遥谷闲逛",
+                11, 71, lb4, "", "", "", s.Prop(2, 6) >= 20,
+                "门槛：短柄 ≥ 20（当前 " + s.Prop(2, 6) + "/20），在1年11月初~2年11月初(R11~71)闲逛逍遥谷直接领悟",
+                "注意截止回合为2年11月初(R71)，前期忘练短柄容易过期"));
+
+            AddStepAndTally(lb, BuildStepItem(s, 5, "1010007", "师父考校「猫戏鼠」·学《天山六阳掌》", "逍遥谷闲逛",
+                50, 149, lb5, "", "", "", s.Prop(2, 0) >= 30,
+                "门槛：拳掌 ≥ 30（当前 " + s.Prop(2, 0) + "/30），2年6月底~4年2月下旬(R50~149)闲逛逍遥谷切磋获胜(1010001→07)",
+                "须打赢师父派出的切磋战；时间跨度长但不必留到最后"));
+
+            bool f7100151 = lb6, f7100171 = lb7;
+            AddStepAndTally(lb, BuildStepItem(s, 6, "7100151", "忘忧谷橘叟考核①·学《满天流星》", "忘忧谷·橘叟",
+                41, 170, f7100151, "", "", "", s.Prop(4, 1) >= 40,
+                "去忘忧谷点橘叟下棋：棋艺 ≥ 40（当前 " + s.Prop(4, 1) + "/40）触发考核 7100401，答对棋题习得《满天流星》",
+                "注意是养成「忘忧谷」上课找橘叟（非闲逛），答对后才算完成考核①"));
+
+            AddStepAndTally(lb, BuildStepItem(s, 7, "7100171", "忘忧谷橘叟考核③·得《霹雳九天》", "忘忧谷·橘叟",
+                41, 170, f7100171, "", "", "", s.Prop(4, 1) >= 80,
+                "去忘忧谷点橘叟下棋：棋艺 ≥ 80（当前 " + s.Prop(4, 1) + "/80）触发终极考核 7100421，答对拿秘籍与 7100171",
+                "需棋艺 80，可开启「问答答案高亮」Mod 辅助答对棋题"));
+
+            bool f7000141 = s.HasFlag("7000141");
+            bool badMood = s.Mood == 1;
+            string moodName = s.Mood <= 1 ? "1档哭脸✓" : (s.Mood >= 5 ? "5档大好" : ("档位" + s.Mood));
+            AddStepAndTally(lb, BuildStepItem(s, 8, "7000311", "忘忧谷仙音传《悲欢离合曲》", "忘忧·仙音/闲逛",
+                41, 170, lb8, "", "", "", f7000141 && badMood,
+                "先在忘忧谷找仙音学乐理至听曲 7000141(" + (f7000141 ? "✓" : "缺") + ")，再趁心情极差(1档哭脸，当前:" + moodName + ")闲逛忘忧谷！",
+                "高危卡点！可连续打杂/练功不休息将心情压到最差 1 档哭脸，再去闲逛忘忧谷方可刷出"));
+
+            bool f7700001 = s.HasFlag("7700001");
+            int wineAff = s.Aff(100026);
+            AddStepAndTally(lb, BuildStepItem(s, 9, "7700401", "忘忧谷醉仙满百传《醉拳》", "忘忧·醉仙/闲逛",
+                41, 170, lb9, "", "", "", f7700001 && wineAff >= 100,
+                "先去忘忧谷找醉仙划拳完成初课 7700001(" + (f7700001 ? "✓" : "缺") + ")且醉仙好感=100(" + Math.Max(0, wineAff) + "/100)，再闲逛忘忧谷触发",
+                "醉仙不看酒艺数值，只看醉仙好感 100 + 完成初课；送各种名酒可快速拉满"));
+
+            bool f7600024 = s.HasFlag("7600024");
+            AddStepAndTally(lb, BuildStepItem(s, 10, "7920001", "忘忧谷神医百医传《药王神针》", "忘忧·神医/闲逛",
+                73, 170, lb10, "", "", "", f7600024 && s.Prop(4, 3) >= 100,
+                "门槛：医术=100(" + s.Prop(4, 3) + "/100) + 在忘忧谷找神医学完炼丹课至「九转还魂丹」7600024(" + (f7600024 ? "✓" : "缺") + ")，2年11月中起闲逛忘忧谷",
+                "原版表需练满所有神医炼丹课程直到 7600024 完成，否则闲逛刷不出 7920001"));
+
+            bool f7400092 = s.HasFlag("7400092"), f7300060 = s.HasFlag("7300060");
+            bool calliPaintOk = s.Prop(4, 5) >= 100 && s.Prop(4, 4) >= 100 && f7400092 && f7300060;
+            AddStepAndTally(lb, BuildStepItem(s, 11, "7900008", "忘忧谷书画双百学《墨笔三绝》", "忘忧·书画/闲逛",
+                73, 170, lb11, "", "", "", calliPaintOk,
+                "门槛：书法(" + s.Prop(4, 5) + "/100) · 绘画(" + s.Prop(4, 4) + "/100)双百 + 丹青拼完天龙图(" + (f7400092 ? "✓" : "缺") + ") + 书生完课(" + (f7300060 ? "✓" : "缺") + ")，闲逛忘忧谷切磋获胜",
+                "须先完成书生、丹青各自全套忘忧谷日常课（7300060 与 7400092），再闲逛忘忧谷战 700006"));
+
+            string lb12Up = "";
+            if (!lb12)
+            {
+                for (int si = 0; si < lb.HeroineSteps.Count; si++)
+                {
+                    if (lb.HeroineSteps[si].State == HeroineStepState.Missed || lb.HeroineSteps[si].State == HeroineStepState.Conflict)
+                    { lb12Up = "前置「" + lb.HeroineSteps[si].Title + "」已错过或断链"; break; }
+                }
+            }
+            AddStepAndTally(lb, BuildStepItem(s, 12, "7920111", "终章·师父与七贤同赴擂鼓山习《凌波微步》", "逍遥谷闲逛",
+                141, 170, lb12, "✓ 已悟凌波", "", lb12Up, lbPreDone == 11,
+                "上述 1~11 项硬前置全部完成后（当前 " + lbPreDone + "/11），于4年1月初~6月底(R141~170)闲逛逍遥谷直接领悟！",
+                "注意 4年6月底(R170) 为最终截止回合，务必预留足够回合跑完七贤上课与闲逛"));
+
+            FinalizeCustomTimeline(lb, hasLb, "已习 Lv." + s.NeigongLv(60013), lbPreDone + "/11 前置");
+            if (lb.OverallState == CondState.InProgress && !hasLb && lbPreDone == 11 && s.Round >= 141 && s.Round <= 170)
+                lb.Badge = "可领悟《凌波微步》!";
             list.Add(lb);
 
             // 2. 辟邪剑法 (70052) — 求剑全前置链 + 13 项红颜零攻略红线 + 七夕练功自宫

@@ -21,6 +21,13 @@ namespace WuxiaCodex
             expandedHeroines.Clear();
         }
 
+        public static void SetCardExpanded(string id, bool expanded)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            if (expanded) expandedHeroines.Add(id);
+            else expandedHeroines.Remove(id);
+        }
+
         public static int PickCollapsedStepIndex(ProgressCard c)
         {
             if (c == null || c.HeroineSteps == null || c.HeroineSteps.Count == 0) return -1;
@@ -66,7 +73,7 @@ namespace WuxiaCodex
 
             // 顶栏子工具条：一键刷新存档快照 + 面板专属筛选器（heroine 有档时延后至筛选后构建以反映全局展开状态）
             bool onlyUnmax = string.Equals(route.Filter, "unmax", StringComparison.OrdinalIgnoreCase);
-            if (key == "mengchang")
+            if (key == "mengchang" && !hasSave)
             {
                 CodexUI.BuildFilterToolbar(
                     new string[] { "全部 15 位男性好友", "仅看未满 100 好友", "立即刷新存档快照" },
@@ -105,7 +112,7 @@ namespace WuxiaCodex
                         CodexUI.NavigateRoute(nr, false);
                     }, 0, 1, null);
             }
-            else if (key != "heroine")
+            else if (key != "heroine" && key != "mengchang")
             {
                 CodexUI.BuildFilterToolbar(
                     new string[] { "立即刷新存档快照（读档后自动同步）" },
@@ -170,7 +177,7 @@ namespace WuxiaCodex
                 cards = flt;
             }
 
-            if (key == "heroine")
+            if (key == "heroine" || key == "mengchang")
             {
                 int collapsibleCount = 0;
                 int expandedCount = 0;
@@ -186,28 +193,56 @@ namespace WuxiaCodex
                     }
                 }
                 bool allExp = (collapsibleCount > 0 && expandedCount >= collapsibleCount);
-                CodexUI.BuildFilterToolbar(
-                    new string[] { "全部 14 红颜", "情圣 10 女主", "4 特殊红颜", "当前可做", "错过/冲突", allExp ? "全部折叠" : "全部展开", "刷新快照" },
-                    new string[] { "", "std", "special", "can_now", "broken", allExp ? "__collapse_all" : "__expand_all", "__refresh" },
-                    route.Filter ?? "",
-                    delegate(string v)
-                    {
-                        if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
-                        if (v == "__expand_all")
+                if (key == "heroine")
+                {
+                    CodexUI.BuildFilterToolbar(
+                        new string[] { "全部 14 红颜", "情圣 10 女主", "4 特殊红颜", "当前可做", "错过/冲突", allExp ? "全部折叠" : "全部展开", "刷新快照" },
+                        new string[] { "", "std", "special", "can_now", "broken", allExp ? "__collapse_all" : "__expand_all", "__refresh" },
+                        route.Filter ?? "",
+                        delegate(string v)
                         {
-                            for (int vi = 0; vi < visibleIds.Count; vi++) expandedHeroines.Add(visibleIds[vi]);
-                            CodexUI.RefreshBodyKeepScroll();
-                            return;
-                        }
-                        if (v == "__collapse_all")
+                            if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
+                            if (v == "__expand_all")
+                            {
+                                for (int vi = 0; vi < visibleIds.Count; vi++) expandedHeroines.Add(visibleIds[vi]);
+                                CodexUI.RefreshBodyKeepScroll();
+                                return;
+                            }
+                            if (v == "__collapse_all")
+                            {
+                                expandedHeroines.Clear();
+                                CodexUI.RefreshBodyKeepScroll();
+                                return;
+                            }
+                            NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
+                            CodexUI.NavigateRoute(nr, false);
+                        }, 0, 1, null);
+                }
+                else
+                {
+                    CodexUI.BuildFilterToolbar(
+                        new string[] { "全部 15 位男性好友", "仅看未满 100 好友", allExp ? "折叠事件链" : "展开全部事件链", "立即刷新存档快照" },
+                        new string[] { "", "unmax", allExp ? "__collapse_all" : "__expand_all", "__refresh" },
+                        route.Filter ?? "",
+                        delegate(string v)
                         {
-                            expandedHeroines.Clear();
-                            CodexUI.RefreshBodyKeepScroll();
-                            return;
-                        }
-                        NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
-                        CodexUI.NavigateRoute(nr, false);
-                    }, 0, 1, null);
+                            if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
+                            if (v == "__expand_all")
+                            {
+                                for (int vi = 0; vi < visibleIds.Count; vi++) expandedHeroines.Add(visibleIds[vi]);
+                                CodexUI.RefreshBodyKeepScroll();
+                                return;
+                            }
+                            if (v == "__collapse_all")
+                            {
+                                for (int vi = 0; vi < visibleIds.Count; vi++) expandedHeroines.Remove(visibleIds[vi]);
+                                CodexUI.RefreshBodyKeepScroll();
+                                return;
+                            }
+                            NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
+                            CodexUI.NavigateRoute(nr, false);
+                        }, 0, 1, null);
+                }
             }
 
             if (banner != null)
@@ -221,22 +256,46 @@ namespace WuxiaCodex
                 return;
             }
 
-            // 再世孟尝好友网格：首卡（4硬标记）全宽展示，其余 15 男采用优雅 2 列卡片紧凑排版！
+            // 再世孟尝：顶部 4 张硬条件倒推链卡片全宽可折叠展示，下方 15 位好友双列紧凑卡片展示结识方法与好感度！
             if (key == "mengchang")
             {
-                RenderFullProgressCard(cards[0], route.FocusId);
-                for (int i = 1; i < cards.Count; i += 2)
+                List<ProgressCard> npcCards = new List<ProgressCard>();
+                for (int i = 0; i < cards.Count; i++)
                 {
-                    ProgressCard left = cards[i];
-                    ProgressCard right = (i + 1 < cards.Count) ? cards[i + 1] : null;
-                    RenderAffinityPairRow(left, right);
+                    ProgressCard pc = cards[i];
+                    if (pc.HeroineSteps != null && pc.HeroineSteps.Count > 0)
+                        RenderHeroineProgressCard(pc, route.FocusId, snap);
+                    else if (pc.NpcId > 0)
+                        npcCards.Add(pc);
+                    else
+                        RenderFullProgressCard(pc, route.FocusId);
                 }
+
+                string npcHdrTitle = onlyUnmax
+                    ? ("未满 100 的男性好友（共 " + npcCards.Count + " 位 · 附结识方法 · 点击卡片跳最爱礼物）")
+                    : ("15 位男性好友 · 结识方法与好感度（点击卡片直接跳转最爱礼物）");
+                CodexUI.RenderSubGroupHeader("mengchang_npcs", npcHdrTitle, "", null);
+
+                if (npcCards.Count == 0)
+                {
+                    CodexUI.RenderEmptyNotice("恭喜！15 位男性好友已全部达到 100 生死之交", "可核对上方 4 条硬性剧情链是否全部完成。");
+                }
+                else
+                {
+                    for (int i = 0; i < npcCards.Count; i += 2)
+                    {
+                        ProgressCard left = npcCards[i];
+                        ProgressCard right = (i + 1 < npcCards.Count) ? npcCards[i + 1] : null;
+                        RenderAffinityPairRow(left, right);
+                    }
+                }
+                if (!string.IsNullOrEmpty(route.FocusId)) CodexUI.RequestImmediateFocusFlush();
                 return;
             }
 
             for (int i = 0; i < cards.Count; i++)
             {
-                if (key == "heroine" && cards[i].HeroineSteps != null && cards[i].HeroineSteps.Count > 0)
+                if (cards[i].HeroineSteps != null && cards[i].HeroineSteps.Count > 0)
                     RenderHeroineProgressCard(cards[i], route.FocusId, snap);
                 else
                     RenderFullProgressCard(cards[i], route.FocusId);
@@ -244,7 +303,7 @@ namespace WuxiaCodex
             if (!string.IsNullOrEmpty(route.FocusId)) CodexUI.RequestImmediateFocusFlush();
         }
 
-        // 双列紧凑好感卡片行（再世孟尝 15 位男好友一屏尽览，极度直观！）
+        // 双列好感与结识卡片行（再世孟尝 15 位男好友 · 上半头像好感与礼物偏好，下半全宽展示精确结识方法）
         static void RenderAffinityPairRow(ProgressCard left, ProgressCard right)
         {
             CodexUI.EnqueueRender(delegate
@@ -252,7 +311,10 @@ namespace WuxiaCodex
                 int totalW = CodexUI.WorkW - 56;
                 int colGap = 14;
                 int cardW = CodexUI.MakeEven((totalW - colGap) / 2);
-                int h = 104;
+                int meetLinesL = string.IsNullOrEmpty(left.MeetGuide) ? 0 : CodexUI.EstimateWrappedLines("结识：" + left.MeetGuide, cardW - 32, 15);
+                int meetLinesR = (right != null && !string.IsNullOrEmpty(right.MeetGuide)) ? CodexUI.EstimateWrappedLines("结识：" + right.MeetGuide, cardW - 32, 15) : 0;
+                int meetLines = Math.Max(2, Math.Max(meetLinesL, meetLinesR));
+                int h = CodexUI.MakeEven(96 + meetLines * 20 + 14);
                 float cy = CodexUI.AllocCursorY(h, 10f);
                 float leftCx = -8f - (cardW + colGap) * 0.5f;
                 float rightCx = -8f + (cardW + colGap) * 0.5f;
@@ -272,26 +334,39 @@ namespace WuxiaCodex
             RoundRef bgR = UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, w, h, 10, bgN, 2);
             RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, w, h, 10, 1, c.OverallState == CondState.Done ? CodexUI.DoneBd : CodexUI.CardBd, 3);
 
-            CodexUI.DrawAvatar(card.transform, -w * 0.5f + 46f, 0f, 70, c.AvatarQHead, c.AvatarChar, sBd, 4);
+            float topY = h * 0.5f;
+            CodexUI.DrawAvatar(card.transform, -w * 0.5f + 44f, topY - 46f, 64, c.AvatarQHead, c.AvatarChar, sBd, 4);
 
-            float lx = -w * 0.5f + 92f;
-            Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 26f, 0f)),
+            float lx = -w * 0.5f + 88f;
+            object nmLbl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY - 22f, 0f)),
                 CodexUI.UiFont, c.Title, 20, c.OverallState == CondState.Done ? CodexUI.DoneTx : CodexUI.Ivory, 6, "Left", "Left", false, 0);
+            Ngui.Set(nmLbl, "mEncoding", false);
 
-            int bw = CodexUI.MakeEven(Mathf.Max(92, Mathf.RoundToInt(CodexUI.EstimateTextWidth(c.Badge, 16)) + 20));
-            CodexUI.DrawPill(card.transform, lx + 106f + bw * 0.5f, 26f, bw, 26, c.Badge, sBg, sBd, sTx, 5);
-            CodexUI.DrawActionLink(card.transform, w * 0.5f - 14f, 26f, "送礼 →", c.ActionUri, 6);
+            int bw = CodexUI.MakeEven(Mathf.Max(90, Mathf.RoundToInt(CodexUI.EstimateTextWidth(c.Badge, 15)) + 20));
+            float nameEnd = lx + Math.Max(60f, CodexUI.EstimateTextWidth(c.Title, 20)) + 12f;
+            CodexUI.DrawPill(card.transform, nameEnd + bw * 0.5f, topY - 22f, bw, 24, c.Badge, sBg, sBd, sTx, 5);
+            CodexUI.DrawActionLink(card.transform, w * 0.5f - 14f, topY - 22f, "送礼 →", c.ActionUri, 6);
 
             // 实时好感进度条 + 精确数值
             Color barCol = c.OverallState == CondState.Done ? CodexUI.DoneBd : (c.LiveAff >= 60 ? CodexUI.Gold : CodexUI.TealBright);
-            CodexUI.DrawProgressBar(card.transform, lx, -2f, w - 208, 10, c.ProgressRatio, barCol, 5);
-            Ngui.Label(Ngui.Node("Num", card.transform, new Vector3(w * 0.5f - 16f, -2f, 0f)),
+            CodexUI.DrawProgressBar(card.transform, lx, topY - 48f, w - 204, 9, c.ProgressRatio, barCol, 5);
+            object numLbl = Ngui.Label(Ngui.Node("Num", card.transform, new Vector3(w * 0.5f - 16f, topY - 48f, 0f)),
                 CodexUI.UiFont, c.RatioText, 16, sTx, 6, "Right", "Right", false, 0);
+            Ngui.Set(numLbl, "mEncoding", false);
 
-            object sub = Ngui.Label(Ngui.Node("Sub", card.transform, new Vector3(lx, -30f, 0f)),
-                CodexUI.UiFont, c.Summary, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+            object sub = Ngui.Label(Ngui.Node("Sub", card.transform, new Vector3(lx, topY - 72f, 0f)),
+                CodexUI.UiFont, "偏好：" + c.Summary, 15, CodexUI.Gold, 5, "Left", "Left", false, 0);
             Ngui.Set(sub, "mEncoding", false);
-            CodexUI.FitSingleLine(sub, w - 110, 24);
+            CodexUI.FitSingleLine(sub, w - 108, 22);
+
+            if (!string.IsNullOrEmpty(c.MeetGuide))
+            {
+                UiKit.Solid(Ngui.Node("Div", card.transform, new Vector3(0f, topY - 90f, 0f)), CodexUI.DividerCol, w - 28, 1, 4);
+                Color meetCol = c.LiveAff < 0 ? new Color(1.00f, 0.88f, 0.56f, 1f) : CodexUI.MistText;
+                object meetLbl = Ngui.Label(Ngui.Node("Meet", card.transform, new Vector3(-w * 0.5f + 16f, topY - 98f, 0f)),
+                    CodexUI.UiFont, "结识：" + c.MeetGuide, 15, meetCol, 5, "TopLeft", "Left", true, w - 32);
+                Ngui.Set(meetLbl, "mEncoding", false);
+            }
 
             Ngui.Box(card, w, h, CodexUI.Style.Trigger);
             UiKit.AddRoundHover(card, bgR, bgN, CodexUI.CardBgHover, bdR, c.OverallState == CondState.Done ? CodexUI.DoneBd : CodexUI.CardBd, CodexUI.Gold);
@@ -523,7 +598,15 @@ namespace WuxiaCodex
                 int bodyTextW = innerW - 44;
 
                 int condHeadRows = (!hideSpoiler && c.Conds.Count > 0) ? ((c.Conds.Count + 1) / 2) : 0;
-                int headerH = hideSpoiler ? 124 : Math.Max(156, 108 + condHeadRows * 28 + 10);
+                bool hasEndArt = !hideSpoiler && !string.IsNullOrEmpty(c.EndingImage);
+                bool hasIconSpec = !hideSpoiler && !hasEndArt && !string.IsNullOrEmpty(c.IconSpec);
+                int leftWReserve = hasEndArt ? 128 : 114;
+                string sumTextRaw = hideSpoiler ? "此条目含后期剧情剧透，详细事件流程与结局画卷已默认折叠。" : c.Summary;
+                int sumLines = CodexUI.EstimateWrappedLines(sumTextRaw, w - leftWReserve - 16, 16);
+                bool multiSum = !hideSpoiler && sumLines >= 2;
+                int sumExtra = multiSum ? 18 : 0;
+                int minHdrH = hasEndArt ? 156 : (c.Conds.Count > 0 ? 114 : 98);
+                int headerH = hideSpoiler ? 124 : Math.Max(minHdrH, 104 + sumExtra + condHeadRows * 28 + 10);
 
                 // 预先计算可见事件行精准高度（默认折叠仅显示下一步或断链关键一步，杜绝截断或重叠）
                 int totalSteps = hideSpoiler ? 0 : c.HeroineSteps.Count;
@@ -605,13 +688,19 @@ namespace WuxiaCodex
                 // ── 顶部头区（画卷贴顶，不垂直悬浮）──
                 float lx;
                 int leftReserve;
-                if (!hideSpoiler && !string.IsNullOrEmpty(c.EndingImage))
+                if (hasEndArt)
                 {
                     int scrollH = 138;
                     int scrollW = 80;
                     CodexUI.DrawEndingArt(card.transform, -w * 0.5f + 18f + scrollW * 0.5f, h * 0.5f - 82f, scrollW, scrollH, c.EndingImage, c.AvatarChar, sBd, 4, false);
                     lx = -w * 0.5f + 112f;
                     leftReserve = 128;
+                }
+                else if (hasIconSpec)
+                {
+                    CodexUI.DrawTypedIcon(card.transform, -w * 0.5f + 50f, h * 0.5f - 48f, 68, c.IconSpec, c.AvatarChar, sBd, 4);
+                    lx = -w * 0.5f + 98f;
+                    leftReserve = 114;
                 }
                 else
                 {
@@ -644,8 +733,9 @@ namespace WuxiaCodex
                 Ngui.Set(tl, "mEncoding", false);
                 UiKit.Shadow(tl);
 
+                string stepKind = string.IsNullOrEmpty(c.StepsLabel) ? "关键事件" : c.StepsLabel;
                 float stepPillX = lx + CodexUI.EstimateTextWidth(c.Title, 22) + 14f;
-                string stepRatioTxt = "事件 " + c.StepsDone + "/" + c.HeroineSteps.Count +
+                string stepRatioTxt = stepKind + " " + c.StepsDone + "/" + c.HeroineSteps.Count +
                     (c.StepsAvailable > 0 ? (" · 可做" + c.StepsAvailable) : "");
                 int spW = CodexUI.MakeEven(Mathf.Max(104, Mathf.RoundToInt(CodexUI.EstimateTextWidth(stepRatioTxt, 15)) + 20));
                 if (stepPillX + spW < badgeRight - bdgW - 130f)
@@ -654,15 +744,23 @@ namespace WuxiaCodex
                         new Color(0.05f, 0.14f, 0.18f, 0.92f), CodexUI.TealBright, CodexUI.MistText, 5);
                 }
 
-                string sumText = hideSpoiler ? "此条目含后期剧情剧透，详细事件流程与结局画卷已默认折叠。" : c.Summary;
-                object sum = Ngui.Label(Ngui.Node("Sum", card.transform, new Vector3(lx, h * 0.5f - 58f, 0f)),
-                    CodexUI.UiFont, sumText, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
-                Ngui.Set(sum, "mEncoding", false);
-                CodexUI.FitSingleLine(sum, w - leftReserve, 24);
+                if (multiSum)
+                {
+                    object sum = Ngui.Label(Ngui.Node("Sum", card.transform, new Vector3(lx, h * 0.5f - 48f, 0f)),
+                        CodexUI.UiFont, sumTextRaw, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, w - leftReserve - 16);
+                    Ngui.Set(sum, "mEncoding", false);
+                }
+                else
+                {
+                    object sum = Ngui.Label(Ngui.Node("Sum", card.transform, new Vector3(lx, h * 0.5f - 58f, 0f)),
+                        CodexUI.UiFont, sumTextRaw, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                    Ngui.Set(sum, "mEncoding", false);
+                    CodexUI.FitSingleLine(sum, w - leftReserve, 24);
+                }
 
                 Color barFill = c.OverallState == CondState.Done ? CodexUI.DoneBd :
                                 (c.OverallState == CondState.Failed ? CodexUI.FailBd : CodexUI.Gold);
-                CodexUI.DrawProgressBar(card.transform, lx, h * 0.5f - 80f, w - leftReserve, 8, c.ProgressRatio, barFill, 5);
+                CodexUI.DrawProgressBar(card.transform, lx, h * 0.5f - (80f + sumExtra), w - leftReserve, 8, c.ProgressRatio, barFill, 5);
 
                 if (hideSpoiler)
                 {
@@ -681,7 +779,7 @@ namespace WuxiaCodex
                     // 头区摘要条件网格（好感/完结标记/特殊互斥，28px紧凑行高）
                     if (c.Conds.Count > 0)
                     {
-                        float condStartY = h * 0.5f - 104f;
+                        float condStartY = h * 0.5f - (104f + sumExtra);
                         int condSpanW = w - leftReserve;
                         bool singleCond = c.Conds.Count == 1;
                         int colW = singleCond ? condSpanW : (condSpanW - 14) / 2;
@@ -763,7 +861,7 @@ namespace WuxiaCodex
                     Color secCol;
                     if (isExpanded)
                     {
-                        secTxt = "关键事件全流程（共 " + totalSteps + " 步 · 起止回合 · 前置门槛 · 冲突点）";
+                        secTxt = stepKind + "全流程（共 " + totalSteps + " 步 · 起止回合 · 前置门槛 · 冲突点）";
                         secCol = CodexUI.Gold;
                     }
                     else
@@ -771,17 +869,17 @@ namespace WuxiaCodex
                         HeroineStepItem focusSt = visCount > 0 ? c.HeroineSteps[visibleIdx[0]] : null;
                         if (focusSt != null && (focusSt.State == HeroineStepState.Conflict || focusSt.State == HeroineStepState.Missed))
                         {
-                            secTxt = "关键事件 · 断链步骤（已折叠，共 " + totalSteps + " 步）";
+                            secTxt = stepKind + " · 断链步骤（已折叠，共 " + totalSteps + " 步）";
                             secCol = CodexUI.FailTx;
                         }
                         else if (c.OverallState == CondState.Done)
                         {
-                            secTxt = "关键事件 · 终章已达成（已折叠，共 " + totalSteps + " 步）";
+                            secTxt = stepKind + " · 已达成（已折叠，共 " + totalSteps + " 步）";
                             secCol = CodexUI.DoneTx;
                         }
                         else
                         {
-                            secTxt = "关键事件 · 下一步（已折叠，已完成 " + c.StepsDone + "/" + totalSteps + " 步）";
+                            secTxt = stepKind + " · 下一步（已折叠，已完成 " + c.StepsDone + "/" + totalSteps + " 步）";
                             secCol = CodexUI.Gold;
                         }
                     }
@@ -833,8 +931,9 @@ namespace WuxiaCodex
                         int titleMaxW = Math.Max(140, (int)(winRight - 264f - titleX));
                         Color titleCol = st.State == HeroineStepState.Done ? CodexUI.DoneTx :
                                          ((st.State == HeroineStepState.Missed || st.State == HeroineStepState.Conflict) ? CodexUI.FailTx : CodexUI.Ivory);
+                        string stHeading = string.IsNullOrEmpty(st.StepId) ? st.Title : (st.Title + " (" + st.StepId + ")");
                         object stepTl = Ngui.Label(Ngui.Node("Title", rowGo.transform, new Vector3(titleX, line1Y, 0f)),
-                            CodexUI.UiFont, st.Title + " (" + st.StepId + ")", 17, titleCol, 6, "Left", "Left", false, 0);
+                            CodexUI.UiFont, stHeading, 17, titleCol, 6, "Left", "Left", false, 0);
                         Ngui.Set(stepTl, "mEncoding", false);
                         CodexUI.FitSingleLine(stepTl, titleMaxW, 24);
 

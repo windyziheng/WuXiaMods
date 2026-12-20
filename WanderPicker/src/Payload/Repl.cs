@@ -100,6 +100,17 @@ namespace WanderPicker
                               " round=" + WanderHook.GetCurrentRound(uid) + "/" + WanderHook.GetMaxCultivationRound() +
                               "  physical=" + WanderHook.GetCurrentPhysical(uid) +
                               "/10  busy=" + WanderHook.IsUIDevelopBusy(uid));
+                Dictionary<int, bool> unlockMap = WanderHook.GetLocationUnlockMap(uid);
+                List<string> unlockedNames = new List<string>();
+                for (int i = 0; i < WanderHook.Locations.Length; i++)
+                {
+                    LocInfo loc = WanderHook.Locations[i];
+                    bool unlocked;
+                    if (unlockMap.TryGetValue(loc.BtnId, out unlocked) && unlocked)
+                        unlockedNames.Add(loc.Name);
+                }
+                sb.AppendLine("  unlockedLocations=" + (unlockedNames.Count > 0 ? string.Join(",", unlockedNames.ToArray()) : "none") +
+                              " (" + unlockedNames.Count + "/" + WanderHook.Locations.Length + ")");
             }
             else
             {
@@ -119,13 +130,21 @@ namespace WanderPicker
                 return "unknown location: " + filter;
 
             StringBuilder sb = new StringBuilder();
+            Dictionary<int, bool> unlockMap = WanderHook.GetLocationUnlockMap(uid);
             int total = 0;
             for (int i = 0; i < WanderHook.Locations.Length; i++)
             {
                 LocInfo loc = WanderHook.Locations[i];
                 if (single != null && loc.IType != single.IType) continue;
 
-                List<Candidate> cands = WanderHook.QueryCandidates(uid, loc.IType);
+                bool unlocked;
+                if (!unlockMap.TryGetValue(loc.BtnId, out unlocked) || !unlocked)
+                {
+                    sb.AppendLine("[" + loc.Name + " iType=" + loc.IType + " btn=" + loc.BtnId + "] [未解锁]");
+                    continue;
+                }
+
+                List<Candidate> cands = WanderHook.QueryCandidates(uid, loc.IType, false);
                 total += cands.Count;
                 sb.AppendLine("[" + loc.Name + " iType=" + loc.IType + " btn=" + loc.BtnId + "] (" + cands.Count + "):");
                 for (int j = 0; j < cands.Count; j++)
@@ -149,6 +168,7 @@ namespace WanderPicker
             if (WanderHook.IsUIDevelopBusy(uid)) return "UIDevelop is busy (on event or round end)";
 
             EventCatalog.Load(false);
+            Dictionary<int, bool> unlockMap = WanderHook.GetLocationUnlockMap(uid);
             LocInfo target = null;
             List<Candidate> cands = null;
 
@@ -156,7 +176,10 @@ namespace WanderPicker
             {
                 target = WanderHook.FindLocByQuery(locQuery);
                 if (target == null) return "unknown location: " + locQuery;
-                cands = WanderHook.QueryCandidates(uid, target.IType);
+                bool unlocked;
+                if (!unlockMap.TryGetValue(target.BtnId, out unlocked) || !unlocked)
+                    return target.Name + " 尚未解锁（按当前游戏进程未开放）";
+                cands = WanderHook.QueryCandidates(uid, target.IType, false);
                 if (cands.Count == 0) return target.Name + " has 0 eligible events right now";
             }
             else
@@ -164,10 +187,12 @@ namespace WanderPicker
                 for (int i = 0; i < WanderHook.Locations.Length; i++)
                 {
                     LocInfo loc = WanderHook.Locations[i];
-                    List<Candidate> lc = WanderHook.QueryCandidates(uid, loc.IType);
+                    bool unlocked;
+                    if (!unlockMap.TryGetValue(loc.BtnId, out unlocked) || !unlocked) continue;
+                    List<Candidate> lc = WanderHook.QueryCandidates(uid, loc.IType, false);
                     if (lc.Count > 0) { target = loc; cands = lc; break; }
                 }
-                if (target == null) return "no location has eligible stroll events right now";
+                if (target == null) return "no unlocked location has eligible stroll events right now";
             }
 
             PickerUI.Open(uid, target, cands);
@@ -238,10 +263,40 @@ namespace WanderPicker
                 int hooked = WanderHook.HookedCount;
                 Check(sb, ref pass, ref warn, ref fail, "9处闲逛按钮挂钩往返（还原→重挂）",
                     hooked == 9, "restored=" + restored + " rehooked=" + hooked, false);
+
+                Dictionary<int, bool> unlockMap = WanderHook.GetLocationUnlockMap(uid);
+                Dictionary<int, bool> btnActive = WanderHook.ReadWanderButtonActiveMap(uid);
+                List<string> diffs = new List<string>();
+                int matchCount = 0;
+                for (int i = 0; i < WanderHook.Locations.Length; i++)
+                {
+                    LocInfo loc = WanderHook.Locations[i];
+                    bool u = false;
+                    bool b = false;
+                    unlockMap.TryGetValue(loc.BtnId, out u);
+                    if (!btnActive.TryGetValue(loc.BtnId, out b))
+                    {
+                        diffs.Add(loc.Name + "(btnMissing)");
+                    }
+                    else if (u != b)
+                    {
+                        diffs.Add(loc.Name + "(status=" + u + ",btn=" + b + ")");
+                    }
+                    else
+                    {
+                        matchCount++;
+                    }
+                }
+                Check(sb, ref pass, ref warn, ref fail, "9处地点解锁状态与原版按钮一致",
+                    diffs.Count == 0,
+                    diffs.Count == 0 ? ("match=" + matchCount + "/9") : ("mismatch: " + string.Join(", ", diffs.ToArray())),
+                    false);
             }
             else
             {
                 Check(sb, ref pass, ref warn, ref fail, "9处闲逛按钮挂钩往返",
+                    false, "skipped (cFormDevelop inactive)", true);
+                Check(sb, ref pass, ref warn, ref fail, "9处地点解锁状态与原版按钮一致",
                     false, "skipped (cFormDevelop inactive)", true);
             }
 

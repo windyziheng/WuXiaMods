@@ -165,6 +165,109 @@ namespace WanderPicker
             return null;
         }
 
+        public static LocInfo FindLocByIType(int iType)
+        {
+            for (int i = 0; i < Locations.Length; i++)
+                if (Locations[i].IType == iType) return Locations[i];
+            return null;
+        }
+
+        // 读取 UIDevelop.m_BtnWanderist 各按钮当前激活状态（用 activeSelf：父级 WanderGround 闲置时通常为 inactive）
+        public static Dictionary<int, bool> ReadWanderButtonActiveMap(Component uid)
+        {
+            Dictionary<int, bool> map = new Dictionary<int, bool>();
+            if (uid == null) return map;
+            try
+            {
+                IList list = Ngui.Get(uid, "m_BtnWanderist") as IList;
+                if (list == null) return map;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    GameObject go = ControlToGameObject(list[i]);
+                    if (go == null) continue;
+                    int btnId = ReadBtnId(go);
+                    if (btnId <= 0) continue;
+                    map[btnId] = go.activeSelf;
+                }
+            }
+            catch { }
+            return map;
+        }
+
+        // 按原版 PlayerStatus.m_DevelopBtnStatusList 读取闲逛总开关（80008）及 9 处地点（30001..30009）实时解锁状态
+        public static Dictionary<int, bool> GetLocationUnlockMap(Component uid)
+        {
+            Dictionary<int, bool> map = new Dictionary<int, bool>();
+            Dictionary<int, bool> seen = new Dictionary<int, bool>();
+            for (int i = 0; i < Locations.Length; i++)
+                map[Locations[i].BtnId] = false;
+
+            bool masterSeen = false;
+            bool masterUnlocked = true;
+
+            try
+            {
+                object ps = GetPlayerStatus();
+                IList statusList = ps != null ? (Ngui.Get(ps, "m_DevelopBtnStatusList") as IList) : null;
+                if (statusList != null)
+                {
+                    for (int i = 0; i < statusList.Count; i++)
+                    {
+                        object node = statusList[i];
+                        if (node == null) continue;
+                        object idObj = Ngui.Get(node, "m_iBtnID");
+                        object stObj = Ngui.Get(node, "m_bStatus");
+                        if (!(idObj is int)) continue;
+                        int btnId = (int)idObj;
+                        bool st = stObj is bool && (bool)stObj;
+
+                        if (btnId == 80008)
+                        {
+                            masterSeen = true;
+                            masterUnlocked = st;
+                        }
+                        else if (map.ContainsKey(btnId))
+                        {
+                            map[btnId] = st;
+                            seen[btnId] = true;
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            if (masterSeen && !masterUnlocked)
+            {
+                for (int i = 0; i < Locations.Length; i++)
+                    map[Locations[i].BtnId] = false;
+                return map;
+            }
+
+            if (seen.Count < Locations.Length && uid != null)
+            {
+                Dictionary<int, bool> btnActive = ReadWanderButtonActiveMap(uid);
+                for (int i = 0; i < Locations.Length; i++)
+                {
+                    int id = Locations[i].BtnId;
+                    if (!seen.ContainsKey(id))
+                    {
+                        bool act;
+                        if (btnActive.TryGetValue(id, out act)) map[id] = act;
+                    }
+                }
+            }
+
+            return map;
+        }
+
+        public static bool IsLocationUnlocked(Component uid, int btnId)
+        {
+            if (FindLocByBtnId(btnId) == null) return false;
+            Dictionary<int, bool> map = GetLocationUnlockMap(uid);
+            bool unlocked;
+            return map.TryGetValue(btnId, out unlocked) && unlocked;
+        }
+
         public static LocInfo FindLocByQuery(string q)
         {
             if (string.IsNullOrEmpty(q)) return null;
@@ -362,9 +465,10 @@ namespace WanderPicker
                     ForwardOriginal(go);
                     return;
                 }
+                if (!IsLocationUnlocked(uid, loc.BtnId)) return;
 
                 EventCatalog.Load(false);
-                List<Candidate> cands = QueryCandidates(uid, loc.IType);
+                List<Candidate> cands = QueryCandidates(uid, loc.IType, false);
                 if (cands.Count == 0)
                 {
                     // 原版空地点提示 StringTable(210016)
@@ -576,8 +680,18 @@ namespace WanderPicker
 
         public static List<Candidate> QueryCandidates(Component uid, int iType)
         {
+            return QueryCandidates(uid, iType, true);
+        }
+
+        public static List<Candidate> QueryCandidates(Component uid, int iType, bool requireUnlocked)
+        {
             List<Candidate> result = new List<Candidate>();
             if (uid == null) return result;
+            if (requireUnlocked)
+            {
+                LocInfo loc = FindLocByIType(iType);
+                if (loc == null || !IsLocationUnlocked(uid, loc.BtnId)) return result;
+            }
 
             try
             {
@@ -644,14 +758,21 @@ namespace WanderPicker
             return result;
         }
 
-        // 统计全部 9 处地点当前可触发条数（用于顶部快捷切地点胶囊）
+        // 统计全部 9 处地点当前可触发条数（未解锁地点恒为 0）
         public static Dictionary<int, int> CountAllLocations(Component uid)
         {
             Dictionary<int, int> map = new Dictionary<int, int>();
+            Dictionary<int, bool> unlockMap = GetLocationUnlockMap(uid);
             for (int i = 0; i < Locations.Length; i++)
             {
                 LocInfo loc = Locations[i];
-                List<Candidate> c = QueryCandidates(uid, loc.IType);
+                bool unlocked;
+                if (!unlockMap.TryGetValue(loc.BtnId, out unlocked) || !unlocked)
+                {
+                    map[loc.IType] = 0;
+                    continue;
+                }
+                List<Candidate> c = QueryCandidates(uid, loc.IType, false);
                 map[loc.IType] = c.Count;
             }
             return map;
@@ -666,6 +787,11 @@ namespace WanderPicker
 
             if (uid == null) uid = FindActiveUIDevelop();
             if (uid == null || IsUIDevelopBusy(uid)) return false;
+            if (!IsLocationUnlocked(uid, btnId))
+            {
+                Log.Line("TriggerEvent blocked: location locked btnId=" + btnId);
+                return false;
+            }
 
             try
             {

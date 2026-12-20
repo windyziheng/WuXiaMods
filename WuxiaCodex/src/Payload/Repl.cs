@@ -100,6 +100,29 @@ namespace WuxiaCodex
                     if (CodexUI.IsOpen) CodexUI.RefreshBody(false);
                     return "OK spoilerOverride=" + CodexUI.SpoilerOverride;
 
+                case "expand":
+                    if (string.IsNullOrEmpty(rest) || rest == "none" || rest == "clear")
+                        CodexRenderPart2.ClearHeroineExpanded();
+                    else if (rest == "all")
+                    {
+                        CodexRenderPart2.SetCardExpanded("60013", true);
+                        CodexRenderPart2.SetCardExpanded("mc_chain_1", true);
+                        CodexRenderPart2.SetCardExpanded("mc_chain_2", true);
+                        CodexRenderPart2.SetCardExpanded("mc_chain_3", true);
+                        CodexRenderPart2.SetCardExpanded("mc_chain_4", true);
+                    }
+                    else
+                    {
+                        string[] ids = rest.Split(',');
+                        for (int ii = 0; ii < ids.Length; ii++)
+                        {
+                            string idTok = ids[ii].Trim();
+                            if (idTok.Length > 0) CodexRenderPart2.SetCardExpanded(idTok, true);
+                        }
+                    }
+                    if (CodexUI.IsOpen) CodexUI.RefreshBodyKeepScroll();
+                    return "OK expand=" + (string.IsNullOrEmpty(rest) ? "none" : rest);
+
                 case "snap":
                     SaveSnapshot s = SnapshotEngine.Get(true);
                     SaveSnapshot s2 = SnapshotEngine.Get(false); // 测指纹命中
@@ -201,7 +224,7 @@ namespace WuxiaCodex
             }
             ProgressSummaryBanner aBanner;
             List<ProgressCard> aCards = ProgressEvaluator.EvalKeyArts(SnapshotEngine.Get(false), out aBanner);
-            bool okPixie = false;
+            bool okPixie = false, okLingbo = false;
             for (int i = 0; i < aCards.Count; i++)
             {
                 ProgressCard ac = aCards[i];
@@ -215,7 +238,56 @@ namespace WuxiaCodex
                     }
                     okPixie = has9403Lbl && has7920029Lbl;
                 }
+                else if (ac.Id == "60013" && ac.HeroineSteps != null && ac.HeroineSteps.Count == 12 && !CodexRenderPart2.IsHeroineExpanded("60013"))
+                {
+                    int pickLb = CodexRenderPart2.PickCollapsedStepIndex(ac);
+                    StringBuilder lbAllTxt = new StringBuilder();
+                    for (int si = 0; si < ac.HeroineSteps.Count; si++)
+                        lbAllTxt.Append(ac.HeroineSteps[si].Title).Append(ac.HeroineSteps[si].ReqSummary).Append(ac.HeroineSteps[si].ConflictText);
+                    string lbStr = lbAllTxt.ToString();
+                    okLingbo = pickLb >= 0 && pickLb < 12 &&
+                        lbStr.IndexOf("桃花扇", StringComparison.Ordinal) >= 0 &&
+                        lbStr.IndexOf("分牠一口", StringComparison.Ordinal) >= 0 &&
+                        lbStr.IndexOf("小无相功", StringComparison.Ordinal) >= 0 &&
+                        lbStr.IndexOf("药王神针", StringComparison.Ordinal) >= 0 &&
+                        lbStr.IndexOf("悲欢离合曲", StringComparison.Ordinal) >= 0 &&
+                        lbStr.IndexOf("忘忧汇合前置", StringComparison.Ordinal) < 0;
+                }
             }
+
+            ProgressSummaryBanner mcBanner;
+            List<ProgressCard> mcCards = ProgressEvaluator.EvalMengchang(SnapshotEngine.Get(false), false, out mcBanner);
+            int mcChains = 0, mcNpcs = 0, mcChain1Steps = 0;
+            bool okMcMeet = true, okMcChains = true;
+            StringBuilder mcChain1Txt = new StringBuilder();
+            for (int i = 0; i < mcCards.Count; i++)
+            {
+                ProgressCard mc = mcCards[i];
+                if (mc.HeroineSteps != null && mc.HeroineSteps.Count >= 2)
+                {
+                    mcChains++;
+                    if (CodexRenderPart2.IsHeroineExpanded(mc.Id) || CodexRenderPart2.PickCollapsedStepIndex(mc) < 0)
+                        okMcChains = false;
+                    if (mc.Id == "mc_chain_1")
+                    {
+                        mcChain1Steps = mc.HeroineSteps.Count;
+                        for (int si = 0; si < mc.HeroineSteps.Count; si++)
+                            mcChain1Txt.Append(mc.HeroineSteps[si].StepId).Append(mc.HeroineSteps[si].Title);
+                    }
+                }
+                else if (mc.NpcId > 0)
+                {
+                    mcNpcs++;
+                    if (string.IsNullOrEmpty(mc.MeetGuide)) okMcMeet = false;
+                }
+            }
+            string mc1s = mcChain1Txt.ToString();
+            bool okMengchang = mcChains == 4 && mcNpcs == 15 && mcChain1Steps == 8 && okMcChains && okMcMeet &&
+                mc1s.IndexOf("9010005", StringComparison.Ordinal) >= 0 &&
+                mc1s.IndexOf("8004041", StringComparison.Ordinal) >= 0 &&
+                mc1s.IndexOf("7900003", StringComparison.Ordinal) >= 0 &&
+                mc1s.IndexOf("M00180005", StringComparison.Ordinal) >= 0 &&
+                mc1s.IndexOf("10016002", StringComparison.Ordinal) >= 0;
 
             List<CompanionInfo> comps = CodexData.Companions();
             bool hasEndYanyu = false, hasLaoEr = false, hasTempShiyi = false, hasOldYanyu = false;
@@ -229,9 +301,9 @@ namespace WuxiaCodex
             }
             bool okComp = comps.Count == 36 && hasEndYanyu && hasLaoEr && !hasTempShiyi && !hasOldYanyu;
 
-            okData = okData && okNgGain && okHeroineEv && okHeroineFold && okPixie && okComp;
+            okData = okData && okNgGain && okHeroineEv && okHeroineFold && okPixie && okLingbo && okMengchang && okComp;
             if (okData) pass++; else fail++;
-            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: rank=" + nRk + " wp=" + nWp + " rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + "(dup=" + dupPs + ") tactics=" + okTactics + " cond=" + nCd + " ngGain=" + okNgGain + " hEv=" + hEv.Count + "(" + okHeroineEv + ") hFold=" + okHeroineFold + " pixie=" + okPixie + " comp=" + comps.Count + "(" + okComp + ")");
+            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: rank=" + nRk + " wp=" + nWp + " rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + "(dup=" + dupPs + ") tactics=" + okTactics + " cond=" + nCd + " ngGain=" + okNgGain + " hEv=" + hEv.Count + "(" + okHeroineEv + ") hFold=" + okHeroineFold + " pixie=" + okPixie + " lingbo=" + okLingbo + " mengchang=" + okMengchang + " comp=" + comps.Count + "(" + okComp + ")");
 
             // 1b. 少年英雄会文考 125 题真值与解析校验
             List<HeroQuizInfo> hq = CodexData.HeroQuiz();
