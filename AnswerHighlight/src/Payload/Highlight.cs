@@ -22,11 +22,11 @@ namespace AnswerHighlight
 {
     public static class Highlight
     {
-        static Type tUIQuestion, tAnswerBtnNode, tControl, tTextParser, tGameGlobal;
-        static FieldInfo fBtnAnswerList, fAnswerType, fBtnAnswer, fGroup, fUIStart;
+        static Type tUIQuestion, tAnswerBtnNode, tControl, tTextParser, tGameGlobal, tUIStart;
+        static FieldInfo fBtnAnswerList, fAnswerType, fBtnAnswer, fGroup, fUIStart, fUIDevelop, fLoading;
         static MethodInfo mChangeColor;
         static PropertyInfo pText;
-        static bool inited, initFailed, uiStartChecked;
+        static bool inited, initFailed, globalChecked;
 
         public static int Applied;          // count of green re-assertions (status)
         public static string LastState = "idle";
@@ -35,17 +35,52 @@ namespace AnswerHighlight
 
         internal static bool IsTitleOrLoading()
         {
-            string sc = Application.loadedLevelName;
-            if (sc == "Loading" || sc == "GameStart") return true;
-            if (!uiStartChecked)
+            string sc = Application.loadedLevelName ?? "";
+            if (string.Equals(sc, "GameStart", StringComparison.OrdinalIgnoreCase)) return true;
+
+            if (!globalChecked)
             {
-                uiStartChecked = true;
+                globalChecked = true;
                 tGameGlobal = Util.Find("GameGlobal");
-                if (tGameGlobal != null) fUIStart = Util.FindField(tGameGlobal, "m_bUIStart");
+                if (tGameGlobal != null)
+                {
+                    fUIStart = Util.FindField(tGameGlobal, "m_bUIStart");
+                    fUIDevelop = Util.FindField(tGameGlobal, "m_bUIDevelop");
+                    fLoading = Util.FindField(tGameGlobal, "m_bLoading");
+                }
+                tUIStart = Util.Find("Heluo.Wulin.UI.UIStart");
             }
-            if (fUIStart != null)
+
+            bool inDev = false;
+            if (fUIDevelop != null)
             {
-                try { if ((bool)fUIStart.GetValue(null)) return true; }
+                try { object v = fUIDevelop.GetValue(null); inDev = v is bool && (bool)v; }
+                catch { }
+            }
+
+            bool inLoading = false;
+            if (fLoading != null)
+            {
+                try { object v = fLoading.GetValue(null); inLoading = v is bool && (bool)v; }
+                catch { }
+            }
+
+            if (inLoading) return true;
+            if (!inDev && string.Equals(sc, "Loading", StringComparison.OrdinalIgnoreCase)) return true;
+
+            if (!inDev && fUIStart != null)
+            {
+                try
+                {
+                    object v = fUIStart.GetValue(null);
+                    if (v is bool && (bool)v)
+                    {
+                        if (tUIStart == null) tUIStart = Util.Find("Heluo.Wulin.UI.UIStart");
+                        object uiStart = Util.GetLayer(tUIStart);
+                        GameObject go = Util.ControlGo(uiStart);
+                        if (go != null && go.activeInHierarchy) return true;
+                    }
+                }
                 catch { }
             }
             return false;

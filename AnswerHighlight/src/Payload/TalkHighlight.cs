@@ -37,7 +37,14 @@ namespace AnswerHighlight
         static MethodInfo mChangeColor;
         static bool inited, initFailed;
 
-        static readonly Dictionary<object, Color> saved = new Dictionary<object, Color>();
+        struct SavedLabel
+        {
+            public Color OrigColor;
+            public string OrigText;
+            public string PaintedText;
+        }
+
+        static readonly Dictionary<object, SavedLabel> saved = new Dictionary<object, SavedLabel>();
 
         public static int Applied;
         public static string LastState = "idle";
@@ -203,10 +210,10 @@ namespace AnswerHighlight
         // Weak markers (不错/那是/很好…) also occur in ordinary descriptive dialogue,
         // so they only count near the START of the response (a praise/correction opener).
         static readonly string[] StrongSuccess = new string[] {
-            "答对", "对得好", "正是", "答案是", "猜对", "孺子可教", "果然有", "用心记住", "很好，你", "说得对", "答得对", "答得不错", "说得好", "有些天份", "有些天赋", "道题" };
-        static readonly string[] WeakSuccess = new string[] { "不错", "很好", "对了", "妙极", "好极", "然也", "正确" };
+            "答对", "对得好", "正是", "答案是", "猜对", "孺子可教", "果然有", "用心记住", "很好，你", "说得对", "答得对", "答得不错", "说得好", "有些天份", "有些天赋", "道题", "真是厉害", "书没白念" };
+        static readonly string[] WeakSuccess = new string[] { "不错", "很好", "对了", "妙极", "好极", "然也", "正确", "没错" };
         static readonly string[] StrongFail = new string[] {
-            "答错", "猜错", "很抱歉", "稍嫌不足", "不行不行", "程度还不够", "更适合", "更合适", "不觉得", "非也", "差矣", "谬矣", "胡说", "乱讲", "岂有此理", "休要胡言", "你猜错", "可惜", "天份稍嫌", "你骗我", "敷衍", "你去吧" };
+            "答错", "猜错", "很抱歉", "稍嫌不足", "不行不行", "程度还不够", "更适合", "更合适", "不觉得", "非也", "差矣", "谬矣", "胡说", "乱讲", "岂有此理", "休要胡言", "你猜错", "可惜", "天份稍嫌", "你骗我", "敷衍", "你去吧", "一派胡言", "太让为师失望" };
         static readonly string[] WeakFail = new string[] { "那是", "不对", "错了" };
 
         static string Head(string s, int n) { return s.Length <= n ? s : s.Substring(0, n); }
@@ -220,7 +227,7 @@ namespace AnswerHighlight
                 object b = btns[i];
                 string arg = FV(b, "m_strBArg") as string;
                 if (string.IsNullOrEmpty(arg)) continue;
-                string first = DestFirstText(arg);
+                string first = DestNodeText(arg, 0);
                 if (first == null) continue;
                 classified++;
                 string head = Head(first, 12);
@@ -232,6 +239,28 @@ namespace AnswerHighlight
             // A real Q&A has BOTH a praised correct response and rejected wrong ones.
             // Navigation dialogue (all informational) has no rejection -> not highlighted.
             if (successCount == 1 && failCount >= 1 && classified >= 2) return successIndex;
+
+            // Pass 2: quizzes where node[0] echoes the player's own choice and the NPC's
+            // praise/rejection sits at node[1] (e.g. 2083001 月饼的来历, 8001053..8001056 沈湘芸四季曲).
+            if (successCount == 0 && failCount == 0 && btns.Count >= 3)
+            {
+                int sc2 = 0, si2 = -1, fc2 = 0, cls2 = 0;
+                for (int i = 0; i < btns.Count; i++)
+                {
+                    object b = btns[i];
+                    string arg = FV(b, "m_strBArg") as string;
+                    if (string.IsNullOrEmpty(arg)) continue;
+                    string second = DestNodeText(arg, 1);
+                    if (second == null) continue;
+                    cls2++;
+                    string head = Head(second, 12);
+                    bool fail = ContainsAny(second, StrongFail) || ContainsAny(head, WeakFail);
+                    bool succ = ContainsAny(second, StrongSuccess) || ContainsAny(head, WeakSuccess);
+                    if (fail) fc2++;
+                    if (succ && !fail) { sc2++; si2 = i; }
+                }
+                if (sc2 == 1 && fc2 >= btns.Count - 1 && cls2 >= 3) return si2;
+            }
             return -1;
         }
 
@@ -245,23 +274,28 @@ namespace AnswerHighlight
         // Tries TalkManager (cultivation, int id) then MapTalkManager (big-map, string id).
         public static string DestFirstText(string arg)
         {
-            if (string.IsNullOrEmpty(arg)) return null;
+            return DestNodeText(arg, 0);
+        }
+
+        public static string DestNodeText(string arg, int nodeIndex)
+        {
+            if (string.IsNullOrEmpty(arg) || nodeIndex < 0) return null;
             if (arg.IndexOf('|') >= 0)
             {
                 string[] parts = arg.Split('|');
                 foreach (string p in parts)
                 {
-                    string r = DestFirstText(p);
+                    string r = DestNodeText(p, nodeIndex);
                     if (r != null) return r;
                 }
                 return null;
             }
-            string r2 = DestFirstVia("Heluo.Wulin.TalkManager", "GetTalkTypeNode", arg, true);
+            string r2 = DestNodeTextVia("Heluo.Wulin.TalkManager", "GetTalkTypeNode", arg, true, nodeIndex);
             if (r2 != null) return r2;
-            return DestFirstVia("Heluo.Wulin.MapTalkManager", "GetMapTalkTypeNode", arg, false);
+            return DestNodeTextVia("Heluo.Wulin.MapTalkManager", "GetMapTalkTypeNode", arg, false, nodeIndex);
         }
 
-        static string DestFirstVia(string mgrName, string method, string arg, bool intKey)
+        static string DestNodeTextVia(string mgrName, string method, string arg, bool intKey, int nodeIndex)
         {
             try
             {
@@ -275,8 +309,8 @@ namespace AnswerHighlight
                 object ttn = m.Invoke(tm, new object[] { key });
                 IList nodes = FV(ttn, "m_TalkNodeList") as IList;
                 if (nodes == null) nodes = FV(ttn, "m_MapTalkNodeList") as IList;
-                if (nodes == null || nodes.Count == 0) return null;
-                string raw = FV(nodes[0], "m_strManager") as string;
+                if (nodes == null || nodeIndex < 0 || nodeIndex >= nodes.Count) return null;
+                string raw = FV(nodes[nodeIndex], "m_strManager") as string;
                 return ResolveString(raw);
             }
             catch { return null; }
@@ -304,6 +338,41 @@ namespace AnswerHighlight
             return s;
         }
 
+        static string StripColorTag(string s)
+        {
+            if (s != null && s.Length >= 8 && s[0] == '[' && s[7] == ']')
+            {
+                for (int i = 1; i <= 6; i++)
+                {
+                    char c = s[i];
+                    bool hex = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f');
+                    if (!hex) return s;
+                }
+                return s.Substring(8);
+            }
+            return s;
+        }
+
+        static bool SupportsEncoding(object control)
+        {
+            object uiLabel = FV(control, "label");
+            if (uiLabel == null) return true;
+            Type lt = uiLabel.GetType();
+            PropertyInfo pEnc = lt.GetProperty("supportEncoding", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            if (pEnc != null && pEnc.CanRead)
+            {
+                try { object v = pEnc.GetValue(uiLabel, null); if (v is bool) return (bool)v; }
+                catch { }
+            }
+            FieldInfo fEnc = Util.FindField(lt, "mEncoding");
+            if (fEnc != null)
+            {
+                try { object v = fEnc.GetValue(uiLabel); if (v is bool) return (bool)v; }
+                catch { }
+            }
+            return true;
+        }
+
         // color the correct option green; restore every other active option.
         // correct < 0 means "no quiz pattern": restore all (plain dialogue).
         static int PaintLabels(object layer, string[] listFields, int correct)
@@ -323,15 +392,39 @@ namespace AnswerHighlight
                     bool active = go != null && go.activeInHierarchy;
                     if (active && i == correct)
                     {
-                        Color orig;
-                        if (!saved.TryGetValue(label, out orig)) { orig = GetColor(label); saved[label] = orig; }
-                        SetLabelColor(label, gc);
                         string text = pText.GetValue(label, null) as string;
-                        if (!string.IsNullOrEmpty(text) && !text.StartsWith(green, StringComparison.Ordinal))
+                        string body = StripColorTag(text);
+                        SavedLabel st;
+                        if (!saved.TryGetValue(label, out st))
                         {
-                            string nt = mChangeColor.Invoke(null, new object[] { text, green }) as string;
-                            if (nt != null) pText.SetValue(label, nt, null);
+                            st.OrigColor = GetColor(label);
+                            st.OrigText = text;
+                            st.PaintedText = null;
                         }
+                        else if (StripColorTag(st.OrigText) != body)
+                        {
+                            st.OrigText = text;
+                            st.PaintedText = null;
+                        }
+
+                        SetLabelColor(label, gc);
+                        if (!string.IsNullOrEmpty(text) && SupportsEncoding(label))
+                        {
+                            if (!text.StartsWith(green, StringComparison.Ordinal))
+                            {
+                                string nt = mChangeColor.Invoke(null, new object[] { text, green }) as string;
+                                if (nt != null)
+                                {
+                                    pText.SetValue(label, nt, null);
+                                    st.PaintedText = nt;
+                                }
+                            }
+                            else
+                            {
+                                st.PaintedText = text;
+                            }
+                        }
+                        saved[label] = st;
                         painted++; Applied++;
                     }
                     else
@@ -345,10 +438,20 @@ namespace AnswerHighlight
 
         static void Restore(object label)
         {
-            Color orig;
-            if (label != null && saved.TryGetValue(label, out orig))
+            SavedLabel st;
+            if (label != null && saved.TryGetValue(label, out st))
             {
-                SetLabelColor(label, orig);
+                SetLabelColor(label, st.OrigColor);
+                if (st.PaintedText != null && st.OrigText != null)
+                {
+                    try
+                    {
+                        string cur = pText.GetValue(label, null) as string;
+                        if (cur == st.PaintedText)
+                            pText.SetValue(label, st.OrigText, null);
+                    }
+                    catch { }
+                }
                 saved.Remove(label);
             }
         }
