@@ -1544,7 +1544,7 @@ namespace WuxiaMap
             if (m.Kind == MarkerKind.Chest) return m.IsOpened ? "已开" : (m.MoralWarn ? "扣道德" : (m.IsHighValue ? "珍品" : "未开"));
             if (m.Kind == MarkerKind.SmallGame) return m.ToolReady ? "可玩" : "缺工具";
             if (m.Kind == MarkerKind.Store) return "商铺";
-            if (m.Kind == MarkerKind.Shortcut) return m.SubKind == "exit" ? "出口" : (m.SubKind == "warp" ? "捷径" : "门户");
+            if (m.Kind == MarkerKind.Shortcut) return m.SubKind == "exit" ? "出口" : (m.SubKind == "warp" ? "捷径" : (m.SubKind == "jump" ? "轻功" : "门户"));
             return "";
         }
 

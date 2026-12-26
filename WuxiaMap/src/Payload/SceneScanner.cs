@@ -941,6 +941,98 @@ namespace WuxiaMap
             return idx > 0 ? s.Substring(0, idx).Trim() : s.Trim();
         }
 
+        static bool IsPrimitivePlaceholderName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            string n = name.Trim();
+            return string.Equals(n, "Cube", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(n, "Sphere", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(n, "Plane", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(n, "Cylinder", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(n, "Capsule", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // 原版 PlayerController.ClickToMove 射线仅命中层掩码 11264 (1<<10 | 1<<11 | 1<<13) 且 tag=="Ground" 的地面碰撞体
+        internal static bool HasClickableGroundCollider(Vector3 pos)
+        {
+            try
+            {
+                RaycastHit[] hits = Physics.RaycastAll(pos + Vector3.up * 2.5f, Vector3.down, 6.0f, 11264);
+                if (hits == null) return false;
+                for (int i = 0; i < hits.Length; i++)
+                {
+                    Collider col = hits[i].collider;
+                    if (col != null && col.CompareTag("Ground")) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        internal static bool ValidateOffMeshLink(OffMeshLink lk, SceneScanResult res,
+            out Vector3 startPos, out Vector3 endPos, out string rejectReason)
+        {
+            startPos = Vector3.zero;
+            endPos = Vector3.zero;
+            rejectReason = "";
+
+            if (lk == null || !lk.activated || lk.gameObject == null || !lk.gameObject.activeInHierarchy ||
+                lk.startTransform == null || lk.endTransform == null)
+            {
+                rejectReason = "inactive/null";
+                return false;
+            }
+
+            startPos = lk.startTransform.position;
+            endPos = lk.endTransform.position;
+
+            if (res != null && (!IsWithinOutdoor(res, startPos, 25f) || !IsWithinOutdoor(res, endPos, 25f)))
+            {
+                rejectReason = "outside_bounds";
+                return false;
+            }
+
+            float dist = Vector3.Distance(startPos, endPos);
+            if (dist < 2.5f || dist > 45f)
+            {
+                rejectReason = "dist_out_of_range";
+                return false;
+            }
+
+            if (IsPrimitivePlaceholderName(lk.startTransform.name) && IsPrimitivePlaceholderName(lk.endTransform.name))
+            {
+                rejectReason = "dev_primitive_placeholder";
+                return false;
+            }
+
+            NavMeshHit hitA, hitB;
+            if (!NavMesh.SamplePosition(startPos, out hitA, 2.5f, -1) ||
+                !NavMesh.SamplePosition(endPos, out hitB, 2.5f, -1))
+            {
+                rejectReason = "endpoint_off_navmesh";
+                return false;
+            }
+
+            NavMeshPath path = new NavMeshPath();
+            if (!NavMesh.CalculatePath(hitA.position, hitB.position, -1, path) ||
+                path.status != NavMeshPathStatus.PathComplete)
+            {
+                rejectReason = "navmesh_path_incomplete";
+                return false;
+            }
+
+            if (!HasClickableGroundCollider(hitB.position) ||
+                (lk.biDirectional && !HasClickableGroundCollider(hitA.position)))
+            {
+                rejectReason = "no_clickable_ground";
+                return false;
+            }
+
+            startPos = hitA.position;
+            endPos = hitB.position;
+            return true;
+        }
+
         static void ScanOffMeshLinks(SceneScanResult res)
         {
             if (res.IsWorldMap) return;
@@ -951,11 +1043,9 @@ namespace WuxiaMap
                 for (int i = 0; i < links.Length; i++)
                 {
                     OffMeshLink lk = links[i];
-                    if (lk == null || !lk.activated || lk.startTransform == null || lk.endTransform == null) continue;
-                    Vector3 a = lk.startTransform.position;
-                    Vector3 b = lk.endTransform.position;
-                    if (!IsWithinOutdoor(res, a, 25f) || !IsWithinOutdoor(res, b, 25f)) continue;
-                    if (Vector3.Distance(a, b) < 2.5f) continue;
+                    Vector3 a, b;
+                    string reason;
+                    if (!ValidateOffMeshLink(lk, res, out a, out b, out reason)) continue;
 
                     MapMarker m = new MapMarker();
                     m.Id = "jump_" + i;
@@ -963,7 +1053,7 @@ namespace WuxiaMap
                     m.SubKind = "jump";
                     m.Title = "轻功捷径";
                     m.Subtitle = lk.biDirectional ? "双向轻功跃点" : "单向轻功跃点";
-                    m.Detail = "可运轻功直接飞跃至对面落脚点。";
+                    m.Detail = "点击对岸落脚地面可运轻功飞跃至连线另一端。";
                     m.WorldPos = a;
                     m.RawPos = a;
                     m.HasDest = true;

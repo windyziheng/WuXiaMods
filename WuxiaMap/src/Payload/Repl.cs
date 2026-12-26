@@ -29,6 +29,7 @@ namespace WuxiaMap
                 "map orient <screen|north>     - 切换地图朝向并重烘焙",
                 "map nav <x> <z>               - 测试原生 NavMeshAgent 自动寻路至目标坐标",
                 "map goto <scene> [x y z]      - 非破坏性切入指定场景验收（自动设置安全出生坐标）",
+                "map offmesh                   - 诊断当前场景全部 OffMeshLink（起终点坐标/NavMesh连通/地面可点击/过滤原因）",
                 "map selftest                  - 端到端全自动自检（数据/底图/投影精度/6类扫描/UI零错）"
             });
         }
@@ -94,6 +95,8 @@ namespace WuxiaMap
                     MapDriver.ForceRescanAndCapture();
                     if (FullMapUI.IsOpen) FullMapUI.OnConfigChanged(false);
                     return "reloaded tables: landmarks=" + MapData.LandmarkMetaCount + " quests=" + MapData.QuestNpcMetaCount;
+                case "offmesh":
+                    return OffMeshDiag();
                 case "selftest":
                     return SelfTest();
                 default:
@@ -165,6 +168,12 @@ namespace WuxiaMap
                   .Append(" \"").Append(m.Title).Append("\" (")
                   .Append(m.WorldPos.x.ToString("F1", CultureInfo.InvariantCulture)).Append(", ")
                   .Append(m.WorldPos.z.ToString("F1", CultureInfo.InvariantCulture)).Append(")");
+                if (m.HasDest)
+                {
+                    sb.Append(" -> (")
+                      .Append(m.DestPos.x.ToString("F1", CultureInfo.InvariantCulture)).Append(", ")
+                      .Append(m.DestPos.z.ToString("F1", CultureInfo.InvariantCulture)).Append(")");
+                }
                 if (m.IsIndoor) sb.Append(" [INDOOR]");
                 if (m.Kind == MarkerKind.Chest) sb.Append(m.IsOpened ? " [OPEN]" : " [CLOSED]").Append(" id=").Append(m.BoxId);
                 if (m.StoreId > 0) sb.Append(" store=").Append(m.StoreId);
@@ -172,6 +181,56 @@ namespace WuxiaMap
                 sb.AppendLine();
                 shown++;
                 if (shown >= 120) { sb.AppendLine("  ... (truncated at 120)"); break; }
+            }
+            return sb.ToString().TrimEnd();
+        }
+
+        static string OffMeshDiag()
+        {
+            OffMeshLink[] links = UnityEngine.Object.FindObjectsOfType(typeof(OffMeshLink)) as OffMeshLink[];
+            if (links == null || links.Length == 0)
+                return "OffMeshLinks in " + (Application.loadedLevelName ?? "") + ": 0";
+
+            SceneScanResult cur = SceneScanner.Current;
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("OffMeshLinks in " + (Application.loadedLevelName ?? "") + ": " + links.Length);
+            for (int i = 0; i < links.Length; i++)
+            {
+                OffMeshLink lk = links[i];
+                if (lk == null) { sb.AppendLine("  [" + i + "] null"); continue; }
+                string goName = lk.gameObject != null ? lk.gameObject.name : "(null)";
+                string sName = lk.startTransform != null ? lk.startTransform.name : "(null)";
+                string eName = lk.endTransform != null ? lk.endTransform.name : "(null)";
+                Vector3 a = lk.startTransform != null ? lk.startTransform.position : Vector3.zero;
+                Vector3 b = lk.endTransform != null ? lk.endTransform.position : Vector3.zero;
+
+                NavMeshHit hitA = new NavMeshHit(), hitB = new NavMeshHit();
+                bool sampA = lk.startTransform != null && NavMesh.SamplePosition(a, out hitA, 2.5f, -1);
+                bool sampB = lk.endTransform != null && NavMesh.SamplePosition(b, out hitB, 2.5f, -1);
+                string pathStatus = "n/a";
+                if (sampA && sampB)
+                {
+                    NavMeshPath path = new NavMeshPath();
+                    bool calcOk = NavMesh.CalculatePath(hitA.position, hitB.position, -1, path);
+                    pathStatus = calcOk + "/" + path.status;
+                }
+                bool gA = lk.startTransform != null && SceneScanner.HasClickableGroundCollider(sampA ? hitA.position : a);
+                bool gB = lk.endTransform != null && SceneScanner.HasClickableGroundCollider(sampB ? hitB.position : b);
+
+                Vector3 va, vb;
+                string reason;
+                bool valid = SceneScanner.ValidateOffMeshLink(lk, cur, out va, out vb, out reason);
+
+                sb.AppendLine("  [" + i + "] go=" + goName +
+                              " start=" + sName + a.ToString("F1") +
+                              " end=" + eName + b.ToString("F1") +
+                              " act=" + lk.activated +
+                              " bi=" + lk.biDirectional +
+                              " autoUpd=" + lk.autoUpdatePositions +
+                              " sample=(" + sampA + "," + sampB + ")" +
+                              " path=" + pathStatus +
+                              " ground=(" + gA + "," + gB + ")" +
+                              " valid=" + valid + (valid ? "" : " reject=" + reason));
             }
             return sb.ToString().TrimEnd();
         }
