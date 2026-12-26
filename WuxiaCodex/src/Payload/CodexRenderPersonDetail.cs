@@ -75,9 +75,9 @@ namespace WuxiaCodex
                 string xu = p.XuNote ?? "";
                 string bio = p.Bio ?? "";
                 bool showBoth = !string.IsNullOrEmpty(xu) && !string.IsNullOrEmpty(bio) && !string.Equals(xu, bio, StringComparison.Ordinal);
-                int xuLines = !string.IsNullOrEmpty(xu) ? Math.Min(3, CodexUI.EstimateWrappedLines(xu, cw - 178, 16)) : 0;
-                int bioLines = Math.Min(3, CodexUI.EstimateWrappedLines(bio, cw - 178, 16));
-                int h = Math.Max(164, 82 + (xuLines > 0 ? xuLines * 25 + 12 : 0) + (showBoth ? bioLines * 25 + 10 : (xuLines == 0 ? bioLines * 25 + 10 : 0)));
+                int xuLines = !string.IsNullOrEmpty(xu) ? CodexUI.EstimateWrappedLines(xu, cw - 178, 16) : 0;
+                int bioLines = !string.IsNullOrEmpty(bio) ? CodexUI.EstimateWrappedLines((showBoth ? "【原版生平】" : "") + bio, cw - 178, 16) : 0;
+                int h = CodexUI.MakeEven(Math.Max(164, 78 + (xuLines > 0 ? xuLines * 24 + 12 : 0) + ((showBoth || xuLines == 0) ? Math.Max(1, bioLines) * 24 + 10 : 0)));
                 float cy = CodexUI.AllocCursorY(h, 12f);
 
                 GameObject card = Ngui.Node("PersonHero", CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
@@ -154,16 +154,14 @@ namespace WuxiaCodex
                     object xl = Ngui.Label(Ngui.Node("XuNote", card.transform, new Vector3(lx, textY, 0f)),
                         CodexUI.UiFont, xu, 16, CodexUI.ProgTx, 5, "TopLeft", "Left", true, cw - 176);
                     Ngui.Set(xl, "mEncoding", false);
-                    Ngui.Set(xl, "mMaxLineCount", 3);
                     Ngui.MarkChanged(xl);
-                    textY -= (xuLines * 25 + 12);
+                    textY -= (xuLines * 24 + 12);
                 }
                 if (showBoth || string.IsNullOrEmpty(xu))
                 {
                     object bl = Ngui.Label(Ngui.Node("Bio", card.transform, new Vector3(lx, textY, 0f)),
                         CodexUI.UiFont, (showBoth ? "【原版生平】" : "") + bio, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 176);
                     Ngui.Set(bl, "mEncoding", false);
-                    Ngui.Set(bl, "mMaxLineCount", 3);
                     Ngui.MarkChanged(bl);
                 }
 
@@ -326,7 +324,15 @@ namespace WuxiaCodex
             {
                 int cw = CodexUI.WorkW - 56;
                 string[] effLines = string.IsNullOrEmpty(effects) ? new string[] { "无额外功体词条" } : effects.Split('；');
-                int h = Math.Max(94, 56 + effLines.Length * 25);
+                int textW = cw - 114;
+                int effTotalH = 0;
+                for (int i = 0; i < effLines.Length; i++)
+                {
+                    string ln = effLines[i].Trim();
+                    if (ln.Length == 0) continue;
+                    effTotalH += CodexUI.EstimateWrappedLines("• " + ln, textW, 16) * 23 + 4;
+                }
+                int h = CodexUI.MakeEven(Math.Max(94, 52 + effTotalH + 14));
                 float cy = CodexUI.AllocCursorY(h, 10f);
                 GameObject card = Ngui.Node("NgCard_" + name, CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
 
@@ -347,14 +353,16 @@ namespace WuxiaCodex
                 CodexUI.DrawPill(card.transform, cw * 0.5f - 20f - tw * 0.5f, topY, tw, 28, tag,
                     highlight ? CodexUI.DoneBg : CodexUI.LockBg, bd, highlight ? CodexUI.DoneTx : CodexUI.MistText, 6);
 
+                float curEy = topY - 22f;
                 for (int i = 0; i < effLines.Length; i++)
                 {
                     string ln = effLines[i].Trim();
                     if (ln.Length == 0) continue;
-                    object el = Ngui.Label(Ngui.Node("E_" + i, card.transform, new Vector3(lx, topY - 28f - i * 25f, 0f)),
-                        CodexUI.UiFont, "• " + ln, 16, CodexUI.Ivory, 5, "Left", "Left", false, 0);
+                    string txt = "• " + ln;
+                    object el = Ngui.Label(Ngui.Node("E_" + i, card.transform, new Vector3(lx, curEy, 0f)),
+                        CodexUI.UiFont, txt, 16, CodexUI.Ivory, 5, "TopLeft", "Left", true, textW);
                     Ngui.Set(el, "mEncoding", false);
-                    CodexUI.FitSingleLine(el, cw - 114, 24);
+                    curEy -= CodexUI.EstimateWrappedLines(txt, textW, 16) * 23 + 4;
                 }
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
@@ -458,22 +466,23 @@ namespace WuxiaCodex
             CodexUI.EnqueueRender(delegate
             {
                 int cw = CodexUI.WorkW - 56;
-                int h = 80;
+                string line = "最爱高好感礼物：" + g.TopGifts + (string.IsNullOrEmpty(g.AvoidGifts) ? "" : ("   |   避雷：" + g.AvoidGifts));
+                int lines = CodexUI.EstimateWrappedLines(line, cw - 40, 16);
+                int h = CodexUI.MakeEven(Math.Max(80, 44 + lines * 23 + 14));
                 float cy = CodexUI.AllocCursorY(h, 10f);
                 GameObject card = Ngui.Node("GiftStrip", CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
                 UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, cw, h, 10, CodexUI.CardBg, 2);
                 UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 10, 1, CodexUI.Teal, 3);
 
-                object gt = Ngui.Label(Ngui.Node("T", card.transform, new Vector3(-cw * 0.5f + 20f, 18f, 0f)),
+                float topY = h * 0.5f - 22f;
+                object gt = Ngui.Label(Ngui.Node("T", card.transform, new Vector3(-cw * 0.5f + 20f, topY, 0f)),
                     CodexUI.UiFont, "送礼偏好速查（" + g.Group + "）", 18, CodexUI.Gold, 6, "Left", "Left", false, 0);
                 Ngui.Set(gt, "mEncoding", false);
-                CodexUI.DrawActionLink(card.transform, cw * 0.5f - 20f, 18f, "送礼全表 →", "codex://guide/gift/" + g.NpcId, 6);
+                CodexUI.DrawActionLink(card.transform, cw * 0.5f - 20f, topY, "送礼全表 →", "codex://guide/gift/" + g.NpcId, 6);
 
-                string line = "最爱高好感礼物：" + g.TopGifts + (string.IsNullOrEmpty(g.AvoidGifts) ? "" : ("   |   避雷：" + g.AvoidGifts));
-                object dl = Ngui.Label(Ngui.Node("D", card.transform, new Vector3(-cw * 0.5f + 20f, -18f, 0f)),
-                    CodexUI.UiFont, line, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                object dl = Ngui.Label(Ngui.Node("D", card.transform, new Vector3(-cw * 0.5f + 20f, topY - 22f, 0f)),
+                    CodexUI.UiFont, line, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 40);
                 Ngui.Set(dl, "mEncoding", false);
-                CodexUI.FitSingleLine(dl, cw - 40, 24);
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
                 CodexUI.WireMainScroll(card);

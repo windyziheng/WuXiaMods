@@ -119,10 +119,22 @@ namespace WuxiaMap
         static Transform cachedPlayerTr;
         static float nextDynamicRefresh;
 
+        // Per-scene NPC & Store component caches (avoid repeated 63k FindObjectsOfType spikes)
+        static readonly List<Component> cachedNpcColliders = new List<Component>();
+        static readonly HashSet<int> cachedNpcIds = new HashSet<int>();
+        static readonly List<Component> cachedStandaloneStores = new List<Component>();
+        static Type tHeluoMapData;
+        static FieldInfo fHeluoGoNpc;
+        static int lastGoNpcChildCount = -1;
+
         public static void Clear()
         {
             Current = null;
             cachedPlayerTr = null;
+            cachedNpcColliders.Clear();
+            cachedNpcIds.Clear();
+            cachedStandaloneStores.Clear();
+            lastGoNpcChildCount = -1;
         }
 
         public static SceneScanResult ScanCurrentScene()
@@ -1088,8 +1100,43 @@ namespace WuxiaMap
 
         // ---------------------------------------------------------------- 6. 关键任务人物 & 商店 NPC
 
+        static void SyncIncrementalMapNpcs()
+        {
+            if (tHeluoMapData == null)
+            {
+                tHeluoMapData = Util.Find("Heluo.Wulin.MapData");
+                if (tHeluoMapData != null) fHeluoGoNpc = Util.FindField(tHeluoMapData, "go_Npc");
+            }
+            if (tHeluoMapData == null || fHeluoGoNpc == null) return;
+            object md = Util.GetSingleton(tHeluoMapData);
+            if (md == null) return;
+            GameObject goNpc = null;
+            try { goNpc = fHeluoGoNpc.GetValue(md) as GameObject; } catch { }
+            if (goNpc == null) return;
+
+            Transform root = goNpc.transform;
+            int cc = root.childCount;
+            if (cc == lastGoNpcChildCount) return;
+            lastGoNpcChildCount = cc;
+
+            Type nt = Util.Find("NpcCollider");
+            if (nt == null) return;
+            for (int i = 0; i < cc; i++)
+            {
+                Transform ch = root.GetChild(i);
+                if (ch == null) continue;
+                Component nc = ch.GetComponent(nt);
+                if (nc == null) nc = ch.GetComponentInChildren(nt);
+                if (nc != null && cachedNpcIds.Add(nc.GetInstanceID()))
+                    cachedNpcColliders.Add(nc);
+            }
+        }
+
         static void ScanNpcs(SceneScanResult res, HashSet<int> shopIdsSeen)
         {
+            cachedNpcColliders.Clear();
+            cachedNpcIds.Clear();
+            lastGoNpcChildCount = -1;
             Type nt = Util.Find("NpcCollider");
             if (nt == null) return;
             try
@@ -1098,132 +1145,171 @@ namespace WuxiaMap
                 for (int i = 0; i < all.Length; i++)
                 {
                     Component c = all[i] as Component;
-                    if (c == null || !c.gameObject.activeInHierarchy) continue;
-
-                    string strId = (Ngui.Get(c, "m_strNpcID") as string ?? "").Trim();
-                    if (string.IsNullOrEmpty(strId)) strId = (c.gameObject.name ?? "").Trim();
-                    int rawNpcId = 0;
-                    int.TryParse(strId, out rawNpcId);
-                    int npcId = MapData.NormalizeNpcId(rawNpcId);
-                    string npcName = MapData.GetNpcName(rawNpcId);
-                    if (string.IsNullOrEmpty(npcName)) npcName = CleanFallbackName(c.gameObject.name);
-
-                    bool questOpen = false;
-                    object qObj = Ngui.Get(c, "m_bQuestOpen");
-                    if (qObj is bool) questOpen = (bool)qObj;
-
-                    int storeId = 0;
-                    int movieEventId = 0;
-                    int specialTalkCount = 0;
-                    object mapNode = Ngui.Get(c, "m_MapNpcDataNode");
-                    if (mapNode != null)
-                    {
-                        object sid = Ngui.Get(mapNode, "m_iStoreID");
-                        if (sid is int) storeId = (int)sid;
-                        object mid = Ngui.Get(mapNode, "m_iMovieEventID");
-                        if (mid is int) movieEventId = (int)mid;
-                        IList stl = Ngui.Get(mapNode, "m_SpecialTalkNodeList") as IList;
-                        if (stl != null) specialTalkCount = stl.Count;
-                    }
-
-                    bool isShopTag = false;
-                    try { isShopTag = string.Equals(c.gameObject.tag, "Npc_Shop", StringComparison.OrdinalIgnoreCase); } catch { }
-
-                    bool indoor; string inLbl;
-                    Vector3 disp = MapOutdoorPosition(res, c.transform.position, out indoor, out inLbl);
-                    if (!IsWithinOutdoor(res, disp, 45f)) continue;
-
-                    QuestNpcMeta qMeta = MapData.MatchQuestNpc(res.SceneName, npcId, npcName);
-                    bool isShop = isShopTag || storeId > 0;
-
-                    if (isShop)
-                    {
-                        if (storeId > 0) shopIdsSeen.Add(storeId);
-                        StoreMeta sm = storeId > 0 ? MapData.GetStoreMeta(storeId) : null;
-                        MapMarker smk = new MapMarker();
-                        smk.Id = "shop_npc_" + npcId + "_" + i;
-                        smk.Kind = MarkerKind.Store;
-                        smk.SubKind = "store";
-                        smk.NpcId = npcId;
-                        smk.StoreId = storeId;
-                        smk.Title = BuildShopTitle(npcName, sm) + (indoor ? ("[" + inLbl + "]") : "");
-                        smk.Subtitle = "商铺摊位" + (storeId > 0 ? (" · #" + storeId) : "");
-                        smk.Detail = (sm != null && !string.IsNullOrEmpty(sm.FeaturedItems))
-                            ? ("精选货品：" + sm.FeaturedItems)
-                            : ("与「" + npcName + "」对话可打开商铺交易。");
-                        smk.WorldPos = disp;
-                        smk.RawPos = c.transform.position;
-                        smk.IsIndoor = indoor;
-                        smk.Priority = 1;
-                        smk.LiveTransform = c.transform;
-                        res.Markers.Add(smk);
-                    }
-
-                    bool isKeyQuest = (qMeta != null) || questOpen || movieEventId > 0;
-                    if (isKeyQuest)
-                    {
-                        MapMarker qmk = new MapMarker();
-                        qmk.Id = "qnpc_" + npcId + "_" + i;
-                        qmk.Kind = MarkerKind.QuestNpc;
-                        qmk.SubKind = (qMeta != null && qMeta.Priority == 1) ? "quest_hi" : "quest";
-                        qmk.NpcId = npcId;
-                        qmk.Title = npcName + (indoor ? ("[" + inLbl + "]") : "");
-                        if (qMeta != null)
-                        {
-                            qmk.Priority = qMeta.Priority;
-                            qmk.DoneFlag = qMeta.DoneFlag;
-                            qmk.IsDone = !string.IsNullOrEmpty(qMeta.DoneFlag) && MapData.HasCollectionFlag(qMeta.DoneFlag);
-                            qmk.Subtitle = (qmk.IsDone ? "已完成 · " : (qMeta.Priority == 1 ? "必做核心 · " : "重要支线 · ")) + qMeta.QuestTitle;
-                            qmk.Detail = qMeta.Summary + "\n奖励：" + qMeta.Reward;
-                        }
-                        else
-                        {
-                            qmk.Priority = questOpen ? 1 : 2;
-                            qmk.Subtitle = questOpen ? "当前可接/可交任务" : "剧情事件人物";
-                            qmk.Detail = "与「" + npcName + "」对话可触发支线剧情或事件" +
-                                (specialTalkCount > 0 ? ("（含 " + specialTalkCount + " 段特殊对白）") : "") + "。";
-                        }
-                        // 若同处既有商店又有任务，微偏 1.8u 防完全重合
-                        qmk.WorldPos = isShop ? (disp + new Vector3(1.8f, 0f, 1.8f)) : disp;
-                        qmk.RawPos = c.transform.position;
-                        qmk.IsIndoor = indoor;
-                        qmk.LiveTransform = c.transform;
-                        res.Markers.Add(qmk);
-                    }
-                    else if (!isShop)
-                    {
-                        MapMarker nmk = new MapMarker();
-                        nmk.Id = "npc_" + npcId + "_" + i;
-                        nmk.Kind = MarkerKind.NormalNpc;
-                        nmk.SubKind = "npc_normal";
-                        nmk.NpcId = npcId;
-                        nmk.Title = npcName + (indoor ? ("[" + inLbl + "]") : "");
-                        nmk.Subtitle = specialTalkCount > 0 ? "城中人物（有传闻/对话）" : "城中人物";
-                        nmk.Detail = "可与其攀谈打听江湖传闻或城中近况。";
-                        nmk.WorldPos = disp;
-                        nmk.RawPos = c.transform.position;
-                        nmk.IsIndoor = indoor;
-                        nmk.Priority = 3;
-                        nmk.LiveTransform = c.transform;
-                        res.Markers.Add(nmk);
-                    }
+                    if (c == null) continue;
+                    if (cachedNpcIds.Add(c.GetInstanceID()))
+                        cachedNpcColliders.Add(c);
                 }
+                SyncIncrementalMapNpcs();
+                BuildNpcMarkersFromList(res, cachedNpcColliders, shopIdsSeen);
             }
             catch (Exception e) { Errors.Record("map.scanNpcs", e); }
+        }
+
+        static void BuildNpcMarkersFromList(SceneScanResult res, List<Component> npcs, HashSet<int> shopIdsSeen)
+        {
+            for (int i = 0; i < npcs.Count; i++)
+            {
+                Component c = npcs[i];
+                if (c == null || !c.gameObject.activeInHierarchy) continue;
+
+                string strId = (Ngui.Get(c, "m_strNpcID") as string ?? "").Trim();
+                if (string.IsNullOrEmpty(strId)) strId = (c.gameObject.name ?? "").Trim();
+                int rawNpcId = 0;
+                int.TryParse(strId, out rawNpcId);
+                int npcId = MapData.NormalizeNpcId(rawNpcId);
+                string npcName = MapData.GetNpcName(rawNpcId);
+                if (string.IsNullOrEmpty(npcName)) npcName = CleanFallbackName(c.gameObject.name);
+
+                bool questOpen = false;
+                object qObj = Ngui.Get(c, "m_bQuestOpen");
+                if (qObj is bool) questOpen = (bool)qObj;
+
+                int storeId = 0;
+                int movieEventId = 0;
+                int specialTalkCount = 0;
+                object mapNode = Ngui.Get(c, "m_MapNpcDataNode");
+                if (mapNode != null)
+                {
+                    object sid = Ngui.Get(mapNode, "m_iStoreID");
+                    if (sid is int) storeId = (int)sid;
+                    object mid = Ngui.Get(mapNode, "m_iMovieEventID");
+                    if (mid is int) movieEventId = (int)mid;
+                    IList stl = Ngui.Get(mapNode, "m_SpecialTalkNodeList") as IList;
+                    if (stl != null) specialTalkCount = stl.Count;
+                }
+
+                bool isShopTag = false;
+                try { isShopTag = string.Equals(c.gameObject.tag, "Npc_Shop", StringComparison.OrdinalIgnoreCase); } catch { }
+
+                bool indoor; string inLbl;
+                Vector3 disp = MapOutdoorPosition(res, c.transform.position, out indoor, out inLbl);
+                if (!IsWithinOutdoor(res, disp, 45f)) continue;
+
+                QuestNpcMeta qMeta = MapData.MatchQuestNpc(res.SceneName, npcId, npcName);
+                bool isShop = isShopTag || storeId > 0;
+
+                if (isShop)
+                {
+                    if (storeId > 0) shopIdsSeen.Add(storeId);
+                    StoreMeta sm = storeId > 0 ? MapData.GetStoreMeta(storeId) : null;
+                    MapMarker smk = new MapMarker();
+                    smk.Id = "shop_npc_" + npcId + "_" + i;
+                    smk.Kind = MarkerKind.Store;
+                    smk.SubKind = "store";
+                    smk.NpcId = npcId;
+                    smk.StoreId = storeId;
+                    smk.Title = BuildShopTitle(npcName, sm) + (indoor ? ("[" + inLbl + "]") : "");
+                    smk.Subtitle = "商铺摊位" + (storeId > 0 ? (" · #" + storeId) : "");
+                    smk.Detail = (sm != null && !string.IsNullOrEmpty(sm.FeaturedItems))
+                        ? ("精选货品：" + sm.FeaturedItems)
+                        : ("与「" + npcName + "」对话可打开商铺交易。");
+                    smk.WorldPos = disp;
+                    smk.RawPos = c.transform.position;
+                    smk.IsIndoor = indoor;
+                    smk.Priority = 1;
+                    smk.LiveTransform = c.transform;
+                    res.Markers.Add(smk);
+                }
+
+                bool isKeyQuest = (qMeta != null) || questOpen || movieEventId > 0;
+                if (isKeyQuest)
+                {
+                    MapMarker qmk = new MapMarker();
+                    qmk.Id = "qnpc_" + npcId + "_" + i;
+                    qmk.Kind = MarkerKind.QuestNpc;
+                    qmk.SubKind = (qMeta != null && qMeta.Priority == 1) ? "quest_hi" : "quest";
+                    qmk.NpcId = npcId;
+                    qmk.Title = npcName + (indoor ? ("[" + inLbl + "]") : "");
+                    if (qMeta != null)
+                    {
+                        qmk.Priority = qMeta.Priority;
+                        qmk.DoneFlag = qMeta.DoneFlag;
+                        qmk.IsDone = !string.IsNullOrEmpty(qMeta.DoneFlag) && MapData.HasAnyQuestFlag(qMeta.DoneFlag);
+                        qmk.Subtitle = (qmk.IsDone ? "已完成 · " : (qMeta.Priority == 1 ? "关键必做 · " : "可选支线 · ")) + qMeta.QuestTitle;
+                        qmk.Detail = qMeta.Summary + "\n收益：" + qMeta.Reward;
+                        qmk.CodexUri = !string.IsNullOrEmpty(qMeta.CodexUri) ? qMeta.CodexUri : MapData.GetSceneGuideUri(res.SceneName);
+                    }
+                    else
+                    {
+                        qmk.Priority = questOpen ? 1 : 2;
+                        qmk.Subtitle = questOpen ? "关键 · 当前可接/可交任务" : "可选 · 剧情事件人物";
+                        qmk.Detail = "与「" + npcName + "」对话可触发支线剧情或事件" +
+                            (specialTalkCount > 0 ? ("（含 " + specialTalkCount + " 段特殊对白）") : "") + "。";
+                        qmk.CodexUri = MapData.GetSceneGuideUri(res.SceneName);
+                    }
+                    // 若同处既有商店又有任务，微偏 1.8u 防完全重合
+                    qmk.WorldPos = isShop ? (disp + new Vector3(1.8f, 0f, 1.8f)) : disp;
+                    qmk.RawPos = c.transform.position;
+                    qmk.IsIndoor = indoor;
+                    qmk.LiveTransform = c.transform;
+                    res.Markers.Add(qmk);
+                }
+                else if (!isShop)
+                {
+                    MapMarker nmk = new MapMarker();
+                    nmk.Id = "npc_" + npcId + "_" + i;
+                    nmk.Kind = MarkerKind.NormalNpc;
+                    nmk.SubKind = "npc_normal";
+                    nmk.NpcId = npcId;
+                    nmk.Title = npcName + (indoor ? ("[" + inLbl + "]") : "");
+                    nmk.Subtitle = specialTalkCount > 0 ? "城中人物（有传闻/对话）" : "城中人物";
+                    nmk.Detail = "可与其攀谈打听江湖传闻或城中近况。";
+                    nmk.WorldPos = disp;
+                    nmk.RawPos = c.transform.position;
+                    nmk.IsIndoor = indoor;
+                    nmk.Priority = 3;
+                    nmk.LiveTransform = c.transform;
+                    res.Markers.Add(nmk);
+                }
+            }
+        }
+
+        public static SceneScanResult RefreshDynamicMarkersOnly()
+        {
+            if (Current == null) return ScanCurrentScene();
+            try
+            {
+                SyncIncrementalMapNpcs();
+                for (int i = Current.Markers.Count - 1; i >= 0; i--)
+                {
+                    MarkerKind k = Current.Markers[i].Kind;
+                    if (k == MarkerKind.QuestNpc || k == MarkerKind.NormalNpc || k == MarkerKind.Store)
+                        Current.Markers.RemoveAt(i);
+                }
+                HashSet<int> shopIdsSeen = new HashSet<int>();
+                BuildNpcMarkersFromList(Current, cachedNpcColliders, shopIdsSeen);
+                BuildStandaloneStoreMarkersFromList(Current, cachedStandaloneStores, shopIdsSeen);
+                RefreshChestsNow();
+                RefreshDoorDetails(Current);
+                UpdatePlayerPose(Current);
+                Current.Recount();
+                nextDynamicRefresh = Time.realtimeSinceStartup + 0.25f;
+            }
+            catch (Exception e) { Errors.Record("map.refreshDynamic", e); }
+            return Current;
         }
 
         public static int ComputeNpcSignature()
         {
             int activeCount = 0, readyNodeCount = 0, questOpenCount = 0, storeCount = 0;
-            Type nt = Util.Find("NpcCollider");
-            if (nt != null)
+            try
             {
-                try
+                if (Current != null)
                 {
-                    UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(nt);
-                    for (int i = 0; i < all.Length; i++)
+                    SyncIncrementalMapNpcs();
+                    for (int i = 0; i < cachedNpcColliders.Count; i++)
                     {
-                        Component c = all[i] as Component;
+                        Component c = cachedNpcColliders[i];
                         if (c == null || !c.gameObject.activeInHierarchy) continue;
                         activeCount++;
                         object qObj = Ngui.Get(c, "m_bQuestOpen");
@@ -1243,8 +1329,37 @@ namespace WuxiaMap
                         if (hasShop) storeCount++;
                     }
                 }
-                catch { }
+                else
+                {
+                    Type nt = Util.Find("NpcCollider");
+                    if (nt != null)
+                    {
+                        UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(nt);
+                        for (int i = 0; i < all.Length; i++)
+                        {
+                            Component c = all[i] as Component;
+                            if (c == null || !c.gameObject.activeInHierarchy) continue;
+                            activeCount++;
+                            object qObj = Ngui.Get(c, "m_bQuestOpen");
+                            if (qObj is bool && (bool)qObj) questOpenCount++;
+                            object mapNode = Ngui.Get(c, "m_MapNpcDataNode");
+                            bool hasShop = false;
+                            if (mapNode != null)
+                            {
+                                readyNodeCount++;
+                                object sid = Ngui.Get(mapNode, "m_iStoreID");
+                                if (sid is int && (int)sid > 0) hasShop = true;
+                            }
+                            if (!hasShop)
+                            {
+                                try { hasShop = string.Equals(c.gameObject.tag, "Npc_Shop", StringComparison.OrdinalIgnoreCase); } catch { }
+                            }
+                            if (hasShop) storeCount++;
+                        }
+                    }
+                }
             }
+            catch { }
             int fre = MapData.GetMapPhaseFre();
             int ev = MapData.GetEventCount();
             unchecked
@@ -1262,6 +1377,7 @@ namespace WuxiaMap
 
         static void ScanStandaloneStores(SceneScanResult res, HashSet<int> shopIdsSeen)
         {
+            cachedStandaloneStores.Clear();
             Type st = Util.Find("Heluo.Wulin.UI.Store") ?? Util.Find("Store");
             if (st == null) return;
             try
@@ -1270,39 +1386,49 @@ namespace WuxiaMap
                 for (int i = 0; i < all.Length; i++)
                 {
                     Component c = all[i] as Component;
-                    if (c == null || !c.gameObject.activeInHierarchy) continue;
-                    object sidObj = Ngui.Get(c, "m_iStoreID");
-                    int storeId = sidObj is int ? (int)sidObj : 0;
-                    if (storeId > 0 && shopIdsSeen.Contains(storeId)) continue;
-                    if (storeId > 0) shopIdsSeen.Add(storeId);
-
-                    Vector3 rawPos = c.transform.position;
-                    if (rawPos.x * rawPos.x + rawPos.z * rawPos.z < 0.04f) continue;
-
-                    bool indoor; string inLbl;
-                    Vector3 disp = MapOutdoorPosition(res, rawPos, out indoor, out inLbl);
-                    if (!IsWithinOutdoor(res, disp, 45f)) continue;
-
-                    StoreMeta sm = storeId > 0 ? MapData.GetStoreMeta(storeId) : null;
-                    string sTitle = BuildShopTitle("", sm);
-                    MapMarker m = new MapMarker();
-                    m.Id = "store_" + storeId + "_" + i;
-                    m.Kind = MarkerKind.Store;
-                    m.SubKind = "store";
-                    m.StoreId = storeId;
-                    m.Title = sTitle + (indoor ? ("[" + inLbl + "]") : "");
-                    m.Subtitle = "商铺" + (storeId > 0 ? (" · #" + storeId) : "");
-                    m.Detail = (sm != null && !string.IsNullOrEmpty(sm.FeaturedItems))
-                        ? ("精选货品：" + sm.FeaturedItems)
-                        : "点击摊位/招牌可开启交易。";
-                    m.WorldPos = disp;
-                    m.RawPos = rawPos;
-                    m.IsIndoor = indoor;
-                    m.Priority = 1;
-                    res.Markers.Add(m);
+                    if (c != null) cachedStandaloneStores.Add(c);
                 }
+                BuildStandaloneStoreMarkersFromList(res, cachedStandaloneStores, shopIdsSeen);
             }
             catch (Exception e) { Errors.Record("map.scanStores", e); }
+        }
+
+        static void BuildStandaloneStoreMarkersFromList(SceneScanResult res, List<Component> stores, HashSet<int> shopIdsSeen)
+        {
+            for (int i = 0; i < stores.Count; i++)
+            {
+                Component c = stores[i];
+                if (c == null || !c.gameObject.activeInHierarchy) continue;
+                object sidObj = Ngui.Get(c, "m_iStoreID");
+                int storeId = sidObj is int ? (int)sidObj : 0;
+                if (storeId > 0 && shopIdsSeen.Contains(storeId)) continue;
+                if (storeId > 0) shopIdsSeen.Add(storeId);
+
+                Vector3 rawPos = c.transform.position;
+                if (rawPos.x * rawPos.x + rawPos.z * rawPos.z < 0.04f) continue;
+
+                bool indoor; string inLbl;
+                Vector3 disp = MapOutdoorPosition(res, rawPos, out indoor, out inLbl);
+                if (!IsWithinOutdoor(res, disp, 45f)) continue;
+
+                StoreMeta sm = storeId > 0 ? MapData.GetStoreMeta(storeId) : null;
+                string sTitle = BuildShopTitle("", sm);
+                MapMarker m = new MapMarker();
+                m.Id = "store_" + storeId + "_" + i;
+                m.Kind = MarkerKind.Store;
+                m.SubKind = "store";
+                m.StoreId = storeId;
+                m.Title = sTitle + (indoor ? ("[" + inLbl + "]") : "");
+                m.Subtitle = "商铺" + (storeId > 0 ? (" · #" + storeId) : "");
+                m.Detail = (sm != null && !string.IsNullOrEmpty(sm.FeaturedItems))
+                    ? ("精选货品：" + sm.FeaturedItems)
+                    : "点击摊位/招牌可开启交易。";
+                m.WorldPos = disp;
+                m.RawPos = rawPos;
+                m.IsIndoor = indoor;
+                m.Priority = 1;
+                res.Markers.Add(m);
+            }
         }
 
         static string BuildShopTitle(string npcName, StoreMeta sm)

@@ -268,7 +268,38 @@ namespace WuxiaCodex
             });
         }
 
-        // 三列「镇榜典藏竖版展柜」（图标居中陈列于深青玉光座，与横排排名表截然不同的博物馆展柜观感！）
+        // 三列「镇榜典藏竖版展柜」（图标居中陈列于深青玉光座，支持状态效果高亮区与完整典故/获取自动折行）
+        static int MeasureShowcaseHeight(TongjianWeaponInfo w, int cw)
+        {
+            if (w == null) return 272;
+            string stOwner = w.Stats + "  ·  " + w.Owner;
+            int stLines = CodexUI.EstimateWrappedLines(stOwner, cw - 28, 16);
+            int curH = 154 + stLines * 22 + 10;
+
+            if (!string.IsNullOrEmpty(w.CondEffects))
+            {
+                string[] parts = w.CondEffects.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
+                int cTextH = 0;
+                for (int i = 0; i < parts.Length; i++)
+                    cTextH += CodexUI.EstimateWrappedLines(parts[i], cw - 44, 16) * 23 + 2;
+                curH += (28 + cTextH + 8) + 8;
+            }
+
+            if (!string.IsNullOrEmpty(w.Comment))
+            {
+                int cmLines = CodexUI.EstimateWrappedLines(w.Comment, cw - 40, 16);
+                curH += Math.Max(48, cmLines * 23 + 16) + 8;
+            }
+
+            if (!string.IsNullOrEmpty(w.Sources))
+            {
+                int srcLines = CodexUI.EstimateWrappedLines("获取：" + w.Sources, cw - 40, 16);
+                curH += srcLines * 22 + 10;
+            }
+
+            return CodexUI.MakeEven(Math.Max(272, curH + 12));
+        }
+
         static void RenderShowcasePlaqueRow(TongjianWeaponInfo a, TongjianWeaponInfo b, TongjianWeaponInfo c,
             bool hasSave, SaveSnapshot snap, string focus)
         {
@@ -277,7 +308,7 @@ namespace WuxiaCodex
                 int totalW = CodexUI.WorkW - 56;
                 int gap = 14;
                 int cw = CodexUI.MakeEven((totalW - gap * 2) / 3);
-                int h = 272;
+                int h = Math.Max(MeasureShowcaseHeight(a, cw), Math.Max(MeasureShowcaseHeight(b, cw), MeasureShowcaseHeight(c, cw)));
                 float cy = CodexUI.AllocCursorY(h, 12f);
 
                 TongjianWeaponInfo[] arr = new TongjianWeaponInfo[] { a, b, c };
@@ -302,40 +333,86 @@ namespace WuxiaCodex
             Color bd = isFoc ? CodexUI.Gold : (owned ? CodexUI.DoneBd : CodexUI.Gold);
             RoundRef bgR = UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, cw, h, 12, bg, 2);
             RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 12, 2, bd, 3);
+            float topY = h * 0.5f;
             // 顶部鎏金装饰横梁
-            UiKit.RoundSolid(card.transform, "TopTrim", new Vector3(0f, h * 0.5f - 6f, 0f), cw - 40, 4, 2, bd, 4);
+            UiKit.RoundSolid(card.transform, "TopTrim", new Vector3(0f, topY - 6f, 0f), cw - 40, 4, 2, bd, 4);
 
             // 左上角类别小标 + 右上角「主角可用 / NPC专属」核心标
-            CodexUI.DrawPill(card.transform, -cw * 0.5f + 48f, h * 0.5f - 28f, 72, 26, w.Category,
+            CodexUI.DrawPill(card.transform, -cw * 0.5f + 48f, topY - 28f, 72, 26, w.Category,
                 CodexUI.LockBg, CodexUI.TealBright, CodexUI.MistText, 5);
             string useTxt = owned ? "主角已拥" : (w.PlayerUsable ? "主角可用" : "NPC/传说");
             Color uBg = owned ? CodexUI.DoneBg : (w.PlayerUsable ? new Color(0.05f, 0.19f, 0.18f, 0.92f) : new Color(0.22f, 0.11f, 0.08f, 0.92f));
             Color uBd = owned ? CodexUI.DoneBd : (w.PlayerUsable ? CodexUI.DoneBd : new Color(0.88f, 0.56f, 0.34f, 0.92f));
             Color uTx = owned ? CodexUI.DoneTx : (w.PlayerUsable ? CodexUI.DoneTx : CodexUI.ProgTx);
-            CodexUI.DrawPill(card.transform, cw * 0.5f - 60f, h * 0.5f - 28f, 96, 26, useTxt, uBg, uBd, uTx, 6);
+            CodexUI.DrawPill(card.transform, cw * 0.5f - 60f, topY - 28f, 96, 26, useTxt, uBg, uBd, uTx, 6);
 
-            // 居中发光道具陈列座（原生 76x76 Game.g_Item 图标！）
-            UiKit.Circle(Ngui.Node("Aura", card.transform, new Vector3(0f, 60f, 0f)),
-                new Color(bd.r, bd.g, bd.b, 0.16f), 88, 3);
-            CodexUI.DrawGameIcon(card.transform, 0f, 60f, 74, "item", w.Icon, w.Category, bd, 5);
+            // 居中发光道具陈列座（原生 74x74 Game.g_Item 图标）
+            UiKit.Circle(Ngui.Node("Aura", card.transform, new Vector3(0f, topY - 76f, 0f)),
+                new Color(bd.r, bd.g, bd.b, 0.16f), 86, 3);
+            CodexUI.DrawGameIcon(card.transform, 0f, topY - 76f, 72, "item", w.Icon, w.Category, bd, 5);
 
-            // 居中器名 + 归属/配主 + 鎏金属性条
-            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(0f, 2f, 0f)),
+            // 居中器名 + 归属/数值
+            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(0f, topY - 134f, 0f)),
                 CodexUI.UiFont, w.Name, 22, CodexUI.Gold, 6, "Center", "Center", false, 0);
+            Ngui.Set(nl, "mEncoding", false);
             UiKit.Shadow(nl);
             CodexUI.FitSingleLine(nl, cw - 28, 30);
 
-            object stL = Ngui.Label(Ngui.Node("Stats", card.transform, new Vector3(0f, -26f, 0f)),
-                CodexUI.UiFont, w.Stats + "  ·  " + w.Owner, 16, CodexUI.DoneTx, 5, "Center", "Center", false, 0);
-            CodexUI.FitSingleLine(stL, cw - 24, 24);
+            string stOwner = w.Stats + "  ·  " + w.Owner;
+            int stLines = CodexUI.EstimateWrappedLines(stOwner, cw - 28, 16);
+            object stL = Ngui.Label(Ngui.Node("Stats", card.transform, new Vector3(-cw * 0.5f + 14f, topY - 154f, 0f)),
+                CodexUI.UiFont, stOwner, 16, CodexUI.DoneTx, 5, "TopLeft", "Center", true, cw - 28);
+            Ngui.Set(stL, "mEncoding", false);
 
-            // 底部暗墨典故卡框（3行）
-            UiKit.RoundSolid(card.transform, "DescBg", new Vector3(0f, -86f, 0f), cw - 24, 82, 8, new Color(0.015f, 0.044f, 0.060f, 0.88f), 4);
-            object cm = Ngui.Label(Ngui.Node("Comment", card.transform, new Vector3(-cw * 0.5f + 20f, -50f, 0f)),
-                CodexUI.UiFont, CodexData.Trunc(w.Comment, 64), 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 40);
-            Ngui.Set(cm, "mEncoding", false);
-            Ngui.Set(cm, "mMaxLineCount", 3);
-            Ngui.MarkChanged(cm);
+            float curY = topY - 154f - stLines * 22f - 10f;
+
+            // 状态效果高亮块（装备常驻 / 攻击触发 / 攻击附加）
+            if (!string.IsNullOrEmpty(w.CondEffects))
+            {
+                string[] parts = w.CondEffects.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
+                int cTextH = 0;
+                for (int i = 0; i < parts.Length; i++)
+                    cTextH += CodexUI.EstimateWrappedLines(parts[i], cw - 44, 16) * 23 + 2;
+                int condBoxH = CodexUI.MakeEven(28 + cTextH + 8);
+                float cBoxCy = curY - condBoxH * 0.5f;
+                UiKit.RoundSolid(card.transform, "CondBg", new Vector3(0f, cBoxCy, 0f), cw - 24, condBoxH, 8, new Color(0.095f, 0.074f, 0.022f, 0.94f), 4);
+                UiKit.RoundFrame(card.transform, "CondBd", new Vector3(0f, cBoxCy, 0f), cw - 24, condBoxH, 8, 1, new Color(0.88f, 0.68f, 0.24f, 0.72f), 4);
+                UiKit.RoundSolid(card.transform, "CondBar", new Vector3(-cw * 0.5f + 16f, cBoxCy, 0f), 3, Math.Max(14, condBoxH - 12), 1, CodexUI.Gold, 5);
+
+                object cHdr = Ngui.Label(Ngui.Node("CondHdr", card.transform, new Vector3(-cw * 0.5f + 26f, curY - 15f, 0f)),
+                    CodexUI.UiFont, "状态效果", 15, CodexUI.Gold, 6, "Left", "Left", false, 0);
+                Ngui.Set(cHdr, "mEncoding", false);
+
+                float effY = curY - 28f;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    object el = Ngui.Label(Ngui.Node("Cond_" + i, card.transform, new Vector3(-cw * 0.5f + 26f, effY, 0f)),
+                        CodexUI.UiFont, parts[i], 16, new Color(1.00f, 0.90f, 0.58f, 1f), 6, "TopLeft", "Left", true, cw - 44);
+                    Ngui.Set(el, "mEncoding", false);
+                    effY -= CodexUI.EstimateWrappedLines(parts[i], cw - 44, 16) * 23 + 2;
+                }
+                curY -= condBoxH + 8f;
+            }
+
+            // 完整典故/介绍框（绝不截断）
+            if (!string.IsNullOrEmpty(w.Comment))
+            {
+                int cmLines = CodexUI.EstimateWrappedLines(w.Comment, cw - 40, 16);
+                int descBoxH = CodexUI.MakeEven(Math.Max(48, cmLines * 23 + 16));
+                float dBoxCy = curY - descBoxH * 0.5f;
+                UiKit.RoundSolid(card.transform, "DescBg", new Vector3(0f, dBoxCy, 0f), cw - 24, descBoxH, 8, new Color(0.015f, 0.044f, 0.060f, 0.88f), 4);
+                object cm = Ngui.Label(Ngui.Node("Comment", card.transform, new Vector3(-cw * 0.5f + 20f, curY - 8f, 0f)),
+                    CodexUI.UiFont, w.Comment, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 40);
+                Ngui.Set(cm, "mEncoding", false);
+                curY -= descBoxH + 8f;
+            }
+
+            if (!string.IsNullOrEmpty(w.Sources))
+            {
+                object srcL = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(-cw * 0.5f + 20f, curY, 0f)),
+                    CodexUI.UiFont, "获取：" + w.Sources, 16, CodexUI.DoneTx, 5, "TopLeft", "Left", true, cw - 40);
+                Ngui.Set(srcL, "mEncoding", false);
+            }
 
             Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
             UiKit.AddRoundHover(card, bgR, bg, CodexUI.CardBgHover, bdR, bd, CodexUI.Gold);
@@ -347,7 +424,41 @@ namespace WuxiaCodex
             }
         }
 
-        // 三列「百兵珍宝陈列阁」格子卡（左原生道具图标 + 右上名与主角可用标 + 属性条 + 获取途径）
+        // 三列「百兵珍宝陈列阁」格子卡（左原生道具图标 + 右上名与主角可用标 + 状态效果高亮区 + 完整介绍/获取）
+        static int MeasureArmoryHeight(TongjianWeaponInfo w, int cw)
+        {
+            if (w == null) return 184;
+            int stLines = CodexUI.EstimateWrappedLines("[" + w.Category + "] " + w.Stats, cw - 102, 16);
+            int owLines = CodexUI.EstimateWrappedLines(w.Tier + " · " + w.Owner, cw - 102, 16);
+            int headerH = Math.Max(92, 42 + stLines * 22 + 4 + owLines * 22 + 10);
+
+            int condH = 0;
+            if (!string.IsNullOrEmpty(w.CondEffects))
+            {
+                string[] parts = w.CondEffects.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
+                int cTextH = 0;
+                for (int i = 0; i < parts.Length; i++)
+                    cTextH += CodexUI.EstimateWrappedLines(parts[i], cw - 40, 16) * 22 + 2;
+                condH = 26 + cTextH + 8 + 8;
+            }
+
+            string descTxt = BuildArmoryDetailText(w);
+            int infoLines = string.IsNullOrEmpty(descTxt) ? 1 : CodexUI.EstimateWrappedLines(descTxt, cw - 36, 16);
+            int infoBoxH = Math.Max(50, infoLines * 22 + 16);
+
+            return CodexUI.MakeEven(Math.Max(184, headerH + condH + infoBoxH + 14));
+        }
+
+        static string BuildArmoryDetailText(TongjianWeaponInfo w)
+        {
+            if (w == null) return "";
+            bool hasCom = !string.IsNullOrEmpty(w.Comment);
+            bool hasSrc = !string.IsNullOrEmpty(w.Sources) && !string.Equals(w.Sources, w.Comment, StringComparison.Ordinal);
+            if (hasCom && hasSrc) return w.Comment + "\n获取：" + w.Sources;
+            if (hasSrc) return "获取：" + w.Sources;
+            return w.Comment ?? "";
+        }
+
         static void RenderArmoryGridRow(TongjianWeaponInfo a, TongjianWeaponInfo b, TongjianWeaponInfo c,
             bool hasSave, SaveSnapshot snap, string focus)
         {
@@ -356,7 +467,7 @@ namespace WuxiaCodex
                 int totalW = CodexUI.WorkW - 56;
                 int gap = 14;
                 int cw = CodexUI.MakeEven((totalW - gap * 2) / 3);
-                int h = 180;
+                int h = Math.Max(MeasureArmoryHeight(a, cw), Math.Max(MeasureArmoryHeight(b, cw), MeasureArmoryHeight(c, cw)));
                 float cy = CodexUI.AllocCursorY(h, 10f);
 
                 TongjianWeaponInfo[] arr = new TongjianWeaponInfo[] { a, b, c };
@@ -387,11 +498,12 @@ namespace WuxiaCodex
             RoundRef bgR = UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, cw, h, 11, bg, 2);
             RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 11, (isFoc || eqp || isTopTier) ? 2 : 1, bd, 3);
 
+            float topY = h * 0.5f;
             // 左上原生 62x62 道具图标
-            CodexUI.DrawGameIcon(card.transform, -cw * 0.5f + 44f, 34f, 62, "item", w.Icon, w.Category, bd, 5);
+            CodexUI.DrawGameIcon(card.transform, -cw * 0.5f + 44f, topY - 46f, 62, "item", w.Icon, w.Category, bd, 5);
 
             float lx = -cw * 0.5f + 86f;
-            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 54f, 0f)),
+            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY - 26f, 0f)),
                 CodexUI.UiFont, w.Name, 20, (owned || isTopTier) ? CodexUI.Gold : CodexUI.Ivory, 6, "Left", "Left", false, 0);
             Ngui.Set(nl, "mEncoding", false);
             CodexUI.FitSingleLine(nl, cw - 196, 28);
@@ -401,27 +513,62 @@ namespace WuxiaCodex
             Color tBg = owned ? CodexUI.DoneBg : (w.PlayerUsable ? CodexUI.LockBg : new Color(0.22f, 0.11f, 0.08f, 0.90f));
             Color tBd = eqp ? CodexUI.Gold : (owned ? CodexUI.DoneBd : (w.PlayerUsable ? CodexUI.TealBright : new Color(0.86f, 0.56f, 0.34f, 0.90f)));
             Color tTx = owned ? CodexUI.DoneTx : (w.PlayerUsable ? CodexUI.MistText : CodexUI.ProgTx);
-            CodexUI.DrawPill(card.transform, cw * 0.5f - 56f, 54f, 88, 26, tag, tBg, tBd, tTx, 6);
+            CodexUI.DrawPill(card.transform, cw * 0.5f - 56f, topY - 26f, 88, 26, tag, tBg, tBd, tTx, 6);
 
-            // 品类 + 属性条
-            object stL = Ngui.Label(Ngui.Node("Stat", card.transform, new Vector3(lx, 24f, 0f)),
-                CodexUI.UiFont, "[" + w.Category + "] " + w.Stats, 16, CodexUI.DoneTx, 5, "Left", "Left", false, 0);
+            // 品类 + 属性（支持多行自动折行，绝不缩字）
+            string statStr = "[" + w.Category + "] " + w.Stats;
+            int stLines = CodexUI.EstimateWrappedLines(statStr, cw - 102, 16);
+            object stL = Ngui.Label(Ngui.Node("Stat", card.transform, new Vector3(lx, topY - 44f, 0f)),
+                CodexUI.UiFont, statStr, 16, CodexUI.DoneTx, 5, "TopLeft", "Left", true, cw - 102);
             Ngui.Set(stL, "mEncoding", false);
-            CodexUI.FitSingleLine(stL, cw - 102, 24);
 
-            object owL = Ngui.Label(Ngui.Node("Owner", card.transform, new Vector3(lx, -2f, 0f)),
-                CodexUI.UiFont, w.Tier + " · " + w.Owner, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+            float owTopY = topY - 44f - stLines * 22f - 4f;
+            string owStr = w.Tier + " · " + w.Owner;
+            int owLines = CodexUI.EstimateWrappedLines(owStr, cw - 102, 16);
+            object owL = Ngui.Label(Ngui.Node("Owner", card.transform, new Vector3(lx, owTopY, 0f)),
+                CodexUI.UiFont, owStr, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 102);
             Ngui.Set(owL, "mEncoding", false);
-            CodexUI.FitSingleLine(owL, cw - 102, 24);
 
-            // 下半暗墨获取途径/锻造配方条
-            UiKit.RoundSolid(card.transform, "SrcBg", new Vector3(0f, -50f, 0f), cw - 20, 60, 8, new Color(0.014f, 0.044f, 0.060f, 0.88f), 4);
-            string srcTxt = "获取：" + (string.IsNullOrEmpty(w.Sources) ? w.Comment : w.Sources);
-            object sl = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(-cw * 0.5f + 18f, -24f, 0f)),
-                CodexUI.UiFont, CodexData.Trunc(srcTxt, 48), 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 36);
+            int headerH = Math.Max(92, 42 + stLines * 22 + 4 + owLines * 22 + 10);
+            float curY = topY - headerH;
+
+            // 状态效果高亮区块
+            if (!string.IsNullOrEmpty(w.CondEffects))
+            {
+                string[] parts = w.CondEffects.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
+                int cTextH = 0;
+                for (int i = 0; i < parts.Length; i++)
+                    cTextH += CodexUI.EstimateWrappedLines(parts[i], cw - 40, 16) * 22 + 2;
+                int condH = CodexUI.MakeEven(26 + cTextH + 8);
+                float cBoxCy = curY - condH * 0.5f;
+
+                UiKit.RoundSolid(card.transform, "CondBg", new Vector3(0f, cBoxCy, 0f), cw - 20, condH, 8, new Color(0.092f, 0.072f, 0.022f, 0.94f), 4);
+                UiKit.RoundFrame(card.transform, "CondBd", new Vector3(0f, cBoxCy, 0f), cw - 20, condH, 8, 1, new Color(0.86f, 0.66f, 0.24f, 0.68f), 4);
+                UiKit.RoundSolid(card.transform, "CondBar", new Vector3(-cw * 0.5f + 14f, cBoxCy, 0f), 3, Math.Max(14, condH - 12), 1, CodexUI.Gold, 5);
+
+                object cHdr = Ngui.Label(Ngui.Node("CondHdr", card.transform, new Vector3(-cw * 0.5f + 24f, curY - 14f, 0f)),
+                    CodexUI.UiFont, "状态效果", 15, CodexUI.Gold, 6, "Left", "Left", false, 0);
+                Ngui.Set(cHdr, "mEncoding", false);
+
+                float effY = curY - 26f;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    object el = Ngui.Label(Ngui.Node("Cond_" + i, card.transform, new Vector3(-cw * 0.5f + 24f, effY, 0f)),
+                        CodexUI.UiFont, parts[i], 16, new Color(1.00f, 0.90f, 0.58f, 1f), 6, "TopLeft", "Left", true, cw - 40);
+                    Ngui.Set(el, "mEncoding", false);
+                    effY -= CodexUI.EstimateWrappedLines(parts[i], cw - 40, 16) * 22 + 2;
+                }
+                curY -= condH + 8f;
+            }
+
+            // 下半暗墨介绍与获取途径完整框（填充至底部留 12px 边距）
+            int srcBoxH = CodexUI.MakeEven(Math.Max(50, Mathf.FloorToInt(curY - (-h * 0.5f + 12f))));
+            float srcBoxCy = curY - srcBoxH * 0.5f;
+            UiKit.RoundSolid(card.transform, "SrcBg", new Vector3(0f, srcBoxCy, 0f), cw - 20, srcBoxH, 8, new Color(0.014f, 0.044f, 0.060f, 0.88f), 4);
+            string detailTxt = BuildArmoryDetailText(w);
+            object sl = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(-cw * 0.5f + 18f, curY - 8f, 0f)),
+                CodexUI.UiFont, detailTxt, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 36);
             Ngui.Set(sl, "mEncoding", false);
-            Ngui.Set(sl, "mMaxLineCount", 2);
-            Ngui.MarkChanged(sl);
 
             Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
             UiKit.AddRoundHover(card, bgR, bg, CodexUI.CardBgHover, bdR, bd, CodexUI.Gold);
@@ -469,8 +616,10 @@ namespace WuxiaCodex
             CodexUI.EnqueueRender(delegate
             {
                 int cw = CodexUI.WorkW - 56;
-                int lines = CodexUI.EstimateWrappedLines(s.Comment, cw - 196, 16);
-                int h = Math.Max(126, 86 + Math.Max(2, Math.Min(4, lines)) * 25);
+                int lines = CodexUI.EstimateWrappedLines(s.Comment, cw - 190, 16);
+                string notStr = "代表名宿：" + s.Notables;
+                int notLines = CodexUI.EstimateWrappedLines(notStr, cw - 190, 16);
+                int h = CodexUI.MakeEven(Math.Max(126, 56 + lines * 24 + 8 + notLines * 23 + 14));
                 float cy = CodexUI.AllocCursorY(h, 10f);
                 if (isFocus) CodexUI.MarkScrollFocusHere(cy);
 
@@ -512,13 +661,12 @@ namespace WuxiaCodex
                 object body = Ngui.Label(Ngui.Node("Body", card.transform, new Vector3(lx, topY - 26f, 0f)),
                     CodexUI.UiFont, s.Comment, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 190);
                 Ngui.Set(body, "mEncoding", false);
-                Ngui.Set(body, "mMaxLineCount", 4);
                 Ngui.MarkChanged(body);
 
-                object notL = Ngui.Label(Ngui.Node("Notables", card.transform, new Vector3(lx, -h * 0.5f + 18f, 0f)),
-                    CodexUI.UiFont, "代表名宿：" + s.Notables, 16, CodexUI.DoneTx, 5, "Left", "Left", false, 0);
+                object notL = Ngui.Label(Ngui.Node("Notables", card.transform, new Vector3(lx, topY - 26f - lines * 24f - 6f, 0f)),
+                    CodexUI.UiFont, notStr, 16, CodexUI.DoneTx, 5, "TopLeft", "Left", true, cw - 190);
                 Ngui.Set(notL, "mEncoding", false);
-                CodexUI.FitSingleLine(notL, cw - 190, 24);
+                Ngui.MarkChanged(notL);
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
                 CodexUI.WireMainScroll(card);
@@ -604,7 +752,7 @@ namespace WuxiaCodex
                 int cw = CodexUI.WorkW - 56;
                 string text = !string.IsNullOrEmpty(p.XuNote) ? p.XuNote : p.Bio;
                 int lines = CodexUI.EstimateWrappedLines(text, cw - 138, 16);
-                int h = Math.Max(114, 68 + Math.Max(2, Math.Min(4, lines)) * 25);
+                int h = CodexUI.MakeEven(Math.Max(114, 62 + Math.Max(2, lines) * 24));
                 float cy = CodexUI.AllocCursorY(h, 10f);
                 if (isFocus) CodexUI.MarkScrollFocusHere(cy);
 
@@ -667,7 +815,6 @@ namespace WuxiaCodex
                 object body = Ngui.Label(Ngui.Node("Body", card.transform, new Vector3(lx, topY - 26f, 0f)),
                     CodexUI.UiFont, text, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 138);
                 Ngui.Set(body, "mEncoding", false);
-                Ngui.Set(body, "mMaxLineCount", 4);
                 Ngui.MarkChanged(body);
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
@@ -684,7 +831,9 @@ namespace WuxiaCodex
                 int totalW = CodexUI.WorkW - 56;
                 int gap = 14;
                 int cw = CodexUI.MakeEven((totalW - gap) / 2);
-                int h = 96;
+                int lA = a != null ? CodexUI.EstimateWrappedLines(a.Bio, cw - 104, 16) : 1;
+                int lB = b != null ? CodexUI.EstimateWrappedLines(b.Bio, cw - 104, 16) : 1;
+                int h = CodexUI.MakeEven(Math.Max(104, 48 + Math.Max(lA, lB) * 22 + 28));
                 float cy = CodexUI.AllocCursorY(h, 9f);
                 DrawPersonMiniCard(a, -8f - (cw + gap) * 0.5f, cy, cw, h, hasSave, snap);
                 if (b != null) DrawPersonMiniCard(b, -8f + (cw + gap) * 0.5f, cy, cw, h, hasSave, snap);
@@ -700,8 +849,10 @@ namespace WuxiaCodex
             CodexUI.DrawAvatar(card.transform, -cw * 0.5f + 44f, 0f, 62, p.Portrait, p.Name, CodexUI.TealBright, 5);
 
             float lx = -cw * 0.5f + 88f;
-            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 20f, 0f)),
+            float topY = h * 0.5f - 24f;
+            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
                 CodexUI.UiFont, p.Name, 20, CodexUI.Ivory, 6, "Left", "Left", false, 0);
+            Ngui.Set(nl, "mEncoding", false);
             CodexUI.FitSingleLine(nl, 134, 28);
 
             string tag = !string.IsNullOrEmpty(p.Sect) ? p.Sect : p.Title;
@@ -709,17 +860,17 @@ namespace WuxiaCodex
             {
                 float nw = Mathf.Min(136f, CodexUI.EstimateTextWidth(p.Name, 20) + 12f);
                 int sw = CodexUI.MakeEven(Mathf.Clamp(Mathf.RoundToInt(CodexUI.EstimateTextWidth(tag, 16)) + 20, 64, 122));
-                CodexUI.DrawPill(card.transform, lx + nw + sw * 0.5f, 20f, sw, 26, tag,
+                CodexUI.DrawPill(card.transform, lx + nw + sw * 0.5f, topY, sw, 26, tag,
                     CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
             }
 
             float rx = cw * 0.5f - 16f;
-            Ngui.Label(Ngui.Node("Go", card.transform, new Vector3(rx, -18f, 0f)),
+            Ngui.Label(Ngui.Node("Go", card.transform, new Vector3(rx, -h * 0.5f + 16f, 0f)),
                 CodexUI.UiFont, "详情 →", 16, CodexUI.Gold, 6, "Right", "Right", false, 0);
 
             if (p.Rank > 0)
             {
-                Ngui.Label(Ngui.Node("Rk", card.transform, new Vector3(rx, 20f, 0f)),
+                Ngui.Label(Ngui.Node("Rk", card.transform, new Vector3(rx, topY, 0f)),
                     CodexUI.UiFont, "#" + p.Rank, 17, CodexUI.Gold, 6, "Right", "Right", false, 0);
                 rx -= 58f;
             }
@@ -728,14 +879,14 @@ namespace WuxiaCodex
                 int af = snap.Aff(p.NpcId);
                 if (af >= 0)
                 {
-                    Ngui.Label(Ngui.Node("Af", card.transform, new Vector3(rx, 20f, 0f)),
+                    Ngui.Label(Ngui.Node("Af", card.transform, new Vector3(rx, topY, 0f)),
                         CodexUI.UiFont, "好感" + af, 16, af >= 80 ? CodexUI.DoneTx : CodexUI.MistText, 5, "Right", "Right", false, 0);
                 }
             }
 
-            object bioL = Ngui.Label(Ngui.Node("Bio", card.transform, new Vector3(lx, -18f, 0f)),
-                CodexUI.UiFont, CodexData.Trunc(p.Bio, 34), 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
-            CodexUI.FitSingleLine(bioL, cw - 176, 24);
+            object bioL = Ngui.Label(Ngui.Node("Bio", card.transform, new Vector3(lx, topY - 22f, 0f)),
+                CodexUI.UiFont, p.Bio, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, cw - 104);
+            Ngui.Set(bioL, "mEncoding", false);
 
             Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
             UiKit.AddRoundHover(card, bgR, CodexUI.CardBg, CodexUI.CardBgHover, bdR, CodexUI.CardBd, CodexUI.Gold);

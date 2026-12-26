@@ -25,8 +25,8 @@ namespace WuxiaCodex
 
     public sealed class SceneStep
     {
-        public string SceneId, Title, Tag, FlagId, BoxId, Detail, LinkUri;
-        public int Index;
+        public string SceneId, Title, Tag, FlagId, BoxId, Detail, LinkUri, SubScene;
+        public int Index, Priority;
     }
 
     public sealed class RefGuideInfo
@@ -125,7 +125,7 @@ namespace WuxiaCodex
     {
         public int ItemId;
         public bool PlayerUsable;
-        public string Name, Pinyin, Icon, Slot, Category, Tier, Owner, Stats, Comment, Sources, LinkUri;
+        public string Name, Pinyin, Icon, Slot, Category, Tier, Owner, Stats, Comment, Sources, LinkUri, CondEffects;
     }
 
     public sealed class TongjianRoutineInfo
@@ -362,6 +362,8 @@ namespace WuxiaCodex
                 st.BoxId = Col(r, 5);
                 st.Detail = Col(r, 6);
                 st.LinkUri = Col(r, 7);
+                st.Priority = ColInt(r, 8, 1);
+                st.SubScene = Col(r, 9);
                 SceneInfo owner;
                 if (sceneById.TryGetValue(st.SceneId, out owner)) owner.Steps.Add(st);
             }
@@ -372,6 +374,8 @@ namespace WuxiaCodex
         {
             Scenes();
             if (string.IsNullOrEmpty(id) || sceneById == null) return null;
+            if (string.Equals(id, "end_court", StringComparison.OrdinalIgnoreCase))
+                id = "end_dongchang";
             SceneInfo s;
             return sceneById.TryGetValue(id, out s) ? s : null;
         }
@@ -734,6 +738,7 @@ namespace WuxiaCodex
                 w.Comment = Col(r, 10);
                 w.Sources = Col(r, 11);
                 w.LinkUri = Col(r, 12);
+                w.CondEffects = Col(r, 13);
                 tjWeapons.Add(w);
             }
             return tjWeapons;
@@ -1456,12 +1461,18 @@ namespace WuxiaCodex
             for (int i = 0; i < twList.Count; i++)
             {
                 TongjianWeaponInfo tw = twList[i];
-                int sc = MatchScore(q, tw.Name, tw.Pinyin, tw.Tier + " " + tw.Owner + " " + tw.Stats + " " + tw.Sources);
+                int sc = MatchScore(q, tw.Name, tw.Pinyin, tw.Tier + " " + tw.Owner + " " + tw.Stats + " " + tw.CondEffects + " " + tw.Sources);
+                if (!string.IsNullOrEmpty(tw.CondEffects) && tw.CondEffects.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0)
+                    sc = Math.Max(sc, 65);
                 if (sc >= 50)
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 4; h.Badge = "神兵·" + tw.Category; h.Title = tw.Name;
-                    h.Subtitle = (tw.PlayerUsable ? "[主角可用] " : "[NPC/传说] ") + tw.Stats + " · " + Trunc(tw.Sources, 34);
+                    string baseLine = (tw.PlayerUsable ? "[主角可用] " : "[NPC/传说] ") + tw.Stats;
+                    if (!string.IsNullOrEmpty(tw.CondEffects))
+                        h.Subtitle = baseLine + "\n" + tw.CondEffects.Replace("||", "；") + (string.IsNullOrEmpty(tw.Sources) ? "" : ("\n获取：" + tw.Sources));
+                    else
+                        h.Subtitle = baseLine + (string.IsNullOrEmpty(tw.Sources) ? "" : (" · 获取：" + tw.Sources));
                     h.Uri = "codex://tongjian/weapons/" + tw.Name;
                     if (hasSave && tw.ItemId > 0)
                     {
@@ -1483,7 +1494,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 4; h.Badge = "武学·" + tr.WeaponType; h.Title = tr.Name;
-                    h.Subtitle = (tr.PlayerUsable ? "[主角可学] " : "[NPC专属] ") + Trunc(!string.IsNullOrEmpty(tr.BookIntro) ? tr.BookIntro : tr.Sources, 42);
+                    h.Subtitle = (tr.PlayerUsable ? "[主角可学] " : "[NPC专属] ") + (!string.IsNullOrEmpty(tr.BookIntro) ? tr.BookIntro : tr.Sources);
                     h.Uri = "codex://tongjian/martial/" + tr.Name;
                     if (hasSave && tr.PlayerUsable)
                     {
@@ -1506,7 +1517,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 4; h.Badge = "内功心法"; h.Title = tn.Name;
-                    h.Subtitle = (tn.PlayerUsable ? "[主角可学] " : "[NPC专属] ") + Trunc(!string.IsNullOrEmpty(tn.BookIntro) ? tn.BookIntro : tn.Effects, 44);
+                    h.Subtitle = (tn.PlayerUsable ? "[主角可学] " : "[NPC专属] ") + (!string.IsNullOrEmpty(tn.BookIntro) ? tn.BookIntro : tn.Effects);
                     h.Uri = "codex://tongjian/neigong/" + tn.Name;
                     if (hasSave && tn.PlayerUsable)
                     {
@@ -1529,7 +1540,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 4; h.Badge = "技艺·" + ab.CatName; h.Title = ab.Name;
-                    h.Subtitle = ab.Group + " · " + Trunc(ab.Desc.Replace("\n", " "), 42);
+                    h.Subtitle = ab.Group + " · " + ab.Desc.Replace("\n", " ");
                     h.Uri = "codex://tongjian/skills/" + ab.Id;
                     if (hasSave)
                     {
@@ -1551,7 +1562,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 4; h.Badge = "天下门派"; h.Title = ts.Name + "（" + ts.Camp + "）";
-                    h.Subtitle = ts.Region + " · 代表：" + ts.Leader + " · " + Trunc(ts.Notables, 32);
+                    h.Subtitle = ts.Region + " · 代表：" + ts.Leader + " · " + ts.Notables;
                     h.Uri = "codex://tongjian/sects/" + ts.Name;
                     h.Score = sc + 8;
                     hits.Add(h);
@@ -1567,7 +1578,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 4; h.Badge = tp.Rank > 0 ? ("人物·#" + tp.Rank) : "江湖人物"; h.Title = tp.Name + (string.IsNullOrEmpty(tp.Title) ? "" : (" · " + tp.Title));
-                    h.Subtitle = tp.Sect + " · " + Trunc(!string.IsNullOrEmpty(tp.XuNote) ? tp.XuNote : tp.Bio, 42);
+                    h.Subtitle = tp.Sect + " · " + (!string.IsNullOrEmpty(tp.XuNote) ? tp.XuNote : tp.Bio);
                     h.Uri = "codex://tongjian/person/" + tp.NpcId;
                     if (hasSave && tp.NpcId > 0)
                     {
@@ -1584,7 +1595,8 @@ namespace WuxiaCodex
                 new string[] { "主线结局·武林盟主/圣堂", "zxjjwlmzst", "盟主 救荆棘 掌门 圣堂", "codex://progress/ending/mengzhu", "主线进度" },
                 new string[] { "主线结局·天王归来/安国侯", "zxjjtwglagh", "天王 香儿 安国侯", "codex://progress/ending/tianwang", "主线进度" },
                 new string[] { "主线结局·龙王霸主/天下霸图", "zxjjlwbztxbt", "龙王 霸主 500名声 邪线", "codex://progress/ending/longwang", "主线进度" },
-                new string[] { "主线结局·东厂与大忠朝廷线", "zxjjdcydz", "东厂 大忠 宝藏王 诚王", "codex://progress/ending/court", "主线进度" },
+                new string[] { "主线结局·东厂线（诚王/宝藏王/开国功臣）", "zxjjdcxcwbzwkggc", "东厂 诚王 宝藏王 开国功臣 西域使节 紫兮衣兮", "codex://progress/ending/dongchang", "主线进度" },
+                new string[] { "主线结局·大忠线（柯降龙/入朝为相）", "zxjjdzxkjlrcwx", "大忠 柯降龙 萧遥 宝藏王 入朝为相 紫兮衣兮", "codex://progress/ending/dazhong", "主线进度" },
                 new string[] { "情圣结局与全14红颜进度", "qsjjqhy", "情圣 后宫 女主 好感 夜叉 沈澜 薇霓 仙音", "codex://progress/heroine/summary", "红颜进度" },
                 new string[] { "再世孟尝（15位男性好友好感）", "zsmc", "孟尝 男好友 15人 酒馆 毒龙教", "codex://progress/mengchang", "孟尝进度" },
                 new string[] { "凌波微步获取进度（11项硬前置）", "lbwb", "凌波 微步 小无相功 忘忧七贤 60013", "codex://progress/art/60013", "绝学进度" },
@@ -1617,14 +1629,15 @@ namespace WuxiaCodex
             for (int i = 0; i < scList.Count; i++)
             {
                 SceneInfo s = scList[i];
-                string extra = s.Timing + " " + s.Overview;
-                for (int k = 0; k < s.Steps.Count; k++) extra += " " + s.Steps[k].Title;
+                string extra = s.Timing + " " + s.Overview + " " + s.MapCodes;
+                for (int k = 0; k < s.Steps.Count; k++)
+                    extra += " " + s.Steps[k].Title + " " + s.Steps[k].SubScene;
                 int sc = MatchScore(q, s.Name, s.Pinyin, extra);
                 if (sc > 0)
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 0; h.Badge = s.Group; h.Title = s.Name;
-                    h.Subtitle = s.Timing + " · " + s.Steps.Count + "个必做要点";
+                    h.Subtitle = s.Timing + " · " + s.Steps.Count + "条分阶要点";
                     h.Uri = "codex://guide/scene/" + s.Id;
                     h.Score = sc + 10;
                     hits.Add(h);
@@ -1647,8 +1660,8 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 0; h.Badge = "英雄会文考";
-                    h.Title = "#" + qz.Id + " " + Trunc(qTitle, 34);
-                    h.Subtitle = "正解：" + ansText + " · " + qz.Category + " · " + Trunc(qz.Analysis, 30);
+                    h.Title = "#" + qz.Id + " " + qTitle;
+                    h.Subtitle = "正解：" + ansText + " · " + qz.Category + " · " + qz.Analysis;
                     h.Uri = "codex://guide/quiz/" + qz.Id;
                     h.LiveTag = qz.Category;
                     h.LiveState = 1;
@@ -1668,7 +1681,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 0; h.Badge = "专题攻略"; h.Title = g.Title;
-                    h.Subtitle = g.Paragraphs.Length > 0 ? Trunc(g.Paragraphs[0], 46) : "";
+                    h.Subtitle = g.Paragraphs.Length > 0 ? g.Paragraphs[0] : "";
                     h.Uri = "codex://guide/ref/" + g.Id;
                     h.Score = sc + 6;
                     hits.Add(h);
@@ -1685,7 +1698,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 0; h.Badge = "状态·" + c.Kind; h.Title = c.Name + "（" + c.Turns + "）";
-                    h.Subtitle = Trunc(c.Desc, 48);
+                    h.Subtitle = c.Desc;
                     h.Uri = "codex://guide/cond/" + c.Name;
                     h.Score = sc + 6;
                     hits.Add(h);
@@ -1702,7 +1715,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 0; h.Badge = "送礼·" + g.Group; h.Title = g.NpcName;
-                    h.Subtitle = "最爱：" + Trunc(g.TopGifts, 44);
+                    h.Subtitle = "最爱：" + g.TopGifts;
                     h.Uri = "codex://guide/gift/" + g.NpcId;
                     if (hasSave)
                     {
@@ -1748,7 +1761,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 2; h.Badge = "宝箱·" + c.MapName; h.Title = c.BoxId + " (" + c.MapName + ")";
-                    h.Subtitle = Trunc(c.Rewards, 48);
+                    h.Subtitle = c.Rewards;
                     h.Uri = "codex://collect/chest/" + c.MapCode;
                     if (hasSave)
                     {
@@ -1770,7 +1783,7 @@ namespace WuxiaCodex
                 {
                     SearchHit h = new SearchHit();
                     h.Module = 2; h.Badge = "江湖称号"; h.Title = t.Name;
-                    h.Subtitle = Trunc(t.Desc + " · " + t.Sources, 48);
+                    h.Subtitle = t.Desc + " · " + t.Sources;
                     h.Uri = "codex://collect/title/" + t.Id;
                     if (hasSave) { bool ok = snap.HasTitle(t.Id); h.LiveTag = ok ? "已获得" : "未获得"; h.LiveState = ok ? 1 : 3; }
                     h.Score = sc - 3;

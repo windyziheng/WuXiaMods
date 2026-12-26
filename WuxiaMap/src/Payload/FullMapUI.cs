@@ -359,13 +359,17 @@ namespace WuxiaMap
             int idx;
             if (int.TryParse(query, out idx) && idx >= 0 && idx < scan.Markers.Count)
                 return FocusMarker(scan.Markers[idx]);
-            for (int i = 0; i < scan.Markers.Count; i++)
+            for (int pass = 0; pass < 2; pass++)
             {
-                MapMarker m = scan.Markers[i];
-                if (string.Equals(m.Id, query, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(m.BoxId, query, StringComparison.OrdinalIgnoreCase) ||
-                    (m.Title != null && m.Title.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0))
-                    return FocusMarker(m);
+                for (int i = 0; i < scan.Markers.Count; i++)
+                {
+                    MapMarker m = scan.Markers[i];
+                    if (pass == 0 && m.Kind == MarkerKind.NormalNpc) continue;
+                    if (string.Equals(m.Id, query, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(m.BoxId, query, StringComparison.OrdinalIgnoreCase) ||
+                        (m.Title != null && m.Title.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0))
+                        return FocusMarker(m);
+                }
             }
             return false;
         }
@@ -1112,16 +1116,22 @@ namespace WuxiaMap
                 tooltipRoot = Ngui.Node("MapTooltip", root.transform, Vector3.zero);
                 Ngui.Panel(tooltipRoot, depthBase + 16);
 
-                int cardW = 368;
+                int cardW = 432;
                 Texture2D portrait = m.NpcId > 0 ? MapData.LoadNpcPortrait(m.NpcId) : null;
                 bool hasPortrait = portrait != null;
-                int textW = hasPortrait ? (cardW - 108) : (cardW - 32);
+                int textW = hasPortrait ? (cardW - 114) : (cardW - 34);
 
                 string detailText = BuildDetailText(m);
-                int estLines = Mathf.Clamp(Mathf.CeilToInt(detailText.Length / (hasPortrait ? 14f : 20f)) + CountNewlines(detailText), 1, 5);
-                int bodyH = Mathf.Max(hasPortrait ? 86 : 48, estLines * 22 + 24);
-                int actionH = isPinned ? 46 : 26;
-                int cardH = MakeEven(44 + bodyH + actionH + 14);
+                string subText = m.Subtitle ?? "";
+                if (m.Kind == MarkerKind.Chest && m.IsOpened && subText.StartsWith("未开启", StringComparison.Ordinal))
+                    subText = "已开启" + subText.Substring(3);
+                int subLines = EstimateTooltipLines(subText, textW, 16);
+                int detLines = EstimateTooltipLines(detailText, textW, 16);
+                int textBlockH = subLines * 22 + 8 + detLines * 22 + 12;
+                int bodyH = Mathf.Max(hasPortrait ? 86 : 48, textBlockH);
+                int actionH = isPinned ? 48 : 28;
+                int maxAllowedH = MakeEven(Mathf.Max(220, Mathf.RoundToInt(canvasH - 28f)));
+                int cardH = Math.Min(maxAllowedH, MakeEven(46 + bodyH + actionH + 14));
 
                 // 智能计算详情卡停靠位置（贴近标点且永不越出主画布）
                 float side = baseSide * zoom;
@@ -1166,19 +1176,18 @@ namespace WuxiaMap
 
                 // 副标题（状态标签）：已开启/已完成统一使用淡灰，且兜底校验宝箱状态文案绝不滞后
                 Color subCol = (m.IsOpened || m.IsDone) ? ColMuted
-                    : (((m.Kind == MarkerKind.SmallGame && !m.ToolReady) || m.MoralWarn) ? ColRed : ColCyan);
-                string subText = m.Subtitle ?? "";
-                if (m.Kind == MarkerKind.Chest && m.IsOpened && subText.StartsWith("未开启", StringComparison.Ordinal))
-                    subText = "已开启" + subText.Substring(3);
+                    : (((m.Kind == MarkerKind.SmallGame && !m.ToolReady) || m.MoralWarn) ? ColRed
+                    : ((m.Kind == MarkerKind.QuestNpc && m.Priority == 1) ? ColGold : ColCyan));
                 GameObject subGo = Ngui.Node("Sub", card.transform, new Vector3(textLeft, contentTop - 4f, 0f));
                 object sl = Ngui.Label(subGo, uiFont, subText, 16, subCol, 8, "TopLeft", "Left", true, textW);
-                Ngui.Set(sl, "mMaxLineCount", 2);
+                Ngui.Set(sl, "mMaxLineCount", 0);
                 SetupCrispLabel(sl);
 
-                // 正文详情
-                GameObject detGo = Ngui.Node("Detail", card.transform, new Vector3(textLeft, contentTop - 32f, 0f));
+                // 正文详情（完整展示选项与收益，不截断）
+                float detY = contentTop - 4f - subLines * 22f - 8f;
+                GameObject detGo = Ngui.Node("Detail", card.transform, new Vector3(textLeft, detY, 0f));
                 object dl = Ngui.Label(detGo, uiFont, detailText, 16, ColIvory, 8, "TopLeft", "Left", true, textW);
-                Ngui.Set(dl, "mMaxLineCount", 4);
+                Ngui.Set(dl, "mMaxLineCount", 0);
                 SetupCrispLabel(dl);
 
                 // 底部操作区
@@ -1205,7 +1214,8 @@ namespace WuxiaMap
                     if (MapData.IsCodexAvailable() && !string.IsNullOrEmpty(m.CodexUri))
                     {
                         string uri = m.CodexUri;
-                        BuildTopBtn(card.transform, "BtnCdx", new Vector3(bx, footY, 0f), 78, 34, "查图鉴", ColCyan,
+                        string btnLbl = (m.Kind == MarkerKind.QuestNpc) ? "查攻略" : "查图鉴";
+                        BuildTopBtn(card.transform, "BtnCdx", new Vector3(bx, footY, 0f), 84, 34, btnLbl, ColCyan,
                             delegate { Close(); MapData.TryOpenCodex(uri); });
                     }
                 }
@@ -1236,12 +1246,31 @@ namespace WuxiaMap
             return m.Detail ?? "";
         }
 
-        static int CountNewlines(string s)
+        static int EstimateTooltipLines(string s, int maxWidth, int fontSize)
         {
-            if (string.IsNullOrEmpty(s)) return 0;
-            int n = 0;
-            for (int i = 0; i < s.Length; i++) if (s[i] == '\n') n++;
-            return n;
+            if (string.IsNullOrEmpty(s) || maxWidth <= 20) return 1;
+            float effW = Mathf.Max(20f, maxWidth * 0.88f);
+            int total = 0;
+            int segStart = 0;
+            for (int i = 0; i <= s.Length; i++)
+            {
+                if (i == s.Length || s[i] == '\n')
+                {
+                    if (i == segStart)
+                    {
+                        if (i < s.Length) total += 1;
+                    }
+                    else
+                    {
+                        float w = 0f;
+                        for (int k = segStart; k < i; k++)
+                            w += (s[k] <= 0x7F) ? fontSize * 0.56f : fontSize * 1.02f;
+                        total += Mathf.Max(1, Mathf.CeilToInt(w / effW));
+                    }
+                    segStart = i + 1;
+                }
+            }
+            return Mathf.Max(1, total);
         }
 
         // ---------------------------------------------------------------- 右侧边栏（图例筛选 + 可滚动场景目录）
@@ -1499,7 +1528,7 @@ namespace WuxiaMap
             if (!string.IsNullOrEmpty(badge))
             {
                 GameObject bgLbl = Ngui.Node("Badge", row.transform, new Vector3(w * 0.5f - 10f, 9f, 0f));
-                Color bc = (badge == "必做" || badge == "珍品" || badge == "未开") ? ColGold
+                Color bc = (badge == "关键" || badge == "必做" || badge == "珍品" || badge == "未开") ? ColGold
                     : (badge == "缺工具" || badge == "扣道德" ? ColRed : ColCyan);
                 object bl = Ngui.Label(bgLbl, uiFont, badge, 16, bc, 8, "Right", "Right", false, 0);
                 SetupCrispLabel(bl);
@@ -1514,7 +1543,7 @@ namespace WuxiaMap
 
         static string RowBadge(MapMarker m)
         {
-            if (m.Kind == MarkerKind.QuestNpc) return m.IsDone ? "已完" : (m.Priority == 1 ? "必做" : "支线");
+            if (m.Kind == MarkerKind.QuestNpc) return m.IsDone ? "已完" : (m.Priority == 1 ? "关键" : "可选");
             if (m.Kind == MarkerKind.Chest) return m.IsOpened ? "已开" : (m.MoralWarn ? "扣道德" : (m.IsHighValue ? "珍品" : "未开"));
             if (m.Kind == MarkerKind.SmallGame) return m.ToolReady ? "可玩" : "缺工具";
             if (m.Kind == MarkerKind.Store) return "商铺";

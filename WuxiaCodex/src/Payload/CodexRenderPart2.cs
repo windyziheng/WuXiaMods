@@ -112,7 +112,7 @@ namespace WuxiaCodex
                         CodexUI.NavigateRoute(nr, false);
                     }, 0, 1, null);
             }
-            else if (key != "heroine" && key != "mengchang")
+            else if (key != "heroine" && key != "mengchang" && key != "ending")
             {
                 CodexUI.BuildFilterToolbar(
                     new string[] { "立即刷新存档快照（读档后自动同步）" },
@@ -177,7 +177,7 @@ namespace WuxiaCodex
                 cards = flt;
             }
 
-            if (key == "heroine" || key == "mengchang")
+            if (key == "heroine" || key == "mengchang" || key == "ending")
             {
                 int collapsibleCount = 0;
                 int expandedCount = 0;
@@ -216,6 +216,29 @@ namespace WuxiaCodex
                             }
                             NavRoute nr = route.Clone(); nr.Filter = v; nr.FocusId = "";
                             CodexUI.NavigateRoute(nr, false);
+                        }, 0, 1, null);
+                }
+                else if (key == "ending")
+                {
+                    CodexUI.BuildFilterToolbar(
+                        new string[] { allExp ? "折叠全部路线" : "展开全部路线", "立即刷新存档快照（读档后自动同步）" },
+                        new string[] { allExp ? "__collapse_all" : "__expand_all", "__refresh" },
+                        "",
+                        delegate(string v)
+                        {
+                            if (v == "__refresh") { CodexUI.ReloadSnapshotAndRefresh(true); return; }
+                            if (v == "__expand_all")
+                            {
+                                for (int vi = 0; vi < visibleIds.Count; vi++) expandedHeroines.Add(visibleIds[vi]);
+                                CodexUI.RefreshBodyKeepScroll();
+                                return;
+                            }
+                            if (v == "__collapse_all")
+                            {
+                                for (int vi = 0; vi < visibleIds.Count; vi++) expandedHeroines.Remove(visibleIds[vi]);
+                                CodexUI.RefreshBodyKeepScroll();
+                                return;
+                            }
                         }, 0, 1, null);
                 }
                 else
@@ -931,7 +954,7 @@ namespace WuxiaCodex
                         int titleMaxW = Math.Max(140, (int)(winRight - 264f - titleX));
                         Color titleCol = st.State == HeroineStepState.Done ? CodexUI.DoneTx :
                                          ((st.State == HeroineStepState.Missed || st.State == HeroineStepState.Conflict) ? CodexUI.FailTx : CodexUI.Ivory);
-                        string stHeading = string.IsNullOrEmpty(st.StepId) ? st.Title : (st.Title + " (" + st.StepId + ")");
+                        string stHeading = st.Title;
                         object stepTl = Ngui.Label(Ngui.Node("Title", rowGo.transform, new Vector3(titleX, line1Y, 0f)),
                             CodexUI.UiFont, stHeading, 17, titleCol, 6, "Left", "Left", false, 0);
                         Ngui.Set(stepTl, "mEncoding", false);

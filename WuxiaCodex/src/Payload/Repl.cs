@@ -110,6 +110,13 @@ namespace WuxiaCodex
                         CodexRenderPart2.SetCardExpanded("mc_chain_2", true);
                         CodexRenderPart2.SetCardExpanded("mc_chain_3", true);
                         CodexRenderPart2.SetCardExpanded("mc_chain_4", true);
+                        CodexRenderPart2.SetCardExpanded("mengzhu", true);
+                        CodexRenderPart2.SetCardExpanded("tianwang", true);
+                        CodexRenderPart2.SetCardExpanded("longwang", true);
+                        CodexRenderPart2.SetCardExpanded("dongchang", true);
+                        CodexRenderPart2.SetCardExpanded("dazhong", true);
+                        CodexRenderPart2.SetCardExpanded("yacha", true);
+                        CodexRenderPart2.SetCardExpanded("special_beggar", true);
                     }
                     else
                     {
@@ -183,14 +190,64 @@ namespace WuxiaCodex
                 else if (ti.Id == 12014) t12014 = ti;
             }
             bool okTactics = t12009 != null && t12009.UnlockText.IndexOf("打铁", StringComparison.Ordinal) >= 0 &&
+                             t12009.UnlockText.IndexOf("6002109", StringComparison.Ordinal) < 0 &&
                              t12011 != null && t12011.UnlockText.IndexOf("绘画", StringComparison.Ordinal) >= 0 &&
                              t12012 != null && t12012.UnlockText.IndexOf("采药", StringComparison.Ordinal) >= 0 &&
                                                t12012.UnlockText.IndexOf("医术", StringComparison.Ordinal) >= 0 &&
-                             t12014 != null && t12014.UnlockText.IndexOf("未挂入", StringComparison.Ordinal) >= 0;
+                             t12014 != null && t12014.UnlockText.IndexOf("不触发", StringComparison.Ordinal) >= 0 &&
+                                               t12014.UnlockText.IndexOf("原版异常", StringComparison.Ordinal) >= 0;
 
-            bool okData = nSc == 10 && nMa == 60 && nNg == 14 && nEq >= 208 && nTa == 14 && nCh == 111 && nAc == 164 &&
+            bool okData = nSc == 11 && nMa == 60 && nNg == 14 && nEq >= 208 && nTa == 14 && nCh == 111 && nAc == 164 &&
                           nRk == 113 && nWp >= 200 && nRt >= 210 && nNgAll >= 130 && nSt >= 20 && nPs == 128 &&
                           dupPs == 0 && okTactics && nCd >= 300 && nAb >= 370;
+
+            SceneInfo lySc = CodexData.FindScene("luoyang");
+            SceneInfo hzSc = CodexData.FindScene("hangzhou");
+            SceneInfo dkSc = CodexData.FindScene("dukang");
+            bool okSubScenes = lySc != null && hzSc != null && dkSc != null &&
+                               CodexData.FindScene("end_dongchang") != null && CodexData.FindScene("end_dazhong") != null;
+            if (okSubScenes)
+            {
+                bool hasM03 = false, hasM25 = false, hasM28 = false, dkP1 = false, dkP2 = false, hzNoCut = true;
+                for (int i = 0; i < lySc.Steps.Count; i++) if (lySc.Steps[i].SubScene == "M0003") hasM03 = true;
+                for (int i = 0; i < hzSc.Steps.Count; i++)
+                {
+                    if (hzSc.Steps[i].SubScene == "M0025") hasM25 = true;
+                    if (hzSc.Steps[i].SubScene == "M0028") hasM28 = true;
+                    if (hzSc.Steps[i].Title.IndexOf("金风镖局护院", StringComparison.Ordinal) >= 0 ||
+                        hzSc.Steps[i].FlagId.IndexOf("300226", StringComparison.Ordinal) >= 0) hzNoCut = false;
+                }
+                for (int i = 0; i < dkSc.Steps.Count; i++)
+                {
+                    if (dkSc.Steps[i].Priority == 1) dkP1 = true;
+                    if (dkSc.Steps[i].Priority == 2) dkP2 = true;
+                }
+                okSubScenes = hasM03 && hasM25 && hasM28 && dkP1 && dkP2 && hzNoCut;
+            }
+
+            ProgressSummaryBanner endBanner;
+            List<ProgressCard> endCards = ProgressEvaluator.EvalEndings(SnapshotEngine.Get(false), out endBanner);
+            bool okEndings = endCards.Count == 7;
+            if (okEndings)
+            {
+                bool hasTwKey = false, hasLwKey = false, hasDcKey = false, hasDzKey = false, hasYcKey = false, hasBegKey = false;
+                for (int i = 0; i < endCards.Count; i++)
+                {
+                    ProgressCard ec = endCards[i];
+                    if (ec.HeroineSteps == null || ec.HeroineSteps.Count < 4) okEndings = false;
+                    StringBuilder esb = new StringBuilder();
+                    for (int ci = 0; ci < ec.Conds.Count; ci++) esb.Append(ec.Conds[ci].Label).Append(ec.Conds[ci].ValueText);
+                    for (int si = 0; si < ec.HeroineSteps.Count; si++) esb.Append(ec.HeroineSteps[si].StepId).Append(ec.HeroineSteps[si].ReqSummary);
+                    string etxt = esb.ToString();
+                    if (ec.Id == "tianwang") hasTwKey = etxt.IndexOf("9009682", StringComparison.Ordinal) >= 0 && etxt.IndexOf("10013002", StringComparison.Ordinal) >= 0 && etxt.IndexOf("未走沈澜护花", StringComparison.Ordinal) >= 0 && etxt.IndexOf("7910027", StringComparison.Ordinal) < 0;
+                    else if (ec.Id == "longwang") hasLwKey = etxt.IndexOf("2115016", StringComparison.Ordinal) >= 0 && etxt.IndexOf("10016003", StringComparison.Ordinal) >= 0;
+                    else if (ec.Id == "dongchang") hasDcKey = etxt.IndexOf("9010103", StringComparison.Ordinal) >= 0 && etxt.IndexOf("10013004", StringComparison.Ordinal) >= 0;
+                    else if (ec.Id == "dazhong") hasDzKey = etxt.IndexOf("9010103", StringComparison.Ordinal) >= 0 && etxt.IndexOf("7900014", StringComparison.Ordinal) >= 0;
+                    else if (ec.Id == "yacha") hasYcKey = etxt.IndexOf("7800041", StringComparison.Ordinal) >= 0 && etxt.IndexOf("7800037", StringComparison.Ordinal) < 0;
+                    else if (ec.Id == "special_beggar") hasBegKey = etxt.IndexOf("13", StringComparison.Ordinal) >= 0 && etxt.IndexOf("iChildEndPlay", StringComparison.Ordinal) >= 0;
+                }
+                okEndings = okEndings && hasTwKey && hasLwKey && hasDcKey && hasDzKey && hasYcKey && hasBegKey;
+            }
 
             // 1a. 主角内功每次练功提升 + 全 14 红颜事件明细校验
             List<NeigongInfo> ngList = CodexData.Neigongs();
@@ -230,13 +287,16 @@ namespace WuxiaCodex
                 ProgressCard ac = aCards[i];
                 if (ac.Id == "70052" && ac.Conds != null && ac.Conds.Count >= 6)
                 {
-                    bool has9403Lbl = false, has7920029Lbl = false;
+                    bool has9403Lbl = false, hasQiujianLbl = false, noRawIds = true;
                     for (int ci = 0; ci < ac.Conds.Count; ci++)
                     {
-                        if (ac.Conds[ci].Label.IndexOf("9009403", StringComparison.Ordinal) >= 0) has9403Lbl = true;
-                        if (ac.Conds[ci].Label.IndexOf("7920029", StringComparison.Ordinal) >= 0) has7920029Lbl = true;
+                        string lbl = ac.Conds[ci].Label;
+                        if (lbl.IndexOf("劝齐丽", StringComparison.Ordinal) >= 0) has9403Lbl = true;
+                        if (lbl.IndexOf("斑驳牢房", StringComparison.Ordinal) >= 0) hasQiujianLbl = true;
+                        if (lbl.IndexOf("9009403", StringComparison.Ordinal) >= 0 || lbl.IndexOf("7920029", StringComparison.Ordinal) >= 0)
+                            noRawIds = false;
                     }
-                    okPixie = has9403Lbl && has7920029Lbl;
+                    okPixie = has9403Lbl && hasQiujianLbl && noRawIds;
                 }
                 else if (ac.Id == "60013" && ac.HeroineSteps != null && ac.HeroineSteps.Count == 12 && !CodexRenderPart2.IsHeroineExpanded("60013"))
                 {
@@ -301,9 +361,174 @@ namespace WuxiaCodex
             }
             bool okComp = comps.Count == 36 && hasEndYanyu && hasLaoEr && !hasTempShiyi && !hasOldYanyu;
 
-            okData = okData && okNgGain && okHeroineEv && okHeroineFold && okPixie && okLingbo && okMengchang && okComp;
+            // 1c. 神兵状态效果与全通鉴无省略校验
+            List<TongjianWeaponInfo> wpList = CodexData.TongjianWeapons();
+            int wpWithCond = 0;
+            bool okWpCond = true, has600025 = false, has600024 = false, has600032 = false, has600010 = false, has600053 = false, has680015 = false;
+            for (int i = 0; i < wpList.Count; i++)
+            {
+                TongjianWeaponInfo wp = wpList[i];
+                if (!string.IsNullOrEmpty(wp.CondEffects)) wpWithCond++;
+                if (wp.ItemId > 0 && ((wp.Comment != null && (wp.Comment.IndexOf("…", StringComparison.Ordinal) >= 0 || wp.Comment.IndexOf("...", StringComparison.Ordinal) >= 0))))
+                    okWpCond = false;
+                if (wp.ItemId == 600025)
+                    has600025 = wp.CondEffects.IndexOf("通幽洞冥", StringComparison.Ordinal) >= 0 && wp.CondEffects.IndexOf("减伤10%", StringComparison.Ordinal) >= 0;
+                else if (wp.ItemId == 600024)
+                    has600024 = wp.CondEffects.IndexOf("睥睨天下", StringComparison.Ordinal) >= 0 && wp.CondEffects.IndexOf("暴击提升20%", StringComparison.Ordinal) >= 0;
+                else if (wp.ItemId == 600032)
+                    has600032 = wp.CondEffects.IndexOf("天火之力", StringComparison.Ordinal) >= 0 && wp.CondEffects.IndexOf("晕眩", StringComparison.Ordinal) >= 0;
+                else if (wp.ItemId == 600010)
+                    has600010 = wp.CondEffects.IndexOf("中毒", StringComparison.Ordinal) >= 0 && wp.CondEffects.IndexOf("持续5回合", StringComparison.Ordinal) >= 0;
+                else if (wp.ItemId == 600053)
+                    has600053 = wp.CondEffects.IndexOf("连斩", StringComparison.Ordinal) >= 0;
+                else if (wp.ItemId == 680015)
+                    has680015 = wp.CondEffects.IndexOf("醉意‧醉生梦死", StringComparison.Ordinal) >= 0 &&
+                                wp.CondEffects.IndexOf("20%", StringComparison.Ordinal) >= 0 &&
+                                wp.Comment.IndexOf("举杯销愁愁更愁", StringComparison.Ordinal) >= 0;
+            }
+            okWpCond = okWpCond && wpWithCond >= 125 && has600025 && has600024 && has600032 && has600010 && has600053 && has680015;
+
+            List<KofuRankInfo> rkList = CodexData.KofuRanks();
+            bool okRankFull = false;
+            for (int i = 0; i < rkList.Count; i++)
+            {
+                if (rkList[i].NpcId == 100093)
+                {
+                    okRankFull = rkList[i].Intro.IndexOf("屈从于强者", StringComparison.Ordinal) >= 0 &&
+                                 rkList[i].Intro.IndexOf("…", StringComparison.Ordinal) < 0;
+                    break;
+                }
+            }
+
+            bool okAuditClean = true;
+            SceneInfo scHz = CodexData.FindScene("hangzhou");
+            SceneInfo scLy = CodexData.FindScene("luoyang");
+            SceneInfo scCd = CodexData.FindScene("chengdu");
+            SceneInfo scAn = CodexData.FindScene("end_animals");
+            SceneInfo scMz = CodexData.FindScene("end_mengzhu");
+            if (scHz == null || scLy == null || scCd == null || scAn == null || scMz == null ||
+                scCd.Steps.Count != 7 || scAn.Steps.Count != 4)
+                okAuditClean = false;
+            else
+            {
+                bool hzHasWudian = false, hzHasBaozi = false, hzHasZichi = false, hzHasSong = false;
+                for (int i = 0; i < scHz.Steps.Count; i++)
+                {
+                    string title = scHz.Steps[i].Title ?? "";
+                    string flag = scHz.Steps[i].FlagId ?? "";
+                    string detail = scHz.Steps[i].Detail ?? "";
+                    if (title.IndexOf("李微之", StringComparison.Ordinal) >= 0 || title.IndexOf("李徽之", StringComparison.Ordinal) >= 0)
+                        okAuditClean = false;
+                    if (flag.IndexOf("M00130006", StringComparison.Ordinal) >= 0 || flag.IndexOf("M00130007", StringComparison.Ordinal) >= 0 ||
+                        flag.IndexOf("M00130008", StringComparison.Ordinal) >= 0 || flag.IndexOf("M00130414", StringComparison.Ordinal) >= 0)
+                        okAuditClean = false;
+                    if (detail.IndexOf("2-3-1-2-1", StringComparison.Ordinal) >= 0 || detail.IndexOf("2 - 3 - 1 - 2 - 1", StringComparison.Ordinal) >= 0)
+                        okAuditClean = false;
+                    string full = title + "\n" + detail;
+                    if (full.IndexOf("无颠大师", StringComparison.Ordinal) >= 0) hzHasWudian = true;
+                    if (full.IndexOf("15:14~16:14", StringComparison.Ordinal) >= 0) hzHasBaozi = true;
+                    if (full.IndexOf("13:00~18:00", StringComparison.Ordinal) >= 0) hzHasZichi = true;
+                    if (full.IndexOf("11:00~15:00", StringComparison.Ordinal) >= 0) hzHasSong = true;
+                }
+                if (!hzHasWudian || !hzHasBaozi || !hzHasZichi || !hzHasSong) okAuditClean = false;
+
+                bool lyHasTianshanWin = false, lyHasWudangWin = false;
+                for (int i = 0; i < scLy.Steps.Count; i++)
+                {
+                    string title = scLy.Steps[i].Title ?? "";
+                    string flag = scLy.Steps[i].FlagId ?? "";
+                    string detail = scLy.Steps[i].Detail ?? "";
+                    if (title.IndexOf("问佛", StringComparison.Ordinal) >= 0 || title.IndexOf("铜矿", StringComparison.Ordinal) >= 0)
+                        okAuditClean = false;
+                    if (flag.IndexOf("M00011014", StringComparison.Ordinal) >= 0 || flag.IndexOf("M00010038", StringComparison.Ordinal) >= 0)
+                        okAuditClean = false;
+                    if (detail.IndexOf("答对5题", StringComparison.Ordinal) >= 0)
+                        okAuditClean = false;
+                    string full = title + "\n" + detail;
+                    if (full.IndexOf("15:12~17:00", StringComparison.Ordinal) >= 0) lyHasTianshanWin = true;
+                    if (full.IndexOf("13:20~17:50", StringComparison.Ordinal) >= 0) lyHasWudangWin = true;
+                }
+                if (!lyHasTianshanWin || !lyHasWudangWin) okAuditClean = false;
+
+                bool cdStoryteller = false, cdTaoke = false;
+                for (int i = 0; i < scCd.Steps.Count; i++)
+                {
+                    string title = scCd.Steps[i].Title ?? "";
+                    string flag = scCd.Steps[i].FlagId ?? "";
+                    string detail = scCd.Steps[i].Detail ?? "";
+                    if (title.IndexOf("夏侯非", StringComparison.Ordinal) >= 0 || title.IndexOf("夫妻肺片", StringComparison.Ordinal) >= 0 ||
+                        title.IndexOf("木牛流马", StringComparison.Ordinal) >= 0 || title.IndexOf("毒龙教", StringComparison.Ordinal) >= 0 ||
+                        title.IndexOf("猪肝粥", StringComparison.Ordinal) >= 0)
+                        okAuditClean = false;
+                    if (flag.IndexOf("M00190021", StringComparison.Ordinal) >= 0 || flag.IndexOf("M00190035", StringComparison.Ordinal) >= 0 ||
+                        flag.IndexOf("M00190031", StringComparison.Ordinal) >= 0 || flag.IndexOf("M00190061", StringComparison.Ordinal) >= 0)
+                        okAuditClean = false;
+                    if (detail.IndexOf("猪肝粥", StringComparison.Ordinal) >= 0 || detail.IndexOf("阿黑", StringComparison.Ordinal) >= 0)
+                        okAuditClean = false;
+                    string full = title + "\n" + detail;
+                    if (full.IndexOf("说书人", StringComparison.Ordinal) >= 0 && full.IndexOf("西方极乐", StringComparison.Ordinal) >= 0)
+                        cdStoryteller = true;
+                    if (full.IndexOf("饕客", StringComparison.Ordinal) >= 0 && full.IndexOf("7~15:30", StringComparison.Ordinal) >= 0)
+                        cdTaoke = true;
+                }
+                if (!cdStoryteller || !cdTaoke) okAuditClean = false;
+
+                bool anMutex = false;
+                for (int i = 0; i < scAn.Steps.Count; i++)
+                {
+                    string title = scAn.Steps[i].Title ?? "";
+                    string detail = scAn.Steps[i].Detail ?? "";
+                    string full = title + "\n" + detail;
+                    if (full.IndexOf("阿黑", StringComparison.Ordinal) >= 0) okAuditClean = false;
+                    if (full.IndexOf("互斥", StringComparison.Ordinal) >= 0 && full.IndexOf("九阳神功", StringComparison.Ordinal) >= 0)
+                        anMutex = true;
+                }
+                if (!anMutex) okAuditClean = false;
+
+                bool mzSnowCoat = false;
+                for (int i = 0; i < scMz.Steps.Count; i++)
+                {
+                    string full = (scMz.Steps[i].Title ?? "") + "\n" + (scMz.Steps[i].Detail ?? "");
+                    if (full.IndexOf("雪狼大衣", StringComparison.Ordinal) >= 0 &&
+                        full.IndexOf("银雪狼皮", StringComparison.Ordinal) >= 0 &&
+                        full.IndexOf("互斥", StringComparison.Ordinal) >= 0)
+                        mzSnowCoat = true;
+                }
+                if (!mzSnowCoat) okAuditClean = false;
+            }
+            List<RefGuideInfo> refs = CodexData.RefGuides();
+            bool qaFound = false;
+            for (int i = 0; i < refs.Count; i++)
+            {
+                if (refs[i].Id == "qa_answers")
+                {
+                    qaFound = true;
+                    string joined = string.Join("\n", refs[i].Paragraphs);
+                    if (joined.IndexOf("灵相", StringComparison.Ordinal) >= 0 ||
+                        joined.IndexOf("杭州·李微之", StringComparison.Ordinal) >= 0 ||
+                        joined.IndexOf("2 - 3 - 1 - 2 - 1", StringComparison.Ordinal) >= 0 ||
+                        joined.IndexOf("13~18点", StringComparison.Ordinal) < 0)
+                        okAuditClean = false;
+                    break;
+                }
+            }
+            if (!qaFound) okAuditClean = false;
+            bool ok60014Card = false;
+            for (int i = 0; i < aCards.Count; i++)
+            {
+                if (aCards[i].Id == "60014")
+                {
+                    string sum = aCards[i].Summary ?? "";
+                    ok60014Card = sum.IndexOf("雪狼大衣", StringComparison.Ordinal) >= 0 &&
+                                  sum.IndexOf("怪鲶鱼", StringComparison.Ordinal) < 0;
+                    break;
+                }
+            }
+            if (!ok60014Card) okAuditClean = false;
+
+            okData = okData && okSubScenes && okEndings && okNgGain && okHeroineEv && okHeroineFold && okPixie && okLingbo && okMengchang && okComp && okWpCond && okRankFull && okAuditClean;
             if (okData) pass++; else fail++;
-            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: rank=" + nRk + " wp=" + nWp + " rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + "(dup=" + dupPs + ") tactics=" + okTactics + " cond=" + nCd + " ngGain=" + okNgGain + " hEv=" + hEv.Count + "(" + okHeroineEv + ") hFold=" + okHeroineFold + " pixie=" + okPixie + " lingbo=" + okLingbo + " mengchang=" + okMengchang + " comp=" + comps.Count + "(" + okComp + ")");
+            sb.AppendLine((okData ? "[PASS]" : "[FAIL]") + " DataPack: sc=" + nSc + "(sub=" + okSubScenes + ",end=" + okEndings + ",audit=" + okAuditClean + ") rank=" + nRk + "(rkFull=" + okRankFull + ") wp=" + nWp + "(cond=" + wpWithCond + ",ok=" + okWpCond + ") rt=" + nRt + " ng=" + nNgAll + " ab=" + nAb + " sect=" + nSt + " person=" + nPs + "(dup=" + dupPs + ") tactics=" + okTactics + " cond=" + nCd + " ngGain=" + okNgGain + " hEv=" + hEv.Count + "(" + okHeroineEv + ") hFold=" + okHeroineFold + " pixie=" + okPixie + " lingbo=" + okLingbo + " mengchang=" + okMengchang + " comp=" + comps.Count + "(" + okComp + ")");
 
             // 1b. 少年英雄会文考 125 题真值与解析校验
             List<HeroQuizInfo> hq = CodexData.HeroQuiz();
@@ -334,9 +559,13 @@ namespace WuxiaCodex
             List<SearchHit> hQz = CodexData.SearchAll("我哪知道", s1);
             List<SearchHit> hQb = CodexData.SearchAll("七星镖阵", s1);
             List<SearchHit> h36 = CodexData.SearchAll("367", s1);
-            bool okSearch = hLm.Count > 0 && hHz.Count > 0 && hMc.Count > 0 && hQz.Count > 0 && hQb.Count > 0 && h36.Count > 0;
+            List<SearchHit> hTydm = CodexData.SearchAll("通幽洞冥", s1);
+            bool hitYmj = false;
+            for (int i = 0; i < hTydm.Count; i++)
+                if (hTydm[i].Title == "幽冥剑") { hitYmj = true; break; }
+            bool okSearch = hLm.Count > 0 && hHz.Count > 0 && hMc.Count > 0 && hQz.Count > 0 && hQb.Count > 0 && h36.Count > 0 && hitYmj;
             if (okSearch) pass++; else fail++;
-            sb.AppendLine((okSearch ? "[PASS]" : "[FAIL]") + " Search: lm=" + hLm.Count + " 杭州=" + hHz.Count + " zsmc=" + hMc.Count + " 我哪知道=" + hQz.Count + " 七星镖阵=" + hQb.Count + " 367=" + h36.Count);
+            sb.AppendLine((okSearch ? "[PASS]" : "[FAIL]") + " Search: lm=" + hLm.Count + " 杭州=" + hHz.Count + " zsmc=" + hMc.Count + " 我哪知道=" + hQz.Count + " 七星镖阵=" + hQb.Count + " 367=" + h36.Count + " 通幽洞冥->幽冥剑=" + hitYmj);
 
             // 4. 四大模块 Deep-Link 打开与渲染压力检验（五字武林通鉴全篇章 + 英雄会文考 + 人物详情 + 状态Buff + 进度/收集）
             string[] uris = new string[] {
@@ -353,12 +582,21 @@ namespace WuxiaCodex
                 "codex://tongjian/person/100014",
                 "codex://tongjian/person/100001",
                 "codex://guide/scene/hangzhou",
+                "codex://guide/scene/luoyang?filter=M0003",
+                "codex://guide/scene/hangzhou?filter=M0025",
+                "codex://guide/scene/hangzhou?filter=M0028",
+                "codex://guide/scene/chengdu",
+                "codex://guide/scene/end_animals",
+                "codex://guide/scene/end_dongchang",
+                "codex://guide/scene/end_dazhong",
                 "codex://guide/quiz",
                 "codex://guide/quiz/107",
                 "codex://guide/cond",
+                "codex://progress/ending",
                 "codex://progress/heroine",
                 "codex://progress/heroine/100061",
                 "codex://progress/art/60013",
+                "codex://progress/art/60014",
                 "codex://progress/art/70052",
                 "codex://progress/tactic",
                 "codex://progress/combo",

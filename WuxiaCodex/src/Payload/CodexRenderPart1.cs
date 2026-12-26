@@ -26,6 +26,36 @@ namespace WuxiaCodex
             RenderScene("dukang", route, snap);
         }
 
+        static string SubSceneLabel(string code)
+        {
+            if (string.IsNullOrEmpty(code)) return "";
+            string c = code.Trim();
+            if (string.Equals(c, "M0005", StringComparison.OrdinalIgnoreCase)) return "杜康村";
+            if (string.Equals(c, "M0001", StringComparison.OrdinalIgnoreCase)) return "洛阳城内";
+            if (string.Equals(c, "M0003", StringComparison.OrdinalIgnoreCase)) return "洛阳城外";
+            if (string.Equals(c, "M0013", StringComparison.OrdinalIgnoreCase)) return "杭州城内";
+            if (string.Equals(c, "M0025", StringComparison.OrdinalIgnoreCase)) return "龙井村";
+            if (string.Equals(c, "M0028", StringComparison.OrdinalIgnoreCase)) return "灵隐寺";
+            if (string.Equals(c, "M0019", StringComparison.OrdinalIgnoreCase)) return "成都城内";
+            if (string.Equals(c, "M0031", StringComparison.OrdinalIgnoreCase)) return "忘忧谷";
+            if (string.Equals(c, "endgame", StringComparison.OrdinalIgnoreCase)) return "终局回访";
+            return c;
+        }
+
+        static bool HasAnyStepFlag(SaveSnapshot snap, string csvFlag, string boxId)
+        {
+            if (snap == null || !snap.HasSave) return false;
+            if (!string.IsNullOrEmpty(boxId) && snap.HasChest(boxId)) return true;
+            if (string.IsNullOrEmpty(csvFlag)) return false;
+            string[] parts = csvFlag.Split(',');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string f = parts[i].Trim();
+                if (f.Length > 0 && snap.HasFlag(f)) return true;
+            }
+            return false;
+        }
+
         // ── 1. 大场景与终局大地图全攻略 ────────────────────────────────────────
         static void RenderScene(string sceneId, NavRoute route, SaveSnapshot snap)
         {
@@ -41,9 +71,9 @@ namespace WuxiaCodex
                 return;
             }
 
-            // 顶栏快速切换按钮（前期四城 / 终局五线）
-            string[] qLbls = new string[] { "杜康村", "洛阳城", "杭州城", "成都城", "忘忧谷", "盟主线", "天王线", "龙王线", "东厂大忠", "动物伙伴" };
-            string[] qIds = new string[] { "dukang", "luoyang", "hangzhou", "chengdu", "wangyou", "end_mengzhu", "end_tianwang", "end_longwang", "end_court", "end_animals" };
+            // 顶栏快速切换按钮（前期四城 + 忘忧谷 / 终局五线 + 动物伙伴）
+            string[] qLbls = new string[] { "杜康", "洛阳", "杭州", "成都", "忘忧谷", "盟主线", "天王线", "龙王线", "东厂线", "大忠线", "动物伙伴" };
+            string[] qIds = new string[] { "dukang", "luoyang", "hangzhou", "chengdu", "wangyou", "end_mengzhu", "end_tianwang", "end_longwang", "end_dongchang", "end_dazhong", "end_animals" };
             CodexUI.BuildFilterToolbar(qLbls, qIds, sc.Id, delegate(string v)
             {
                 CodexUI.Navigate("codex://guide/scene/" + v, true);
@@ -63,20 +93,25 @@ namespace WuxiaCodex
                 return;
             }
 
-            // 计算本场景已打勾支线数（读档时）
-            int doneSteps = 0, trackedSteps = 0;
-            if (hasSave)
+            // 计算本场景已打勾支线数（读档时），以及 P1/P2/子场景筛选计数
+            int doneSteps = 0, trackedSteps = 0, p1Count = 0, p2Count = 0;
+            List<string> subKeys = new List<string>();
+            Dictionary<string, int> subCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < sc.Steps.Count; i++)
             {
-                for (int i = 0; i < sc.Steps.Count; i++)
+                SceneStep st = sc.Steps[i];
+                if (st.Priority == 1) p1Count++;
+                else p2Count++;
+                if (!string.IsNullOrEmpty(st.SubScene))
                 {
-                    SceneStep st = sc.Steps[i];
-                    if (!string.IsNullOrEmpty(st.FlagId) || !string.IsNullOrEmpty(st.BoxId))
-                    {
-                        trackedSteps++;
-                        if ((!string.IsNullOrEmpty(st.FlagId) && snap.HasFlag(st.FlagId)) ||
-                            (!string.IsNullOrEmpty(st.BoxId) && snap.HasChest(st.BoxId)))
-                            doneSteps++;
-                    }
+                    int cnt;
+                    if (!subCounts.TryGetValue(st.SubScene, out cnt)) subKeys.Add(st.SubScene);
+                    subCounts[st.SubScene] = cnt + 1;
+                }
+                if (hasSave && (!string.IsNullOrEmpty(st.FlagId) || !string.IsNullOrEmpty(st.BoxId)))
+                {
+                    trackedSteps++;
+                    if (HasAnyStepFlag(snap, st.FlagId, st.BoxId)) doneSteps++;
                 }
             }
 
@@ -88,67 +123,144 @@ namespace WuxiaCodex
                 int minArt = Math.Min(Math.Min(snap.Prop(4, 0), snap.Prop(4, 1)), Math.Min(snap.Prop(4, 5), snap.Prop(4, 4)));
                 int app = snap.Prop(3, 6);
                 if (minArt < 40 || app < 70 || snap.Money < 10000)
-                    warn = "【行前自检】当前琴棋书画最低 " + minArt + "/40 · 鉴定 " + app + "/70 · 金钱 " + snap.Money + "（建议达标后再进杭州！）";
+                    warn = "【行前自检】四艺最低 " + minArt + "/40(见香儿) · 鉴定 " + app + "(30赎簪/70开箱) · 钱 " + snap.Money + " · 龙井村戌时封门!";
             }
             else if (hasSave && sc.Id == "luoyang" && snap.Round <= 30)
             {
                 int savvy = snap.Prop(0, 4);
-                warn = "【行前自检】当前悟性 " + savvy + "/100 · 金钱 " + snap.Money + "（学无敌极限流需杜康鸡神功+悟性100，扫当铺建议带 2 万钱）";
+                warn = "【行前自检】悟性 " + savvy + "/100 · 金钱 " + snap.Money + "（学无敌极限流需鸡神功+悟性100，扫当铺建议带 2 万钱，出城找徐子骐拿金雁功）";
             }
 
             CodexUI.RenderBannerCard(sc.Name + "攻略", sc.Timing + "  |  " + sc.Overview, badge, ratio, warn);
 
+            // 二级筛选条：重要程度（全部 / 关键必做 / 普通可选）+ 子场景筛选（如 M0001/M0003/M0013/M0025/M0028/endgame）
+            string rawFlt = (route.Filter ?? "").Trim();
+            List<string> fLbls = new List<string>();
+            List<string> fVals = new List<string>();
+            fLbls.Add("全部(" + sc.Steps.Count + ")"); fVals.Add("");
+            if (p1Count > 0 && p2Count > 0)
+            {
+                fLbls.Add("关键必做(" + p1Count + ")"); fVals.Add("p1");
+                fLbls.Add("普通可选(" + p2Count + ")"); fVals.Add("p2");
+            }
+            if (subKeys.Count > 1)
+            {
+                for (int i = 0; i < subKeys.Count; i++)
+                {
+                    string sk = subKeys[i];
+                    fLbls.Add(SubSceneLabel(sk) + "(" + subCounts[sk] + ")");
+                    fVals.Add(sk);
+                }
+            }
+            string activeVal = "";
+            for (int i = 0; i < fVals.Count; i++)
+            {
+                if (string.Equals(fVals[i], rawFlt, StringComparison.OrdinalIgnoreCase))
+                {
+                    activeVal = fVals[i];
+                    break;
+                }
+            }
+            if (fLbls.Count > 1)
+            {
+                CodexUI.RenderSubCategoryBar("分层/子场景", fLbls.ToArray(), fVals.ToArray(), activeVal, delegate(string v)
+                {
+                    NavRoute nr = route.Clone();
+                    nr.Filter = v;
+                    CodexUI.NavigateRoute(nr, false);
+                });
+            }
+
+            int rendered = 0;
             for (int i = 0; i < sc.Steps.Count; i++)
             {
                 SceneStep st = sc.Steps[i];
-                bool isDone = hasSave && (
-                    (!string.IsNullOrEmpty(st.FlagId) && snap.HasFlag(st.FlagId)) ||
-                    (!string.IsNullOrEmpty(st.BoxId) && snap.HasChest(st.BoxId)));
+                if (string.Equals(activeVal, "p1", StringComparison.OrdinalIgnoreCase) && st.Priority != 1) continue;
+                if (string.Equals(activeVal, "p2", StringComparison.OrdinalIgnoreCase) && st.Priority != 2) continue;
+                if (!string.IsNullOrEmpty(activeVal) &&
+                    !string.Equals(activeVal, "p1", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(activeVal, "p2", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(st.SubScene, activeVal, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                rendered++;
+
+                bool isDone = hasSave && HasAnyStepFlag(snap, st.FlagId, st.BoxId);
+                bool isP1 = st.Priority == 1;
+                string subLbl = SubSceneLabel(st.SubScene);
 
                 CodexUI.EnqueueRender(delegate
                 {
                     int w = CodexUI.WorkW - 56;
-                    int h = 122;
+                    int detLines = CodexUI.EstimateWrappedLines(st.Detail, w - 42, 16);
+                    int h = CodexUI.MakeEven(Math.Max(118, 62 + detLines * 23 + 14));
                     float cy = CodexUI.AllocCursorY(h, 10f);
                     GameObject card = Ngui.Node("Step_" + st.Index, CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
 
-                    Color bg = isDone ? new Color(0.032f, 0.118f, 0.098f, 0.90f) : CodexUI.CardBg;
-                    Color bd = isDone ? CodexUI.DoneBd : (st.Tag == "警示" ? CodexUI.FailBd : CodexUI.CardBd);
+                    Color bg = isDone ? new Color(0.032f, 0.118f, 0.098f, 0.90f)
+                        : (isP1 ? CodexUI.CardBg : new Color(0.024f, 0.058f, 0.080f, 0.82f));
+                    Color bd = isDone ? CodexUI.DoneBd : (st.Tag == "警示" ? CodexUI.FailBd : (isP1 ? CodexUI.CardBd : new Color(0.12f, 0.36f, 0.42f, 0.52f)));
                     UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, w, h, 10, bg, 2);
                     UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, w, h, 10, 1, bd, 3);
 
-                    // 序号圆徽 + 分类标签
-                    Color numBg = isDone ? CodexUI.DoneBd : (st.Tag == "警示" ? CodexUI.FailBd : CodexUI.TealBright);
-                    UiKit.Circle(Ngui.Node("NumDot", card.transform, new Vector3(-w * 0.5f + 28f, 32f, 0f)), numBg, 30, 4);
-                    Ngui.Label(Ngui.Node("NumTx", card.transform, new Vector3(-w * 0.5f + 28f, 32f, 0f)),
+                    float topY = h * 0.5f - 26f;
+                    // 序号圆徽
+                    Color numBg = isDone ? CodexUI.DoneBd : (st.Tag == "警示" ? CodexUI.FailBd : (isP1 ? CodexUI.Gold : CodexUI.TealBright));
+                    UiKit.Circle(Ngui.Node("NumDot", card.transform, new Vector3(-w * 0.5f + 28f, topY, 0f)), numBg, 30, 4);
+                    Ngui.Label(Ngui.Node("NumTx", card.transform, new Vector3(-w * 0.5f + 28f, topY, 0f)),
                         CodexUI.UiFont, isDone ? "成" : st.Index.ToString(), 16, new Color(0.02f, 0.06f, 0.08f, 1f), 5, "Center", "Center", false, 0);
 
-                    Color tBg = st.Tag == "警示" ? CodexUI.FailBg : (st.Tag == "绝学" || st.Tag == "路线" ? CodexUI.ProgBg : CodexUI.LockBg);
-                    Color tBd = st.Tag == "警示" ? CodexUI.FailBd : (st.Tag == "绝学" || st.Tag == "路线" ? CodexUI.Gold : CodexUI.TealBright);
-                    Color tTx = st.Tag == "警示" ? CodexUI.FailTx : (st.Tag == "绝学" || st.Tag == "路线" ? CodexUI.ProgTx : CodexUI.MistText);
-                    CodexUI.DrawPill(card.transform, -w * 0.5f + 90f, 32f, 74, 26, st.Tag, tBg, tBd, tTx, 5);
+                    // 优先级角标：关键必做（鎏金） vs 普通可选（青雾）
+                    float px = -w * 0.5f + 50f;
+                    string priTxt = isP1 ? "关键必做" : "普通可选";
+                    int priW = 86;
+                    CodexUI.DrawPill(card.transform, px + priW * 0.5f, topY, priW, 26, priTxt,
+                        isP1 ? CodexUI.ProgBg : CodexUI.LockBg,
+                        isP1 ? CodexUI.Gold : CodexUI.LockBd,
+                        isP1 ? CodexUI.ProgTx : CodexUI.MutedText, 5);
+                    px += priW + 8f;
 
-                    object tl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(-w * 0.5f + 138f, 32f, 0f)),
+                    // 子场景角标（洛阳城内/洛阳城外/杭州城内/龙井村/灵隐寺/终局回访等）
+                    if (!string.IsNullOrEmpty(subLbl))
+                    {
+                        int subW = CodexUI.MakeEven(Mathf.Max(68, Mathf.RoundToInt(CodexUI.EstimateTextWidth(subLbl, 15)) + 18));
+                        CodexUI.DrawPill(card.transform, px + subW * 0.5f, topY, subW, 26, subLbl,
+                            new Color(0.04f, 0.13f, 0.16f, 0.90f), CodexUI.Teal, CodexUI.MistText, 5);
+                        px += subW + 8f;
+                    }
+
+                    // 类型标签
+                    Color tBg = st.Tag == "警示" ? CodexUI.FailBg : (st.Tag == "绝学" || st.Tag == "路线" || st.Tag == "神兵" ? CodexUI.ProgBg : CodexUI.LockBg);
+                    Color tBd = st.Tag == "警示" ? CodexUI.FailBd : (st.Tag == "绝学" || st.Tag == "路线" || st.Tag == "神兵" ? CodexUI.Gold : CodexUI.TealBright);
+                    Color tTx = st.Tag == "警示" ? CodexUI.FailTx : (st.Tag == "绝学" || st.Tag == "路线" || st.Tag == "神兵" ? CodexUI.ProgTx : CodexUI.MistText);
+                    int tagW = 64;
+                    CodexUI.DrawPill(card.transform, px + tagW * 0.5f, topY, tagW, 26, st.Tag, tBg, tBd, tTx, 5);
+                    px += tagW + 10f;
+
+                    float rightUsed = 22f + (!string.IsNullOrEmpty(st.LinkUri) ? 136f : 0f) + (isDone ? 96f : 0f);
+                    int titleMaxW = Math.Max(180, Mathf.RoundToInt(w * 0.5f - rightUsed - px));
+                    object tl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(px, topY, 0f)),
                         CodexUI.UiFont, st.Title, 20, isDone ? CodexUI.DoneTx : CodexUI.Ivory, 6, "Left", "Left", false, 0);
                     Ngui.Set(tl, "mEncoding", false);
-                    CodexUI.FitSingleLine(tl, w - 340, 28);
+                    CodexUI.FitSingleLine(tl, titleMaxW, 28);
 
                     if (isDone)
-                        CodexUI.DrawPill(card.transform, w * 0.5f - 216f, 32f, 88, 26, "已完成", CodexUI.DoneBg, CodexUI.DoneBd, CodexUI.DoneTx, 6);
+                        CodexUI.DrawPill(card.transform, w * 0.5f - (!string.IsNullOrEmpty(st.LinkUri) ? 196f : 62f), topY, 84, 26, "已完成", CodexUI.DoneBg, CodexUI.DoneBd, CodexUI.DoneTx, 6);
 
                     if (!string.IsNullOrEmpty(st.LinkUri))
-                        CodexUI.DrawActionLink(card.transform, w * 0.5f - 16f, 32f, "关联详情 →", st.LinkUri, 6);
+                        CodexUI.DrawActionLink(card.transform, w * 0.5f - 16f, topY, "关联详情 →", st.LinkUri, 6);
 
-                    object dt = Ngui.Label(Ngui.Node("Detail", card.transform, new Vector3(-w * 0.5f + 20f, 8f, 0f)),
+                    object dt = Ngui.Label(Ngui.Node("Detail", card.transform, new Vector3(-w * 0.5f + 20f, topY - 26f, 0f)),
                         CodexUI.UiFont, st.Detail, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, w - 42);
                     Ngui.Set(dt, "mEncoding", false);
-                    Ngui.Set(dt, "mMaxLineCount", 3);
                     Ngui.MarkChanged(dt);
 
                     Ngui.Box(card, w, h, CodexUI.Style.Trigger);
                     CodexUI.WireMainScroll(card);
                 });
             }
+
+            if (rendered == 0)
+                CodexUI.RenderEmptyNotice("当前筛选下暂无步骤", "请切换上方「全部 / 关键必做 / 子场景」筛选标签。");
         }
 
         // ── 2. 专题速查（新手5铁律 / 180回合轴 / 毕业搭配 / 小游戏）──────────
@@ -235,7 +347,8 @@ namespace WuxiaCodex
                 CodexUI.EnqueueRender(delegate
                 {
                     int w = CodexUI.WorkW - 56;
-                    int h = 104;
+                    int descLines = CodexUI.EstimateWrappedLines(t.Desc, w - 36, 16);
+                    int h = CodexUI.MakeEven(Math.Max(104, 54 + descLines * 23 + 14));
                     float cy = CodexUI.AllocCursorY(h, 10f);
                     GameObject card = Ngui.Node("Tal_" + t.Id, CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
 
@@ -244,23 +357,23 @@ namespace WuxiaCodex
                     UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, w, h, 10, bg, 2);
                     UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, w, h, 10, activeNow ? 2 : 1, bd, 3);
 
-                    CodexUI.DrawPill(card.transform, -w * 0.5f + 56f, 28f, 78, 26, t.GroupName, CodexUI.LockBg, CodexUI.TealBright, CodexUI.MistText, 5);
-                    Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(-w * 0.5f + 106f, 28f, 0f)),
+                    float topY = h * 0.5f - 24f;
+                    CodexUI.DrawPill(card.transform, -w * 0.5f + 56f, topY, 78, 26, t.GroupName, CodexUI.LockBg, CodexUI.TealBright, CodexUI.MistText, 5);
+                    Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(-w * 0.5f + 106f, topY, 0f)),
                         CodexUI.UiFont, t.Name, 20, activeNow ? CodexUI.Gold : CodexUI.Ivory, 6, "Left", "Left", false, 0);
 
                     if (activeNow)
-                        CodexUI.DrawPill(card.transform, -w * 0.5f + 286f, 28f, 106, 26, "本档已装备", CodexUI.DoneBg, CodexUI.DoneBd, CodexUI.DoneTx, 6);
+                        CodexUI.DrawPill(card.transform, -w * 0.5f + 286f, topY, 106, 26, "本档已装备", CodexUI.DoneBg, CodexUI.DoneBd, CodexUI.DoneTx, 6);
 
                     string unlTxt = t.IsDefault ? "开局自带" : ("解锁：" + t.UnlockText);
                     int unlW = CodexUI.MakeEven(Mathf.Clamp(Mathf.RoundToInt(CodexUI.EstimateTextWidth(unlTxt, 16)) + 26, 110, 360));
-                    CodexUI.DrawPill(card.transform, w * 0.5f - 18f - unlW * 0.5f, 28f, unlW, 28, unlTxt,
+                    CodexUI.DrawPill(card.transform, w * 0.5f - 18f - unlW * 0.5f, topY, unlW, 28, unlTxt,
                         t.IsDefault ? CodexUI.LockBg : CodexUI.ProgBg, t.IsDefault ? CodexUI.LockBd : CodexUI.Gold,
                         t.IsDefault ? CodexUI.MistText : CodexUI.ProgTx, 5);
 
-                    object desc = Ngui.Label(Ngui.Node("Desc", card.transform, new Vector3(-w * 0.5f + 18f, 2f, 0f)),
+                    object desc = Ngui.Label(Ngui.Node("Desc", card.transform, new Vector3(-w * 0.5f + 18f, topY - 22f, 0f)),
                         CodexUI.UiFont, t.Desc, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, w - 36);
                     Ngui.Set(desc, "mEncoding", false);
-                    Ngui.Set(desc, "mMaxLineCount", 2);
                     Ngui.MarkChanged(desc);
 
                     Ngui.Box(card, w, h, CodexUI.Style.Trigger);
@@ -312,7 +425,7 @@ namespace WuxiaCodex
                 {
                     int w = CodexUI.WorkW - 56;
                     string itemTxt = "商品：" + st.ItemsSummary;
-                    int estLines = Math.Max(1, Math.Min(6, CodexUI.EstimateWrappedLines(itemTxt, w - 114, 16)));
+                    int estLines = Math.Max(1, CodexUI.EstimateWrappedLines(itemTxt, w - 114, 16));
                     int h = CodexUI.MakeEven(Math.Max(114, 64 + estLines * 24 + 16));
                     float cy = CodexUI.AllocCursorY(h, 10f);
                     GameObject card = Ngui.Node("St_" + st.StoreId, CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
@@ -339,7 +452,6 @@ namespace WuxiaCodex
                     object it = Ngui.Label(Ngui.Node("Items", card.transform, new Vector3(lx, topY - 26f, 0f)),
                         CodexUI.UiFont, itemTxt, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, w - 114);
                     Ngui.Set(it, "mEncoding", false);
-                    Ngui.Set(it, "mMaxLineCount", 6);
                     Ngui.MarkChanged(it);
 
                     Ngui.Box(card, w, h, CodexUI.Style.Trigger);
@@ -398,7 +510,12 @@ namespace WuxiaCodex
                 CodexUI.EnqueueRender(delegate
                 {
                     int w = CodexUI.WorkW - 56;
-                    int h = 114;
+                    int lineMaxW = string.IsNullOrEmpty(g.TopGiftIcon) ? (w - 118) : (w - 186);
+                    string topStr = "最爱礼物：" + g.TopGifts;
+                    string badStr = "忌讳雷区：" + g.AvoidGifts;
+                    int topLines = CodexUI.EstimateWrappedLines(topStr, lineMaxW, 16);
+                    int badLines = CodexUI.EstimateWrappedLines(badStr, lineMaxW, 16);
+                    int h = CodexUI.MakeEven(Math.Max(114, 52 + topLines * 23 + 6 + badLines * 23 + 14));
                     float cy = CodexUI.AllocCursorY(h, 10f);
                     if (isFocus) CodexUI.MarkScrollFocusHere(cy);
                     GameObject card = Ngui.Node("Gift_" + g.NpcId, CodexUI.MainContentParent, new Vector3(-8f, cy, 0f));
@@ -411,38 +528,37 @@ namespace WuxiaCodex
                     CodexUI.DrawAvatar(card.transform, -w * 0.5f + 48f, 0f, 72, g.QHead, g.NpcName,
                         aff >= 100 ? CodexUI.DoneBd : CodexUI.Gold, 4);
 
+                    float topY = h * 0.5f - 26f;
                     float lx = -w * 0.5f + 98f;
-                    object nmLbl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 32f, 0f)),
+                    object nmLbl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
                         CodexUI.UiFont, g.NpcName, 21, CodexUI.Gold, 6, "Left", "Left", false, 0);
                     Ngui.Set(nmLbl, "mEncoding", false);
                     int grpW = CodexUI.MakeEven(Mathf.Max(88, Mathf.RoundToInt(CodexUI.EstimateTextWidth(g.Group, 16)) + 22));
-                    CodexUI.DrawPill(card.transform, lx + CodexUI.EstimateTextWidth(g.NpcName, 21) + 14f + grpW * 0.5f, 32f, grpW, 26, g.Group, CodexUI.LockBg, CodexUI.TealBright, CodexUI.MistText, 5);
+                    CodexUI.DrawPill(card.transform, lx + CodexUI.EstimateTextWidth(g.NpcName, 21) + 14f + grpW * 0.5f, topY, grpW, 26, g.Group, CodexUI.LockBg, CodexUI.TealBright, CodexUI.MistText, 5);
 
                     if (hasSave)
                     {
                         string afTxt = aff < 0 ? "未结识" : ("好感 " + aff + "/100");
                         CondState cs = aff >= 100 ? CondState.Done : (aff >= 0 ? CondState.InProgress : CondState.Locked);
                         Color sb, sbd, st; CodexUI.GetStateColors(cs, out sb, out sbd, out st);
-                        CodexUI.DrawPill(card.transform, w * 0.5f - (g.Group == "红颜" || g.Group == "孟尝好友" ? 210f : 76f), 32f, 118, 28, afTxt, sb, sbd, st, 6);
+                        CodexUI.DrawPill(card.transform, w * 0.5f - (g.Group == "红颜" || g.Group == "孟尝好友" ? 210f : 76f), topY, 118, 28, afTxt, sb, sbd, st, 6);
                     }
                     if (g.Group == "红颜")
-                        CodexUI.DrawActionLink(card.transform, w * 0.5f - 16f, 32f, "红颜进度 →", "codex://progress/heroine/" + g.NpcId, 6);
+                        CodexUI.DrawActionLink(card.transform, w * 0.5f - 16f, topY, "红颜进度 →", "codex://progress/heroine/" + g.NpcId, 6);
                     else if (g.Group == "孟尝好友")
-                        CodexUI.DrawActionLink(card.transform, w * 0.5f - 16f, 32f, "孟尝进度 →", "codex://progress/mengchang", 6);
+                        CodexUI.DrawActionLink(card.transform, w * 0.5f - 16f, topY, "孟尝进度 →", "codex://progress/mengchang", 6);
 
                     if (!string.IsNullOrEmpty(g.TopGiftIcon))
-                        CodexUI.DrawGameIcon(card.transform, w * 0.5f - 44f, -18f, 52, "item", g.TopGiftIcon, "礼", CodexUI.Gold, 5);
+                        CodexUI.DrawGameIcon(card.transform, w * 0.5f - 44f, -10f, 52, "item", g.TopGiftIcon, "礼", CodexUI.Gold, 5);
 
-                    int lineMaxW = string.IsNullOrEmpty(g.TopGiftIcon) ? (w - 118) : (w - 186);
-                    object top = Ngui.Label(Ngui.Node("Top", card.transform, new Vector3(lx, 0f, 0f)),
-                        CodexUI.UiFont, "最爱礼物：" + g.TopGifts, 16, CodexUI.DoneTx, 5, "Left", "Left", false, 0);
+                    float yText = topY - 22f;
+                    object top = Ngui.Label(Ngui.Node("Top", card.transform, new Vector3(lx, yText, 0f)),
+                        CodexUI.UiFont, topStr, 16, CodexUI.DoneTx, 5, "TopLeft", "Left", true, lineMaxW);
                     Ngui.Set(top, "mEncoding", false);
-                    CodexUI.FitSingleLine(top, lineMaxW, 24);
 
-                    object bad = Ngui.Label(Ngui.Node("Bad", card.transform, new Vector3(lx, -30f, 0f)),
-                        CodexUI.UiFont, "忌讳雷区：" + g.AvoidGifts, 16, new Color(1.00f, 0.72f, 0.68f, 1f), 5, "Left", "Left", false, 0);
+                    object bad = Ngui.Label(Ngui.Node("Bad", card.transform, new Vector3(lx, yText - topLines * 23f - 6f, 0f)),
+                        CodexUI.UiFont, badStr, 16, new Color(1.00f, 0.72f, 0.68f, 1f), 5, "TopLeft", "Left", true, lineMaxW);
                     Ngui.Set(bad, "mEncoding", false);
-                    CodexUI.FitSingleLine(bad, lineMaxW, 24);
 
                     Ngui.Box(card, w, h, CodexUI.Style.Trigger);
                     CodexUI.WireMainScroll(card);
@@ -509,6 +625,16 @@ namespace WuxiaCodex
             if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
 
+        static int MeasureCondHeight(ConditionInfo c, int cw)
+        {
+            if (c == null) return 124;
+            int textW = cw - 94;
+            int dLines = CodexUI.EstimateWrappedLines(c.Desc, textW, 16);
+            string relTxt = string.IsNullOrEmpty(c.Related) ? "常见触发：通用战斗或招式/内功附带" : ("常见触发：" + c.Related);
+            int rLines = CodexUI.EstimateWrappedLines(relTxt, textW, 16);
+            return CodexUI.MakeEven(Math.Max(124, 52 + dLines * 22 + 8 + rLines * 22 + 14));
+        }
+
         static void RenderCondPairRow(ConditionInfo a, ConditionInfo b, string focus)
         {
             CodexUI.EnqueueRender(delegate
@@ -516,7 +642,7 @@ namespace WuxiaCodex
                 int totalW = CodexUI.WorkW - 56;
                 int gap = 14;
                 int cw = CodexUI.MakeEven((totalW - gap) / 2);
-                int h = 124;
+                int h = Math.Max(MeasureCondHeight(a, cw), MeasureCondHeight(b, cw));
                 float cy = CodexUI.AllocCursorY(h, 10f);
                 bool focA = !string.IsNullOrEmpty(focus) && (string.Equals(a.Name, focus, StringComparison.OrdinalIgnoreCase) || a.Id.ToString() == focus);
                 bool focB = b != null && !string.IsNullOrEmpty(focus) && (string.Equals(b.Name, focus, StringComparison.OrdinalIgnoreCase) || b.Id.ToString() == focus);
@@ -541,26 +667,29 @@ namespace WuxiaCodex
             RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, cw, h, 10, isFoc ? 2 : 1, bd, 3);
             UiKit.RoundSolid(card.transform, "Strip", new Vector3(-cw * 0.5f + 5f, 0f, 0f), 4, h - 18, 2, kBd, 4);
 
+            float topY = h * 0.5f - 26f;
             // 原版战斗 Buff 图标（BattleUIAtlas c00001..c00027）
-            CodexUI.DrawBattleSprite(card.transform, -cw * 0.5f + 40f, 14f, 52, c.Icon, c.Name, kBd, 5);
+            CodexUI.DrawBattleSprite(card.transform, -cw * 0.5f + 40f, 0f, 52, c.Icon, c.Name, kBd, 5);
 
             float lx = -cw * 0.5f + 78f;
-            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 34f, 0f)),
+            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
                 CodexUI.UiFont, c.Name, 20, kTx, 6, "Left", "Left", false, 0);
+            Ngui.Set(nl, "mEncoding", false);
             CodexUI.FitSingleLine(nl, cw - 270, 28);
 
-            CodexUI.DrawPill(card.transform, cw * 0.5f - 146f, 34f, 64, 26, c.Kind, kBg, kBd, kTx, 5);
-            CodexUI.DrawPill(card.transform, cw * 0.5f - 60f, 34f, 96, 26, c.Turns, CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
+            CodexUI.DrawPill(card.transform, cw * 0.5f - 146f, topY, 64, 26, c.Kind, kBg, kBd, kTx, 5);
+            CodexUI.DrawPill(card.transform, cw * 0.5f - 60f, topY, 96, 26, c.Turns, CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
 
-            object dl = Ngui.Label(Ngui.Node("Desc", card.transform, new Vector3(lx, 0f, 0f)),
-                CodexUI.UiFont, CodexData.Trunc(c.Desc, 44), 16, CodexUI.Ivory, 5, "Left", "Left", false, 0);
+            int textW = cw - 94;
+            int dLines = CodexUI.EstimateWrappedLines(c.Desc, textW, 16);
+            object dl = Ngui.Label(Ngui.Node("Desc", card.transform, new Vector3(lx, topY - 22f, 0f)),
+                CodexUI.UiFont, c.Desc, 16, CodexUI.Ivory, 5, "TopLeft", "Left", true, textW);
             Ngui.Set(dl, "mEncoding", false);
-            CodexUI.FitSingleLine(dl, cw - 94, 24);
 
-            string relTxt = string.IsNullOrEmpty(c.Related) ? ("状态编号 #" + c.Id) : ("常见触发：" + c.Related);
-            object rl = Ngui.Label(Ngui.Node("Rel", card.transform, new Vector3(lx, -34f, 0f)),
-                CodexUI.UiFont, CodexData.Trunc(relTxt, 40), 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
-            CodexUI.FitSingleLine(rl, cw - 94, 24);
+            string relTxt = string.IsNullOrEmpty(c.Related) ? "常见触发：通用战斗或招式/内功附带" : ("常见触发：" + c.Related);
+            object rl = Ngui.Label(Ngui.Node("Rel", card.transform, new Vector3(lx, topY - 22f - dLines * 22f - 8f, 0f)),
+                CodexUI.UiFont, relTxt, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, textW);
+            Ngui.Set(rl, "mEncoding", false);
 
             Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
             UiKit.AddRoundHover(card, bgR, bg, CodexUI.CardBgHover, bdR, bd, CodexUI.Gold);

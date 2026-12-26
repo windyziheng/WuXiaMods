@@ -795,7 +795,7 @@ namespace WuxiaCodex
             }
 
             searchPlaceholderLbl = Ngui.Label(Ngui.Node("Placeholder", sBox.transform, new Vector3(-searchW * 0.5f + 42f, 0f, 0f)),
-                UiFont, "搜神兵/门派/人物/文考/攻略...", 16, MutedText, 12, "Left", "Left", false, 0);
+                UiFont, "搜神兵/门派/人物/文考/攻略", 16, MutedText, 12, "Left", "Left", false, 0);
             FitSingleLine(searchPlaceholderLbl, searchW - 76, 26);
             if (curRoute.Module == 3 && !string.IsNullOrEmpty(curRoute.SearchQuery))
                 ((Component)searchPlaceholderLbl).gameObject.SetActive(false);
@@ -1091,7 +1091,7 @@ namespace WuxiaCodex
             else if (curRoute.Module == 1)
             {
                 AddSideHeader(ref y, "关键进度预览");
-                AddSideItem(ref y, "主线结局", "5线", curRoute.SubKey == "ending", "codex://progress/ending");
+                AddSideItem(ref y, "主线结局", "6线·全结局", curRoute.SubKey == "ending", "codex://progress/ending");
                 AddSideItem(ref y, "情圣与红颜", "14人", curRoute.SubKey == "heroine", "codex://progress/heroine");
                 AddSideItem(ref y, "再世孟尝", "15男", curRoute.SubKey == "mengchang", "codex://progress/mengchang");
                 AddSideItem(ref y, "顶级绝学", "9组", curRoute.SubKey == "art", "codex://progress/art");
@@ -1412,40 +1412,56 @@ namespace WuxiaCodex
                 SearchHit h = hits[i];
                 EnqueueRender(delegate
                 {
-                    float cy = AllocCursorY(86f, 10f);
-                    GameObject card = Ngui.Node("HitCard", mainScrollContent.transform, new Vector3(-8f, cy, 0f));
                     int w = WorkW - 56;
-                    RoundRef bgR = UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, w, 86, 10, CardBg, 2);
-                    RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, w, 86, 10, 1, CardBd, 3);
+                    int titleW = Math.Max(220, w - 450);
+                    int subW = Math.Max(240, w - 128);
+                    int titleLines = EstimateWrappedLines(h.Title, titleW, 20);
+                    int subLines = EstimateWrappedLines(h.Subtitle, subW, 16);
+                    int cardH = MakeEven(Math.Max(86, 20 + titleLines * 26 + 8 + subLines * 23 + 16));
+                    float cy = AllocCursorY(cardH, 10f);
 
+                    GameObject card = Ngui.Node("HitCard", mainScrollContent.transform, new Vector3(-8f, cy, 0f));
+                    RoundRef bgR = UiKit.RoundSolid(card.transform, "Bg", Vector3.zero, w, cardH, 10, CardBg, 2);
+                    RoundRef bdR = UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, w, cardH, 10, 1, CardBd, 3);
+
+                    float topY = cardH * 0.5f - 24f;
                     string modName = h.Module == 4 ? "武林通鉴" : (h.Module == 0 ? "攻略情报" : (h.Module == 1 ? "关键进度" : "收集一览"));
                     Color mBg = h.Module == 0 ? LockBg : (h.Module == 1 ? ProgBg : (h.Module == 2 ? DoneBg : new Color(0.22f, 0.14f, 0.04f, 0.92f)));
                     Color mBd = h.Module == 0 ? TealBright : (h.Module == 1 ? Gold : (h.Module == 2 ? DoneBd : Gold));
                     Color mTx = h.Module == 0 ? MistText : (h.Module == 1 ? ProgTx : (h.Module == 2 ? DoneTx : Gold));
-                    DrawPill(card.transform, -w * 0.5f + 68f, 18f, 108, 28, modName, mBg, mBd, mTx, 5);
-                    DrawPill(card.transform, -w * 0.5f + 194f, 18f, 124, 28, h.Badge,
+                    DrawPill(card.transform, -w * 0.5f + 68f, topY, 108, 28, modName, mBg, mBd, mTx, 5);
+                    DrawPill(card.transform, -w * 0.5f + 194f, topY, 124, 28, h.Badge,
                         new Color(0.05f, 0.14f, 0.18f, 0.9f), Teal, MistText, 5);
 
-                    object tl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(-w * 0.5f + 268f, 18f, 0f)),
-                        UiFont, h.Title, 21, Ivory, 6, "Left", "Left", false, 0);
-                    Ngui.Set(tl, "mEncoding", false);
-                    FitSingleLine(tl, w - 450, 30);
-
-                    object sub = Ngui.Label(Ngui.Node("Sub", card.transform, new Vector3(-w * 0.5f + 18f, -18f, 0f)),
-                        UiFont, h.Subtitle, 16, MistText, 5, "Left", "Left", false, 0);
-                    Ngui.Set(sub, "mEncoding", false);
-                    FitSingleLine(sub, w - 180, 26);
+                    if (titleLines <= 1)
+                    {
+                        object tl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(-w * 0.5f + 268f, topY, 0f)),
+                            UiFont, h.Title, 20, Ivory, 6, "Left", "Left", false, 0);
+                        Ngui.Set(tl, "mEncoding", false);
+                    }
+                    else
+                    {
+                        object tl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(-w * 0.5f + 268f, topY + 12f, 0f)),
+                            UiFont, h.Title, 20, Ivory, 6, "TopLeft", "Left", true, titleW);
+                        Ngui.Set(tl, "mEncoding", false);
+                    }
 
                     if (!string.IsNullOrEmpty(h.LiveTag))
                     {
                         Color lb, lbd, lt;
                         GetStateColors(h.LiveState == 1 ? CondState.Done : (h.LiveState == 2 ? CondState.InProgress : CondState.Locked), out lb, out lbd, out lt);
-                        DrawPill(card.transform, w * 0.5f - 84f, 16f, 132, 28, h.LiveTag, lb, lbd, lt, 6);
+                        DrawPill(card.transform, w * 0.5f - 84f, topY, 132, 28, h.LiveTag, lb, lbd, lt, 6);
                     }
-                    Ngui.Label(Ngui.Node("Go", card.transform, new Vector3(w * 0.5f - 20f, -18f, 0f)),
+
+                    float subTopY = cardH * 0.5f - (20f + titleLines * 26f + 6f);
+                    object sub = Ngui.Label(Ngui.Node("Sub", card.transform, new Vector3(-w * 0.5f + 18f, subTopY, 0f)),
+                        UiFont, h.Subtitle, 16, MistText, 5, "TopLeft", "Left", true, subW);
+                    Ngui.Set(sub, "mEncoding", false);
+
+                    Ngui.Label(Ngui.Node("Go", card.transform, new Vector3(w * 0.5f - 20f, -cardH * 0.5f + 20f, 0f)),
                         UiFont, "直达 →", 16, Gold, 6, "Right", "Right", false, 0);
 
-                    Ngui.Box(card, w, 86, Style.Trigger);
+                    Ngui.Box(card, w, cardH, Style.Trigger);
                     UiKit.AddRoundHover(card, bgR, CardBg, CardBgHover, bdR, CardBd, Gold);
                     WireMainScroll(card);
                     string uri = h.Uri;
@@ -1471,7 +1487,7 @@ namespace WuxiaCodex
                 int leftPad = hasArt ? 104 : 22;
                 int subLines = EstimateWrappedLines(subtitle, w - leftPad - 30, 16);
                 bool multiSub = subLines >= 2;
-                int h = (multiSub ? 124 : (hasArt ? 116 : 94)) + (hasWarn ? 32 : 0);
+                int h = (multiSub ? MakeEven(Math.Max(124, 60 + subLines * 24 + 22)) : (hasArt ? 116 : 94)) + (hasWarn ? 32 : 0);
                 float cy = AllocCursorY(h, 12f);
                 GameObject card = Ngui.Node("Banner", mainScrollContent.transform, new Vector3(-8f, cy, 0f));
 
@@ -1998,8 +2014,27 @@ namespace WuxiaCodex
         public static int EstimateWrappedLines(string s, int maxWidth, int fontSize)
         {
             if (string.IsNullOrEmpty(s) || maxWidth <= 20) return 1;
-            float w = EstimateTextWidth(s, fontSize);
-            return Math.Max(1, (int)Math.Ceiling(w / (float)maxWidth));
+            float effW = Math.Max(20f, maxWidth * 0.88f);
+            int total = 0;
+            int segStart = 0;
+            for (int i = 0; i <= s.Length; i++)
+            {
+                if (i == s.Length || s[i] == '\n')
+                {
+                    if (i == segStart)
+                    {
+                        if (i < s.Length) total += 1;
+                    }
+                    else
+                    {
+                        string seg = s.Substring(segStart, i - segStart);
+                        float w = EstimateTextWidth(seg, fontSize);
+                        total += Math.Max(1, (int)Math.Ceiling(w / effW));
+                    }
+                    segStart = i + 1;
+                }
+            }
+            return Math.Max(1, total);
         }
 
         public static int MakeEven(int v)

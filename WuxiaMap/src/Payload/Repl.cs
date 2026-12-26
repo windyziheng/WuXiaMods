@@ -254,7 +254,31 @@ namespace WuxiaMap
             chk("datapack.scenes", MapData.SceneCount >= 30, "count=" + MapData.SceneCount);
             chk("datapack.chests", MapData.ChestMetaCount >= 100, "count=" + MapData.ChestMetaCount);
             chk("datapack.stores", MapData.StoreMetaCount >= 50, "count=" + MapData.StoreMetaCount);
-            chk("datapack.quests", MapData.QuestNpcMetaCount >= 40, "count=" + MapData.QuestNpcMetaCount);
+            chk("datapack.quests", MapData.QuestNpcMetaCount >= 55, "count=" + MapData.QuestNpcMetaCount);
+            QuestNpcMeta qM0003 = MapData.MatchQuestNpc("M0003", 100135, "徐子骐");
+            QuestNpcMeta qM0025 = MapData.MatchQuestNpc("M0025", 310006, "采茶大婶");
+            QuestNpcMeta qM0028 = MapData.MatchQuestNpc("M0028", 100100, "李浩");
+            string uri25 = MapData.GetSceneGuideUri("M0025");
+            string uri03 = MapData.GetSceneGuideUri("M0003");
+            chk("datapack.subscenes", qM0003 != null && qM0025 != null && qM0028 != null &&
+                uri25.IndexOf("filter=M0025", StringComparison.Ordinal) >= 0 &&
+                uri03.IndexOf("filter=M0003", StringComparison.Ordinal) >= 0,
+                "m03=" + (qM0003 != null) + " m25=" + (qM0025 != null) + " m28=" + (qM0028 != null));
+            bool okAuditFix =
+                MapData.MatchQuestNpc("M0005", 100294, "卖面小子") != null &&
+                MapData.MatchQuestNpc("M0001", 100246, "华山门人") != null &&
+                MapData.MatchQuestNpc("M0013", 100298, "无颠") != null &&
+                MapData.MatchQuestNpc("M0025", 310002, "阿都") != null &&
+                MapData.MatchQuestNpc("M0019", 360107, "饕客") != null &&
+                MapData.MatchQuestNpc("M0010", 910004, "佬二") != null &&
+                MapData.MatchQuestNpc("M0031", 360032, "小猴子") != null;
+            bool okAuditClean =
+                MapData.MatchQuestNpc("M0005", 100292, "卖面小子") == null &&
+                MapData.MatchQuestNpc("M0001", 100048, "无戒") == null &&
+                MapData.MatchQuestNpc("M0013", 100201, "李微之") == null &&
+                MapData.MatchQuestNpc("M0025", 300001, "老杜") == null &&
+                MapData.MatchQuestNpc("M0019", 100085, "夏侯非") == null;
+            chk("datapack.audit", okAuditFix && okAuditClean, "fix=" + okAuditFix + " clean=" + okAuditClean);
 
             string curScene = Application.loadedLevelName ?? "";
             bool isExp = MapData.IsExplorationScene(curScene);

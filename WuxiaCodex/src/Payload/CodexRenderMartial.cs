@@ -392,13 +392,18 @@ namespace WuxiaCodex
                     ? new string[0]
                     : m.MovesPacked.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
                 int cw = CodexUI.WorkW - 56;
+                string srcTxt = (m.PlayerUsable ? "获取途径：" : "") + m.Sources;
+                int srcW = cw - 114;
+                int srcLines = CodexUI.EstimateWrappedLines(srcTxt, srcW, 16);
+                int srcBlockH = srcLines * 22;
+
                 string bookIntro = m.BookIntro ?? "";
                 bool hasBookIntro = !string.IsNullOrEmpty(bookIntro);
                 int introW = cw - 134;
                 int introLines = hasBookIntro ? Math.Max(1, CodexUI.EstimateWrappedLines("【武艺书】" + bookIntro, introW, 16)) : 0;
                 int introBlockH = hasBookIntro ? (introLines * 24 + 14) : 0;
 
-                // 预先计算每式行高（含武艺书逐式式解时自动舒展为双行）
+                // 预先计算每式行高（含武艺书逐式式解时自动舒展为多行）
                 int[] moveHeights = new int[moves.Length];
                 int[] moveLoreLines = new int[moves.Length];
                 string[] moveLores = new string[moves.Length];
@@ -424,8 +429,8 @@ namespace WuxiaCodex
                 }
                 if (moves.Length == 0) totalMovesH = 36;
 
-                int headerH = 88 + introBlockH;
-                int h = headerH + totalMovesH + 10;
+                int headerH = 62 + srcBlockH + introBlockH;
+                int h = CodexUI.MakeEven(headerH + totalMovesH + 10);
                 float cy = CodexUI.AllocCursorY(h, 10f);
                 if (isFocus) CodexUI.MarkScrollFocusHere(cy);
 
@@ -482,14 +487,13 @@ namespace WuxiaCodex
                 if (!string.IsNullOrEmpty(m.LinkUri))
                     CodexUI.DrawActionLink(card.transform, cw * 0.5f - 20f, topY, "进度/收集 →", m.LinkUri, 6);
 
-                // 来源 / 代表使用者行
-                object srcL = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(lx, topY - 28f, 0f)),
-                    CodexUI.UiFont, (m.PlayerUsable ? "获取途径：" : "") + m.Sources, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                // 来源 / 代表使用者行（自动换行不截断）
+                object srcL = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(lx, topY - 22f, 0f)),
+                    CodexUI.UiFont, srcTxt, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, srcW);
                 Ngui.Set(srcL, "mEncoding", false);
-                CodexUI.FitSingleLine(srcL, cw - 114, 24);
 
                 // 合并原版「武艺书」功法总纲介绍（暖古籍金边摘录条，绝不截断）
-                float curTop = topY - 52f;
+                float curTop = topY - 26f - srcBlockH;
                 if (hasBookIntro)
                 {
                     int boxW = cw - 108;
@@ -637,7 +641,18 @@ namespace WuxiaCodex
                 int introW = cw - 140;
                 int introLines = hasBookIntro ? Math.Max(1, CodexUI.EstimateWrappedLines("【心法书】" + bookIntro, introW, 16)) : 0;
                 int introBlockH = hasBookIntro ? (introLines * 24 + 14) : 0;
-                int h = Math.Max(114, 78 + introBlockH + effLines.Length * 26);
+                int bodyW = cw - 114;
+                int effTotalH = 0;
+                for (int i = 0; i < effLines.Length; i++)
+                {
+                    string ln = effLines[i].Trim();
+                    if (ln.Length == 0) continue;
+                    effTotalH += CodexUI.EstimateWrappedLines("• " + ln, bodyW, 16) * 23 + 3;
+                }
+                string srcTxt = (n.PlayerUsable ? "获取途径：" : "") + n.Sources;
+                int srcLines = string.IsNullOrEmpty(srcTxt) ? 0 : CodexUI.EstimateWrappedLines(srcTxt, bodyW, 16);
+                int srcTotalH = srcLines > 0 ? (srcLines * 22 + 6) : 0;
+                int h = CodexUI.MakeEven(Math.Max(114, 52 + introBlockH + effTotalH + srcTotalH + 14));
                 float cy = CodexUI.AllocCursorY(h, 10f);
                 if (isFocus) CodexUI.MarkScrollFocusHere(cy);
 
@@ -691,7 +706,7 @@ namespace WuxiaCodex
                 if (!string.IsNullOrEmpty(n.LinkUri))
                     CodexUI.DrawActionLink(card.transform, cw * 0.5f - 20f, topY, "进度/收集 →", n.LinkUri, 6);
 
-                float ey = topY - 26f;
+                float ey = topY - 24f;
                 if (hasBookIntro)
                 {
                     int boxW = cw - 114;
@@ -702,28 +717,26 @@ namespace WuxiaCodex
                     object bl = Ngui.Label(Ngui.Node("BkIntro", card.transform, new Vector3(lx + 14f, ey - 5f, 0f)),
                         CodexUI.UiFont, "【心法书】" + bookIntro, 16, new Color(0.95f, 0.90f, 0.76f, 0.98f), 6, "TopLeft", "Left", true, introW);
                     Ngui.Set(bl, "mEncoding", false);
-                    ey -= introBlockH + 8f;
-                }
-                else
-                {
-                    ey -= 4f;
+                    ey -= introBlockH + 4f;
                 }
 
                 for (int i = 0; i < effLines.Length; i++)
                 {
                     string ln = effLines[i].Trim();
                     if (ln.Length == 0) continue;
+                    string lnTxt = "• " + ln;
                     object el = Ngui.Label(Ngui.Node("Ef_" + i, card.transform, new Vector3(lx, ey, 0f)),
-                        CodexUI.UiFont, "• " + ln, 16, CodexUI.Ivory, 5, "Left", "Left", false, 0);
+                        CodexUI.UiFont, lnTxt, 16, CodexUI.Ivory, 5, "TopLeft", "Left", true, bodyW);
                     Ngui.Set(el, "mEncoding", false);
-                    CodexUI.FitSingleLine(el, cw - 114, 24);
-                    ey -= 26f;
+                    ey -= CodexUI.EstimateWrappedLines(lnTxt, bodyW, 16) * 23 + 3;
                 }
 
-                object srcL = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(lx, -h * 0.5f + 18f, 0f)),
-                    CodexUI.UiFont, (n.PlayerUsable ? "获取途径：" : "") + n.Sources, 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
-                Ngui.Set(srcL, "mEncoding", false);
-                CodexUI.FitSingleLine(srcL, cw - 114, 24);
+                if (!string.IsNullOrEmpty(srcTxt))
+                {
+                    object srcL = Ngui.Label(Ngui.Node("Src", card.transform, new Vector3(lx, ey - 2f, 0f)),
+                        CodexUI.UiFont, srcTxt, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, bodyW);
+                    Ngui.Set(srcL, "mEncoding", false);
+                }
 
                 Ngui.Box(card, cw, h, CodexUI.Style.Trigger);
                 CodexUI.WireMainScroll(card);

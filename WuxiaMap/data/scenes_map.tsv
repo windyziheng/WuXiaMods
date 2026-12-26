@@ -1,34 +1,34 @@
 ﻿#mapCode	mapName	chestCount	guideUri
 M0000	大地图	0	codex://guide/scene/end_mengzhu
-M0001	洛阳城	11	codex://guide/scene/luoyang
-M0003	洛阳城外	2	codex://guide/scene/luoyang
-M0004	逍遥谷	0	
+M0001	洛阳城	11	codex://guide/scene/luoyang?filter=M0001
+M0003	洛阳城外	2	codex://guide/scene/luoyang?filter=M0003
+M0004	逍遥谷	0	codex://guide/scene/end_tianwang
 M0005	杜康村	4	codex://guide/scene/dukang
-M0006	少林寺	6	
-M0007	武当山	0	
-M0008	海鲨帮	0	
-M0009	黑风寨	5	
-M0010	铸剑山庄	0	
-M0011	大漠	0	
-M0012	华山派	0	
-M0013	杭州城	19	codex://guide/scene/hangzhou
-M0015	毒龙教	0	
-M0016	乐山大佛	1	
-M0017	剑卢	0	
-M0018	青城派	0	
+M0006	少林寺	6	codex://guide/scene/end_mengzhu
+M0007	武当山	0	codex://guide/scene/end_mengzhu
+M0008	海鲨帮	0	codex://guide/scene/end_dongchang
+M0009	黑风寨	5	codex://collect/chest/M0009
+M0010	铸剑山庄	0	codex://guide/scene/end_mengzhu
+M0011	大漠	0	codex://guide/scene/end_longwang
+M0012	华山派	0	codex://guide/scene/end_mengzhu
+M0013	杭州城	19	codex://guide/scene/hangzhou?filter=M0013
+M0015	毒龙教	0	codex://guide/scene/end_longwang
+M0016	乐山大佛	1	codex://collect/chest/M0016
+M0017	剑卢	0	codex://guide/scene/end_mengzhu
+M0018	青城派	0	codex://guide/scene/end_mengzhu
 M0019	成都城	11	codex://guide/scene/chengdu
-M0020	天龙教	0	
-M0021	修罗宫	0	
-M0022	天山派	0	
-M0023	霹雳堂	2	
-M0025	龙井村	0	codex://guide/scene/hangzhou
-M0026	圣堂	0	
-M0027	西域村落	0	
-M0028	灵隐寺	0	codex://guide/scene/hangzhou
-M0029	南贤居	0	
-M0030	宝藏岛	41	
+M0020	天龙教	0	codex://guide/scene/end_longwang
+M0021	修罗宫	0	codex://progress/heroine/100054
+M0022	天山派	0	codex://guide/scene/end_mengzhu
+M0023	霹雳堂	2	codex://collect/chest/M0023
+M0025	龙井村	0	codex://guide/scene/hangzhou?filter=M0025
+M0026	圣堂	0	codex://guide/scene/end_mengzhu
+M0027	西域村落	0	codex://guide/scene/end_tianwang
+M0028	灵隐寺	0	codex://guide/scene/hangzhou?filter=M0028
+M0029	南贤居	0	codex://guide/scene/end_mengzhu
+M0030	宝藏岛	41	codex://guide/scene/end_dongchang
 M0031	忘忧谷	0	codex://guide/scene/wangyou
-M0032	黄骆家	0	
-M0033	洛阳地下迷宫	0	
-M0034	华山派	7	
-M0039	豹房	0	
+M0032	黄骆家	0	codex://guide/scene/dukang
+M0033	洛阳地下迷宫	0	codex://guide/scene/end_tianwang
+M0034	华山派	7	codex://guide/scene/end_mengzhu
+M0039	豹房	0	codex://guide/scene/end_dongchang

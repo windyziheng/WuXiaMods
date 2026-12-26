@@ -105,7 +105,9 @@ namespace WuxiaMap
 
         void RescanMarkersAndSync(float nowTs)
         {
-            SceneScanResult rescan = SceneScanner.ScanCurrentScene();
+            SceneScanResult rescan = (SceneScanner.Current != null && MapCapture.HasValidMap)
+                ? SceneScanner.RefreshDynamicMarkersOnly()
+                : SceneScanner.ScanCurrentScene();
             if (rescan != null && !MapCapture.HasValidMap)
                 MapCapture.CaptureCurrentScene(rescan);
             lastNpcSig = SceneScanner.ComputeNpcSignature();

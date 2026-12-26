@@ -259,12 +259,12 @@ namespace WuxiaCodex
                     a.Id.ToString(), a.Id == focusId, "routine:" + a.Icon, a.Category, a.Name,
                     snap.RoutineLv(a.Id) > 0 ? ("已习 Lv." + snap.RoutineLv(a.Id) + "/10") : "未收集",
                     snap.RoutineLv(a.Id) > 0 ? CondState.Done : CondState.Locked,
-                    a.SpecialAdd + " · " + CodexData.Trunc(a.Sources, 28),
+                    a.SpecialAdd + " · " + a.Sources,
                     "查看攻略 →", "codex://guide/ma/" + a.Id,
                     b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, b == null ? "" : ("routine:" + b.Icon), b == null ? "" : b.Category, b == null ? "" : b.Name,
                     b == null ? "" : (snap.RoutineLv(b.Id) > 0 ? ("已习 Lv." + snap.RoutineLv(b.Id) + "/10") : "未收集"),
                     b != null && snap.RoutineLv(b.Id) > 0 ? CondState.Done : CondState.Locked,
-                    b == null ? "" : (b.SpecialAdd + " · " + CodexData.Trunc(b.Sources, 28)),
+                    b == null ? "" : (b.SpecialAdd + " · " + b.Sources),
                     "查看攻略 →", b == null ? "" : ("codex://guide/ma/" + b.Id));
                 i += (b != null ? 2 : 1);
             }
@@ -400,13 +400,13 @@ namespace WuxiaCodex
                     a.Id.ToString(), a.Id == focusId, "neigong:" + a.Icon, nca, a.Name,
                     lva > 0 ? ("已习 Lv." + lva + "/10") : "未收集",
                     lva > 0 ? CondState.Done : CondState.Locked,
-                    "每次练功 " + a.TrainGain + " · " + CodexData.Trunc(a.Sources, 18),
+                    "每次练功 " + a.TrainGain + " · " + a.Sources,
                     string.IsNullOrEmpty(a.LinkProgress) ? "查看攻略 →" : "前置追踪 →",
                     string.IsNullOrEmpty(a.LinkProgress) ? ("codex://guide/ng/" + a.Id) : a.LinkProgress,
                     b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, b == null ? "" : ("neigong:" + b.Icon), b == null ? "" : NgCategoryOf(b.Id), b == null ? "" : b.Name,
                     lvb > 0 ? ("已习 Lv." + lvb + "/10") : "未收集",
                     lvb > 0 ? CondState.Done : CondState.Locked,
-                    b == null ? "" : ("每次练功 " + b.TrainGain + " · " + CodexData.Trunc(b.Sources, 18)),
+                    b == null ? "" : ("每次练功 " + b.TrainGain + " · " + b.Sources),
                     b != null && !string.IsNullOrEmpty(b.LinkProgress) ? "前置追踪 →" : "查看攻略 →",
                     b == null ? "" : (string.IsNullOrEmpty(b.LinkProgress) ? ("codex://guide/ng/" + b.Id) : b.LinkProgress));
                 i += (b != null ? 2 : 1);
@@ -566,11 +566,11 @@ namespace WuxiaCodex
                 RenderPairCollectRow(
                     a.Id.ToString(), a.Id == focusId, "item:" + a.Icon, a.IsBlank ? (EqCatDisplay(ca) + "·胚") : EqCatDisplay(ca), a.Name,
                     EqBadge(snap, a), sa,
-                    CodexData.Trunc(a.Stats + " · " + a.Sources, 32),
+                    a.Stats + (string.IsNullOrEmpty(a.Sources) ? "" : ("\n获取：" + a.Sources)),
                     "查看攻略 →", "codex://guide/eq/" + a.Id,
                     b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, b == null ? "" : ("item:" + b.Icon), b == null ? "" : (b.IsBlank ? (EqCatDisplay(ca) + "·胚") : EqCatDisplay(ca)), b == null ? "" : b.Name,
                     b == null ? "" : EqBadge(snap, b), sb,
-                    b == null ? "" : CodexData.Trunc(b.Stats + " · " + b.Sources, 32),
+                    b == null ? "" : (b.Stats + (string.IsNullOrEmpty(b.Sources) ? "" : ("\n获取：" + b.Sources))),
                     "查看攻略 →", b == null ? "" : ("codex://guide/eq/" + b.Id));
                 i += (b != null ? 2 : 1);
             }
@@ -690,12 +690,12 @@ namespace WuxiaCodex
                     a.BoxId, false, "item:" + a.Icon, a.MapName, a.BoxId + (a.IsHighValue ? " [宝]" : ""),
                     oa ? "已开启" : (a.IsHighValue ? "未开·神装" : "未开启"),
                     oa ? CondState.Done : (a.IsHighValue ? CondState.InProgress : CondState.Locked),
-                    a.BoxType + "(" + a.Req + ") · " + CodexData.Trunc(a.Rewards, 26),
+                    a.BoxType + "(" + a.Req + ") · " + a.Rewards,
                     "城市攻略 →", MapToSceneUri(a.MapCode),
                     b == null ? null : b.BoxId, false, b == null ? "" : ("item:" + b.Icon), b == null ? "" : b.MapName, b == null ? "" : (b.BoxId + (b.IsHighValue ? " [宝]" : "")),
                     b == null ? "" : (ob ? "已开启" : (b.IsHighValue ? "未开·神装" : "未开启")),
                     ob ? CondState.Done : (b != null && b.IsHighValue ? CondState.InProgress : CondState.Locked),
-                    b == null ? "" : (b.BoxType + "(" + b.Req + ") · " + CodexData.Trunc(b.Rewards, 26)),
+                    b == null ? "" : (b.BoxType + "(" + b.Req + ") · " + b.Rewards),
                     "城市攻略 →", b == null ? "" : MapToSceneUri(b.MapCode));
             }
         }
@@ -761,10 +761,10 @@ namespace WuxiaCodex
                 RenderPairCollectRow(
                     a.Id.ToString(), a.Id == focusId, "", a.IsMaster ? "满百大师" : "剧情称号", a.Name,
                     ga ? "已获得" : "未获得", ga ? CondState.Done : CondState.Locked,
-                    CodexData.Trunc(a.Desc + " · " + a.Sources, 34), "", "",
+                    a.Desc + " · " + a.Sources, "", "",
                     b == null ? null : b.Id.ToString(), b != null && b.Id == focusId, "", b == null ? "" : (b.IsMaster ? "满百大师" : "剧情称号"), b == null ? "" : b.Name,
                     gb ? "已获得" : "未获得", gb ? CondState.Done : CondState.Locked,
-                    b == null ? "" : CodexData.Trunc(b.Desc + " · " + b.Sources, 34), "", "");
+                    b == null ? "" : (b.Desc + " · " + b.Sources), "", "");
             }
             if (focusIdx >= 0) CodexUI.RequestImmediateFocusFlush();
         }
@@ -861,10 +861,10 @@ namespace WuxiaCodex
                 RenderPairCollectRow(
                     a.CharId.ToString(), false, "avatar:" + a.Portrait, catA, a.Name,
                     ga ? "已在队伍" : "未入队", ga ? CondState.Done : (a.IsAnimal ? CondState.InProgress : CondState.Locked),
-                    CodexData.Trunc(a.Guide, 38), a.IsAnimal ? "动物攻略 →" : "", a.IsAnimal ? "codex://guide/scene/end_animals" : "",
+                    a.Guide, a.IsAnimal ? "动物攻略 →" : "", a.IsAnimal ? "codex://guide/scene/end_animals" : "",
                     b == null ? null : b.CharId.ToString(), false, b == null ? "" : ("avatar:" + b.Portrait), catBDisp, b == null ? "" : b.Name,
                     gb ? "已在队伍" : "未入队", gb ? CondState.Done : (b != null && b.IsAnimal ? CondState.InProgress : CondState.Locked),
-                    b == null ? "" : CodexData.Trunc(b.Guide, 38), b != null && b.IsAnimal ? "动物攻略 →" : "", b != null && b.IsAnimal ? "codex://guide/scene/end_animals" : "");
+                    b == null ? "" : b.Guide, b != null && b.IsAnimal ? "动物攻略 →" : "", b != null && b.IsAnimal ? "codex://guide/scene/end_animals" : "");
                 i += (b != null ? 2 : 1);
             }
         }
@@ -921,14 +921,26 @@ namespace WuxiaCodex
 
                 RenderPairCollectRow(
                     a.Id.ToString(), false, string.IsNullOrEmpty(a.Image) ? "" : ("achi:" + a.Image), a.TypeName, a.Name, ta, oa ? CondState.Done : CondState.Locked,
-                    CodexData.Trunc(a.Explain, 30), "", "",
+                    a.Explain, "", "",
                     b == null ? null : b.Id.ToString(), false, b == null || string.IsNullOrEmpty(b.Image) ? "" : ("achi:" + b.Image), b == null ? "" : b.TypeName, b == null ? "" : b.Name,
                     tb, ob ? CondState.Done : CondState.Locked,
-                    b == null ? "" : CodexData.Trunc(b.Explain, 30), "", "");
+                    b == null ? "" : b.Explain, "", "");
             }
         }
 
-        // ── 通用高颜值双列收集卡片行（原生图标/结局图 + >=16px 清晰排版，单页最多 12 行 = 24 项）────
+        // ── 通用高颜值双列收集卡片行（原生图标/结局图 + >=16px 完整动态折行，绝不截断）────
+        static int MeasureCollectCardHeight(int cw, string iconSpec, string desc, string actLbl, string actUri)
+        {
+            int leftOff = 20;
+            if (!string.IsNullOrEmpty(iconSpec))
+                leftOff = iconSpec.StartsWith("achi:") ? 84 : 90;
+            int descW = Math.Max(140, cw - leftOff - 18);
+            int descLines = CodexUI.EstimateWrappedLines(desc, descW, 16);
+            bool hasAct = !string.IsNullOrEmpty(actUri) && !string.IsNullOrEmpty(actLbl);
+            int minH = (!string.IsNullOrEmpty(iconSpec) && iconSpec.StartsWith("achi:")) ? 112 : 104;
+            return Math.Max(minH, 50 + descLines * 23 + (hasAct ? 28 : 14));
+        }
+
         static void RenderPairCollectRow(
             string idA, bool focA, string iconA, string catA, string titleA, string badgeA, CondState stA, string descA, string actLblA, string actUriA,
             string idB, bool focB, string iconB, string catB, string titleB, string badgeB, CondState stB, string descB, string actLblB, string actUriB)
@@ -938,7 +950,9 @@ namespace WuxiaCodex
                 int totalW = CodexUI.WorkW - 56;
                 int gap = 14;
                 int cw = CodexUI.MakeEven((totalW - gap) / 2);
-                int h = 104;
+                int hA = MeasureCollectCardHeight(cw, iconA, descA, actLblA, actUriA);
+                int hB = (idB != null) ? MeasureCollectCardHeight(cw, iconB, descB, actLblB, actUriB) : 104;
+                int h = CodexUI.MakeEven(Math.Max(hA, hB));
                 float cy = CodexUI.AllocCursorY(h, 10f);
                 if (focA || focB) CodexUI.MarkScrollFocusHere(cy);
 
@@ -986,24 +1000,25 @@ namespace WuxiaCodex
             }
 
             float lx = -w * 0.5f + leftOff;
+            float topY = h * 0.5f - 26f;
             int catW = CodexUI.MakeEven(Mathf.Clamp(Mathf.RoundToInt(CodexUI.EstimateTextWidth(cat, 16)) + 20, 62, 114));
-            CodexUI.DrawPill(card.transform, lx + catW * 0.5f, 22f, catW, 26, cat, CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
+            CodexUI.DrawPill(card.transform, lx + catW * 0.5f, topY, catW, 26, cat, CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
 
             int badgeW = CodexUI.MakeEven(Mathf.Clamp(Mathf.RoundToInt(CodexUI.EstimateTextWidth(badge, 16)) + 22, 86, 124));
-            object tl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(lx + catW + 10f, 22f, 0f)),
+            object tl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(lx + catW + 10f, topY, 0f)),
                 CodexUI.UiFont, title, 20, st == CondState.Done ? CodexUI.DoneTx : CodexUI.Ivory, 6, "Left", "Left", false, 0);
             Ngui.Set(tl, "mEncoding", false);
             CodexUI.FitSingleLine(tl, Math.Max(100, w - leftOff - catW - badgeW - 36), 28);
 
-            CodexUI.DrawPill(card.transform, w * 0.5f - 14f - badgeW * 0.5f, 22f, badgeW, 28, badge, sBg, sBd, sTx, 6);
+            CodexUI.DrawPill(card.transform, w * 0.5f - 14f - badgeW * 0.5f, topY, badgeW, 28, badge, sBg, sBd, sTx, 6);
 
-            object dl = Ngui.Label(Ngui.Node("Desc", card.transform, new Vector3(lx, -20f, 0f)),
-                CodexUI.UiFont, desc, 16, st == CondState.Done ? CodexUI.MistText : CodexUI.MutedText, 5, "Left", "Left", false, 0);
+            int descW = Math.Max(140, w - leftOff - 18);
+            object dl = Ngui.Label(Ngui.Node("Desc", card.transform, new Vector3(lx, topY - 22f, 0f)),
+                CodexUI.UiFont, desc, 16, st == CondState.Done ? CodexUI.MistText : CodexUI.MutedText, 5, "TopLeft", "Left", true, descW);
             Ngui.Set(dl, "mEncoding", false);
-            CodexUI.FitSingleLine(dl, Math.Max(120, w - leftOff - (string.IsNullOrEmpty(actUri) ? 20 : 148)), 24);
 
             if (!string.IsNullOrEmpty(actUri) && !string.IsNullOrEmpty(actLbl))
-                CodexUI.DrawActionLink(card.transform, w * 0.5f - 12f, -20f, actLbl, actUri, 6);
+                CodexUI.DrawActionLink(card.transform, w * 0.5f - 12f, -h * 0.5f + 16f, actLbl, actUri, 6);
 
             Ngui.Box(card, w, h, CodexUI.Style.Trigger);
             UiKit.AddRoundHover(card, bgR, bgN, CodexUI.CardBgHover, bdR, bdN, CodexUI.Gold);

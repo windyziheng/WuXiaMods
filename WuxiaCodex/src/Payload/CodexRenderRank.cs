@@ -215,13 +215,28 @@ namespace WuxiaCodex
         }
 
         // 全宽尊荣卡（专供：武林前十 #1~#10）
+        static string BuildRankSubText(KofuLiveRow r, SaveSnapshot snap, bool compact)
+        {
+            string sub = !string.IsNullOrEmpty(r.Intro) ? r.Intro : (!string.IsNullOrEmpty(r.Sect) ? r.Sect : (compact ? "武林成名高手" : "武林群侠榜成名高手"));
+            if (r.IsPlayer && snap != null && !string.IsNullOrEmpty(snap.KofuAheadName))
+            {
+                int gap = Math.Max(1, snap.KofuAheadScore - r.Score);
+                sub = (compact ? "当前实时名次 · 距「" : "当前存档实时名次 · 距超越前一名「") + snap.KofuAheadName + (compact ? "」差 " : "」还差 ") + gap + " 分";
+            }
+            return sub;
+        }
+
         static void RenderFullWidthRankRow(KofuLiveRow r, bool scrollFocus, bool isFocus, SaveSnapshot snap)
         {
             CodexUI.EnqueueRender(delegate
             {
                 int w = CodexUI.WorkW - 56;
                 bool isTop3OrPlayer = r.Rank <= 3 || r.IsPlayer;
-                int h = isTop3OrPlayer ? 96 : 88;
+                string subTxt = BuildRankSubText(r, snap, false);
+                int introW = w - 420;
+                int introLines = CodexUI.EstimateWrappedLines(subTxt, introW, 16);
+                int minH = isTop3OrPlayer ? 96 : 88;
+                int h = CodexUI.MakeEven(Math.Max(minH, 52 + introLines * 23 + 14));
                 float cy = CodexUI.AllocCursorY(h, 9f);
                 if (scrollFocus) CodexUI.MarkScrollFocusHere(cy);
 
@@ -240,15 +255,14 @@ namespace WuxiaCodex
                 UiKit.RoundFrame(card.transform, "Bd", Vector3.zero, w, h, 11, 2, bd, 3);
                 UiKit.RoundSolid(card.transform, "Strip", new Vector3(-w * 0.5f + 6f, 0f, 0f), 5, h - 18, 2, medalCol, 4);
 
-                // 左侧名次大勋章（外环发光）
+                // 左侧名次大勋章（外环发光）+ 写实立绘（居中于行高）
                 DrawRankMedal(card.transform, -w * 0.5f + 48f, 0f, isTop3OrPlayer ? 54 : 48, r.Rank, medalCol, r.IsPlayer);
-
-                // 写实立绘（统一 BigHead/MapHead）
                 CodexUI.DrawAvatar(card.transform, -w * 0.5f + 118f, 0f, isTop3OrPlayer ? 66 : 60, r.QHead, r.Name, bd, 5);
 
                 float lx = -w * 0.5f + 166f;
+                float topY = h * 0.5f - 25f;
                 int nameFont = isTop3OrPlayer ? 24 : 22;
-                object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 19f, 0f)),
+                object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
                     CodexUI.UiFont, r.Name, nameFont, tx, 6, "Left", "Left", false, 0);
                 Ngui.Set(nl, "mEncoding", false);
                 UiKit.Shadow(nl);
@@ -257,34 +271,25 @@ namespace WuxiaCodex
                 float nameW = Mathf.Max(88f, CodexUI.EstimateTextWidth(r.Name, nameFont) + 18f);
                 int badgeW = CodexUI.MakeEven(Mathf.Max(98, Mathf.RoundToInt(CodexUI.EstimateTextWidth(tierBadge, 16)) + 26));
                 float bx = lx + nameW + badgeW * 0.5f;
-                CodexUI.DrawPill(card.transform, bx, 19f, badgeW, 28, tierBadge,
+                CodexUI.DrawPill(card.transform, bx, topY, badgeW, 28, tierBadge,
                     new Color(medalCol.r * 0.24f, medalCol.g * 0.24f, medalCol.b * 0.24f, 0.94f), bd, tx, 6);
 
                 if (!string.IsNullOrEmpty(r.Sect) && !string.Equals(r.Sect, r.Name, StringComparison.Ordinal))
                 {
                     int sw = CodexUI.MakeEven(Mathf.Max(84, Mathf.RoundToInt(CodexUI.EstimateTextWidth(r.Sect, 16)) + 24));
-                    CodexUI.DrawPill(card.transform, bx + badgeW * 0.5f + 10f + sw * 0.5f, 19f, sw, 26, r.Sect,
+                    CodexUI.DrawPill(card.transform, bx + badgeW * 0.5f + 10f + sw * 0.5f, topY, sw, 26, r.Sect,
                         CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
                 }
 
                 // 右侧：战力评分 + 以 60000 龙王为基准的实力条
-                object scLbl = Ngui.Label(Ngui.Node("Score", card.transform, new Vector3(w * 0.5f - 22f, 19f, 0f)),
+                object scLbl = Ngui.Label(Ngui.Node("Score", card.transform, new Vector3(w * 0.5f - 22f, topY, 0f)),
                     CodexUI.UiFont, r.Score + " 分", isTop3OrPlayer ? 23 : 21, tx, 6, "Right", "Right", false, 0);
                 UiKit.Shadow(scLbl);
-                CodexUI.DrawProgressBar(card.transform, w * 0.5f - 232f, -18f, 210, 9, Math.Min(1f, r.Score / 60000f), medalCol, 5);
+                CodexUI.DrawProgressBar(card.transform, w * 0.5f - 232f, topY - 30f, 210, 9, Math.Min(1f, r.Score / 60000f), medalCol, 5);
 
-                string subTxt = r.Intro;
-                if (r.IsPlayer && snap != null && !string.IsNullOrEmpty(snap.KofuAheadName))
-                {
-                    int gap = Math.Max(1, snap.KofuAheadScore - r.Score);
-                    subTxt = "当前存档实时名次 · 距超越前一名「" + snap.KofuAheadName + "」还差 " + gap + " 分";
-                }
-                if (string.IsNullOrEmpty(subTxt)) subTxt = "武林群侠榜成名高手";
-
-                object introL = Ngui.Label(Ngui.Node("Intro", card.transform, new Vector3(lx, -18f, 0f)),
-                    CodexUI.UiFont, CodexData.Trunc(subTxt, 56), 16, CodexUI.MistText, 5, "Left", "Left", false, 0);
+                object introL = Ngui.Label(Ngui.Node("Intro", card.transform, new Vector3(lx, topY - 22f, 0f)),
+                    CodexUI.UiFont, subTxt, 16, CodexUI.MistText, 5, "TopLeft", "Left", true, introW);
                 Ngui.Set(introL, "mEncoding", false);
-                CodexUI.FitSingleLine(introL, w - 425, 26);
 
                 Ngui.Box(card, w, h, CodexUI.Style.Trigger);
                 CodexUI.WireMainScroll(card);
@@ -297,7 +302,7 @@ namespace WuxiaCodex
             });
         }
 
-        // 双列紧凑行（专供：#11 及以后所有上榜高手，含十名之外的主角，两两成行）
+        // 双列紧凑行（专供：#11 及以后所有上榜高手，两两成行，简介完整折行绝不截断）
         static void RenderRankPairRow(KofuLiveRow a, KofuLiveRow b, bool focA, bool focB, bool scrollHere, SaveSnapshot snap)
         {
             CodexUI.EnqueueRender(delegate
@@ -305,7 +310,10 @@ namespace WuxiaCodex
                 int totalW = CodexUI.WorkW - 56;
                 int gap = 14;
                 int cw = CodexUI.MakeEven((totalW - gap) / 2);
-                int h = 90;
+                int introW = cw - 150;
+                int lA = a != null ? CodexUI.EstimateWrappedLines(BuildRankSubText(a, snap, true), introW, 16) : 1;
+                int lB = b != null ? CodexUI.EstimateWrappedLines(BuildRankSubText(b, snap, true), introW, 16) : 1;
+                int h = CodexUI.MakeEven(Math.Max(92, 50 + Math.Max(lA, lB) * 23 + 14));
                 float cy = CodexUI.AllocCursorY(h, 9f);
                 if (scrollHere) CodexUI.MarkScrollFocusHere(cy);
                 float lx = -8f - (cw + gap) * 0.5f;
@@ -334,7 +342,8 @@ namespace WuxiaCodex
             CodexUI.DrawAvatar(card.transform, -w * 0.5f + 92f, 0f, 58, r.QHead, r.Name, emph ? bd : CodexUI.CardBd, 5);
 
             float lx = -w * 0.5f + 132f;
-            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, 18f, 0f)),
+            float topY = h * 0.5f - 24f;
+            object nl = Ngui.Label(Ngui.Node("Name", card.transform, new Vector3(lx, topY, 0f)),
                 CodexUI.UiFont, r.Name, 20, tx, 6, "Left", "Left", false, 0);
             Ngui.Set(nl, "mEncoding", false);
             if (r.IsPlayer) UiKit.Shadow(nl);
@@ -346,7 +355,7 @@ namespace WuxiaCodex
             if (r.IsPlayer)
             {
                 int pw = CodexUI.MakeEven(Mathf.RoundToInt(CodexUI.EstimateTextWidth("主角 · 当前所在", 16)) + 22);
-                CodexUI.DrawPill(card.transform, xCursor + pw * 0.5f, 18f, pw, 26, "主角 · 当前所在",
+                CodexUI.DrawPill(card.transform, xCursor + pw * 0.5f, topY, pw, 26, "主角 · 当前所在",
                     new Color(PlayerBd.r * 0.24f, PlayerBd.g * 0.24f, PlayerBd.b * 0.24f, 0.94f), PlayerBd, PlayerTx, 6);
                 xCursor += pw + 8f;
             }
@@ -355,24 +364,18 @@ namespace WuxiaCodex
                 int sw = CodexUI.MakeEven(Mathf.Clamp(Mathf.RoundToInt(CodexUI.EstimateTextWidth(r.Sect, 16)) + 22, 68, 128));
                 if (xCursor + sw <= scoreLimitX)
                 {
-                    CodexUI.DrawPill(card.transform, xCursor + sw * 0.5f, 18f, sw, 26, r.Sect,
+                    CodexUI.DrawPill(card.transform, xCursor + sw * 0.5f, topY, sw, 26, r.Sect,
                         CodexUI.LockBg, CodexUI.Teal, CodexUI.MistText, 5);
                 }
             }
 
-            Ngui.Label(Ngui.Node("Score", card.transform, new Vector3(w * 0.5f - 16f, 18f, 0f)),
+            Ngui.Label(Ngui.Node("Score", card.transform, new Vector3(w * 0.5f - 16f, topY, 0f)),
                 CodexUI.UiFont, r.Score + " 分", 19, r.IsPlayer ? PlayerTx : CodexUI.MistText, 6, "Right", "Right", false, 0);
 
-            string sub = !string.IsNullOrEmpty(r.Intro) ? r.Intro : (!string.IsNullOrEmpty(r.Sect) ? r.Sect : "武林成名高手");
-            if (r.IsPlayer && snap != null && !string.IsNullOrEmpty(snap.KofuAheadName))
-            {
-                int gap = Math.Max(1, snap.KofuAheadScore - r.Score);
-                sub = "当前实时名次 · 距「" + snap.KofuAheadName + "」差 " + gap + " 分";
-            }
-            object il = Ngui.Label(Ngui.Node("Intro", card.transform, new Vector3(lx, -18f, 0f)),
-                CodexUI.UiFont, CodexData.Trunc(sub, 34), 16, r.IsPlayer ? CodexUI.DoneTx : CodexUI.MistText, 5, "Left", "Left", false, 0);
+            string sub = BuildRankSubText(r, snap, true);
+            object il = Ngui.Label(Ngui.Node("Intro", card.transform, new Vector3(lx, topY - 22f, 0f)),
+                CodexUI.UiFont, sub, 16, r.IsPlayer ? CodexUI.DoneTx : CodexUI.MistText, 5, "TopLeft", "Left", true, w - 150);
             Ngui.Set(il, "mEncoding", false);
-            CodexUI.FitSingleLine(il, w - 152, 24);
 
             Ngui.Box(card, w, h, CodexUI.Style.Trigger);
             UiKit.AddRoundHover(card, bgR, bg, CodexUI.CardBgHover, bdR, bd, CodexUI.Gold);
