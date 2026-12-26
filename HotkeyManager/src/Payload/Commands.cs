@@ -219,6 +219,7 @@ namespace HotkeyManager
             RightClickEsc.EnsureUiPressGuard();
             Check(sb, ref pass, ref fail, "right-click Esc guard", RightClickEsc.UiGuardAttached, RightClickEsc.Status());
             Check(sb, ref pass, ref fail, "story-skip reflect", StorySkipController.EnsureResolved(), StorySkipController.Status());
+            Check(sb, ref pass, ref fail, "story-skip option-guard", StorySkipController.OptionGuardReady, StorySkipController.Status());
             StorySkipController.SyncNativeGate();
             Check(sb, ref pass, ref fail, "native m_bCanJumpMovie sync",
                   StorySkipController.IsNativeCanJumpMovie() == HotkeyRegistry.StorySkipEnabled,

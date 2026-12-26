@@ -20,7 +20,11 @@ namespace HotkeyManager
     {
         const int MaxSyncSteps = 200;
         const float MoviePumpInterval = 0.08f;
-        const float MovieSkipTimeout = 15f;
+        const float DelayDrainTimeScale = 40f;
+        const float ChoiceSettleTimeout = 2.0f;
+        const float MovieGhostIdleDuration = 2.5f;
+        const float MovieSkipHardTimeout = 25f;
+        const float MovieSkipNoProgressTimeout = 12f;
 
         static bool resolved;
         static bool resolveOk;
@@ -41,23 +45,24 @@ namespace HotkeyManager
         static MethodInfo mStartMovieEnd, mMovieHide, mStartShow;
 
         // MovieEventMap & GameSetting / MovieEventTrigger / ScreenOverlay
-        static Type tMovieMap, tGameSetting, tMovieTrigger, tScreenOverlay;
-        static FieldInfo fMapPlaying, fMapJump, fMapStartJump, fMapQuestionNextId, fMapTalkOptionMen;
+        static Type tMovieMap, tGameSetting, tMovieTrigger, tScreenOverlay, tMovieNode;
+        static FieldInfo fMapPlaying, fMapJump, fMapStartJump, fMapQuestionNextId, fMapQuestionGroupId, fMapTalkOptionMen;
         static FieldInfo fMapPlayingMeg, fMapGroupId, fMapDelayClips, fMapNextClips, fMapPlayingNodes;
         static FieldInfo fMapSO, fMapTalkNextId, fMapGroupNextId;
+        static FieldInfo fNodeGroupId, fNodeOpt1, fNodeOpt2, fNodeOpt3, fNodeOpt4;
         static FieldInfo fGameSettingInst, fTrigGoMovie, fTrigGoContinue, fSOIntensity;
         static PropertyInfo pSOIntensity;
-        static MethodInfo mJumpFadeOut, mTextOutOnClick, mSetPlayingStatus, mFindMovieNode;
+        static MethodInfo mJumpFadeOut, mTextOutOnClick, mSetPlayingStatus, mFindMovieNode, mPlayMovieNode;
 
         // 黑屏卡死兜底看门狗
         static bool blackRecoverPending;
         static float blackRecoverDeadline;
 
         // UITalk
-        static Type tUITalk;
-        static FieldInfo fTalkMovie, fTalkSelect, fTalkIndex, fTalkTypeNode, fTalkClickBack;
-        static FieldInfo fMapTalkList;
-        static MethodInfo mTalkClickBack;
+        static Type tUITalk, tSelectBtn;
+        static FieldInfo fTalkMovie, fTalkSelect, fTalkIndex, fTalkTypeNode, fTalkClickBack, fTalkOnMovieOptionClick;
+        static FieldInfo fMapTalkList, fSelectBtnIndex;
+        static MethodInfo mTalkClickBack, mTalkResetMovie;
 
         // UIDevelop
         static Type tUIDevelop;
@@ -68,16 +73,31 @@ namespace HotkeyManager
 
         // UIQuestion & UIStore
         static Type tUIQuestion, tUIStore;
-        static FieldInfo fQuestionGroup, fStoreGroup;
+        static FieldInfo fQuestionGroup, fQuestionOnMovieClick, fStoreGroup;
+        static MethodInfo mQuestionEndMovie;
+
+        // 选项/问答安全回调包装（修复原版 TextOutOptionOnClick/QuestionOnClick 重入覆写与 NRE）
+        static MethodInfo mOnSafeMovieOptionClick, mOnSafeMovieQuestionClick;
+        static Delegate safeOptionClickDel, safeQuestionClickDel;
+        static object wrappedOptionMap, wrappedQuestionMap;
 
         // 串联电影跳过状态机（必须用 realtimeSinceStartup，防止被 TextOut 的 timeScale=1E-6 冻结）
         static bool movieSkipActive;
         static float movieSkipStartRealtime;
         static float movieSkipNextPumpAt;
+        static float movieSkipIdleSince;
+        static int movieSkipLastSig;
+        static float movieSkipLastProgressAt;
         static string movieSkipStartScene = "";
         static int movieSkipGroups;
         static int movieSkipTalkClicks;
         static bool nativeGateSyncedOnce;
+
+        // 选项收敛与延迟排空状态
+        static bool timeScaleBoosted;
+        static bool choiceSettleActive;
+        static float choiceSettleDeadline;
+        static object choiceSettleMap;
 
         // Per-scene & event-edge caches (zero per-frame full-scene FindObjectsOfType)
         static UnityEngine.Object[] cachedMovieMaps;
@@ -94,6 +114,17 @@ namespace HotkeyManager
         static StorySkipController()
         {
             LastResult = "idle";
+        }
+
+        public static bool OptionGuardReady
+        {
+            get
+            {
+                EnsureResolved();
+                return safeOptionClickDel != null && mPlayMovieNode != null &&
+                       mTalkResetMovie != null && tSelectBtn != null &&
+                       fSelectBtnIndex != null && fNodeGroupId != null && fNodeOpt1 != null;
+            }
         }
 
         public static bool EnsureResolved()
@@ -151,6 +182,7 @@ namespace HotkeyManager
                     fMapJump = Util.FindField(tMovieMap, "bJump");
                     fMapStartJump = Util.FindField(tMovieMap, "bStartJump");
                     fMapQuestionNextId = Util.FindField(tMovieMap, "iQuestionNextID");
+                    fMapQuestionGroupId = Util.FindField(tMovieMap, "iQuestionGroupID");
                     fMapTalkOptionMen = Util.FindField(tMovieMap, "talkOptionMen");
                     fMapPlayingMeg = Util.FindField(tMovieMap, "playingMeg");
                     fMapDelayClips = Util.FindField(tMovieMap, "DelayClipList");
@@ -163,6 +195,17 @@ namespace HotkeyManager
                     mTextOutOnClick = Util.MethodByArity(tMovieMap, "TextOutOnClick", 1);
                     mSetPlayingStatus = Util.MethodByArity(tMovieMap, "SetPlayingStatus", 0);
                     mFindMovieNode = Util.MethodByArity(tMovieMap, "FindMovieEventNodeByID", 2);
+                    mPlayMovieNode = Util.MethodByArity(tMovieMap, "PlayMovieNode", 1);
+                }
+
+                tMovieNode = Util.Find("MovieEventNode");
+                if (tMovieNode != null)
+                {
+                    fNodeGroupId = Util.FindField(tMovieNode, "GroupID");
+                    fNodeOpt1 = Util.FindField(tMovieNode, "iOption1");
+                    fNodeOpt2 = Util.FindField(tMovieNode, "iOption2");
+                    fNodeOpt3 = Util.FindField(tMovieNode, "iOption3");
+                    fNodeOpt4 = Util.FindField(tMovieNode, "iOption4");
                 }
 
                 tGameSetting = Util.Find("GameSetting") ?? Util.Find("Heluo.Wulin.GameSetting");
@@ -196,8 +239,14 @@ namespace HotkeyManager
                     fTalkIndex = Util.FindField(tUITalk, "m_iIndex");
                     fTalkTypeNode = Util.FindField(tUITalk, "m_MapTalkTypeNode");
                     fTalkClickBack = Util.FindField(tUITalk, "m_ClickBack");
+                    fTalkOnMovieOptionClick = Util.FindField(tUITalk, "OnMovieOptionClick");
                     mTalkClickBack = Util.MethodByArity(tUITalk, "ClickBackOnClick", 1);
+                    mTalkResetMovie = Util.MethodByArity(tUITalk, "ResetMovieTalk", 0);
                 }
+
+                tSelectBtn = Util.Find("Heluo.Wulin.UI.SelectBtn") ?? Util.Find("SelectBtn");
+                if (tSelectBtn != null)
+                    fSelectBtnIndex = Util.FindField(tSelectBtn, "m_iIndex");
 
                 if (tUIDevelop != null)
                 {
@@ -212,10 +261,21 @@ namespace HotkeyManager
                 }
 
                 if (tUIQuestion != null)
+                {
                     fQuestionGroup = Util.FindField(tUIQuestion, "m_Group");
+                    fQuestionOnMovieClick = Util.FindField(tUIQuestion, "OnMovieQuestionClick");
+                    mQuestionEndMovie = Util.MethodByArity(tUIQuestion, "EndMovieQuestionEvnet", 0);
+                }
 
                 if (tUIStore != null)
                     fStoreGroup = Util.FindField(tUIStore, "m_Group");
+
+                mOnSafeMovieOptionClick = typeof(StorySkipController).GetMethod("OnSafeMovieOptionClick", BindingFlags.Static | BindingFlags.NonPublic);
+                mOnSafeMovieQuestionClick = typeof(StorySkipController).GetMethod("OnSafeMovieQuestionClick", BindingFlags.Static | BindingFlags.NonPublic);
+                if (fTalkOnMovieOptionClick != null && mOnSafeMovieOptionClick != null)
+                    safeOptionClickDel = Delegate.CreateDelegate(fTalkOnMovieOptionClick.FieldType, mOnSafeMovieOptionClick, false);
+                if (fQuestionOnMovieClick != null && mOnSafeMovieQuestionClick != null)
+                    safeQuestionClickDel = Delegate.CreateDelegate(fQuestionOnMovieClick.FieldType, mOnSafeMovieQuestionClick, false);
 
                 // 仅在核心类型都已在内存可用时锁存 resolved=true
                 if (tGameGlobal != null && tMovieMap != null && tUITalk != null && tUIDevelop != null)
@@ -261,6 +321,12 @@ namespace HotkeyManager
             wasInBattle = false;
             cachedOverlayCam = null;
             cachedScreenOverlay = null;
+            choiceSettleActive = false;
+            choiceSettleMap = null;
+            wrappedOptionMap = null;
+            wrappedQuestionMap = null;
+            movieSkipIdleSince = 0f;
+            RestoreTimeScale(1f);
             if (movieSkipActive)
             {
                 movieSkipActive = false;
@@ -276,16 +342,20 @@ namespace HotkeyManager
 
             bool globalMovie = StaticBool(fMovie, false);
             bool inBattle = StaticBool(fBattle, false);
+            bool loading = IsLoadingNow();
             if (wasGlobalMovie && !globalMovie)
                 ScheduleBlackScreenCheck();
 
-            if ((!sceneSanitizedOnce && !IsLoadingNow()) || globalMovie != wasGlobalMovie || inBattle != wasInBattle)
+            if ((!sceneSanitizedOnce && !loading) || globalMovie != wasGlobalMovie || inBattle != wasInBattle)
             {
-                if (!IsLoadingNow()) sceneSanitizedOnce = true;
+                if (!loading) sceneSanitizedOnce = true;
                 SanitizeZombieMovieMaps(true, false);
             }
             wasGlobalMovie = globalMovie;
             wasInBattle = inBattle;
+
+            if (globalMovie && !inBattle && !loading)
+                EnsureMovieDelegateGuards();
 
             if (blackRecoverPending)
                 TickBlackScreenRecovery();
@@ -293,7 +363,25 @@ namespace HotkeyManager
             if (movieSkipActive)
                 TickMovieSkip();
 
-            if (!HotkeyRegistry.StorySkipEnabled) return;
+            if (!movieSkipActive && !choiceSettleActive && globalMovie && !inBattle && !loading)
+            {
+                object waitMap = ActiveMovieMap(false);
+                if (waitMap != null && IsMovieWaitingChoice(waitMap) &&
+                    (GetBool(waitMap, fMapStartJump) || GetBool(waitMap, fMapJump)))
+                {
+                    BeginChoiceSettle(waitMap);
+                }
+            }
+
+            if (choiceSettleActive)
+                TickChoiceSettle();
+
+            if (!HotkeyRegistry.StorySkipEnabled)
+            {
+                if (timeScaleBoosted && !choiceSettleActive)
+                    RestoreTimeScale(1f);
+                return;
+            }
 
             HotkeyCombo combo = HotkeyRegistry.GetCombo("native.skip_movie");
             if (combo.IsNone) return;
@@ -356,6 +444,8 @@ namespace HotkeyManager
                    " m_bCanJumpMovie=" + StaticBool(fCanJumpMovie, false) +
                    " context=" + DetectContext() +
                    " movieSkipActive=" + movieSkipActive +
+                   " optGuard=" + (OptionGuardReady ? 1 : 0) +
+                   " settle=" + (choiceSettleActive ? 1 : 0) +
                    " totalSkips=" + TotalSkips +
                    " lastResult=" + LastResult +
                    " resolved=" + resolveOk;
@@ -694,6 +784,248 @@ namespace HotkeyManager
             return false;
         }
 
+        static void EnsureMovieDelegateGuards()
+        {
+            if (OptionGuardReady && fTalkOnMovieOptionClick != null && safeOptionClickDel != null)
+            {
+                object talk = Util.GetLayer(tUITalk);
+                if (talk != null)
+                {
+                    try
+                    {
+                        Delegate cur = fTalkOnMovieOptionClick.GetValue(talk) as Delegate;
+                        if (cur != null && cur.Method != mOnSafeMovieOptionClick &&
+                            cur.Target != null && tMovieMap.IsInstanceOfType(cur.Target))
+                        {
+                            wrappedOptionMap = cur.Target;
+                            fTalkOnMovieOptionClick.SetValue(talk, safeOptionClickDel);
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            if (safeQuestionClickDel != null && fQuestionOnMovieClick != null && mPlayMovieNode != null &&
+                mFindMovieNode != null && fMapQuestionNextId != null && fMapQuestionGroupId != null)
+            {
+                object q = Util.GetLayer(tUIQuestion);
+                if (q != null)
+                {
+                    try
+                    {
+                        Delegate cur = fQuestionOnMovieClick.GetValue(q) as Delegate;
+                        if (cur != null && cur.Method != mOnSafeMovieQuestionClick &&
+                            cur.Target != null && tMovieMap.IsInstanceOfType(cur.Target))
+                        {
+                            wrappedQuestionMap = cur.Target;
+                            fQuestionOnMovieClick.SetValue(q, safeQuestionClickDel);
+                        }
+                    }
+                    catch { }
+                }
+            }
+        }
+
+        static void OnSafeMovieOptionClick(GameObject go)
+        {
+            try
+            {
+                object talk = Util.GetLayer(tUITalk);
+                if (talk == null) return;
+
+                object map = (wrappedOptionMap as UnityEngine.Object) != null ? wrappedOptionMap : ActiveMovieMap(false);
+
+                choiceSettleActive = false;
+                choiceSettleMap = null;
+                timeScaleBoosted = false;
+                Time.timeScale = 1f;
+
+                if (!GetBool(talk, fTalkMovie))
+                    return;
+
+                if (movieSkipActive)
+                    FinishMovieSkip("choice-clicked");
+
+                if (map == null) return;
+
+                // 先捕获再清空状态，彻底规避原版同步进入下一个 TextOutOption 后被外层栈末尾覆写的 Bug
+                object optMen = fMapTalkOptionMen != null ? fMapTalkOptionMen.GetValue(map) : null;
+                if (fMapTalkOptionMen != null) fMapTalkOptionMen.SetValue(map, null);
+                SetBool(talk, fTalkSelect, false);
+                if (mTalkResetMovie != null) mTalkResetMovie.Invoke(talk, null);
+
+                // 防止选项前未收敛的 bStartJump 泄漏导致后续台词与次级选项被同步跳过
+                if (GetBool(map, fMapStartJump))
+                {
+                    SetBool(map, fMapStartJump, false);
+                    SetBool(map, fMapJump, false);
+                    ClearScreenOverlay(FindScreenOverlay(map));
+                }
+
+                if (optMen == null || mFindMovieNode == null || mPlayMovieNode == null) return;
+
+                int idx = -1;
+                if (go != null && tSelectBtn != null && fSelectBtnIndex != null)
+                {
+                    Component sb = go.GetComponent(tSelectBtn);
+                    if (sb != null) idx = ReadInt(sb, fSelectBtnIndex, -1);
+                }
+
+                FieldInfo optField = null;
+                if (idx == 0) optField = fNodeOpt1;
+                else if (idx == 1) optField = fNodeOpt2;
+                else if (idx == 2) optField = fNodeOpt3;
+                else if (idx == 3) optField = fNodeOpt4;
+                if (optField == null) return;
+
+                int nextId = ReadInt(optMen, optField, -1);
+                if (nextId < 0) return;
+
+                int groupId = ReadInt(optMen, fNodeGroupId, -1);
+                object nextNode = mFindMovieNode.Invoke(map, new object[] { nextId, groupId });
+                if (nextNode != null)
+                    mPlayMovieNode.Invoke(map, new object[] { nextNode });
+            }
+            catch (Exception e)
+            {
+                Errors.Record("hk.skip.optclick", e);
+                Log.Line("StorySkip OnSafeMovieOptionClick error: " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        static void OnSafeMovieQuestionClick(GameObject go)
+        {
+            try
+            {
+                object map = (wrappedQuestionMap as UnityEngine.Object) != null ? wrappedQuestionMap : ActiveMovieMap(false);
+                if (map == null || mFindMovieNode == null || mPlayMovieNode == null) return;
+
+                int qNext = ReadFieldInt(map, fMapQuestionNextId, -1);
+                int qGroup = ReadFieldInt(map, fMapQuestionGroupId, -1);
+                if (qNext < 0) return;
+
+                SetInt(map, fMapQuestionNextId, -1);
+                SetInt(map, fMapQuestionGroupId, -1);
+
+                object qUi = Util.GetLayer(tUIQuestion);
+                if (qUi != null && mQuestionEndMovie != null)
+                    mQuestionEndMovie.Invoke(qUi, null);
+
+                choiceSettleActive = false;
+                choiceSettleMap = null;
+                if (timeScaleBoosted) RestoreTimeScale(1f);
+
+                if (movieSkipActive)
+                    FinishMovieSkip("question-clicked");
+
+                if (GetBool(map, fMapStartJump))
+                {
+                    SetBool(map, fMapStartJump, false);
+                    SetBool(map, fMapJump, false);
+                    ClearScreenOverlay(FindScreenOverlay(map));
+                }
+
+                object nextNode = mFindMovieNode.Invoke(map, new object[] { qNext, qGroup });
+                if (nextNode != null)
+                    mPlayMovieNode.Invoke(map, new object[] { nextNode });
+            }
+            catch (Exception e)
+            {
+                Errors.Record("hk.skip.qclick", e);
+                Log.Line("StorySkip OnSafeMovieQuestionClick error: " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        static void RestoreTimeScale(float target)
+        {
+            if (!timeScaleBoosted) return;
+            timeScaleBoosted = false;
+            Time.timeScale = target;
+        }
+
+        static bool ShouldKeepChoiceTimePaused(object map)
+        {
+            if (map == null || fMapTalkOptionMen == null) return false;
+            try
+            {
+                if (fMapTalkOptionMen.GetValue(map) != null) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        static void BeginChoiceSettle(object map)
+        {
+            if (map == null) return;
+            choiceSettleActive = true;
+            choiceSettleMap = map;
+            choiceSettleDeadline = Time.realtimeSinceStartup + ChoiceSettleTimeout;
+            if (HotkeyRegistry.Verbose)
+                Log.Line("StorySkip: choice-settle started for " + MapName(map) +
+                         " delayClips=" + CollectionCount(map, fMapDelayClips));
+        }
+
+        static void TickChoiceSettle()
+        {
+            if (!StaticBool(fMovie, false) || StaticBool(fBattle, false) || IsLoadingNow() ||
+                (choiceSettleMap as UnityEngine.Object) == null)
+            {
+                choiceSettleActive = false;
+                choiceSettleMap = null;
+                RestoreTimeScale(1f);
+                return;
+            }
+
+            if (!IsMovieWaitingChoice(choiceSettleMap))
+            {
+                choiceSettleActive = false;
+                choiceSettleMap = null;
+                RestoreTimeScale(1f);
+                return;
+            }
+
+            bool startJump = GetBool(choiceSettleMap, fMapStartJump);
+            bool jump = GetBool(choiceSettleMap, fMapJump);
+            int delayCnt = CollectionCount(choiceSettleMap, fMapDelayClips);
+            float restoreTarget = ShouldKeepChoiceTimePaused(choiceSettleMap) ? 1E-6f : 1f;
+
+            if (!startJump && !jump)
+            {
+                RestoreTimeScale(restoreTarget);
+                object so = FindScreenOverlay(choiceSettleMap);
+                if (so != null && ReadSOIntensity(so) < 0.95f)
+                    ClearScreenOverlay(so);
+                choiceSettleActive = false;
+                choiceSettleMap = null;
+                if (HotkeyRegistry.Verbose) Log.Line("StorySkip: choice-settle completed cleanly");
+                return;
+            }
+
+            float now = Time.realtimeSinceStartup;
+            if (now < choiceSettleDeadline)
+            {
+                if (startJump && delayCnt > 0)
+                {
+                    Time.timeScale = DelayDrainTimeScale;
+                    timeScaleBoosted = true;
+                }
+                else
+                {
+                    RestoreTimeScale(restoreTarget);
+                }
+                return;
+            }
+
+            string settledName = MapName(choiceSettleMap);
+            SetBool(choiceSettleMap, fMapStartJump, false);
+            SetBool(choiceSettleMap, fMapJump, false);
+            ClearScreenOverlay(FindScreenOverlay(choiceSettleMap));
+            RestoreTimeScale(restoreTarget);
+            choiceSettleActive = false;
+            choiceSettleMap = null;
+            Log.Line("StorySkip: choice-settle deadline forced clear for " + settledName);
+        }
+
         static string ExecuteStartMovieSkip(string source)
         {
             SanitizeZombieMovieMaps(false, true);
@@ -704,9 +1036,14 @@ namespace HotkeyManager
             if (IsMovieWaitingChoice(map))
                 return LastResult = "movie-choice-wait";
 
+            choiceSettleActive = false;
+            choiceSettleMap = null;
             movieSkipActive = true;
             movieSkipStartRealtime = Time.realtimeSinceStartup;
             movieSkipNextPumpAt = 0f;
+            movieSkipIdleSince = 0f;
+            movieSkipLastSig = -1;
+            movieSkipLastProgressAt = movieSkipStartRealtime;
             movieSkipStartScene = SceneName();
             movieSkipGroups = 0;
             movieSkipTalkClicks = 0;
@@ -752,29 +1089,68 @@ namespace HotkeyManager
             }
             if (IsMovieWaitingChoice(map))
             {
+                if (GetBool(map, fMapStartJump) || GetBool(map, fMapJump))
+                    BeginChoiceSettle(map);
                 FinishMovieSkip("choice-wait");
                 return;
             }
 
             object talk = Util.GetLayer(tUITalk);
             bool inMovieTalk = talk != null && GetBool(talk, fTalkMovie);
-            if (!IsMovieMapBusy(map) && !MovieMapOwnsActiveTalk(map) && !inMovieTalk &&
-                Time.realtimeSinceStartup - movieSkipStartRealtime > 2.0f)
+            bool startJump = GetBool(map, fMapStartJump);
+            bool jump = GetBool(map, fMapJump);
+            int delayCnt = CollectionCount(map, fMapDelayClips);
+            int nextCnt = CollectionCount(map, fMapNextClips);
+            int playingCnt = CollectionCount(map, fMapPlayingNodes);
+
+            if (startJump && delayCnt > 0 && !inMovieTalk)
             {
-                RecoverBlackScreen(map);
-                FinishMovieSkip("ghost-idle");
-                return;
+                Time.timeScale = DelayDrainTimeScale;
+                timeScaleBoosted = true;
+            }
+            else if (timeScaleBoosted)
+            {
+                RestoreTimeScale(1f);
             }
 
-            if (Time.realtimeSinceStartup - movieSkipStartRealtime > MovieSkipTimeout)
+            float now = Time.realtimeSinceStartup;
+            int sig = (GetMovieGroupId(map) * 397) ^ (movieSkipTalkClicks * 31) ^ (delayCnt * 7) ^
+                      (nextCnt * 13) ^ (playingCnt * 17) ^ (inMovieTalk ? 1 : 0) ^ (startJump ? 2 : 0);
+            if (sig != movieSkipLastSig)
             {
+                movieSkipLastSig = sig;
+                movieSkipLastProgressAt = now;
+            }
+
+            bool fadeOutPending = jump && !startJump;
+            bool busyNow = IsMovieMapBusy(map) || MovieMapOwnsActiveTalk(map) || inMovieTalk || fadeOutPending;
+            if (busyNow)
+            {
+                movieSkipIdleSince = 0f;
+            }
+            else
+            {
+                if (movieSkipIdleSince <= 0f) movieSkipIdleSince = now;
+                if (now - movieSkipIdleSince >= MovieGhostIdleDuration)
+                {
+                    RestoreTimeScale(1f);
+                    RecoverBlackScreen(map);
+                    FinishMovieSkip("ghost-idle");
+                    return;
+                }
+            }
+
+            if (now - movieSkipStartRealtime > MovieSkipHardTimeout ||
+                now - movieSkipLastProgressAt > MovieSkipNoProgressTimeout)
+            {
+                RestoreTimeScale(1f);
                 RecoverBlackScreen(map);
                 FinishMovieSkip("timeout");
                 return;
             }
 
-            if (Time.realtimeSinceStartup < movieSkipNextPumpAt) return;
-            movieSkipNextPumpAt = Time.realtimeSinceStartup + MoviePumpInterval;
+            if (now < movieSkipNextPumpAt) return;
+            movieSkipNextPumpAt = now + MoviePumpInterval;
             PumpMovieSkip(map, false);
         }
 
@@ -915,6 +1291,7 @@ namespace HotkeyManager
 
         static void RecoverBlackScreen(object map)
         {
+            RestoreTimeScale(1f);
             if (Time.timeScale < 0.01f) Time.timeScale = 1f;
             ClearScreenOverlay(FindScreenOverlay(map));
             if (map != null && GetBool(map, fMapPlaying))
@@ -929,12 +1306,15 @@ namespace HotkeyManager
                 SetBool(map, fMapStartJump, false);
             }
             SanitizeZombieMovieMaps(false, true);
-            Log.Line("StorySkip: RecoverBlackScreen executed for " + MapName(map));
+            Log.Line("StorySkip: RecoverBlackScreen executed for " + MapName(map) +
+                     " group=" + GetMovieGroupId(map) + " scene=" + SceneName());
         }
 
         static void FinishMovieSkip(string reason)
         {
             movieSkipActive = false;
+            movieSkipIdleSince = 0f;
+            if (!choiceSettleActive) RestoreTimeScale(1f);
             LastResult = "movie-skip:" + reason + "(groups=" + movieSkipGroups + ",talks=" + movieSkipTalkClicks + ")";
             if (HotkeyRegistry.Verbose) Log.Line("StorySkip: " + LastResult);
         }
