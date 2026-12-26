@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-《侠客风云传》（*Tale of Wuxia*）开源模块化 Mod 框架：**共用零破坏注入链 + 游戏内 Mod 管理器 (`F9`) + 全局防冲突快捷键中心 (`F11`) + 15 个独立功能 Mod + 三方 Mod 统一导入接口 + 实测全攻略知识库**。
+《侠客风云传》（*Tale of Wuxia*）开源模块化 Mod 框架：**共用零破坏注入链 + 游戏内 Mod 管理器 (`F9`) + 全局防冲突快捷键中心 (`F11`) + 16 个独立功能 Mod + 三方 Mod 统一导入接口 + 实测全攻略知识库**。
 
 > 粉丝自制学习与互操作项目，与河洛工作室及游戏发行方无关联。**本仓库与发布包绝不携带任何游戏原版二进制或受版权保护的游戏资产**（见[版权与声明](#版权与声明)）。
 
@@ -28,28 +28,29 @@
 
 ---
 
-## 内置 15 个 Mod 一览（按加载顺序与默认优先级）
+## 内置 16 个 Mod 一览（按加载顺序与默认优先级）
 
-> **默认策略说明**：首次安装仅默认启用 **6 个无侵入基础设施与探索便利 Mod**（2 个核心锁定模块 + 4 个基础体验增强）；凡涉及剧透、隐藏数值揭露或大幅降低游戏难度的 **9 个 Mod 均默认停用**（不占启动资源），进入游戏后随时按 **`F9`** 勾选即可即时热载生效！
+> **默认策略说明**：首次安装仅默认启用 **6 个无侵入基础设施与探索便利 Mod**（2 个核心锁定模块 + 4 个基础体验增强）；凡涉及剧透、隐藏数值揭露或大幅降低游戏难度的 **10 个 Mod 均默认停用**（不占启动资源），进入游戏后随时按 **`F9`** 勾选即可即时热载生效！
 
-| 顺序 | 优先级 | 首次默认 | 快捷键 | 目录 | 功能简介 | 文档 |
-|---:|---:|---|---|---|---|---|
-| — | — | 必选公共层 | — | [`Common/`](Common/README.md) | 入口链、Runner/REPL/UIKit/HotkeyClient/ModPackage/DataMod SDK 与工具链 | [架构说明](Common/docs/architecture.md) |
-| 1 | 100 | **启用（核心锁定）** | `F9` | [`ModManager/`](ModManager/README.md) | 游戏内 Mod 管理器：启停/热载、排序/优先级、配置热改、内存感知缓存、统一导入/卸载三方 Mod | [设计](ModManager/docs/design.md) |
-| 2 | 95 | **启用（核心锁定）** | `F11` | [`HotkeyManager/`](HotkeyManager/README.md) | 全局快捷键统一管理与动态注册中心、右键等效 `ESC` 返回、大地图/城镇八向键盘移动 | [README](HotkeyManager/README.md) |
-| 3 | 90 | **启用** | — | [`WindowScale/`](WindowScale/README.md) | 窗口化鼠标拖边框任意缩放，画面严格保持 16:9 居中居中显示，全屏模式零介入 | [README](WindowScale/README.md) |
-| 4 | 85 | **启用** | `F10` | [`PerfBoost/`](PerfBoost/README.md) | 5 维跨硬件自适应性能优化：无损读条加速、SSAO 内存泄漏修复、远距裁剪、F10 性能角标 | [README](PerfBoost/README.md) |
-| 5 | 75 | **启用** | `F5` / `F8` | [`QuickSave/`](QuickSave/README.md) | 快捷键静默写入/读取专用快速存档槽（默认第 20 槽，可配 1..20），危险状态自动屏蔽 | [README](QuickSave/README.md) |
-| 6 | 70 | 停用 | — | [`QuickStart/`](QuickStart/README.md) | 跳过开场动画直达主菜单；新游戏自动快进序章/杜康开场并打通仇霸战 + 圣堂之力临时覆盖 | [README](QuickStart/README.md) |
-| 7 | 60 | 停用 | — | [`GiftAffinity/`](GiftAffinity/README.md) | 养成/驿站送礼竹简直接标注精确好感增减数值（按极喜/喜爱/厌恶分级）及天赋换算 | [README](GiftAffinity/README.md) |
-| 8 | 55 | 停用 | — | [`AnswerHighlight/`](AnswerHighlight/README.md) | 文考 275 题 + 对话 237 题正确答案高亮，颜色可自定义 | [README](AnswerHighlight/README.md) |
-| 9 | 50 | 停用 | `F1` | [`WuxiaCodex/`](WuxiaCodex/README.md) | 《武林通鉴》满屏活百科：徐子易原典 6 篇、全大地图攻略与 416 状态 Buff、关键结局进度、收集一览 | [README](WuxiaCodex/README.md) |
-| 10 | 48 | **启用** | `M` | [`WuxiaMap/`](WuxiaMap/README.md) | 《江湖舆图》：左上角可缩放水墨小地图 + `M` 键全屏完整场景舆图，6 类标注与点击自动寻路 | [README](WuxiaMap/README.md) |
-| 11 | 45 | 停用 | — | [`MapSpeed/`](MapSpeed/README.md) | 大地图/城镇步行与冲刺移速调节（倍率或上下限模式），保留轻功与天赋缩放 | [设计](MapSpeed/docs/design.md) |
-| 12 | 40 | 停用 | — | [`PhysicalTune/`](PhysicalTune/README.md) | 养成模式 8 大类体力消耗统一调节（0..10），支持按类微调与一键重置，即时生效 | [设计](PhysicalTune/docs/design.md) |
-| 13 | 35 | 停用 | — | [`WanderPicker/`](WanderPicker/README.md) | 养成模式「闲逛」事件自选：沿用原版入口、Q 版主副头像、结局标签、剩余回合预警 | [README](WanderPicker/README.md) |
-| 14 | 25 | 停用 | — | [`AutoMiniGame/`](AutoMiniGame/README.md) | 挖矿/采药/打猎/钓鱼/宝箱/打铁炼丹/厨艺/花卉/拼图九类全自动 + 针灸高亮 + 挖矿/打猎/采药加速 | [机制](Common/docs/intel/minigames.md) |
-| 15 | 20 | 停用 | `F6` / `F7` | [`QuickBattle/`](QuickBattle/README.md) | 战斗快速胜/败控制，水墨二次确认弹窗 + 原版完整结算结算剧情与奖励 | [README](QuickBattle/README.md) |
+| 顺序 | 名称 | 优先级 | 首次默认 | 快捷键 | 目录 | 功能简介 | 文档 |
+|---:|---|---:|---|---|---|---|---|
+| — | **公共层 SDK** | — | 必选公共层 | — | [`Common/`](Common/README.md) | 入口链、Runner/REPL/UIKit/HotkeyClient/ModPackage/DataMod SDK 与工具链 | [架构说明](Common/docs/architecture.md) |
+| 1 | **Mod 管理器** | 100 | **启用（核心锁定）** | `F9` | [`ModManager/`](ModManager/README.md) | 游戏内 Mod 管理器：启停/热载、排序/优先级、配置热改、内存感知缓存、统一导入/卸载三方 Mod | [设计](ModManager/docs/design.md) |
+| 2 | **快捷键管理** | 95 | **启用（核心锁定）** | `F11` | [`HotkeyManager/`](HotkeyManager/README.md) | 全局快捷键统一管理与动态注册中心、右键等效 `ESC` 返回、大地图/城镇八向键盘移动 | [README](HotkeyManager/README.md) |
+| 3 | **窗口缩放** | 90 | **启用** | — | [`WindowScale/`](WindowScale/README.md) | 窗口化鼠标拖边框任意缩放，画面严格保持 16:9 居中显示，全屏模式零介入 | [README](WindowScale/README.md) |
+| 4 | **性能优化** | 85 | **启用** | `F10` | [`PerfBoost/`](PerfBoost/README.md) | 5 维跨硬件自适应性能优化：无损读条加速、SSAO 内存泄漏修复、远距裁剪、F10 性能角标 | [README](PerfBoost/README.md) |
+| 5 | **快速存档** | 75 | **启用** | `F5` / `F8` | [`QuickSave/`](QuickSave/README.md) | 快捷键静默写入/读取专用快速存档槽（默认第 20 槽，可配 1..20），危险状态自动屏蔽 | [README](QuickSave/README.md) |
+| 6 | **快速开局** | 70 | 停用 | — | [`QuickStart/`](QuickStart/README.md) | 跳过开场动画直达主菜单；新游戏自动快进序章/杜康开场并打通仇霸战 + 圣堂之力临时覆盖 | [README](QuickStart/README.md) |
+| 7 | **送礼好感显示** | 60 | 停用 | — | [`GiftAffinity/`](GiftAffinity/README.md) | 养成/驿站送礼竹简直接标注精确好感增减数值（按极喜/喜爱/厌恶分级）及天赋换算 | [README](GiftAffinity/README.md) |
+| 8 | **问答答案高亮** | 55 | 停用 | — | [`AnswerHighlight/`](AnswerHighlight/README.md) | 文考 275 题 + 对话 237 题正确答案高亮，颜色可自定义 | [README](AnswerHighlight/README.md) |
+| 9 | **武林通鉴** | 50 | 停用 | `F1` | [`WuxiaCodex/`](WuxiaCodex/README.md) | 《武林通鉴》满屏活百科：徐子易原典 6 篇、全大地图攻略与 416 状态 Buff、关键结局进度、收集一览 | [README](WuxiaCodex/README.md) |
+| 10 | **江湖舆图** | 48 | **启用** | `M` | [`WuxiaMap/`](WuxiaMap/README.md) | 《江湖舆图》：左上角可缩放水墨小地图 + `M` 键全屏完整场景舆图，6 类标注与点击自动寻路 | [README](WuxiaMap/README.md) |
+| 11 | **移速调节** | 45 | 停用 | — | [`MapSpeed/`](MapSpeed/README.md) | 大地图/城镇步行与冲刺移速调节（倍率或上下限模式），保留轻功与天赋缩放 | [设计](MapSpeed/docs/design.md) |
+| 12 | **体力调节** | 40 | 停用 | — | [`PhysicalTune/`](PhysicalTune/README.md) | 养成模式 8 大类体力消耗统一调节（0..10），支持按类微调与一键重置，即时生效 | [设计](PhysicalTune/docs/design.md) |
+| 13 | **闲逛事件自选** | 35 | 停用 | — | [`WanderPicker/`](WanderPicker/README.md) | 养成模式「闲逛」事件自选：沿用原版入口、Q 版主副头像、结局标签、剩余回合预警 | [README](WanderPicker/README.md) |
+| 14 | **城镇小游戏** | 30 | 停用 | — | [`TownMiniGame/`](TownMiniGame/README.md) | 养成解锁后于杜康村/洛阳/杭州/成都铁匠铺、药铺追加打铁与炼丹入口（分开配费/耗时、金钱不足拦截、取消选方零消耗），并支持自定义大地图挖矿/采药/打猎/钓鱼耗时 | [README](TownMiniGame/README.md) |
+| 15 | **小游戏自动化** | 25 | 停用 | — | [`AutoMiniGame/`](AutoMiniGame/README.md) | 挖矿/采药/打猎/钓鱼/宝箱/打铁炼丹/厨艺/花卉/拼图九类全自动 + 针灸高亮 + 挖矿/打猎/采药加速 | [机制](Common/docs/intel/minigames.md) |
+| 16 | **快速战斗** | 20 | 停用 | `F6` / `F7` | [`QuickBattle/`](QuickBattle/README.md) | 战斗快速胜/败控制，水墨二次确认弹窗 + 原版完整结算剧情与奖励 | [README](QuickBattle/README.md) |
 
 ---
 
@@ -90,7 +91,7 @@ WuXiaMods/
 │  └─ docs/                                 # 架构说明 / intel 机制库 / guides 玩家攻略库
 ├─ Examples/HelloWuxia/                     # 官方可运行三方 Mod 最小示例
 ├─ docs/                                    # 小白指南 / 编译指南 / 三方 Mod SDK 开发指南
-├─ ModManager/ HotkeyManager/ ... QuickBattle/  # 15 个内置功能 Mod
+├─ ModManager/ HotkeyManager/ ... QuickBattle/  # 16 个内置功能 Mod
 ├─ mods.txt                                 # 启动加载清单
 ├─ CONTRIBUTING.md / LICENSE
 ```

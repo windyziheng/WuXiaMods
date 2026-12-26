@@ -49,7 +49,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Build-And-Install.ps1
   ```powershell
   .\Build-And-Install.ps1 -GameRoot "E:\Games\Tale of Wuxia" -AllowCustomOriginal
   ```
-- 脚本会全量编译 `Mod.dll`、`Shim.dll` 与全部 15 个内置 Mod 负载，仅增量同步程序文件与必要数据表到游戏目录，**严格保留**玩家既有的 `config.txt`、`hotkeys.txt`、`manager.txt` 及已导入三方 Mod，同时增量合并 `mods.txt`。
+- 脚本会全量编译 `Mod.dll`、`Shim.dll` 与全部 16 个内置 Mod 负载，仅增量同步程序文件与必要数据表到游戏目录，**严格保留**玩家既有的 `config.txt`、`hotkeys.txt`、`manager.txt` 及已导入三方 Mod，同时增量合并 `mods.txt`。
 
 ### 2. 仅重编某一个 Mod（不重编全仓）
 ```powershell

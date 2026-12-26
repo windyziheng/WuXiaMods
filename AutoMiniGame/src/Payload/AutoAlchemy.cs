@@ -33,6 +33,8 @@ namespace Payload
         public static bool AutoClose = true;
         static readonly CloseGate Gate = new CloseGate();
         static object prevScene;
+        static object prevLayer;
+        static bool prevBowlActive;
 
         const BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
@@ -120,37 +122,51 @@ namespace Payload
                 object layer = ResolveLayer();
                 if (layer == null)
                 {
-                    sessionDone = false; Gate.Cancel(); sawPlayerChoice = false;
+                    prevLayer = null; prevBowlActive = false; prevScene = null;
+                    sessionDone = false; settled = false; sawPlayerChoice = false;
+                    openedThisLayer = null; baselineMax = -1; closeAt = -1f;
+                    Gate.Cancel();
                     return;
                 }
+                bool groupActive = MiniGameUtil.GroupActive(layer);
+                bool bowlActive = fBowl != null && MiniGameUtil.PanelActive(layer, fBowl);
                 object sceneNow = fScene != null ? fScene.GetValue(layer) : null;
                 if (Gate.IsDone(layer))
                 {
-                    // a new craft starts when the game stores a different AlchemyScene
-                    if (sceneNow != null && !ReferenceEquals(sceneNow, prevScene))
+                    // Re-arm when switching between UIAlchemy instances (Blacksmith <-> Alchemy),
+                    // when the panel closes, or on a new craft (bowl rising edge / new scene)
+                    // so repeat crafts of the exact same recipe work as well.
+                    if (!ReferenceEquals(layer, prevLayer) || !groupActive ||
+                        (bowlActive && !prevBowlActive) ||
+                        (sceneNow != null && !ReferenceEquals(sceneNow, prevScene)))
                     {
                         Gate.Rearm();
-                        sessionDone = false; settled = false; openedThisLayer = null;
-                        Log.Line("alchemy: new craft on the same UI, gate re-armed");
+                        sessionDone = false; settled = false; sawPlayerChoice = false;
+                        openedThisLayer = null; baselineMax = -1; closeAt = -1f;
+                        Log.Line("alchemy: re-armed gate for layer=" + ((Component)layer).gameObject.name);
                     }
                     else
                     {
+                        prevLayer = layer;
+                        prevBowlActive = bowlActive;
                         prevScene = sceneNow;
                         return;
                     }
                 }
+                prevLayer = layer;
+                prevBowlActive = bowlActive;
                 prevScene = sceneNow;
 
                 if (sessionDone)
                 {
-                    if (!MiniGameUtil.GroupActive(layer) && !closed) { sessionDone = false; closeAt = -1f; }
+                    if (!groupActive && !closed) { sessionDone = false; closeAt = -1f; }
                     CloseIfDue(layer);
                     return;
                 }
 
                 if (Time.realtimeSinceStartup < nextMove) return;
 
-                if (openedThisLayer == null)
+                if (!ReferenceEquals(openedThisLayer, layer))
                 {
                     openedThisLayer = layer;
                     IList books = fBooks != null ? fBooks.GetValue(layer) as IList : null;
@@ -163,7 +179,7 @@ namespace Payload
                 // only act while a real craft is on screen: the bowl has to be visible,
                 // otherwise this is a stale/background instance and settling it would be
                 // a free craft
-                if (fBowl != null && !MiniGameUtil.PanelActive(layer, fBowl))
+                if (fBowl != null && !bowlActive)
                 {
                     sessionDone = false; settled = false; sawPlayerChoice = false;
                     baselineMax = -1; closeAt = -1f;
@@ -201,7 +217,7 @@ namespace Payload
                 }
 
                 // ---- play the merge puzzle that the choice started ---------------
-                object ctrl = FindControl();
+                object ctrl = FindControl(layer);
                 if (ctrl == null) { nextMove = Time.realtimeSinceStartup + 0.5f; return; }
 
                 // house rule requested by the player: one successful merge is already a
@@ -246,11 +262,18 @@ namespace Payload
 
         static object openedThisLayer;
 
-        // the bowl board lives on the UI root; cache per call (cheap enough)
-        static object FindControl()
+        // the bowl board lives inside the active UIAlchemy instance (cFormBlacksmith vs cFormAlchemy)
+        static object FindControl(object layer)
         {
+            if (ctrlType == null) return null;
             try
             {
+                Component c = layer as Component;
+                if (c != null)
+                {
+                    Component local = c.GetComponent(ctrlType) ?? c.GetComponentInChildren(ctrlType);
+                    if (local != null) return local;
+                }
                 UnityEngine.Object found = UnityEngine.Object.FindObjectOfType(ctrlType);
                 return found;
             }
@@ -472,9 +495,47 @@ namespace Payload
             }
         }
 
+        public static object FindAnyLayer()
+        {
+            if (type == null) type = Util.Find("Heluo.Wulin.UI.UIAlchemy");
+            if (type == null) return null;
+            Transform ur = Util.UiRootTransform();
+            if (ur != null)
+            {
+                for (int i = 0; i < ur.childCount; i++)
+                {
+                    Transform ch = ur.GetChild(i);
+                    if (ch == null) continue;
+                    Component c = ch.GetComponent(type) ?? ch.GetComponentInChildren(type);
+                    if (c != null) return c;
+                }
+            }
+            return Util.GetLayer(type);
+        }
+
         static object ResolveLayer()
         {
-            return Util.GetLayer(type);
+            if (type == null) return null;
+            Transform ur = Util.UiRootTransform();
+            if (ur == null) return Util.GetLayer(type);
+
+            object byEnd = null;
+            object byGroup = null;
+            for (int i = 0; i < ur.childCount; i++)
+            {
+                Transform ch = ur.GetChild(i);
+                if (ch == null) continue;
+                Component c = ch.GetComponent(type) ?? ch.GetComponentInChildren(type);
+                if (c == null) continue;
+
+                if (fBowl != null && MiniGameUtil.PanelActive(c, fBowl))
+                    return c;
+                if (byEnd == null && fEndBg != null && MiniGameUtil.PanelActive(c, fEndBg))
+                    byEnd = c;
+                if (byGroup == null && MiniGameUtil.GroupActive(c))
+                    byGroup = c;
+            }
+            return byEnd ?? byGroup;
         }
 
         static void CloseIfDue(object layer)

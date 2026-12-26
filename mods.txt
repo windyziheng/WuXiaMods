@@ -16,5 +16,6 @@ WuxiaMap|WuxiaMap\payload\WuxiaMap.dll|WuxiaMap
 MapSpeed|MapSpeed\payload\MapSpeed.dll|MapSpeed
 PhysicalTune|PhysicalTune\payload\PhysicalTune.dll|PhysicalTune
 WanderPicker|WanderPicker\payload\WanderPicker.dll|WanderPicker
+TownMiniGame|TownMiniGame\payload\TownMiniGame.dll|TownMiniGame
 AutoMiniGame|AutoMiniGame\payload\Payload.dll|Payload
 QuickBattle|QuickBattle\payload\QuickBattle.dll|QuickBattle

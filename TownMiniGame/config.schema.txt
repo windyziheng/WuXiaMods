@@ -1,0 +1,15 @@
+# TownMiniGame 配置契约（F9 管理器自动渲染）
+# key|type|label|default|extra
+enabled|bool|城镇小游戏总开关|1|
+enable_blacksmith|bool|铁匠铺添加打铁入口（需养成已解锁打铁）|1|
+blacksmith_time_minutes|int|打铁消耗城镇时间（分钟，0=不耗时）|15|0,120,5
+blacksmith_cost_money|int|打铁消耗金钱（钱，0=免费）|1000|0,10000,100
+enable_alchemy|bool|药铺添加炼丹入口（需养成已解锁炼丹）|1|
+alchemy_time_minutes|int|炼丹消耗城镇时间（分钟，0=不耗时）|20|0,120,5
+alchemy_cost_money|int|炼丹消耗金钱（钱，0=免费）|500|0,10000,100
+override_map_game_time|bool|自定义大地图小游戏耗时（挖矿/采药/打猎/钓鱼）|0|
+mining_time_minutes|int|挖矿消耗城镇时间（分钟）|30|0,120,5
+herbs_time_minutes|int|采药消耗城镇时间（分钟）|30|0,120,5
+hunt_time_minutes|int|打猎消耗城镇时间（分钟）|30|0,120,5
+fish_time_minutes|int|钓鱼消耗城镇时间（分钟）|30|0,120,5
+log|bool|详细日志|1|

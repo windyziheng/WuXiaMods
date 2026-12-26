@@ -9,7 +9,7 @@
     一键安装.bat / 一键卸载还原.bat / 侠客风云传全攻略手册.html / 使用说明.txt / LICENSE
     docs\guides\*.md
     installer\Install-Release.ps1, Resolve-GameRoot.ps1
-    payload\Mod.dll, Shim.dll, Mods\mods.txt, Mods\<15个内置Mod运行时文件>
+    payload\Mod.dll, Shim.dll, Mods\mods.txt, Mods\<16个内置Mod运行时文件>
 
   安全卡点断言（任一项失败立即中止）：
     * 0 个 *.cs 源码
@@ -63,7 +63,7 @@ if ($entries.Count -eq 0) { throw 'mods.txt 清单为空' }
 
 # ── 1. 全量编译（不安装到开发者主机） ──────────────────────
 if (-not $SkipBuild) {
-  '== [1/5] 全量编译 15 个 Mod 负载与原生入口 =='
+  '== [1/5] 全量编译 16 个 Mod 负载与原生入口 =='
   & (Join-Path $common 'build-all.ps1') -NoInstall -RepoRoot $RepoRoot -GameRoot $GameRoot
   if ($LASTEXITCODE -ne 0) { throw 'build-all 失败' }
   & (Join-Path $common 'build-entry.ps1') -NoInstall -Tools -RepoRoot $RepoRoot -GameRoot $GameRoot
@@ -102,7 +102,7 @@ if (-not $SkipTests) {
     & (Join-Path $neutral 'TestManifest.exe') $mockRoot | Out-Host
     if ($LASTEXITCODE -ne 0) { throw 'TestManifest 校验失败' }
 
-    # TestPayloads 校验全部 15 个内置负载
+    # TestPayloads 校验全部 16 个内置负载
     $tpExe = Join-Path $common 'build\TestPayloads.exe'
     Copy-Item -LiteralPath $tpExe -Destination (Join-Path $neutral 'TestPayloads.exe') -Force
     $env:WUXIA_MANAGED_DIR = Join-Path $GameRoot 'wuxia_Data\Managed'
@@ -157,7 +157,7 @@ try {
   Copy-Item -LiteralPath (Join-Path $common 'build\Mod.dll')  -Destination (Join-Path $payRoot 'Mod.dll')  -Force
   Copy-Item -LiteralPath (Join-Path $common 'build\Shim.dll') -Destination (Join-Path $payRoot 'Shim.dll') -Force
 
-  # 15 个内置 Mod 运行资产白名单
+  # 16 个内置 Mod 运行资产白名单
   $modsPayRoot = Join-Path $payRoot 'Mods'
   New-Item -ItemType Directory -Force $modsPayRoot | Out-Null
   Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $modsPayRoot 'mods.txt') -Force

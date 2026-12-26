@@ -121,7 +121,7 @@ namespace PerfBoost
         static Type tPortalEffect, tPartDay, tPartNight, tPartWeather, tUvWater;
         static Type tHighlightable, tTreasureBox, tStore, tMoveScene, tMovieCube, tDoorOpen, tTashWater, tTodSky, tRopeLink;
         static Type tUiDrawCall, tUiWidget, tUiPanel;
-        static FieldInfo fGoNpc, fMovie, fHouseInside, fNpcTalk, fOminTime;
+        static FieldInfo fGoNpc, fMovie, fBattle, fHouseInside, fNpcTalk, fOminTime;
         static FieldInfo fPeAllRoom, fPeOutToOut, fPeMouseHit, fPeInsidePos;
 
         static string indexedScene = "";
@@ -250,6 +250,7 @@ namespace PerfBoost
             if (tGg != null)
             {
                 fMovie = Util.FindField(tGg, "m_bMovie");
+                fBattle = Util.FindField(tGg, "m_bBattle");
                 fHouseInside = Util.FindField(tGg, "m_bHouseInside");
             }
 
@@ -320,7 +321,7 @@ namespace PerfBoost
                     {
                         Camera mc = Camera.main;
                         EffectiveSettings e = Config.Effective;
-                        if (mc != null && e != null && e.CullFarLights && !IsMoviePlaying())
+                        if (mc != null && e != null && e.CullFarLights && !IsMoviePlaying() && !IsInBattle())
                             UpdateWorldRenderers(true, mc, e);
                     }
                     catch { }
@@ -332,6 +333,12 @@ namespace PerfBoost
         {
             if (fMovie == null) return false;
             try { return (bool)fMovie.GetValue(null); } catch { return false; }
+        }
+
+        static bool IsInBattle()
+        {
+            if (fBattle == null) return false;
+            try { return (bool)fBattle.GetValue(null); } catch { return false; }
         }
 
         static bool IsHouseInside()
@@ -411,11 +418,11 @@ namespace PerfBoost
             }
 
             EffectiveSettings e = Config.Effective;
-            bool movie = IsMoviePlaying();
-            bool keepIndoorAll = !e.CullFarLights || movie || IsHouseInside() || IsAnyPortalTransitioning();
+            bool suspendCull = IsMoviePlaying() || IsInBattle();
+            bool keepIndoorAll = !e.CullFarLights || suspendCull || IsHouseInside() || IsAnyPortalTransitioning();
             if (keepIndoorAll && CulledIndoorRenderers > 0)
             {
-                UpdateIndoors(false);
+                UpdateIndoors(false, Vector3.zero, false);
             }
 
             bool allowWorldWait = (now - sceneIndexedAt >= 1.0f);
@@ -423,7 +430,7 @@ namespace PerfBoost
             {
                 nextWorldCheck = now + 0.05f;
                 Camera mcQuick = Camera.main;
-                bool worldQuickActive = e.CullFarLights && !movie && mcQuick != null;
+                bool worldQuickActive = e.CullFarLights && !suspendCull && mcQuick != null;
                 if (worldQuickActive || CulledWorldRenderers > 0 || CulledSmallShadows > 0 || lastWorldCamValid)
                     UpdateWorldRenderers(worldQuickActive, mcQuick, e);
             }
@@ -435,17 +442,17 @@ namespace PerfBoost
             Vector3 focusPos = focus != null ? focus.position : Vector3.zero;
             bool hasFocus = focus != null;
 
-            UpdateLights(e.CullFarLights && !movie && hasFocus, e.LightCullDist, focusPos);
-            UpdateIndoors(!keepIndoorAll);
-            UpdateParticlesAndWater(e.CullFarLights && !movie && hasFocus, AdaptiveBalancer.AdjustParticleCullDist(e.LightCullDist + 10), focusPos);
-
             Camera cam = Camera.main;
+            UpdateLights(e.CullFarLights && !suspendCull && hasFocus, e.LightCullDist, focusPos);
+            UpdateIndoors(!keepIndoorAll, cam != null ? cam.transform.position : Vector3.zero, cam != null);
+            UpdateParticlesAndWater(e.CullFarLights && !suspendCull && hasFocus, AdaptiveBalancer.AdjustParticleCullDist(e.LightCullDist + 10), focusPos);
+
             int effNpcDist = e.NpcCullDist;
             if (cam != null && cam.farClipPlane > 5f && cam.farClipPlane < 50f)
                 effNpcDist = Math.Min(effNpcDist, (int)cam.farClipPlane + 6);
-            UpdateNpcs(e.CullFarNpcs && !movie && hasFocus, effNpcDist, focusPos);
+            UpdateNpcs(e.CullFarNpcs && !suspendCull && hasFocus, effNpcDist, focusPos);
 
-            bool worldActive = !captureBypass && allowWorldWait && e.CullFarLights && !movie && cam != null;
+            bool worldActive = !captureBypass && allowWorldWait && e.CullFarLights && !suspendCull && cam != null;
             if (!worldActive)
                 UpdateWorldRenderers(false, cam, e);
             UpdateWorldAnimsAndRopes(worldActive, cam);
@@ -911,13 +918,22 @@ namespace PerfBoost
             ne.OffscreenApplied = false;
         }
 
-        static void UpdateIndoors(bool cullOutdoors)
+        static void UpdateIndoors(bool cullOutdoors, Vector3 camPos, bool hasCam)
         {
+            const float KeepNearCamSq = 55f * 55f;
             int culled = 0;
             for (int i = 0; i < indoorEntries.Count; i++)
             {
                 IndoorRoomEntry ie = indoorEntries[i];
-                if (cullOutdoors && !ie.Culled)
+                bool nearCam = false;
+                if (cullOutdoors && hasCam && ie.AnchorTr != null)
+                {
+                    Vector3 d = ie.AnchorTr.position - camPos;
+                    if (d.x * d.x + d.z * d.z < KeepNearCamSq)
+                        nearCam = true;
+                }
+                bool shouldCull = cullOutdoors && !nearCam;
+                if (shouldCull && !ie.Culled)
                 {
                     for (int r = 0; r < ie.Renderers.Length; r++)
                     {
@@ -945,7 +961,7 @@ namespace PerfBoost
                     }
                     ie.Culled = true;
                 }
-                else if (!cullOutdoors && ie.Culled)
+                else if (!shouldCull && ie.Culled)
                 {
                     RestoreIndoorEntry(ie);
                 }

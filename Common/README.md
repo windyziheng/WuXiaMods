@@ -1,6 +1,6 @@
 # Mods\Common · 公共层（所有 Mod 共用的通用能力）
 
-**所有 Mod**（ModManager / AutoMiniGame / AnswerHighlight / PhysicalTune / MapSpeed / QuickSave / QuickStart / WindowScale）的公共部分都摘在这里：
+**全部 16 个内置 Mod**（Mod 管理器 / 快捷键管理 / 窗口缩放 / 性能优化 / 快速存档 / 快速开局 / 送礼好感显示 / 问答答案高亮 / 武林通鉴 / 江湖舆图 / 移速调节 / 体力调节 / 闲逛事件自选 / 城镇小游戏 / 小游戏自动化 / 快速战斗）的公共部分都摘在这里：
 公共文档、原生入口链（含入口分支）、托管脚手架、构建管线与诊断工具。
 **Mod 目录里只剩自己的玩法逻辑**，构建时把本层源码编译进各自负载。
 

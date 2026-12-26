@@ -2,7 +2,7 @@
   build-all.ps1 - 按 Mods\mods.txt 顺序一键编译全部内置代码 Mod 负载。
 
   支持原地模式（在 <GameRoot>\Mods）与异地模式（独立 clone 仓库 → 加 -Deploy 自动部署到游戏目录）：
-    * 编译 mods.txt 中全部 15 个内置 Mod 负载
+    * 编译 mods.txt 中全部 16 个内置 Mod 负载
     * -Entry：连带编译并安装共用原生入口（Shim.dll + Mod.dll）
     * -Deploy：同步运行产物到 <GameRoot>\Mods，同时严格保留玩家既有 config.txt / hotkeys.txt / manager.txt / 三方 Mod
 

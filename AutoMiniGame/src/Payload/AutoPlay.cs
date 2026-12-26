@@ -73,6 +73,7 @@ namespace Payload
                 AutoHunt.AutoClose = close;
                 AutoFish.AutoClose = close;
                 AutoTreasure.AutoClose = close;
+                AutoAlchemy.AutoClose = close;
                 AutoPuzzle.AutoClose = close;
                 // 加速配置使用固定默认值（关闭 / 原版），确保 F9 管理器点“重置”删键时精确恢复原版
                 SpeedControl.MiningSpeedEnabled = ConfigFile.Bool(kv, "mining_speed_enabled", false);
@@ -188,7 +189,7 @@ namespace Payload
             Watch("Heluo.Wulin.UI.UIHunt", ref huntArmed, Hunt, ref AutoHunt.Enabled, "auto hunt armed");
             Watch("Heluo.Wulin.UI.UIFish", ref fishArmed, Fish, ref AutoFish.Enabled, "auto fish armed");
             Watch("Heluo.Wulin.UI.UITreasureBox", ref treasureArmed, Treasure, ref AutoTreasure.Enabled, "auto treasure armed");
-            Watch("Heluo.Wulin.UI.UIAlchemy", ref alchemyArmed, Alchemy, ref AutoAlchemy.Enabled, "auto alchemy/blacksmith armed");
+            WatchPresent(AutoAlchemy.FindAnyLayer() != null, ref alchemyArmed, Alchemy, ref AutoAlchemy.Enabled, "auto alchemy/blacksmith armed");
             Watch("Heluo.Wulin.UI.UICooking", ref cookingArmed, Cooking, ref AutoCooking.Enabled, "auto cooking armed");
             Watch("Heluo.Wulin.UI.UIFlower", ref flowerArmed, Flower, ref AutoFlower.Enabled, "auto flower armed");
             // acupuncture is a sub-game of UIDevelop; the hint driver itself waits for the
@@ -201,6 +202,12 @@ namespace Payload
         {
             if (!wanted) return;
             bool present = Util.GetLayer(Util.Find(typeName)) != null;
+            WatchPresent(present, ref armed, wanted, ref enabled, armedLog);
+        }
+
+        static void WatchPresent(bool present, ref bool armed, bool wanted, ref bool enabled, string armedLog)
+        {
+            if (!wanted) return;
             if (present && !armed)
             {
                 armed = true;

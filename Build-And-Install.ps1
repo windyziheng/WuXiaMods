@@ -3,7 +3,7 @@
 
   功能：
     1. 自动发现《侠客风云传》游戏根目录（支持 Steam 自动识别，或在异地克隆时弹窗指定）
-    2. 使用系统自带 .NET 3.5 csc.exe + ilasm.exe 编译全部 15 个内置 Mod 与共用原生入口
+    2. 使用系统自带 .NET 3.5 csc.exe + ilasm.exe 编译全部 16 个内置 Mod 与共用原生入口
     3. 增量部署到游戏根目录（保留玩家已有的 config.txt / hotkeys.txt / manager.txt / 三方 Mod）
     4. 安全备份原版 Mod.dll 为 ModHook.dll 并打印安装校验报告
 

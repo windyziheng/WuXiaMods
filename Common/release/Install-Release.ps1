@@ -4,7 +4,7 @@
   核心保证：
     * 原版游戏零破坏：首次安装自动校验并逐字节备份原版 Mod.dll 为 ModHook.dll 与
       Mods\Common\backup\Mod.dll.original，卸载 100% 精确还原。
-    * 覆盖升级保配置：更新全部 15 个内置 Mod 运行产物时，严格保留玩家既有的
+    * 覆盖升级保配置：更新全部 16 个内置 Mod 运行产物时，严格保留玩家既有的
       config.txt、hotkeys.txt、manager.txt、Mods\Library 数据 Mod 以及已导入的三方 Mod。
     * 增量合并 mods.txt：不打乱玩家既有排序，仅补入新版本新增的内置 Mod。
 

@@ -42,7 +42,7 @@ namespace Payload
         static readonly int[] RodIds = new int[] { 100102, 100103, 100104 };
 
         static Type type, valleyType, fishNodeType, fishMgrType, statusType, itemNodeType, itemMgrType, riverType;
-        static FieldInfo fStart, fEnd, fItemList, fClose, fLv, fBaitId, fValley, fAiFishId, fEndBg, fRiverType,
+        static FieldInfo fStart, fEnd, fItemList, fClose, fLv, fBaitId, fValley, fAiFishId, fEndBg, fRiverType, fFishAmount,
                          fGift, fBaitType, fSpecialGame, fBackpack, fItemId, fItemType;
         static MethodInfo mGameStart, mAddReward, mEndGame, mClose, mSetValley,
                           mCheckAmount, mLessItem, mGetItemNode, mGetFishNode, mGetPropert;
@@ -82,6 +82,7 @@ namespace Payload
             fBaitId = Field(type, "m_iBaitID");
             fValley = Field(type, "m_ValleyDataNode");
             fAiFishId = Field(type, "m_aiFishID");
+            fFishAmount = Field(type, "m_iFishAmount");
 
             fGift = Field(fishNodeType, "m_iGiftID");
             fBaitType = Field(fishNodeType, "m_iBaitType");
@@ -215,6 +216,12 @@ namespace Payload
 
                 if (added == 0) { retryAt = Time.realtimeSinceStartup + 3f; return; }
 
+                if (fFishAmount != null)
+                {
+                    int prevFish = 0;
+                    try { prevFish = (int)fFishAmount.GetValue(layer); } catch { }
+                    try { fFishAmount.SetValue(layer, prevFish + added); } catch { }
+                }
                 granted += added;
                 lastError = "";
                 doneThisRound = true;

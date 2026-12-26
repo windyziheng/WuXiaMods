@@ -116,6 +116,7 @@ namespace PerfBoost
         static int dedicatedSkyLayer = -1;
         static bool skyIsolatedNow;
         static bool lastMovieState;
+        static bool lastBattleState;
         static int hlLastNpcChildCount = -1;
         static string lastScene = "";
         static int lastLoadGen = -1;
@@ -129,7 +130,7 @@ namespace PerfBoost
         static FieldInfo fBloomQual, fBloomHdr, fBloomDoHdr, fBloomIter;
         static FieldInfo fHlDown, fHlIter, fHlStencilBuffer;
         static FieldInfo fHoOnce, fHoFlash, fHoConst, fHoTrans;
-        static FieldInfo fGlobalMovie, fGoNpc;
+        static FieldInfo fGlobalMovie, fGlobalBattle, fGoNpc;
         static FieldInfo fOrbitHighligh, fOrbitGoHide, fOrbitGoAlpha;
         static MonoBehaviour orbitCamComp;
 
@@ -220,7 +221,11 @@ namespace PerfBoost
                 fOrbitGoAlpha = Util.FindField(tOrbitCam, "GoAlpha");
             }
             tGameGlobal = Util.Find("GameGlobal") ?? Util.Find("Heluo.Wulin.GameGlobal");
-            if (tGameGlobal != null) fGlobalMovie = Util.FindField(tGameGlobal, "m_bMovie");
+            if (tGameGlobal != null)
+            {
+                fGlobalMovie = Util.FindField(tGameGlobal, "m_bMovie");
+                fGlobalBattle = Util.FindField(tGameGlobal, "m_bBattle");
+            }
             tMapData = Util.Find("Heluo.Wulin.MapData");
             if (tMapData != null) fGoNpc = Util.FindField(tMapData, "go_Npc");
         }
@@ -262,6 +267,7 @@ namespace PerfBoost
                 cachedSkyLayer = -1;
                 skyIsolatedNow = false;
                 lastMovieState = false;
+                lastBattleState = false;
                 hlLastNpcChildCount = -1;
                 sceneDirty = true;
                 globalsDirty = true;
@@ -274,9 +280,11 @@ namespace PerfBoost
             EnsureGlobalSnapshot();
 
             bool movieNow = IsMoviePlaying();
-            if (movieNow != lastMovieState)
+            bool battleNow = IsInBattle();
+            if (movieNow != lastMovieState || battleNow != lastBattleState)
             {
                 lastMovieState = movieNow;
+                lastBattleState = battleNow;
                 sceneDirty = true;
             }
 
@@ -419,7 +427,7 @@ namespace PerfBoost
         {
             if (waterSnaps.Count == 0) { FrustumCulledWaters = 0; return; }
             EffectiveSettings e = Config.Effective;
-            if (lastMovieState || SceneCuller.IsCaptureBypassActive || e == null ||
+            if (lastMovieState || lastBattleState || SceneCuller.IsCaptureBypassActive || e == null ||
                 (e.BalanceMode != "auto" && !e.CullFarLights))
             {
                 if (FrustumCulledWaters > 0) RestoreFrustumCulledWaters();
@@ -480,6 +488,12 @@ namespace PerfBoost
             try { return (bool)fGlobalMovie.GetValue(null); } catch { return false; }
         }
 
+        static bool IsInBattle()
+        {
+            if (fGlobalBattle == null) return false;
+            try { return (bool)fGlobalBattle.GetValue(null); } catch { return false; }
+        }
+
         static void SyncLateHighlightables()
         {
             if (tMapData == null || fGoNpc == null || tHighlightable == null) return;
@@ -506,6 +520,18 @@ namespace PerfBoost
             if (hlSnaps.Count == 0) return;
             EffectiveSettings e = Config.Effective;
             if (e.HighlightMode != "fast") return;
+
+            if (lastBattleState)
+            {
+                foreach (KeyValuePair<int, HighlightSnap> kv in hlSnaps)
+                {
+                    HighlightSnap snap = kv.Value;
+                    if (snap.Comp != null && snap.Comp.enabled != snap.Enabled)
+                        snap.Comp.enabled = snap.Enabled;
+                }
+                HighlightIdleCulledLastFrame = false;
+                return;
+            }
 
             SyncLateHighlightables();
 
@@ -856,7 +882,8 @@ namespace PerfBoost
             EffectiveSettings e = Config.Effective;
 
             int targetSkyLayer = EnsureDedicatedSkyLayer();
-            bool isolateSky = (e.CameraCull != "vanilla" && !lastMovieState && skyNodeSnaps.Count > 0 && cachedSkyLayer >= 0 && cachedSkyLayer != targetSkyLayer);
+            bool suspendPerf = lastMovieState || lastBattleState;
+            bool isolateSky = (e.CameraCull != "vanilla" && !suspendPerf && skyNodeSnaps.Count > 0 && cachedSkyLayer >= 0 && cachedSkyLayer != targetSkyLayer);
             int skyLayerArg = cachedSkyLayer;
             if (isolateSky)
             {
@@ -1079,7 +1106,7 @@ namespace PerfBoost
         static void ApplyCameraCull(Camera cam, CamSnap snap, string mode, int skyLayer)
         {
             // 仅对城镇/地图主相机（ShiauYauGuCamera）启用分层远裁剪，且绝不裁剪天空盒/地形/水面所在层
-            if (mode == "vanilla" || lastMovieState || (cam.name != "ShiauYauGuCamera" && cam != Camera.main))
+            if (mode == "vanilla" || lastMovieState || lastBattleState || (cam.name != "ShiauYauGuCamera" && cam != Camera.main))
             {
                 cam.layerCullDistances = (float[])snap.LayerCull.Clone();
                 cam.layerCullSpherical = snap.LayerCullSpherical;
