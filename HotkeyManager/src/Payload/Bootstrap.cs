@@ -18,6 +18,7 @@ namespace HotkeyManager
                 {
                     HotkeyRegistry.Load();
                     InputHook.Install();
+                    StorySkipController.SyncNativeGate();
                     if (HotkeyUI.IsOpen) HotkeyUI.RefreshAllRows();
                 },
                 AfterAttach = delegate
@@ -57,6 +58,7 @@ namespace HotkeyManager
             {
                 HotkeyEngine.Tick();
                 HotkeyUI.Tick();
+                StorySkipController.Tick();
             }
             catch (Exception e)
             {
@@ -84,6 +86,7 @@ namespace HotkeyManager
             {
                 RightClickEsc.EnsureUiPressGuard();
                 MapMoveController.OnSceneChanged();
+                StorySkipController.OnSceneChanged();
             }
             catch { }
         }

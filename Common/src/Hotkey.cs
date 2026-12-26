@@ -450,8 +450,8 @@ namespace WuxiaMod
             list.Add(Make("native.player_status", "人物状态栏 / 战斗停特写",
                 "非战斗下开关主角属性状态栏；战斗中停止镜头特写追踪",
                 "native_common", "Native", HotkeyMods.None, 99 /*C*/, false, 99, false));
-            list.Add(Make("native.skip_movie", "跳过过场剧情 / 战斗镜头左旋",
-                "大地图过场按一下跳过剧情；战斗中按住向左旋转镜头",
+            list.Add(Make("native.skip_movie", "跳过剧情与对话 / 战斗镜头左旋",
+                "按一下跳过开场电影、过场剧情及大地图/养成人物对话至结束或选择点；战斗中按住向左旋转镜头",
                 "native_common", "Native", HotkeyMods.None, 113 /*Q*/, false, 113, true));
             list.Add(Make("native.view_switch", "探索视角远近 / 战斗切人与布阵",
                 "探索场景切换俯瞰视角；战斗中切换己方角色或浏览布阵位",

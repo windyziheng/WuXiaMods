@@ -1,6 +1,7 @@
 # HotkeyManager 配置契约（核心模块，快捷键统一存 Mods\hotkeys.txt）
 # key|type|label|default|extra
 toggle_key|hotkey|面板开关快捷键|hotkeymanager.toggle|
+story_skip|bool|增强跳过剧情（电影/大地图/养成对话）|1|
 right_click_esc|bool|鼠标右键快捷返回（同 ESC）|1|
 map_move_style|enum|大地图八向移动风格|WASD|WASD,方向键,关闭
 map_move_up|hotkey|大地图向上移动|mapmove.up|

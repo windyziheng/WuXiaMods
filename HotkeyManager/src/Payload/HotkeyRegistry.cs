@@ -17,6 +17,7 @@ namespace HotkeyManager
         public static bool SwapToast = true;
         public static bool Verbose = true;
         public static bool RightClickEscEnabled = true;
+        public static bool StorySkipEnabled = true;
         public static string MapMoveStyle = "WASD";
         public static bool MapMoveEnabled { get { return !string.Equals(MapMoveStyle, "关闭", StringComparison.Ordinal); } }
         public static int Revision { get; private set; }
@@ -68,6 +69,7 @@ namespace HotkeyManager
                 SwapToast = ConfigFile.Bool(kv, "swap_toast", true);
                 Verbose = ConfigFile.Bool(kv, "log", true);
                 RightClickEscEnabled = ConfigFile.Bool(kv, "right_click_esc", true);
+                StorySkipEnabled = ConfigFile.Bool(kv, "story_skip", true);
                 string rawStyle;
                 MapMoveStyle = HotkeyStore.NormalizeMapMoveStyle(kv.TryGetValue("map_move_style", out rawStyle) ? rawStyle : "WASD");
             }
@@ -100,8 +102,8 @@ namespace HotkeyManager
             Revision++;
             if (Verbose)
                 Log.Line("registry ready: actions=" + Defs.Count + " rev=" + Revision +
-                         " rclickEsc=" + (RightClickEscEnabled ? 1 : 0) + " moveStyle=" + MapMoveStyle +
-                         " store=" + HotkeyStore.FilePath(ModsDir));
+                         " rclickEsc=" + (RightClickEscEnabled ? 1 : 0) + " storySkip=" + (StorySkipEnabled ? 1 : 0) +
+                         " moveStyle=" + MapMoveStyle + " store=" + HotkeyStore.FilePath(ModsDir));
         }
 
         static void SaveSelfDefaultConfig(string path)
@@ -112,6 +114,7 @@ namespace HotkeyManager
                     "# HotkeyManager config\r\n" +
                     "# 说明：全局快捷键绑定统一保存于 Mods\\hotkeys.txt。\r\n" +
                     "right_click_esc=1\r\n" +
+                    "story_skip=1\r\n" +
                     "map_move_style=WASD\r\n" +
                     "swap_toast=1\r\n" +
                     "log=1\r\n");
@@ -226,6 +229,17 @@ namespace HotkeyManager
             Revision++;
             string msg = enabled ? "已开启鼠标右键快捷返回（等效 ESC）" : "已关闭鼠标右键快捷返回";
             Log.Line("rclick: " + msg);
+            return msg;
+        }
+
+        public static string SetStorySkip(bool enabled)
+        {
+            StorySkipEnabled = enabled;
+            SaveConfigKey("story_skip", enabled ? "1" : "0");
+            StorySkipController.SyncNativeGate();
+            Revision++;
+            string msg = enabled ? "已开启增强剧情与对话跳过" : "已关闭增强剧情与对话跳过";
+            Log.Line("storyskip: " + msg);
             return msg;
         }
 

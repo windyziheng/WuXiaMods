@@ -19,6 +19,7 @@ namespace HotkeyManager
                 "hk clear <id>                    - 解绑指定快捷键",
                 "hk reset <id|all>                - 重置单项或全部快捷键为出厂默认",
                 "hk rclick [on|off|status|sim]    - 查询/开关鼠标右键快捷返回（sim 模拟点击）",
+                "hk skip [status|on|off]          - 触发跳过当前剧情/对话或查询/开关增强跳过",
                 "hk movestyle <WASD|方向键|关闭>  - 一键切换大地图八向移动风格",
                 "hk move [status|sim <vx> <vz> n] - 查询八向移动状态或模拟连续帧位移",
                 "hk hook                          - 查看原生按键钩子状态与探针计数",
@@ -51,6 +52,7 @@ namespace HotkeyManager
                     }
                 case "reset": return ResetCmd(p.Length > 2 ? p[2] : "all");
                 case "rclick": return RClickCmd(p.Length > 2 ? p[2].ToLowerInvariant() : "status");
+                case "skip": return SkipCmd(p.Length > 2 ? p[2].ToLowerInvariant() : "run");
                 case "movestyle": return p.Length > 2 ? MoveStyleCmd(JoinTail(p, 2)) : ("style=" + HotkeyRegistry.MapMoveStyle);
                 case "move": return MoveCmd(p);
                 case "hook": return InputHook.Status();
@@ -158,6 +160,24 @@ namespace HotkeyManager
             return RightClickEsc.Status();
         }
 
+        static string SkipCmd(string arg)
+        {
+            if (arg == "status") return StorySkipController.Status();
+            if (arg == "on" || arg == "1")
+            {
+                string msg = HotkeyRegistry.SetStorySkip(true);
+                if (HotkeyUI.IsOpen) HotkeyUI.NotifyExternalMessage(msg);
+                return msg + " | " + StorySkipController.Status();
+            }
+            if (arg == "off" || arg == "0")
+            {
+                string msg = HotkeyRegistry.SetStorySkip(false);
+                if (HotkeyUI.IsOpen) HotkeyUI.NotifyExternalMessage(msg);
+                return msg + " | " + StorySkipController.Status();
+            }
+            return StorySkipController.TriggerSkip("repl") + " | " + StorySkipController.Status();
+        }
+
         static string MoveStyleCmd(string rawStyle)
         {
             string msg = HotkeyRegistry.SetMapMoveStyle(rawStyle);
@@ -198,6 +218,11 @@ namespace HotkeyManager
             Check(sb, ref pass, ref fail, "driver alive", GameObject.Find("HotkeyManagerDriver") != null, "DontDestroyOnLoad");
             RightClickEsc.EnsureUiPressGuard();
             Check(sb, ref pass, ref fail, "right-click Esc guard", RightClickEsc.UiGuardAttached, RightClickEsc.Status());
+            Check(sb, ref pass, ref fail, "story-skip reflect", StorySkipController.EnsureResolved(), StorySkipController.Status());
+            StorySkipController.SyncNativeGate();
+            Check(sb, ref pass, ref fail, "native m_bCanJumpMovie sync",
+                  StorySkipController.IsNativeCanJumpMovie() == HotkeyRegistry.StorySkipEnabled,
+                  "m_bCanJumpMovie=" + StorySkipController.IsNativeCanJumpMovie() + " enabled=" + HotkeyRegistry.StorySkipEnabled);
 
             GameObject goBag = null, goEq = null, goStore = null, goClose = null;
             bool itemGuardOk = false;
