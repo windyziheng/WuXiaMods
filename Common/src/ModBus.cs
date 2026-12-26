@@ -355,6 +355,73 @@ namespace WuxiaMod
             catch { return false; }
         }
 
+        // ================================================================ 5. 运行期通用诊断钩子
+
+        public static void RegisterDiagnostic(string modId, Func<string> provider)
+        {
+            if (string.IsNullOrEmpty(modId) || provider == null) return;
+            try
+            {
+                Dictionary<string, Func<string>> map = Bucket<Func<string>>("diagnostics");
+                lock (map)
+                {
+                    map[modId.Trim()] = provider;
+                }
+            }
+            catch { }
+        }
+
+        public static void UnregisterDiagnostic(string modId)
+        {
+            if (string.IsNullOrEmpty(modId)) return;
+            try
+            {
+                Dictionary<string, Func<string>> map = Bucket<Func<string>>("diagnostics");
+                lock (map)
+                {
+                    map.Remove(modId.Trim());
+                }
+            }
+            catch { }
+        }
+
+        public static Dictionary<string, string> CollectDiagnostics(int maxCharsPerMod)
+        {
+            int cap = maxCharsPerMod > 256 ? maxCharsPerMod : 16384;
+            Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            List<KeyValuePair<string, Func<string>>> snap = new List<KeyValuePair<string, Func<string>>>();
+            try
+            {
+                Dictionary<string, Func<string>> map = Bucket<Func<string>>("diagnostics");
+                lock (map)
+                {
+                    foreach (KeyValuePair<string, Func<string>> kv in map)
+                        snap.Add(kv);
+                }
+            }
+            catch { }
+
+            for (int i = 0; i < snap.Count; i++)
+            {
+                string id = snap[i].Key;
+                Func<string> fn = snap[i].Value;
+                if (string.IsNullOrEmpty(id) || fn == null) continue;
+                try
+                {
+                    string text = fn();
+                    if (string.IsNullOrEmpty(text)) continue;
+                    if (text.Length > cap)
+                        text = text.Substring(0, cap) + "\r\n...[truncated]";
+                    result[id] = text;
+                }
+                catch (Exception e)
+                {
+                    result[id] = "[diagnostic provider error: " + e.GetType().Name + ": " + e.Message + "]";
+                }
+            }
+            return result;
+        }
+
         public static void ResetForTest()
         {
             try

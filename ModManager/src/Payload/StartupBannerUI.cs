@@ -432,10 +432,10 @@ namespace ModManager
                     SetSingleLineShrink(ll, contentW, 24);
                 }
 
-                // 4. 底部操作栏（一键打开管理器 + 手动关闭 + 辅助说明）
+                // 4. 底部操作栏（一键打开管理器 + 异常态反馈问题 + 手动关闭 + 辅助说明）
                 float btnY = -ch * 0.5f + 29f;
-                int openW = isErr ? 210 : 168;
-                string openText = isErr ? ("打开管理器排查 (" + hk + ")") : ("立即打开 (" + hk + ")");
+                int openW = isErr ? 166 : 168;
+                string openText = isErr ? ("打开管理器 (" + hk + ")") : ("立即打开 (" + hk + ")");
                 string targetFolder = isErr ? activeReport.FirstIssueFolder : null;
                 bool targetLogTab = isErr && activeReport.FirstIssueOpenLogTab;
 
@@ -450,14 +450,29 @@ namespace ModManager
                             ManagerUI.Open();
                     }, font, style);
 
-                int clsW = 84;
+                float nextX = leftX + openW + 8f;
+                if (isErr)
+                {
+                    int fbW = 94;
+                    UiKit.GhostButton(cardNode.transform, "BtnFeedback",
+                        new Vector3(nextX + fbW * 0.5f, btnY, 0f), fbW, 32,
+                        "反馈问题", 16, Gold, Gold,
+                        delegate
+                        {
+                            Dismiss();
+                            ManagerUI.OpenFeedback(targetFolder);
+                        }, font, style);
+                    nextX += fbW + 8f;
+                }
+
+                int clsW = isErr ? 68 : 84;
                 UiKit.GhostButton(cardNode.transform, "BtnDismiss",
-                    new Vector3(leftX + openW + 12f + clsW * 0.5f, btnY, 0f), clsW, 32,
+                    new Vector3(nextX + clsW * 0.5f, btnY, 0f), clsW, 32,
                     isErr ? "关闭" : "知道了", 16, isErr ? ErrOuter : UiKit.Teal, Ivory,
                     delegate { Dismiss(); }, font, style);
 
                 GameObject subTip = Ngui.Node("SubTip", cardNode.transform, new Vector3(rightX, btnY, 0f));
-                Ngui.Label(subTip, font, isErr ? "F9 内亦可直接查看运行日志" : "系统设定菜单亦可进入",
+                Ngui.Label(subTip, font, isErr ? "F9 内可查日志/反馈" : "系统设定菜单亦可进入",
                     14, Muted, 5, "Right", "Right", false, 0);
 
                 // 5. 底部倒计时细进度条（仅倒计时模式显示）

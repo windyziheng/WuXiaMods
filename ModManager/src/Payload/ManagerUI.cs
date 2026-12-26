@@ -354,6 +354,7 @@ namespace ModManager
                 if (!HotkeyClient.IsUIOpen() && !HotkeyClient.IsCapturing() && HotkeyClient.RawKeyDown(KeyCode.Escape))
                 {
                     if (confirmUninstallModal != null) CloseConfirmUninstallModal();
+                    else if (FeedbackUI.IsOpen) FeedbackUI.HandleEscape();
                     else if (importDialog != null) CloseImportDialog();
                     else if (dataOpJob == null) pendingEscClose = true;
                 }
@@ -376,6 +377,7 @@ namespace ModManager
 
             // 1. 平滑旋转 Loading 青玉圆环（无视游戏暂停/时停）
             TickLoadingSpinners();
+            if (FeedbackUI.IsOpen) FeedbackUI.Tick();
 
             // 2. 执行排队的重型数据 Mod 操作（首帧已亮 Loading 遮罩，次帧执行）
             if (dataOpJob != null)
@@ -421,25 +423,29 @@ namespace ModManager
                 return;
             }
 
-            if (importDialog != null)
+            if (importDialog != null || FeedbackUI.IsOpen)
             {
-                string pr = FolderPicker.Consume();
-                if (pr != null)
+                if (importDialog != null)
                 {
-                    if (pr.Length > 0 && pr[0] == '!') feedback = "文件夹选择失败：" + pr.Substring(1);
-                    else if (pr.Length == 0) feedback = "已取消选择";
-                    else
+                    string pr = FolderPicker.Consume();
+                    if (pr != null)
                     {
-                        importPath = pr;
-                        if (importPathLabel != null)
+                        if (pr.Length > 0 && pr[0] == '!') feedback = "文件夹选择失败：" + pr.Substring(1);
+                        else if (pr.Length == 0) feedback = "已取消选择";
+                        else
                         {
-                            Ngui.SetText(importPathLabel, pr);
-                            Ngui.ProcessLabel(importPathLabel);
+                            importPath = pr;
+                            if (importPathLabel != null)
+                            {
+                                Ngui.SetText(importPathLabel, pr);
+                                Ngui.ProcessLabel(importPathLabel);
+                            }
+                            feedback = "已选择：" + pr;
                         }
-                        feedback = "已选择：" + pr;
+                        UpdateFeedbackUi();
                     }
-                    UpdateFeedbackUi();
                 }
+                if (FeedbackUI.IsOpen) return;
             }
 
             CommitInputs();
@@ -466,6 +472,23 @@ namespace ModManager
                 RefreshSelection();
                 RequestDetail(false, true);
             }
+        }
+
+        public static void OpenFeedback(string preselectedMod)
+        {
+            if (!IsOpen || !built || root == null)
+            {
+                Open();
+                FlushPendingBuild();
+            }
+            if (root == null || uiFont == null) return;
+            FeedbackUI.Open(root.transform, uiFont, style, checkTex, greenTex, Wd, Hd, F, K, Hv, DepthBase, preselectedMod);
+        }
+
+        public static void SetVisibleForScreenshot(bool visible)
+        {
+            if (root != null && root.activeSelf != visible)
+                root.SetActive(visible);
         }
 
         public static void Open()
@@ -535,6 +558,7 @@ namespace ModManager
             demoLoadingActive = false;
             CloseImportDialog();
             CloseConfirmUninstallModal();
+            FeedbackUI.Close();
             CancelDetailJob();
             CancelPrewarmJob();
             dataOpJob = null;
@@ -570,6 +594,7 @@ namespace ModManager
             HideActiveDetail(true);
             CloseImportDialog();
             CloseConfirmUninstallModal();
+            FeedbackUI.Close();
             if (root != null) SafeDestroy(root);
             root = null;
             built = false;
@@ -874,6 +899,10 @@ namespace ModManager
 
             GameObject title = Ngui.Node("Title", root.transform, new Vector3(0, Y(500), 0));
             Shadow(Ngui.Label(title, uiFont, "Mod 管理器", 44, Gold, 4, "Center", "Center", false, 0));
+
+            UiKit.GhostButton(root.transform, "BtnFeedback", new Vector3(Half - 44f - 82f * K, Y(500), 0),
+                (int)(164f * K), 38, "问题反馈", 18, Gold, Gold,
+                delegate { OpenFeedback(selected); }, uiFont, style);
 
             // ---- 左列标题栏（y=428）----
             GameObject lh = Ngui.Node("LeftHeader", root.transform, new Vector3(-Half + 34f, Y(428), 0));

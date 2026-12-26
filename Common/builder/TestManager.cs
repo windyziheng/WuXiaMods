@@ -6,6 +6,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Text;
+using ModManager;
 using WuxiaMod;
 
 static class TestManager
@@ -439,6 +441,139 @@ static class TestManager
                   DataMod.ReadRecord(pkgMods, "ThirdHyb") == null &&
                   File.Exists(pdPath) && File.ReadAllText(pdPath).IndexOf("ThirdHyb", StringComparison.Ordinal) >= 0,
                   resLockUninst);
+
+            // ---- ZipCreate + ZipExtract Chinese UTF-8 roundtrip + Store/Deflate ----
+            string zipOut = Path.Combine(dir, "feedback-test.zip");
+            string zipUnpack = Path.Combine(dir, "feedback-unpack");
+            byte[] pngStub = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4 };
+            StringBuilder repSb = new StringBuilder(65536);
+            for (int ri = 0; ri < 1200; ri++)
+                repSb.Append("{\"row\":").Append(ri).Append(",\"scene\":\"杭州画舫\",\"status\":\"正常运行中\"},\r\n");
+            string repText = repSb.ToString();
+            byte[] repBytes = Encoding.UTF8.GetBytes(repText);
+            byte[] oneByte = new byte[] { 0x42 };
+            byte[] rndBytes = new byte[2048];
+            new Random(12345).NextBytes(rndBytes);
+
+            List<ZipEntryData> zEntries = new List<ZipEntryData>();
+            zEntries.Add(new ZipEntryData { Path = "中文目录/测试文档.txt", Data = repBytes, ModifiedUtc = DateTime.UtcNow });
+            zEntries.Add(new ZipEntryData { Path = "screenshots/shot.png", Data = pngStub, PreferStore = true, ModifiedUtc = DateTime.UtcNow });
+            zEntries.Add(new ZipEntryData { Path = "bin/random.bin", Data = rndBytes, ModifiedUtc = DateTime.UtcNow });
+            zEntries.Add(new ZipEntryData { Path = "one.txt", Data = oneByte, ModifiedUtc = DateTime.UtcNow });
+            zEntries.Add(new ZipEntryData { Path = "empty.txt", Data = new byte[0], ModifiedUtc = DateTime.UtcNow });
+            ZipCreate.Create(zipOut, zEntries);
+            long zSize = new FileInfo(zipOut).Length;
+            string exZip = ZipExtract.Extract(zipOut, zipUnpack);
+            string rtTxt = File.Exists(Path.Combine(zipUnpack, "中文目录\\测试文档.txt"))
+                ? File.ReadAllText(Path.Combine(zipUnpack, "中文目录\\测试文档.txt"), Encoding.UTF8) : "";
+            byte[] rtPng = File.Exists(Path.Combine(zipUnpack, "screenshots\\shot.png"))
+                ? File.ReadAllBytes(Path.Combine(zipUnpack, "screenshots\\shot.png")) : new byte[0];
+            byte[] rtRnd = File.Exists(Path.Combine(zipUnpack, "bin\\random.bin"))
+                ? File.ReadAllBytes(Path.Combine(zipUnpack, "bin\\random.bin")) : new byte[0];
+            byte[] rtOne = File.Exists(Path.Combine(zipUnpack, "one.txt"))
+                ? File.ReadAllBytes(Path.Combine(zipUnpack, "one.txt")) : new byte[0];
+            bool rtEmpty = File.Exists(Path.Combine(zipUnpack, "empty.txt")) && new FileInfo(Path.Combine(zipUnpack, "empty.txt")).Length == 0;
+            bool rndSame = rtRnd.Length == rndBytes.Length;
+            for (int bi = 0; bi < rndBytes.Length && rndSame; bi++) if (rtRnd[bi] != rndBytes[bi]) rndSame = false;
+            Check("zipcreate utf8 & managed deflate roundtrip",
+                  exZip == "OK" && rtTxt == repText && rtPng.Length == pngStub.Length && rtPng[0] == 0x89 &&
+                  rndSame && rtOne.Length == 1 && rtOne[0] == 0x42 && rtEmpty &&
+                  zSize < (repBytes.Length / 4 + rndBytes.Length + 1024),
+                  exZip + " raw=" + (repBytes.Length + rndBytes.Length) + " zip=" + zSize);
+
+            // ---- BugReportCore: RedactText / DecodeNative / ReadTailUtf8 / IssueUrl / PackBundle ----
+            string rawLog =
+                "Root=H:\\Games\\Tale of Wuxia\\Mods\\ModManager\r\n" +
+                "Prof=C:\\Users\\SecretPlayer\\AppData\\Local\\Temp\r\n" +
+                "Alt=d:/users/张三测试/Desktop/shot.png\r\n" +
+                "Steam=E:\\Steam\\userdata\\76561198123456789\\377530\\remote\\Save0.Save\r\n" +
+                "SECRETPLAYER-PC\r\n";
+            string red = BugReportCore.RedactText(rawLog, "H:\\Games\\Tale of Wuxia", "C:\\Users\\SecretPlayer", "SecretPlayer", "SECRETPLAYER-PC");
+            bool redOk =
+                red.IndexOf("<GAMEROOT>", StringComparison.Ordinal) >= 0 &&
+                red.IndexOf("<USERPROFILE>", StringComparison.Ordinal) >= 0 &&
+                red.IndexOf("<USER>", StringComparison.Ordinal) >= 0 &&
+                red.IndexOf("<STEAMID>", StringComparison.Ordinal) >= 0 &&
+                red.IndexOf("<MACHINE>", StringComparison.Ordinal) >= 0 &&
+                red.IndexOf("SecretPlayer", StringComparison.OrdinalIgnoreCase) < 0 &&
+                red.IndexOf("张三测试", StringComparison.Ordinal) < 0 &&
+                red.IndexOf("76561198123456789", StringComparison.Ordinal) < 0 &&
+                red.IndexOf("H:\\Games", StringComparison.OrdinalIgnoreCase) < 0;
+            Check("bugreport privacy redaction", redOk, red.Replace("\r\n", " | "));
+
+            byte[] natBytes = new byte[8 + Encoding.UTF8.GetByteCount("boom test")];
+            natBytes[0] = 27;
+            Buffer.BlockCopy(BitConverter.GetBytes(3), 0, natBytes, 4, 4);
+            Buffer.BlockCopy(Encoding.UTF8.GetBytes("boom test"), 0, natBytes, 8, natBytes.Length - 8);
+            string natDec = BugReportCore.DecodeNativeStatus(natBytes);
+            Check("bugreport decode native.txt",
+                  natDec.IndexOf("stage=27", StringComparison.Ordinal) >= 0 && natDec.IndexOf("boom test", StringComparison.Ordinal) >= 0,
+                  natDec);
+
+            string sharedLog = Path.Combine(dir, "locked_utf8.log");
+            StringBuilder lsb = new StringBuilder();
+            for (int li = 0; li < 200; li++) lsb.Append("第").Append(li).Append("行中文日志内容验证边界\r\n");
+            File.WriteAllText(sharedLog, lsb.ToString(), Encoding.UTF8);
+            string tailOut;
+            bool tailTrunc;
+            long tailTotal;
+            using (FileStream hold = new FileStream(sharedLog, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+            {
+                tailOut = BugReportCore.ReadTailUtf8(sharedLog, 250, out tailTrunc, out tailTotal);
+            }
+            Check("bugreport ReadTailUtf8 shared lock & boundary",
+                  tailTrunc && tailTotal > 250 && tailOut.IndexOf('\uFFFD') < 0 && tailOut.IndexOf("第199行", StringComparison.Ordinal) >= 0,
+                  "len=" + tailOut.Length + "/" + tailTotal);
+
+            BugReportInput bri = new BugReportInput();
+            bri.CategoryIndex = 2;
+            bri.ModFolder = "ModManager";
+            bri.ModDisplayName = "Mod 管理器 (ModManager)";
+            bri.Title = "测试反馈标题";
+            bri.Description = new string('测', 2000);
+            bool urlTrunc;
+            string ghUrl = BugReportCore.BuildGitHubIssueUrl(bri, bri.Description, "v1.0.3.1", out urlTrunc);
+            Check("bugreport github url length guard & validation",
+                  urlTrunc && ghUrl.Length <= BugReportCore.MaxIssueUrlLength &&
+                  BugReportCore.IsSafeExternalUrl(ghUrl, true) &&
+                  !BugReportCore.IsSafeExternalUrl("javascript:alert(1)", false) &&
+                  !BugReportCore.IsSafeExternalUrl("https://evil.example.com/a", true),
+                  "urlLen=" + ghUrl.Length);
+
+            List<BugFileSpec> packSpecs = new List<BugFileSpec>();
+            packSpecs.Add(new BugFileSpec { ZipPath = "logs/sample.log", CategoryCn = "运行日志", TextContent = rawLog, ApplyRedaction = true });
+            packSpecs.Add(new BugFileSpec { ZipPath = "save/LiveSnapshot.Save", CategoryCn = "原始存档(.Save)", RawBytes = Encoding.UTF8.GetBytes("SecretPlayer_SavePayload"), ApplyRedaction = false });
+            string bundleZip = Path.Combine(dir, "bundle.zip");
+            string bundleDir = Path.Combine(dir, "bundle-unpack");
+            BugPackResult bRes = BugReportCore.PackBundle(bundleZip, bri, packSpecs,
+                BugReportCore.BuildIssueMarkdown(bri, "H:\\Games\\Tale of Wuxia", "", rawLog, packSpecs, "bundle.zip", 1024),
+                BugReportCore.BuildReportJson(bri, "env", null, packSpecs, null, "bundle.zip"),
+                null, "H:\\Games\\Tale of Wuxia", "C:\\Users\\SecretPlayer", "SecretPlayer", "MYPC");
+            string exBundle = ZipExtract.Extract(bundleZip, bundleDir);
+            string exMd = File.ReadAllText(Path.Combine(bundleDir, "ISSUE_REPORT.md"), Encoding.UTF8);
+            string exJson = File.ReadAllText(Path.Combine(bundleDir, "report.json"), Encoding.UTF8);
+            string exLog = File.ReadAllText(Path.Combine(bundleDir, "logs\\sample.log"), Encoding.UTF8);
+            string exSave = File.ReadAllText(Path.Combine(bundleDir, "save\\LiveSnapshot.Save"), Encoding.UTF8);
+            Check("bugreport PackBundle end-to-end",
+                  bRes.Ok && exBundle == "OK" &&
+                  exMd.IndexOf("SecretPlayer", StringComparison.Ordinal) < 0 &&
+                  exJson.IndexOf("\"schema_version\": 1", StringComparison.Ordinal) >= 0 &&
+                  exLog.IndexOf("<USERPROFILE>", StringComparison.Ordinal) >= 0 &&
+                  exSave == "SecretPlayer_SavePayload",
+                  "files=" + bRes.FileCount + " zip=" + bRes.ZipBytes);
+
+            // ---- ModBus CollectDiagnostics isolation ----
+            ModBus.ResetForTest();
+            ModBus.RegisterDiagnostic("GoodMod", delegate { return "ok=1"; });
+            ModBus.RegisterDiagnostic("BadMod", delegate { throw new Exception("diag fail"); });
+            ModBus.RegisterDiagnostic("LongMod", delegate { return new string('Z', 500); });
+            Dictionary<string, string> diagMap = ModBus.CollectDiagnostics(300);
+            Check("modbus CollectDiagnostics isolation & cap",
+                  diagMap.Count == 3 && diagMap["GoodMod"] == "ok=1" &&
+                  diagMap["BadMod"].IndexOf("diagnostic provider error", StringComparison.Ordinal) >= 0 &&
+                  diagMap["LongMod"].EndsWith("...[truncated]", StringComparison.Ordinal),
+                  "count=" + diagMap.Count);
+            ModBus.ResetForTest();
         }
         catch (Exception ex)
         {

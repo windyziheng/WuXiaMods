@@ -19,6 +19,7 @@
 | 单项重置 | 每个配置行右侧"重置"按钮；`mgr reset <mod> <key>` | 删该键（保留注释）回到 schema 默认/隐式默认 + 热重载，即时 |
 | 清单成员 | "加入清单/移出清单"；`mgr add|remove <mod>` | 下次重启 |
 | 日志/状态/自检 | "查看日志"、`mgr log/info/list/selftest` | 即时 |
+| 问题反馈与诊断打包 | 顶部右上角"问题反馈"（或启动报错卡"反馈问题"）；`mgr feedback open|saves|preview|pack` | 玩家授权后本地生成脱敏 `.zip` 至 `<游戏根>\BugReports\`，支持 1 帧隐屏抓图与只读实时快照存档，并引导提交至 GitHub Issue |
 
 **自我保护**：管理器自身不能被停用或移出清单（界面与 REPL 均拒绝）。
 
@@ -55,7 +56,8 @@ Mods\
     config.schema.txt       自身配置 schema
     modinfo.txt             展示元数据
     src\Payload\            Bootstrap/ManagerConfig/ModRegistry/ModOps/ManagerUI/Commands
-                            （Ngui/UiKit 在 Common\src，编译进负载）
+                            StartupBannerUI/StartupReport/BugReportCore/FeedbackHelper/FeedbackCollector/FeedbackUI
+                            （Ngui/UiKit/ZipCreate 在 Common\src，编译进负载）
     payload\ModManager.dll  负载
     docs\design.md          设计契约
     analysis\               本轮 REPL 取证（UISystem/图集/UIInput/IL 等）

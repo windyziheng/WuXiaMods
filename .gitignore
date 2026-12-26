@@ -65,6 +65,9 @@ AnswerHighlight/docs/talk-qa-catalog.txt
 # 原版数据表全量 dump（游戏内容；摘要 vanilla-costs.txt 入库，全量仅本地留证）
 PhysicalTune/analysis/vanilla-DevelopBtnData-raw.txt
 
+# ── 临时诊断报告（若玩家/工具落在仓库内，防止误提交） ──
+BugReports/
+
 # ── 系统 / 编辑器杂项 ──
 Thumbs.db
 Desktop.ini

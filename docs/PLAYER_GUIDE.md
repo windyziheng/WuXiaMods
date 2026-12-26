@@ -70,4 +70,4 @@
 |---|---|
 | 进游戏按 `F9` 没反应，设置界面也没有 Mod 管理器木牌 | 1. 确认安装时选中的是含有 `wuxia.exe` 的目录；<br>2. 检查游戏目录下是否有 `Mods\Common\logs\native.txt`；<br>3. 确保你是从 Steam 点击开始游戏。 |
 | 报错找不到某些场景文件或标题黑屏 | 说明游戏根目录的 `ModHook.dll` 缺失或异常。运行 **`一键卸载还原.bat`** 恢复原版，再用 Steam「验证游戏文件的完整性」恢复原版 `Mod.dll` 后重装。 |
-| 想向作者提交 Bug | 请附上 `<游戏目录>\Mods\Common\logs\native.txt` 与出问题那个 Mod 目录下 `logs\mod.log` / `logs\errors.log` 里的报错信息。 |
+| 想向作者提交 Bug | **游戏内（推荐）**：按 `F9` 打开 Mod 管理器点右上角 **`问题反馈`**（启动报错卡片也可直接点 **`反馈问题`**）。核对并勾选授权采集配置 / 日志 / 截图（隐藏管理器 1 帧抓取真实场景） / 可选实时存档快照（不覆盖槽位）或 Steam 云存档后，会在 `<游戏目录>\BugReports\` 生成已自动脱敏用户名与本机路径的 `.zip` 诊断包并复制 Issue 模板；按指引点 **`① 打开 GitHub`** 后 `Ctrl+V` 粘贴并拖入 `.zip` 即可。<br>**无法进游戏时**：附上 `<游戏目录>\Mods\Common\logs\native.txt`、`<游戏目录>\wuxia_Data\output_log.txt` 与对应 Mod 的 `logs\errors.log`。<br>**三方 Mod 说明**：选中三方 Mod 时界面会提示原作者与三方主页；三方 Mod 自身逻辑问题建议优先反馈给原作者。 |

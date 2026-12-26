@@ -39,7 +39,7 @@ namespace ModManager
                         if (act == "hide" || act == "close") { StartupBannerUI.Dismiss(); return "banner dismissed"; }
                         if (act == "click")
                         {
-                            if (p.Length < 4) return "usage: mgr banner click <Card/BtnOpenMgr|Card/BtnDismiss|Card/BtnCloseX>";
+                            if (p.Length < 4) return "usage: mgr banner click <Card/BtnOpenMgr|Card/BtnFeedback|Card/BtnDismiss|Card/BtnCloseX>";
                             GameObject br = GameObject.Find("cFormModManagerStartupBanner");
                             GameObject tgt = br != null ? Ngui.FindUnder(br.transform, p[3]) : null;
                             if (tgt == null) return "no banner node: " + p[3];
@@ -48,6 +48,7 @@ namespace ModManager
                         }
                         return StartupBannerUI.StatusText();
                     }
+                case "feedback": return FeedbackCommand(p);
                 case "loadingdemo":
                     if (p.Length < 3) return "usage: mgr loadingdemo on|off [text]";
                     if (p[2].Equals("on", StringComparison.OrdinalIgnoreCase))
@@ -516,6 +517,148 @@ namespace ModManager
 
             sb.AppendLine("summary: " + pass + " pass, " + warn + " warn, " + fail + " fail");
             return sb.ToString();
+        }
+
+        static string lastHeadlessPackStatus = "(none)";
+
+        static string FeedbackCommand(string[] p)
+        {
+            string act = p.Length > 2 ? p[2].ToLowerInvariant() : "status";
+            switch (act)
+            {
+                case "open":
+                    {
+                        string target = p.Length > 3 ? p[3] : null;
+                        ManagerUI.OpenFeedback(target);
+                        return "feedback open target=" + (target ?? "(current)");
+                    }
+                case "close":
+                    FeedbackUI.Close();
+                    return "feedback closed";
+                case "status":
+                    return "open=" + FeedbackUI.IsOpen + " preview=" + FeedbackUI.IsPreviewOpen +
+                           " captureBusy=" + FeedbackCaptureHost.IsBusy + " lastPack=" + lastHeadlessPackStatus;
+                case "saves":
+                    {
+                        string reason;
+                        List<SaveSlotEntry> list = FeedbackCollector.ListAvailableSaves(out reason);
+                        StringBuilder sb = new StringBuilder();
+                        sb.AppendLine("liveSnapshot=" + (reason == null ? "OK" : "UNAVAILABLE (" + reason + ")"));
+                        sb.AppendLine("slots=" + list.Count);
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            SaveSlotEntry s = list[i];
+                            sb.AppendLine("  [" + i + "] id=" + s.Id + " size=" + s.EstimatedBytes + " src=" + s.Source + " | " + s.DisplayLabel);
+                        }
+                        return sb.ToString();
+                    }
+                case "preview":
+                case "pack":
+                    {
+                        BugReportInput inp = new BugReportInput();
+                        inp.Authorized = true;
+                        inp.IncludeEnv = true;
+                        inp.IncludeConfigs = true;
+                        inp.IncludeLogs = true;
+                        inp.IncludeStateSummary = true;
+                        inp.IncludeScreenshot = false;
+                        inp.IncludeRawSave = false;
+                        inp.RedactPrivacy = true;
+                        inp.Title = "CLI/REPL 诊断打包";
+                        inp.Description = "通过 mgr feedback 命令触发的本地诊断打包";
+
+                        for (int i = 3; i < p.Length; i++)
+                        {
+                            string tok = p[i];
+                            if (tok.StartsWith("withsave=", StringComparison.OrdinalIgnoreCase))
+                                inp.IncludeRawSave = tok.EndsWith("1", StringComparison.Ordinal);
+                            else if (tok.StartsWith("withshot=", StringComparison.OrdinalIgnoreCase))
+                                inp.IncludeScreenshot = tok.EndsWith("1", StringComparison.Ordinal);
+                            else if (tok.StartsWith("redact=", StringComparison.OrdinalIgnoreCase))
+                                inp.RedactPrivacy = !tok.EndsWith("0", StringComparison.Ordinal);
+                            else if (tok.StartsWith("title=", StringComparison.OrdinalIgnoreCase))
+                                inp.Title = tok.Substring(6);
+                            else if (i == 3 && tok.IndexOf('=') < 0)
+                                inp.ModFolder = tok;
+                        }
+
+                        ModRecord mr = !string.IsNullOrEmpty(inp.ModFolder) && inp.ModFolder != "__ALL__"
+                            ? ModRegistry.Find(inp.ModFolder) : null;
+                        if (mr != null)
+                        {
+                            inp.ModFolder = mr.Folder;
+                            inp.ModDisplayName = mr.Name + " (" + mr.Folder + ")";
+                            inp.ModOrigin = mr.Origin ?? "builtin";
+                            inp.ModAuthor = mr.Author ?? "";
+                            inp.ModHomepage = mr.Homepage ?? "";
+                        }
+
+                        if (inp.IncludeRawSave)
+                        {
+                            string rsn;
+                            List<SaveSlotEntry> slots = FeedbackCollector.ListAvailableSaves(out rsn);
+                            if (slots.Count > 0)
+                            {
+                                inp.SelectedSaveId = slots[0].Id;
+                                inp.SelectedSaveLabel = slots[0].DisplayLabel;
+                            }
+                        }
+
+                        if (act == "preview")
+                        {
+                            List<BugFileSpec> prev = FeedbackCollector.BuildPreview(inp);
+                            long sum = 0;
+                            StringBuilder sb = new StringBuilder();
+                            sb.AppendLine("preview files=" + prev.Count);
+                            for (int i = 0; i < prev.Count; i++)
+                            {
+                                sum += prev[i].EstimatedBytes;
+                                sb.AppendLine("  " + prev[i].ZipPath + " | " + prev[i].CategoryCn + " | " + prev[i].EstimatedBytes + "B" +
+                                    (string.IsNullOrEmpty(prev[i].TruncatedNote) ? "" : " | " + prev[i].TruncatedNote));
+                            }
+                            sb.AppendLine("totalEstimated=" + sum + " bytes (" + BugReportCore.FormatSize(sum) + ")");
+                            return sb.ToString();
+                        }
+
+                        if (inp.IncludeScreenshot)
+                        {
+                            bool wasOpen = ManagerUI.IsOpen;
+                            bool started = FeedbackCaptureHost.StartCapture(
+                                delegate { if (wasOpen) ManagerUI.SetVisibleForScreenshot(false); },
+                                delegate { if (wasOpen) ManagerUI.SetVisibleForScreenshot(true); },
+                                delegate(byte[] png, string capErr)
+                                {
+                                    BugPackResult r = FeedbackCollector.ExecutePack(inp, png);
+                                    if (r.Ok)
+                                    {
+                                        FeedbackHelper.SetClipboardText(r.IssueMarkdown ?? "");
+                                        lastHeadlessPackStatus = "OK: " + r.ZipPath + " (" + r.FileCount + " files, " + r.ZipBytes + " bytes" +
+                                            (string.IsNullOrEmpty(capErr) ? "" : ", capWarn=" + capErr) + ")";
+                                    }
+                                    else
+                                    {
+                                        lastHeadlessPackStatus = "FAIL: " + (r.Error ?? "unknown");
+                                    }
+                                    Log.Line("mgr feedback pack (withshot=1): " + lastHeadlessPackStatus);
+                                });
+                            return started ? "PENDING screenshot+pack (query `mgr feedback status`)" : "BUSY capture in progress";
+                        }
+                        else
+                        {
+                            BugPackResult r = FeedbackCollector.ExecutePack(inp, null);
+                            if (r.Ok)
+                            {
+                                FeedbackHelper.SetClipboardText(r.IssueMarkdown ?? "");
+                                lastHeadlessPackStatus = "OK: " + r.ZipPath + " (" + r.FileCount + " files, " + r.ZipBytes + " bytes)";
+                                return lastHeadlessPackStatus;
+                            }
+                            lastHeadlessPackStatus = "FAIL: " + (r.Error ?? "unknown");
+                            return lastHeadlessPackStatus;
+                        }
+                    }
+                default:
+                    return "usage: mgr feedback open|close|status|saves|preview|pack";
+            }
         }
 
         static void Check(StringBuilder sb, ref int pass, ref int warn, ref int fail,

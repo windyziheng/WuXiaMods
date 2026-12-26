@@ -5,7 +5,15 @@ title: "[Bug] "
 labels: bug
 ---
 
-## 环境信息
+## 推荐方式：游戏内一键打包上传（省心免手找）
+1. 进入游戏按 **`F9`** 打开 Mod 管理器，点击右上角 **`问题反馈`**（启动报错弹窗亦可直接点击 **`反馈问题`**）；
+2. 填写问题标题与复现描述，核对需要采集的配置 / 日志 / 截图 /（可选）实时快捷存档快照，勾选授权确认后点击 **`生成本地诊断包`**；
+3. 程序会自动复制标准 Issue 报告到剪贴板，并在游戏根目录 `BugReports\` 下生成脱敏 `.zip` 压缩包；
+4. 点击弹窗底栏 **`① 打开 GitHub 提交`** 后在本框直接按 `Ctrl+V` 粘贴，再点击 **`② 打开压缩包目录`** 将 `.zip` 文件直接拖入本页面编辑框即可！
+
+---
+
+## 环境信息（若无法进入游戏，请手工补充以下信息）
 - **安装来源**：[ ] GitHub Release 一键安装包  /  [ ] 源码自编译  /  [ ] 导入三方 Mod
 - **游戏版本与平台**：（例如 Steam v1.0.3.1 / WeGame）
 - **发生问题的 Mod 名称**：
@@ -18,5 +26,5 @@ labels: bug
 ## 期望行为 vs 实际现象
 
 ## 日志与截图（强烈建议附带）
-- 请粘贴 `<游戏目录>\Mods\Common\logs\native.txt` 的状态（或 `Get-ModLog.ps1 -ErrorsOnly` 输出）
-- 如特定 Mod 异常，请附带 `<游戏目录>\Mods\<Mod名>\logs\mod.log` / `errors.log` 末尾报错片段
+- 请拖入 `Mod 管理器 -> 问题反馈` 生成的 `WuXiaMods-BugReport-*.zip` 诊断包；
+- 若游戏未能进入主菜单：请粘贴 `<游戏目录>\Mods\Common\logs\native.txt` 的状态（或 `Get-ModLog.ps1 -ErrorsOnly` 输出）与 `<游戏目录>\wuxia_Data\output_log.txt` 末尾片段
