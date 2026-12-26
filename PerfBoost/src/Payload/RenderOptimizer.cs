@@ -23,6 +23,7 @@ namespace PerfBoost
             public DepthTextureMode DepthMode;
             public float[] LayerCull;
             public bool LayerCullSpherical;
+            public int CullingMask;
         }
 
         sealed class LightSnap
@@ -34,7 +35,12 @@ namespace PerfBoost
         sealed class WaterSnap
         {
             public Behaviour Comp;
+            public Renderer Ren;
+            public bool OrigCompEnabled;
+            public bool FrustumCulled;
             public object Quality;
+            public object HighReflMask;
+            public object MedReflMask;
         }
 
         sealed class SsaoSnap
@@ -63,6 +69,18 @@ namespace PerfBoost
             public int Iterations;
         }
 
+        sealed class BoolCompSnap
+        {
+            public Behaviour Comp;
+            public bool Enabled;
+        }
+
+        sealed class SkyNodeSnap
+        {
+            public GameObject Go;
+            public int OrigLayer;
+        }
+
         sealed class TerrainSnap
         {
             public Terrain Ter;
@@ -83,9 +101,11 @@ namespace PerfBoost
         static float origLodBias;
         static int origMasterTextureLimit;
         static int origAntiAliasing;
+        static AnisotropicFiltering origAniso;
         static int origVSyncCount;
         static int origTargetFrameRate;
         static float origMaxDeltaTime;
+        static float nextWaterFrustumAt;
 
         static bool globalsDirty = true;
         static bool sceneDirty = true;
@@ -93,17 +113,25 @@ namespace PerfBoost
         static float delayedRescanAt = 0f;
         static int lastCamCount = -1;
         static int cachedSkyLayer = -1;
+        static int dedicatedSkyLayer = -1;
+        static bool skyIsolatedNow;
+        static bool lastMovieState;
+        static int hlLastNpcChildCount = -1;
         static string lastScene = "";
         static int lastLoadGen = -1;
         static bool vasTrimLogged;
 
         // 反射句柄（全部一次解析并缓存）
         static bool reflReady;
-        static Type tWater, tWaterQuality, tSsao, tBloom, tBloomQual, tBloomHdr, tHighlight, tTodSky, tDof;
-        static FieldInfo fWaterQuality;
+        static Type tWater, tWaterQuality, tSsao, tBloom, tBloomQual, tBloomHdr, tHighlight, tHighlightable, tTodSky, tDof, tPostAa, tGameGlobal, tMapData, tOrbitCam;
+        static FieldInfo fWaterQuality, fWaterHighRefl, fWaterMedRefl;
         static FieldInfo fSsaoDown, fSsaoBlur;
         static FieldInfo fBloomQual, fBloomHdr, fBloomDoHdr, fBloomIter;
-        static FieldInfo fHlDown, fHlIter;
+        static FieldInfo fHlDown, fHlIter, fHlStencilBuffer;
+        static FieldInfo fHoOnce, fHoFlash, fHoConst, fHoTrans;
+        static FieldInfo fGlobalMovie, fGoNpc;
+        static FieldInfo fOrbitHighligh, fOrbitGoHide, fOrbitGoAlpha;
+        static MonoBehaviour orbitCamComp;
 
         // 当前场景原版快照（切图自动清空）
         static readonly Dictionary<int, CamSnap> camSnaps = new Dictionary<int, CamSnap>();
@@ -112,13 +140,19 @@ namespace PerfBoost
         static readonly Dictionary<int, SsaoSnap> ssaoSnaps = new Dictionary<int, SsaoSnap>();
         static readonly Dictionary<int, BloomSnap> bloomSnaps = new Dictionary<int, BloomSnap>();
         static readonly Dictionary<int, HighlightSnap> hlSnaps = new Dictionary<int, HighlightSnap>();
+        static readonly Dictionary<int, BoolCompSnap> postAaSnaps = new Dictionary<int, BoolCompSnap>();
         static readonly Dictionary<int, TerrainSnap> terSnaps = new Dictionary<int, TerrainSnap>();
+        static readonly List<SkyNodeSnap> skyNodeSnaps = new List<SkyNodeSnap>();
+        static readonly List<Behaviour> sceneHighlightables = new List<Behaviour>();
 
         public static int ActiveWaterCount { get { return waterSnaps.Count; } }
         public static int ActiveSsaoCount { get { return ssaoSnaps.Count; } }
         public static int ActiveTerrainCount { get { return terSnaps.Count; } }
         public static bool DepthLeakClearedLastFrame { get; private set; }
         public static bool VasPressureTrimActive { get; private set; }
+        public static bool SkyLayerIsolated { get { return skyIsolatedNow; } }
+        public static bool HighlightIdleCulledLastFrame { get; private set; }
+        public static int FrustumCulledWaters { get; private set; }
 
         public static void MarkAllDirty()
         {
@@ -140,6 +174,8 @@ namespace PerfBoost
             if (tWater != null)
             {
                 fWaterQuality = Util.FindField(tWater, "quality");
+                fWaterHighRefl = Util.FindField(tWater, "highReflectionMask");
+                fWaterMedRefl = Util.FindField(tWater, "mediumReflectionMask");
                 if (fWaterQuality != null) tWaterQuality = fWaterQuality.FieldType;
             }
             tSsao = Util.Find("SSAOEffectDepthCutoff");
@@ -163,9 +199,30 @@ namespace PerfBoost
             {
                 fHlDown = Util.FindField(tHighlight, "_downsampleFactor");
                 fHlIter = Util.FindField(tHighlight, "iterations");
+                fHlStencilBuffer = Util.FindField(tHighlight, "stencilBuffer");
+            }
+            tHighlightable = Util.Find("HighlightableObject");
+            if (tHighlightable != null)
+            {
+                fHoOnce = Util.FindField(tHighlightable, "once");
+                fHoFlash = Util.FindField(tHighlightable, "flashing");
+                fHoConst = Util.FindField(tHighlightable, "constantly");
+                fHoTrans = Util.FindField(tHighlightable, "transitionActive");
             }
             tTodSky = Util.Find("TOD_Sky");
             tDof = Util.Find("DepthOfFieldScatter");
+            tPostAa = Util.Find("AntialiasingAsPostEffect");
+            tOrbitCam = Util.Find("OrbitCam");
+            if (tOrbitCam != null)
+            {
+                fOrbitHighligh = Util.FindField(tOrbitCam, "highligh");
+                fOrbitGoHide = Util.FindField(tOrbitCam, "GoHide");
+                fOrbitGoAlpha = Util.FindField(tOrbitCam, "GoAlpha");
+            }
+            tGameGlobal = Util.Find("GameGlobal") ?? Util.Find("Heluo.Wulin.GameGlobal");
+            if (tGameGlobal != null) fGlobalMovie = Util.FindField(tGameGlobal, "m_bMovie");
+            tMapData = Util.Find("Heluo.Wulin.MapData");
+            if (tMapData != null) fGoNpc = Util.FindField(tMapData, "go_Npc");
         }
 
         static void EnsureGlobalSnapshot()
@@ -178,6 +235,7 @@ namespace PerfBoost
             origLodBias = QualitySettings.lodBias;
             origMasterTextureLimit = QualitySettings.masterTextureLimit;
             origAntiAliasing = QualitySettings.antiAliasing;
+            origAniso = QualitySettings.anisotropicFiltering;
             origVSyncCount = QualitySettings.vSyncCount;
             origTargetFrameRate = Application.targetFrameRate;
             origMaxDeltaTime = Time.maximumDeltaTime;
@@ -202,6 +260,9 @@ namespace PerfBoost
                 delayedRescanAt = 0f;
                 lastCamCount = -1;
                 cachedSkyLayer = -1;
+                skyIsolatedNow = false;
+                lastMovieState = false;
+                hlLastNpcChildCount = -1;
                 sceneDirty = true;
                 globalsDirty = true;
                 vasTrimLogged = false;
@@ -211,6 +272,13 @@ namespace PerfBoost
 
             EnsureReflection();
             EnsureGlobalSnapshot();
+
+            bool movieNow = IsMoviePlaying();
+            if (movieNow != lastMovieState)
+            {
+                lastMovieState = movieNow;
+                sceneDirty = true;
+            }
 
             // 分辨率热变化（如 WindowScale 拖拽缩放或切全屏）：在智能适配档自动重算填充率维度
             if (HardwareProfile.RefreshPixels() && Config.Preset == "auto")
@@ -267,62 +335,244 @@ namespace PerfBoost
             }
         }
 
-        // 每帧 LateUpdate：根治原版 SSAO 关闭后 Camera.depthTextureMode 仍残留 DepthNormals 的 Bug
+        // 每帧 LateUpdate：根治 SSAO DepthNormals 泄漏 + 动态按需启闭 HighlightingEffect（零描边损失）
         public static void LateTick(bool enabled)
         {
             DepthLeakClearedLastFrame = false;
-            if (!enabled || !Config.Effective.FixDepthLeak) return;
+            HighlightIdleCulledLastFrame = false;
+            if (!enabled) return;
             if (LoadAccelerator.IsActive) return;
 
-            foreach (KeyValuePair<int, CamSnap> kv in camSnaps)
+            if (Config.Effective.FixDepthLeak)
             {
-                Camera cam = kv.Value.Cam;
-                if (cam == null || !cam.enabled) continue;
-                DepthTextureMode cur = cam.depthTextureMode;
-                if (cur == DepthTextureMode.None) continue;
+                foreach (KeyValuePair<int, CamSnap> kv in camSnaps)
+                {
+                    Camera cam = kv.Value.Cam;
+                    if (cam == null || !cam.enabled) continue;
+                    DepthTextureMode cur = cam.depthTextureMode;
+                    if (cur == DepthTextureMode.None) continue;
 
-                bool needDepthNormals = false;
-                if (tSsao != null)
-                {
-                    Behaviour ssao = cam.GetComponent(tSsao) as Behaviour;
-                    if (ssao != null && ssao.enabled) needDepthNormals = true;
-                }
-
-                bool needDepth = needDepthNormals;
-                if (!needDepth && tDof != null)
-                {
-                    Behaviour dof = cam.GetComponent(tDof) as Behaviour;
-                    if (dof != null && dof.enabled) needDepth = true;
-                }
-                if (!needDepth && waterSnaps.Count > 0)
-                {
-                    // TasharenWater 在 Low/Medium/High 下需要 Depth；极速(Fastest)不折射，但保守起见检查是否所有水面均为 Fastest
-                    foreach (KeyValuePair<int, WaterSnap> wk in waterSnaps)
+                    bool needDepthNormals = false;
+                    if (tSsao != null)
                     {
-                        if (wk.Value.Comp == null || !wk.Value.Comp.enabled) continue;
-                        if (fWaterQuality != null)
+                        Behaviour ssao = cam.GetComponent(tSsao) as Behaviour;
+                        if (ssao != null && ssao.enabled) needDepthNormals = true;
+                    }
+
+                    bool needDepth = needDepthNormals;
+                    if (!needDepth && tDof != null)
+                    {
+                        Behaviour dof = cam.GetComponent(tDof) as Behaviour;
+                        if (dof != null && dof.enabled) needDepth = true;
+                    }
+                    if (!needDepth && waterSnaps.Count > 0)
+                    {
+                        foreach (KeyValuePair<int, WaterSnap> wk in waterSnaps)
                         {
-                            try
+                            if (wk.Value.Comp == null || !wk.Value.Comp.enabled) continue;
+                            if (fWaterQuality != null)
                             {
-                                int q = Convert.ToInt32(fWaterQuality.GetValue(wk.Value.Comp));
-                                if (q > 0) { needDepth = true; break; }
+                                try
+                                {
+                                    int q = Convert.ToInt32(fWaterQuality.GetValue(wk.Value.Comp));
+                                    if (q > 0) { needDepth = true; break; }
+                                }
+                                catch { needDepth = true; break; }
                             }
-                            catch { needDepth = true; break; }
+                            else { needDepth = true; break; }
                         }
-                        else { needDepth = true; break; }
+                    }
+
+                    DepthTextureMode desired = cur;
+                    if (!needDepthNormals) desired = desired & (~DepthTextureMode.DepthNormals);
+                    if (!needDepth) desired = desired & (~DepthTextureMode.Depth);
+
+                    if (desired != cur)
+                    {
+                        cam.depthTextureMode = desired;
+                        DepthLeakClearedLastFrame = true;
                     }
                 }
+            }
 
-                DepthTextureMode desired = cur;
-                if (!needDepthNormals) desired = desired & (~DepthTextureMode.DepthNormals);
-                if (!needDepth) desired = desired & (~DepthTextureMode.Depth);
+            UpdateHighlightingDynamicGate();
+            UpdateWaterFrustumGate();
+        }
 
-                if (desired != cur)
+        public static void RestoreFrustumCulledWaters()
+        {
+            int n = 0;
+            foreach (KeyValuePair<int, WaterSnap> kv in waterSnaps)
+            {
+                WaterSnap ws = kv.Value;
+                if (ws.FrustumCulled)
                 {
-                    cam.depthTextureMode = desired;
-                    DepthLeakClearedLastFrame = true;
+                    if (ws.Comp != null) ws.Comp.enabled = ws.OrigCompEnabled;
+                    ws.FrustumCulled = false;
+                }
+                if (ws.FrustumCulled) n++;
+            }
+            FrustumCulledWaters = n;
+        }
+
+        static void UpdateWaterFrustumGate()
+        {
+            if (waterSnaps.Count == 0) { FrustumCulledWaters = 0; return; }
+            EffectiveSettings e = Config.Effective;
+            if (lastMovieState || SceneCuller.IsCaptureBypassActive || e == null ||
+                (e.BalanceMode != "auto" && !e.CullFarLights))
+            {
+                if (FrustumCulledWaters > 0) RestoreFrustumCulledWaters();
+                return;
+            }
+
+            float now = Time.realtimeSinceStartup;
+            if (now < nextWaterFrustumAt) return;
+            nextWaterFrustumAt = now + 0.10f;
+
+            Camera cam = Camera.main;
+            if (cam == null || !cam.enabled)
+            {
+                foreach (KeyValuePair<int, CamSnap> kv in camSnaps)
+                {
+                    if (kv.Value.Cam != null && kv.Value.Cam.enabled) { cam = kv.Value.Cam; break; }
                 }
             }
+            if (cam == null || !cam.enabled)
+            {
+                if (FrustumCulledWaters > 0) RestoreFrustumCulledWaters();
+                return;
+            }
+
+            Plane[] planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            int culled = 0;
+            foreach (KeyValuePair<int, WaterSnap> kv in waterSnaps)
+            {
+                WaterSnap ws = kv.Value;
+                if (ws.Comp == null || ws.Ren == null || !ws.OrigCompEnabled || !ws.Comp.gameObject.activeInHierarchy)
+                    continue;
+                if (!ws.FrustumCulled && !ws.Comp.enabled) continue;
+
+                Bounds wb = ws.Ren.bounds;
+                wb.Expand(4f);
+                bool visible = GeometryUtility.TestPlanesAABB(planes, wb);
+                if (!visible)
+                {
+                    if (!ws.FrustumCulled && ws.Comp.enabled)
+                    {
+                        ws.Comp.enabled = false;
+                        ws.FrustumCulled = true;
+                    }
+                    if (ws.FrustumCulled) culled++;
+                }
+                else if (ws.FrustumCulled)
+                {
+                    ws.Comp.enabled = ws.OrigCompEnabled;
+                    ws.FrustumCulled = false;
+                }
+            }
+            FrustumCulledWaters = culled;
+        }
+
+        static bool IsMoviePlaying()
+        {
+            if (fGlobalMovie == null) return false;
+            try { return (bool)fGlobalMovie.GetValue(null); } catch { return false; }
+        }
+
+        static void SyncLateHighlightables()
+        {
+            if (tMapData == null || fGoNpc == null || tHighlightable == null) return;
+            object md = Util.GetSingleton(tMapData);
+            if (md == null) return;
+            GameObject goNpc = null;
+            try { goNpc = fGoNpc.GetValue(md) as GameObject; } catch { }
+            if (goNpc == null) return;
+            int cc = goNpc.transform.childCount;
+            if (cc == hlLastNpcChildCount) return;
+            hlLastNpcChildCount = cc;
+
+            UnityEngine.Object[] hs = UnityEngine.Object.FindObjectsOfType(tHighlightable);
+            sceneHighlightables.Clear();
+            for (int i = 0; i < hs.Length; i++)
+            {
+                Behaviour b = hs[i] as Behaviour;
+                if (b != null) sceneHighlightables.Add(b);
+            }
+        }
+
+        static void UpdateHighlightingDynamicGate()
+        {
+            if (hlSnaps.Count == 0) return;
+            EffectiveSettings e = Config.Effective;
+            if (e.HighlightMode != "fast") return;
+
+            SyncLateHighlightables();
+
+            Behaviour playerHo = null;
+            bool playerOccluded = false;
+            if (orbitCamComp != null)
+            {
+                try
+                {
+                    if (fOrbitHighligh != null) playerHo = fOrbitHighligh.GetValue(orbitCamComp) as Behaviour;
+                    if (fOrbitGoHide != null && (bool)fOrbitGoHide.GetValue(orbitCamComp)) playerOccluded = true;
+                    if (!playerOccluded && fOrbitGoAlpha != null && (bool)fOrbitGoAlpha.GetValue(orbitCamComp)) playerOccluded = true;
+                }
+                catch { playerOccluded = true; }
+            }
+
+            bool anyLit = false;
+            if (tHighlightable == null || fHoOnce == null || fHoFlash == null || fHoConst == null || fHoTrans == null)
+            {
+                anyLit = true;
+            }
+            else
+            {
+                for (int i = 0; i < sceneHighlightables.Count; i++)
+                {
+                    Behaviour ho = sceneHighlightables[i];
+                    if (ho == null || !ho.enabled || !ho.gameObject.activeInHierarchy) continue;
+                    // 主角未被屋檐/墙体遮挡（GoHide/GoAlpha 为 false）且无任何 NPC/物品高亮时，跳过全屏描边空跑（省 ~13ms/f）；
+                    // 一旦走进房檐遮挡或鼠标悬停任一可交互物，当帧 LateUpdate 立即唤醒 HighlightingEffect，零视觉损失。
+                    if (ho == playerHo && !playerOccluded) continue;
+                    try
+                    {
+                        if ((bool)fHoOnce.GetValue(ho) || (bool)fHoFlash.GetValue(ho) ||
+                            (bool)fHoConst.GetValue(ho) || (bool)fHoTrans.GetValue(ho))
+                        {
+                            anyLit = true;
+                            break;
+                        }
+                    }
+                    catch { anyLit = true; break; }
+                }
+            }
+
+            foreach (KeyValuePair<int, HighlightSnap> kv in hlSnaps)
+            {
+                HighlightSnap snap = kv.Value;
+                if (snap.Comp == null) continue;
+                bool want = anyLit && snap.Enabled;
+                if (snap.Comp.enabled != want)
+                {
+                    snap.Comp.enabled = want;
+                    if (!want && fHlStencilBuffer != null)
+                    {
+                        try
+                        {
+                            RenderTexture sb = fHlStencilBuffer.GetValue(snap.Comp) as RenderTexture;
+                            if (sb != null)
+                            {
+                                RenderTexture.ReleaseTemporary(sb);
+                                fHlStencilBuffer.SetValue(snap.Comp, null);
+                            }
+                        }
+                        catch { }
+                    }
+                }
+            }
+            HighlightIdleCulledLastFrame = !anyLit;
         }
 
         static void ApplyGlobals()
@@ -341,12 +591,14 @@ namespace PerfBoost
                 else if (e.ShadowMode == "1_cascade") QualitySettings.shadowCascades = 0;
                 else QualitySettings.shadowCascades = origShadowCascades;
 
-                if (e.ShadowDistance > 0) QualitySettings.shadowDistance = (float)e.ShadowDistance;
+                int effShadowDist = AdaptiveBalancer.AdjustShadowDistance(e.ShadowDistance);
+                if (effShadowDist > 0) QualitySettings.shadowDistance = (float)effShadowDist;
                 else QualitySettings.shadowDistance = origShadowDistance;
             }
 
-            // 2. 像素光源上限 / 蒙皮骨骼 / LOD / 贴图 / 抗锯齿
-            QualitySettings.pixelLightCount = e.PixelLights >= 0 ? e.PixelLights : origPixelLightCount;
+            // 2. 像素光源上限 / 蒙皮骨骼 / LOD / 贴图 / 抗锯齿 / 各向异性过滤
+            int basePix = e.PixelLights >= 0 ? e.PixelLights : origPixelLightCount;
+            QualitySettings.pixelLightCount = AdaptiveBalancer.AdjustPixelLights(basePix);
 
             if (e.SkinWeights == 1) QualitySettings.blendWeights = BlendWeights.OneBone;
             else if (e.SkinWeights == 2) QualitySettings.blendWeights = BlendWeights.TwoBones;
@@ -354,9 +606,14 @@ namespace PerfBoost
             else QualitySettings.blendWeights = origBlendWeights;
 
             QualitySettings.lodBias = e.LodBias > 0.05f ? e.LodBias : origLodBias;
-            QualitySettings.masterTextureLimit = e.TextureLimit >= 0 ? e.TextureLimit : origMasterTextureLimit;
+            int baseTex = e.TextureLimit >= 0 ? e.TextureLimit : origMasterTextureLimit;
+            QualitySettings.masterTextureLimit = AdaptiveBalancer.AdjustTextureLimit(baseTex);
 
-            if (e.AaMode == "off") QualitySettings.antiAliasing = 0;
+            if (AdaptiveBalancer.WantDisableAniso) QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;
+            else if (AdaptiveBalancer.WantForceAniso) QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+            else QualitySettings.anisotropicFiltering = origAniso;
+
+            if (e.AaMode == "off" || e.AaMode == "fxaa_only") QualitySettings.antiAliasing = 0;
             else if (e.AaMode == "on") QualitySettings.antiAliasing = origAntiAliasing > 0 ? origAntiAliasing : 2;
             else QualitySettings.antiAliasing = origAntiAliasing;
 
@@ -376,17 +633,44 @@ namespace PerfBoost
             Time.maximumDeltaTime = e.PhysicsGuard ? Math.Min(origMaxDeltaTime, 0.06f) : origMaxDeltaTime;
         }
 
+        static int EnsureDedicatedSkyLayer()
+        {
+            if (dedicatedSkyLayer >= 0) return dedicatedSkyLayer;
+            for (int l = 29; l >= 20; l--)
+            {
+                if (string.IsNullOrEmpty(LayerMask.LayerToName(l)))
+                {
+                    dedicatedSkyLayer = l;
+                    return dedicatedSkyLayer;
+                }
+            }
+            dedicatedSkyLayer = 29;
+            return dedicatedSkyLayer;
+        }
+
         // 一次性采集当前场景的相机/方向光/水面/后处理/地形快照（仅切图时执行，运行时 O(1)）
         static void ScanSceneObjects()
         {
             lastCamCount = Camera.allCamerasCount;
 
-            // 检测天空盒所在层（避免相机分层裁剪截断 00Sky Dome）
-            if (cachedSkyLayer < 0 && tTodSky != null)
+            // 检测并记录 00Sky Dome 子树所在层（原版多位于 Default 0 层，隔离至空闲层后方能放心对 Layer 0 启用远距裁剪）
+            if (tTodSky != null && skyNodeSnaps.Count == 0)
             {
                 UnityEngine.Object skyObj = UnityEngine.Object.FindObjectOfType(tTodSky);
                 Component skyComp = skyObj as Component;
-                if (skyComp != null && skyComp.gameObject != null) cachedSkyLayer = skyComp.gameObject.layer;
+                if (skyComp != null && skyComp.gameObject != null)
+                {
+                    cachedSkyLayer = skyComp.gameObject.layer;
+                    Transform[] trs = skyComp.GetComponentsInChildren<Transform>(true);
+                    for (int i = 0; i < trs.Length; i++)
+                    {
+                        if (trs[i] == null || trs[i].gameObject == null) continue;
+                        SkyNodeSnap ss = new SkyNodeSnap();
+                        ss.Go = trs[i].gameObject;
+                        ss.OrigLayer = ss.Go.layer;
+                        skyNodeSnaps.Add(ss);
+                    }
+                }
             }
 
             // 1. 世界主相机
@@ -404,7 +688,10 @@ namespace PerfBoost
                     float[] lcd = cam.layerCullDistances;
                     snap.LayerCull = lcd != null ? (float[])lcd.Clone() : new float[32];
                     snap.LayerCullSpherical = cam.layerCullSpherical;
+                    snap.CullingMask = cam.cullingMask;
                     camSnaps[id] = snap;
+                    if (orbitCamComp == null && tOrbitCam != null && (cam.name == "ShiauYauGuCamera" || cam == Camera.main))
+                        orbitCamComp = cam.GetComponent(tOrbitCam) as MonoBehaviour;
                 }
             }
 
@@ -437,7 +724,11 @@ namespace PerfBoost
                     {
                         WaterSnap snap = new WaterSnap();
                         snap.Comp = b;
+                        snap.Ren = b.renderer;
+                        snap.OrigCompEnabled = b.enabled;
                         try { snap.Quality = fWaterQuality.GetValue(b); } catch { }
+                        try { if (fWaterHighRefl != null) snap.HighReflMask = fWaterHighRefl.GetValue(b); } catch { }
+                        try { if (fWaterMedRefl != null) snap.MedReflMask = fWaterMedRefl.GetValue(b); } catch { }
                         waterSnaps[id] = snap;
                     }
                 }
@@ -487,7 +778,7 @@ namespace PerfBoost
                 }
             }
 
-            // 6. HighlightingEffect
+            // 6. HighlightingEffect + HighlightableObject 列表
             if (tHighlight != null)
             {
                 UnityEngine.Object[] hs = UnityEngine.Object.FindObjectsOfType(tHighlight);
@@ -504,6 +795,35 @@ namespace PerfBoost
                         snap.Downsample = fHlDown != null ? (int)fHlDown.GetValue(b) : 2;
                         snap.Iterations = fHlIter != null ? (int)fHlIter.GetValue(b) : 3;
                         hlSnaps[id] = snap;
+                    }
+                }
+            }
+            if (tHighlightable != null)
+            {
+                UnityEngine.Object[] hoList = UnityEngine.Object.FindObjectsOfType(tHighlightable);
+                sceneHighlightables.Clear();
+                for (int i = 0; i < hoList.Length; i++)
+                {
+                    Behaviour b = hoList[i] as Behaviour;
+                    if (b != null) sceneHighlightables.Add(b);
+                }
+            }
+
+            // 6b. AntialiasingAsPostEffect（FXAA 后处理）
+            if (tPostAa != null)
+            {
+                UnityEngine.Object[] aas = UnityEngine.Object.FindObjectsOfType(tPostAa);
+                for (int i = 0; i < aas.Length; i++)
+                {
+                    Behaviour b = aas[i] as Behaviour;
+                    if (b == null) continue;
+                    int id = b.GetInstanceID();
+                    if (!postAaSnaps.ContainsKey(id))
+                    {
+                        BoolCompSnap snap = new BoolCompSnap();
+                        snap.Comp = b;
+                        snap.Enabled = b.enabled;
+                        postAaSnaps[id] = snap;
                     }
                 }
             }
@@ -535,9 +855,26 @@ namespace PerfBoost
         {
             EffectiveSettings e = Config.Effective;
 
+            int targetSkyLayer = EnsureDedicatedSkyLayer();
+            bool isolateSky = (e.CameraCull != "vanilla" && !lastMovieState && skyNodeSnaps.Count > 0 && cachedSkyLayer >= 0 && cachedSkyLayer != targetSkyLayer);
+            int skyLayerArg = cachedSkyLayer;
+            if (isolateSky)
+            {
+                for (int i = 0; i < skyNodeSnaps.Count; i++)
+                    if (skyNodeSnaps[i].Go != null) skyNodeSnaps[i].Go.layer = targetSkyLayer;
+                skyIsolatedNow = true;
+                skyLayerArg = targetSkyLayer;
+            }
+            else
+            {
+                for (int i = 0; i < skyNodeSnaps.Count; i++)
+                    if (skyNodeSnaps[i].Go != null) skyNodeSnaps[i].Go.layer = skyNodeSnaps[i].OrigLayer;
+                skyIsolatedNow = false;
+            }
+
             foreach (KeyValuePair<int, CamSnap> kv in camSnaps)
             {
-                if (kv.Value.Cam != null) ApplyCameraCull(kv.Value.Cam, kv.Value, e.CameraCull, cachedSkyLayer);
+                if (kv.Value.Cam != null) ApplyCameraCull(kv.Value.Cam, kv.Value, e.CameraCull, skyLayerArg);
             }
 
             foreach (KeyValuePair<int, LightSnap> kv in dirLightSnaps)
@@ -548,6 +885,7 @@ namespace PerfBoost
 
             if (fWaterQuality != null && tWaterQuality != null)
             {
+                int origSkyBit = (cachedSkyLayer >= 0 && cachedSkyLayer < 32) ? (1 << cachedSkyLayer) : 0;
                 foreach (KeyValuePair<int, WaterSnap> kv in waterSnaps)
                 {
                     Behaviour b = kv.Value.Comp;
@@ -563,9 +901,36 @@ namespace PerfBoost
                             int qVal = MapWaterQuality(e.WaterQuality);
                             if (qVal >= 0) fWaterQuality.SetValue(b, Enum.ToObject(tWaterQuality, qVal));
                         }
+                        if (skyIsolatedNow && dedicatedSkyLayer >= 0)
+                        {
+                            if (fWaterHighRefl != null && kv.Value.HighReflMask is LayerMask)
+                            {
+                                int v = ((LayerMask)kv.Value.HighReflMask).value;
+                                if ((v & 1) != 0 || (origSkyBit != 0 && (v & origSkyBit) != 0))
+                                    fWaterHighRefl.SetValue(b, (LayerMask)(v | (1 << dedicatedSkyLayer)));
+                            }
+                            if (fWaterMedRefl != null && kv.Value.MedReflMask is LayerMask)
+                            {
+                                int v = ((LayerMask)kv.Value.MedReflMask).value;
+                                if ((v & 1) != 0 || (origSkyBit != 0 && (v & origSkyBit) != 0))
+                                    fWaterMedRefl.SetValue(b, (LayerMask)(v | (1 << dedicatedSkyLayer)));
+                            }
+                        }
+                        else
+                        {
+                            if (fWaterHighRefl != null && kv.Value.HighReflMask != null) fWaterHighRefl.SetValue(b, kv.Value.HighReflMask);
+                            if (fWaterMedRefl != null && kv.Value.MedReflMask != null) fWaterMedRefl.SetValue(b, kv.Value.MedReflMask);
+                        }
                     }
                     catch { }
                 }
+            }
+
+            foreach (KeyValuePair<int, BoolCompSnap> kv in postAaSnaps)
+            {
+                Behaviour b = kv.Value.Comp;
+                if (b == null) continue;
+                b.enabled = (e.AaMode == "off") ? false : kv.Value.Enabled;
             }
 
             foreach (KeyValuePair<int, SsaoSnap> kv in ssaoSnaps)
@@ -599,7 +964,7 @@ namespace PerfBoost
                 BloomSnap snap = kv.Value;
                 Behaviour b = snap.Comp;
                 if (b == null) continue;
-                string mode = e.BloomMode;
+                string mode = AdaptiveBalancer.AdjustBloomMode(e.BloomMode);
                 if (VasPressureTrimActive && mode == "vanilla") mode = "no_hdr";
 
                 try
@@ -651,7 +1016,8 @@ namespace PerfBoost
                 else if (mode == "fast")
                 {
                     b.enabled = snap.Enabled;
-                    int ds = (HardwareProfile.Pixels == PixelTier.HiDpi || VasPressureTrimActive) ? 4 : Math.Max(snap.Downsample, 2);
+                    int baseDs = (HardwareProfile.Pixels == PixelTier.HiDpi || VasPressureTrimActive) ? 4 : Math.Max(snap.Downsample, 2);
+                    int ds = AdaptiveBalancer.AdjustHighlightDownsample(baseDs);
                     if (fHlDown != null) fHlDown.SetValue(b, ds);
                     if (fHlIter != null) fHlIter.SetValue(b, Math.Min(snap.Iterations, 1));
                 }
@@ -713,24 +1079,39 @@ namespace PerfBoost
         static void ApplyCameraCull(Camera cam, CamSnap snap, string mode, int skyLayer)
         {
             // 仅对城镇/地图主相机（ShiauYauGuCamera）启用分层远裁剪，且绝不裁剪天空盒/地形/水面所在层
-            if (mode == "vanilla" || (cam.name != "ShiauYauGuCamera" && cam != Camera.main))
+            if (mode == "vanilla" || lastMovieState || (cam.name != "ShiauYauGuCamera" && cam != Camera.main))
+            {
+                cam.layerCullDistances = (float[])snap.LayerCull.Clone();
+                cam.layerCullSpherical = snap.LayerCullSpherical;
+                cam.cullingMask = snap.CullingMask;
+                return;
+            }
+
+            if (skyIsolatedNow && dedicatedSkyLayer >= 0)
+                cam.cullingMask = snap.CullingMask | (1 << dedicatedSkyLayer);
+            else
+                cam.cullingMask = snap.CullingMask;
+
+            // 大地图 M0000 视距本身更广，阈值加宽避免山峰提前消失
+            bool isBigMap = (lastScene == "M0000");
+            float dist = mode == "aggressive"
+                ? (isBigMap ? 180f : 68f)
+                : (isBigMap ? 260f : 96f);
+
+            // 若相机本身的 farClipPlane 已小于等于目标裁剪距（例如杭州远裁面已为 35m），保持原版线性近/远裁，
+            // 不启用 layerCullDistances/layerCullSpherical 以免对全城几万网格额外做球形距离计算。
+            if (dist >= cam.farClipPlane - 0.5f)
             {
                 cam.layerCullDistances = (float[])snap.LayerCull.Clone();
                 cam.layerCullSpherical = snap.LayerCullSpherical;
                 return;
             }
 
-            // 大地图 M0000 视距本身更广，阈值加宽避免山峰提前消失
-            bool isBigMap = (lastScene == "M0000");
-            float dist = mode == "aggressive"
-                ? (isBigMap ? 180f : 72f)
-                : (isBigMap ? 260f : 96f);
-
             float[] arr = (float[])snap.LayerCull.Clone();
             for (int l = 0; l < 32; l++)
             {
-                // 跳过 UI、Water(4)、天空盒层以及原版已有更短距离的层
-                if (l == 4 || l == 5 || l == 8 || l == 31 || l == skyLayer) continue;
+                // 跳过 Water(4)、UI(5)、Layer 31 以及隔离后的天空盒层（当 00Sky Dome 隔离后不再跳过 Layer 0/8！）
+                if (l == 4 || l == 5 || l == 31 || l == skyLayer) continue;
                 string ln = LayerMask.LayerToName(l);
                 if (!string.IsNullOrEmpty(ln))
                 {
@@ -740,6 +1121,8 @@ namespace PerfBoost
                 }
                 if (arr[l] <= 0.01f || arr[l] > dist) arr[l] = dist;
             }
+            if (skyIsolatedNow && skyLayer >= 0 && skyLayer < 32)
+                arr[skyLayer] = 0f;
             cam.layerCullDistances = arr;
             cam.layerCullSpherical = true;
         }
@@ -765,7 +1148,14 @@ namespace PerfBoost
             ssaoSnaps.Clear();
             bloomSnaps.Clear();
             hlSnaps.Clear();
+            postAaSnaps.Clear();
             terSnaps.Clear();
+            skyNodeSnaps.Clear();
+            sceneHighlightables.Clear();
+            orbitCamComp = null;
+            skyIsolatedNow = false;
+            FrustumCulledWaters = 0;
+            nextWaterFrustumAt = 0f;
         }
 
         public static void RestoreAll()
@@ -780,10 +1170,18 @@ namespace PerfBoost
                 QualitySettings.lodBias = origLodBias;
                 QualitySettings.masterTextureLimit = origMasterTextureLimit;
                 QualitySettings.antiAliasing = origAntiAliasing;
+                QualitySettings.anisotropicFiltering = origAniso;
                 QualitySettings.vSyncCount = origVSyncCount;
                 Application.targetFrameRate = origTargetFrameRate;
                 Time.maximumDeltaTime = origMaxDeltaTime;
             }
+
+            RestoreFrustumCulledWaters();
+
+            // 还原天空层与相机掩码
+            for (int i = 0; i < skyNodeSnaps.Count; i++)
+                if (skyNodeSnaps[i].Go != null) skyNodeSnaps[i].Go.layer = skyNodeSnaps[i].OrigLayer;
+            skyIsolatedNow = false;
 
             // 还原场景组件
             foreach (KeyValuePair<int, CamSnap> kv in camSnaps)
@@ -792,14 +1190,25 @@ namespace PerfBoost
                 kv.Value.Cam.depthTextureMode = kv.Value.DepthMode;
                 kv.Value.Cam.layerCullDistances = (float[])kv.Value.LayerCull.Clone();
                 kv.Value.Cam.layerCullSpherical = kv.Value.LayerCullSpherical;
+                kv.Value.Cam.cullingMask = kv.Value.CullingMask;
             }
             foreach (KeyValuePair<int, LightSnap> kv in dirLightSnaps)
                 if (kv.Value.Light != null) kv.Value.Light.shadows = kv.Value.Shadows;
 
             foreach (KeyValuePair<int, WaterSnap> kv in waterSnaps)
             {
-                if (kv.Value.Comp == null || fWaterQuality == null || kv.Value.Quality == null) continue;
-                try { fWaterQuality.SetValue(kv.Value.Comp, kv.Value.Quality); } catch { }
+                if (kv.Value.Comp == null) continue;
+                try
+                {
+                    if (fWaterQuality != null && kv.Value.Quality != null) fWaterQuality.SetValue(kv.Value.Comp, kv.Value.Quality);
+                    if (fWaterHighRefl != null && kv.Value.HighReflMask != null) fWaterHighRefl.SetValue(kv.Value.Comp, kv.Value.HighReflMask);
+                    if (fWaterMedRefl != null && kv.Value.MedReflMask != null) fWaterMedRefl.SetValue(kv.Value.Comp, kv.Value.MedReflMask);
+                }
+                catch { }
+            }
+            foreach (KeyValuePair<int, BoolCompSnap> kv in postAaSnaps)
+            {
+                if (kv.Value.Comp != null) kv.Value.Comp.enabled = kv.Value.Enabled;
             }
             foreach (KeyValuePair<int, SsaoSnap> kv in ssaoSnaps)
             {

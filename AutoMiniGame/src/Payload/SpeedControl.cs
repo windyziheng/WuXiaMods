@@ -83,9 +83,51 @@ namespace Payload
         static FieldInfo fIgnoreTimeScale, fTweenDuration;
         static PropertyInfo pIgnoreTimeScale;
 
-        // 可选检测 ModManager.ManagerUI.IsOpen（零硬依赖）
+        // 可选检测 ModManager.ManagerUI.IsOpen（零硬依赖）与 GameGlobal 小游戏空转守卫
         static float nextMgrCheck;
         static FieldInfo fMgrIsOpen;
+        static bool globalChecked;
+        static Type tGameGlobal;
+        static FieldInfo fGlobalSmallGame, fGlobalDevelop, fGlobalCForm;
+
+        static void EnsureGlobalFlags()
+        {
+            if (globalChecked) return;
+            globalChecked = true;
+            tGameGlobal = Util.Find("GameGlobal") ?? Util.Find("Heluo.Wulin.GameGlobal");
+            if (tGameGlobal != null)
+            {
+                fGlobalSmallGame = Util.FindField(tGameGlobal, "m_bPlayingSmallGame");
+                fGlobalDevelop = Util.FindField(tGameGlobal, "m_bUIDevelop");
+                fGlobalCForm = Util.FindField(tGameGlobal, "m_bCFormOpen");
+            }
+        }
+
+        internal static bool IsSmallGameContext()
+        {
+            EnsureGlobalFlags();
+            if (fGlobalSmallGame == null) return true;
+            try
+            {
+                object v = fGlobalSmallGame.GetValue(null);
+                return v is bool && (bool)v;
+            }
+            catch { return true; }
+        }
+
+        internal static bool IsSmallGameOrCFormContext()
+        {
+            EnsureGlobalFlags();
+            if (fGlobalSmallGame == null || fGlobalDevelop == null || fGlobalCForm == null) return true;
+            try
+            {
+                if (fGlobalSmallGame.GetValue(null) is bool && (bool)fGlobalSmallGame.GetValue(null)) return true;
+                if (fGlobalDevelop.GetValue(null) is bool && (bool)fGlobalDevelop.GetValue(null)) return true;
+                if (fGlobalCForm.GetValue(null) is bool && (bool)fGlobalCForm.GetValue(null)) return true;
+                return false;
+            }
+            catch { return true; }
+        }
 
         public static bool IsActive { get { return applied; } }
         public static float CurrentScale { get { return applied ? appliedScale : 1f; } }
@@ -175,6 +217,10 @@ namespace Payload
                 if (applied || patchedTweens.Count > 0 || maxDtPatched) Restore("disabled");
                 return;
             }
+
+            // 大地图/城镇自由跑动且无未还原加减速时零开销早退，避免每帧查 UILayer/ModManager
+            if (!applied && !maxDtPatched && patchedTweens.Count == 0 && !IsSmallGameContext())
+                return;
 
             // F9 管理器面板打开时临时让回 1.0x（保留本局基准时长，关闭后自动继续）
             if (IsModManagerOpen())

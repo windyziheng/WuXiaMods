@@ -44,6 +44,28 @@ namespace WindowScale
         static readonly List<Component> deadRoots = new List<Component>();
         static Rect lastRect = new Rect(-1, -1, -1, -1);
 
+        // Zero-alloc camera scratch + throttled UIRoot/Win32 housekeeping
+        static Camera[] camScratch = new Camera[16];
+        static int cachedDesignW = 1920, cachedDesignH = 1080;
+        static int lastSyncSw, lastSyncSh, lastSyncCamCount = -1, lastSyncLevel = -999;
+        static float nextSlowHousekeep;
+        static int lastLateCamCount = -1, lastLateSw, lastLateSh, lastLateLevel = -999;
+        static float nextLatePoll;
+        static FieldInfo fGlobalBattle;
+        static bool battleRefChecked;
+
+        static bool IsBattleActive()
+        {
+            if (!battleRefChecked)
+            {
+                battleRefChecked = true;
+                Type gg = Util.Find("GameGlobal") ?? Util.Find("Heluo.Wulin.GameGlobal");
+                if (gg != null) fGlobalBattle = Util.FindField(gg, "m_bBattle");
+            }
+            if (fGlobalBattle == null) return false;
+            try { return (bool)fGlobalBattle.GetValue(null); } catch { return false; }
+        }
+
         // Cached reflection handles for UIRoot.list / Broadcast / UICamera.onScreenResize / CameraControl
         static bool nguiRefInited;
         static FieldInfo fUiRootList;
@@ -217,8 +239,16 @@ namespace WindowScale
 
         static float DesignAspect()
         {
-            int w, h; DesignSize(out w, out h);
-            return w / (float)h;
+            if (lastSyncCamCount < 0) DesignSize(out cachedDesignW, out cachedDesignH);
+            return cachedDesignW / (float)cachedDesignH;
+        }
+
+        static int FetchAllCameras()
+        {
+            int cnt = Camera.allCamerasCount;
+            if (camScratch.Length < cnt + 4)
+                camScratch = new Camera[Math.Max(16, cnt + 8)];
+            return Camera.GetAllCameras(camScratch);
         }
 
         // ---------------------------------------------------------------- active state
@@ -311,28 +341,54 @@ namespace WindowScale
             int sw = Screen.width, sh = Screen.height;
             if (sw <= 0 || sh <= 0) return;
 
+            int camCount = FetchAllCameras();
+            int curLevel = Application.loadedLevel;
+            float now = Time.realtimeSinceStartup;
+            bool needFullHousekeep = !applied || sw != lastSyncSw || sh != lastSyncSh ||
+                                     camCount != lastSyncCamCount || curLevel != lastSyncLevel ||
+                                     now >= nextSlowHousekeep;
+
+            if (needFullHousekeep)
+            {
+                DesignSize(out cachedDesignW, out cachedDesignH);
+                lastSyncSw = sw;
+                lastSyncSh = sh;
+                lastSyncCamCount = camCount;
+                lastSyncLevel = curLevel;
+                nextSlowHousekeep = now + 1.0f;
+            }
+
             Rect norm = ComputeTargetRect();
-            Camera[] cams = Camera.allCameras;
-            float minDepth = float.MaxValue;
-            foreach (Camera c in cams)
-            {
-                if (c == null || c == blackCam) continue;
-                if (c.targetTexture != null) continue;
-                if (c.depth < minDepth) minDepth = c.depth;
-            }
-            EnsureBlackCam(minDepth == float.MaxValue ? -100f : minDepth - 1f);
-
+            bool needBlack = (Mathf.Abs(norm.x) > 1e-4f || Mathf.Abs(norm.y) > 1e-4f ||
+                              Mathf.Abs(norm.width - 1f) > 1e-4f || Mathf.Abs(norm.height - 1f) > 1e-4f);
             bool rectChanged = (lastRect != norm);
-            foreach (Camera c in cams)
-            {
-                if (ApplyRectToCamera(c, norm)) rectChanged = true;
-            }
-            ApplyToBattleControlCameras(norm, ref rectChanged);
-            CleanDeadCameras();
 
-            OverrideUIRoots();
-            if (rectChanged) NotifyNguiResize();
-            EnsureDragResize();
+            if (!applied || rectChanged || needFullHousekeep)
+            {
+                float minDepth = float.MaxValue;
+                for (int i = 0; i < camCount; i++)
+                {
+                    Camera c = camScratch[i];
+                    if (c == null || c == blackCam) continue;
+                    if (c.targetTexture != null) continue;
+                    if (c.depth < minDepth) minDepth = c.depth;
+                }
+                EnsureBlackCam(minDepth == float.MaxValue ? -100f : minDepth - 1f, needBlack);
+
+                for (int i = 0; i < camCount; i++)
+                {
+                    if (ApplyRectToCamera(camScratch[i], norm)) rectChanged = true;
+                }
+                ApplyToBattleControlCameras(norm, ref rectChanged);
+
+                if (needFullHousekeep || rectChanged)
+                {
+                    CleanDeadCameras();
+                    OverrideUIRoots();
+                    EnsureDragResize();
+                }
+                if (rectChanged) NotifyNguiResize();
+            }
             lastRect = norm;
             applied = true;
         }
@@ -345,11 +401,21 @@ namespace WindowScale
             Rect norm = lastRect;
             if (norm.width <= 0f || norm.height <= 0f) return;
 
+            int sw = Screen.width, sh = Screen.height;
+            int camCount = Camera.allCamerasCount;
+            int curLevel = Application.loadedLevel;
+            float now = Time.realtimeSinceStartup;
+            if (sw == lastLateSw && sh == lastLateSh && camCount == lastLateCamCount &&
+                curLevel == lastLateLevel && !IsBattleActive() && now < nextLatePoll)
+                return;
+            lastLateSw = sw; lastLateSh = sh; lastLateCamCount = camCount; lastLateLevel = curLevel;
+            nextLatePoll = now + 0.5f;
+
             bool rectChanged = false;
-            Camera[] cams = Camera.allCameras;
-            for (int i = 0; i < cams.Length; i++)
+            int n = FetchAllCameras();
+            for (int i = 0; i < n; i++)
             {
-                if (ApplyRectToCamera(cams[i], norm)) rectChanged = true;
+                if (ApplyRectToCamera(camScratch[i], norm)) rectChanged = true;
             }
             ApplyToBattleControlCameras(norm, ref rectChanged);
             if (rectChanged) NotifyNguiResize();
@@ -374,7 +440,7 @@ namespace WindowScale
             }
         }
 
-        static void EnsureBlackCam(float depth)
+        static void EnsureBlackCam(float depth, bool needBlack)
         {
             if (blackCam == null)
             {
@@ -392,6 +458,7 @@ namespace WindowScale
                 blackCam.depth = depth;
                 Log.Line("black clear-camera created");
             }
+            if (blackCam.enabled != needBlack) blackCam.enabled = needBlack;
             if (blackCam.depth != depth) blackCam.depth = depth;
             if (blackCam.rect.width != 1f || blackCam.rect.height != 1f) blackCam.rect = new Rect(0, 0, 1, 1);
         }
@@ -491,6 +558,7 @@ namespace WindowScale
             if (anyCamRestored) NotifyNguiResize();
             DisableDragResize();
             lastRect = new Rect(-1, -1, -1, -1);
+            lastSyncCamCount = -1;
             if (applied) Log.Line("letterbox restored");
             applied = false;
         }

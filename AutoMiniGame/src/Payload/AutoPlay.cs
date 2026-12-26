@@ -148,6 +148,11 @@ namespace Payload
         // arm a driver when its layer shows up, disarm when it is gone
         static void Detect()
         {
+            if (!miningArmed && !herbsArmed && !huntArmed && !fishArmed &&
+                !treasureArmed && !alchemyArmed && !cookingArmed && !flowerArmed &&
+                !acupunctureArmed && !puzzleArmed && !SpeedControl.IsSmallGameOrCFormContext())
+                return;
+
             if (Mining)
             {
                 bool present = Util.GetLayer(Util.Find("Heluo.Wulin.UI.UIMining")) != null;

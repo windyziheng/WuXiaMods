@@ -394,7 +394,24 @@ namespace PhysicalTune
             return go != null && go.activeSelf;
         }
 
-        static Type tRelayLayer, tDevelopLayer;
+        static Type tRelayLayer, tDevelopLayer, tGameGlobal;
+        static FieldInfo fGlobalDevelop;
+        static float nextWatchLookup;
+
+        static bool IsDevelopSceneOrUi()
+        {
+            try
+            {
+                if (string.Equals(Application.loadedLevelName, "Develop", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            catch { }
+            if (fGlobalDevelop != null)
+            {
+                try { return (bool)fGlobalDevelop.GetValue(null); } catch { }
+            }
+            return false;
+        }
 
         // 每帧调用（Driver）：跟踪驿站面板开关与体力差值，结算帧补偿。
         public static void TickRelayWatch(bool enabled)
@@ -402,10 +419,19 @@ namespace PhysicalTune
             if (!enabled) return;
             try
             {
+                if (tGameGlobal == null)
+                {
+                    tGameGlobal = Util.Find("GameGlobal") ?? Util.Find("Heluo.Wulin.GameGlobal");
+                    if (tGameGlobal != null) fGlobalDevelop = Util.FindField(tGameGlobal, "m_bUIDevelop");
+                }
+                if (!watchInit && !IsDevelopSceneOrUi()) return;
                 if (devLayer is UnityEngine.Object && (UnityEngine.Object)devLayer == null) watchInit = false;
                 if (relayLayer is UnityEngine.Object && (UnityEngine.Object)relayLayer == null) watchInit = false;
                 if (!watchInit)
                 {
+                    float now = Time.realtimeSinceStartup;
+                    if (now < nextWatchLookup) return;
+                    nextWatchLookup = now + 0.5f;
                     if (tRelayLayer == null) tRelayLayer = Util.Find("Heluo.Wulin.UI.UIRelay");
                     if (tDevelopLayer == null) tDevelopLayer = Util.Find("Heluo.Wulin.UI.UIDevelop");
                     relayLayer = Util.GetLayer(tRelayLayer);

@@ -66,6 +66,12 @@ namespace AnswerHighlight
                 LastState = "idle(title/loading)";
                 return;
             }
+            if (Highlight.IsExplorationIdle())
+            {
+                if (saved.Count > 0) RestoreAll();
+                LastState = "idle(explore)";
+                return;
+            }
             try
             {
                 EnsureInit();

@@ -39,6 +39,9 @@ namespace WuxiaMap
 
         static readonly List<GameObject> poolNodes = new List<GameObject>();
         static readonly List<object> poolTex = new List<object>();
+        static readonly List<Texture> poolLastTex = new List<Texture>();
+        static readonly List<int> poolLastSize = new List<int>();
+        static readonly List<bool> poolLastOpen = new List<bool>();
 
         static object uiFont;
         static WidgetStyle style;
@@ -49,6 +52,20 @@ namespace WuxiaMap
         static bool builtPerfAvoid;
         static float nextUpdate;
         static int uiLayer;
+
+        // Throttled layout & dirty-check caches (avoid 20Hz NGUI panel geometry rebuilds)
+        static int lastScreenW, lastScreenH;
+        static float nextLayoutCheck;
+        static bool cachedPerfActive;
+        static string lastTitleStr = "", lastOrientStr = "", lastZoomStr = "";
+        static Rect lastUvRect = new Rect(-1f, -1f, -1f, -1f);
+        static Texture lastMapTexRef;
+        static readonly Vector3[] poolLastPos = new Vector3[MarkerPoolSize];
+        static Vector3 lastArrowPos = new Vector3(1e6f, 1e6f, 0f);
+        static float lastArrowRotZ = -9999f;
+        static Vector3 lastWpPos = new Vector3(1e6f, 1e6f, 0f);
+        static Vector3 lastEdgePos = new Vector3(1e6f, 1e6f, 0f);
+        static float lastEdgeRotZ = -9999f;
 
         // 水墨青玉金配色（与 ModManager / WuxiaCodex 一脉相承）
         static readonly Color FrameBg = new Color(0.018f, 0.044f, 0.058f, 0.88f);
@@ -80,8 +97,16 @@ namespace WuxiaMap
                 return;
             }
 
-            MeasureDesignSpace(ur.gameObject);
-            bool perfActive = IsPerfHudActive();
+            float now = Time.realtimeSinceStartup;
+            if (root == null || Screen.width != lastScreenW || Screen.height != lastScreenH || now >= nextLayoutCheck)
+            {
+                lastScreenW = Screen.width;
+                lastScreenH = Screen.height;
+                nextLayoutCheck = now + 0.25f;
+                MeasureDesignSpace(ur.gameObject);
+                cachedPerfActive = IsPerfHudActive();
+            }
+            bool perfActive = cachedPerfActive;
 
             if (root == null || mountedParent != ur ||
                 Mathf.Abs(Wd - builtW) > 2f || Mathf.Abs(Hd - builtH) > 2f ||
@@ -95,12 +120,14 @@ namespace WuxiaMap
             }
 
             // 同步纹理切换（如改朝向或切图后重烘焙）
-            if (mapTexWidget != null && MapCapture.MapTexture != null)
+            if (mapTexWidget != null && MapCapture.MapTexture != null && !object.ReferenceEquals(lastMapTexRef, MapCapture.MapTexture))
+            {
+                lastMapTexRef = MapCapture.MapTexture;
                 Ngui.SetTexture(mapTexWidget, MapCapture.MapTexture);
+            }
 
-            float now = Time.realtimeSinceStartup;
             if (now < nextUpdate) return;
-            nextUpdate = now + 0.05f; // 20Hz 顺滑跟随
+            nextUpdate = now + 0.033f; // 30Hz 顺滑跟随 + 脏检查零静态重构
             RefreshVisuals(scan);
         }
 
@@ -239,6 +266,9 @@ namespace WuxiaMap
                 // 预分配标点对象池（零 GC 刷新）
                 poolNodes.Clear();
                 poolTex.Clear();
+                poolLastTex.Clear();
+                poolLastSize.Clear();
+                poolLastOpen.Clear();
                 Texture2D defTex = MapData.GetIcon("quest");
                 for (int i = 0; i < MarkerPoolSize; i++)
                 {
@@ -247,7 +277,21 @@ namespace WuxiaMap
                     mk.SetActive(false);
                     poolNodes.Add(mk);
                     poolTex.Add(tw);
+                    poolLastTex.Add(defTex);
+                    poolLastSize.Add(18);
+                    poolLastOpen.Add(false);
                 }
+                lastTitleStr = "";
+                lastOrientStr = "";
+                lastZoomStr = "";
+                lastUvRect = new Rect(-1f, -1f, -1f, -1f);
+                lastMapTexRef = MapCapture.MapTexture;
+                lastArrowPos = new Vector3(1e6f, 1e6f, 0f);
+                lastArrowRotZ = -9999f;
+                lastWpPos = new Vector3(1e6f, 1e6f, 0f);
+                lastEdgePos = new Vector3(1e6f, 1e6f, 0f);
+                lastEdgeRotZ = -9999f;
+                for (int i = 0; i < MarkerPoolSize; i++) poolLastPos[i] = new Vector3(1e6f, 1e6f, 0f);
 
                 // 导航目标点菱形标
                 waypointGo = Ngui.Node("Waypoint", vp.transform, Vector3.zero);
@@ -358,9 +402,23 @@ namespace WuxiaMap
 
             string title = scan.MapTitle;
             if (scan.PlayerInside) title += " [室内]";
-            if (titleLbl != null) Ngui.SetText(titleLbl, title);
-            if (orientLbl != null) Ngui.SetText(orientLbl, Config.OrientScreen ? "屏" : "北");
-            if (zoomLbl != null) Ngui.SetText(zoomLbl, Config.MinimapZoom.ToString("F1", CultureInfo.InvariantCulture) + "x");
+            if (titleLbl != null && !string.Equals(title, lastTitleStr, StringComparison.Ordinal))
+            {
+                lastTitleStr = title;
+                Ngui.SetText(titleLbl, title);
+            }
+            string oriStr = Config.OrientScreen ? "屏" : "北";
+            if (orientLbl != null && !string.Equals(oriStr, lastOrientStr, StringComparison.Ordinal))
+            {
+                lastOrientStr = oriStr;
+                Ngui.SetText(orientLbl, oriStr);
+            }
+            string zStr = Config.MinimapZoom.ToString("F1", CultureInfo.InvariantCulture) + "x";
+            if (zoomLbl != null && !string.Equals(zStr, lastZoomStr, StringComparison.Ordinal))
+            {
+                lastZoomStr = zStr;
+                Ngui.SetText(zoomLbl, zStr);
+            }
             int hkRev = HotkeyClient.GetRevision();
             if (hintLbl != null && hkRev != lastHotkeyRev)
             {
@@ -376,22 +434,33 @@ namespace WuxiaMap
             float u0 = Mathf.Clamp(pUv.x - span * 0.5f, 0f, Mathf.Max(0f, 1f - span));
             float v0 = Mathf.Clamp(pUv.y - span * 0.5f, 0f, Mathf.Max(0f, 1f - span));
 
-            Ngui.Set(mapTexWidget, "mRect", new Rect(u0, v0, span, span));
-            Ngui.MarkChanged(mapTexWidget);
+            if (Mathf.Abs(u0 - lastUvRect.x) > 1e-4f || Mathf.Abs(v0 - lastUvRect.y) > 1e-4f || Mathf.Abs(span - lastUvRect.width) > 1e-4f)
+            {
+                lastUvRect = new Rect(u0, v0, span, span);
+                Ngui.Set(mapTexWidget, "mRect", lastUvRect);
+                Ngui.MarkChanged(mapTexWidget);
+            }
 
             float viewS = builtSize;
             float halfV = viewS * 0.5f;
 
-            // 更新主角箭头位置与朝向
+            // 更新主角箭头位置与朝向（仅超阈值才写 Transform，避免静止时触发 NGUI UIPanel 每帧重构 DrawCall）
             if (playerArrowGo != null)
             {
-                float px = ((pUv.x - u0) / span - 0.5f) * viewS;
-                float py = ((pUv.y - v0) / span - 0.5f) * viewS;
-                playerArrowGo.transform.localPosition = new Vector3(
-                    Mathf.Clamp(px, -halfV + 10f, halfV - 10f),
-                    Mathf.Clamp(py, -halfV + 10f, halfV - 10f), 0f);
+                float px = Mathf.Clamp(((pUv.x - u0) / span - 0.5f) * viewS, -halfV + 10f, halfV - 10f);
+                float py = Mathf.Clamp(((pUv.y - v0) / span - 0.5f) * viewS, -halfV + 10f, halfV - 10f);
+                Vector3 ap = new Vector3(px, py, 0f);
+                if ((ap - lastArrowPos).sqrMagnitude > 0.04f)
+                {
+                    lastArrowPos = ap;
+                    playerArrowGo.transform.localPosition = ap;
+                }
                 float rotZ = MapCapture.WorldYawToUiAngleDeg(scan.PlayerYawDeg);
-                playerArrowGo.transform.localEulerAngles = new Vector3(0f, 0f, rotZ);
+                if (Mathf.Abs(Mathf.DeltaAngle(lastArrowRotZ, rotZ)) > 0.35f)
+                {
+                    lastArrowRotZ = rotZ;
+                    playerArrowGo.transform.localEulerAngles = new Vector3(0f, 0f, rotZ);
+                }
             }
 
             // 更新标点池（优先显示：任务 NPC、未开宝箱、小游戏、商店、场景出口与传送）
@@ -409,20 +478,32 @@ namespace WuxiaMap
                 float mx = ((uv.x - u0) / span - 0.5f) * viewS;
                 float my = ((uv.y - v0) / span - 0.5f) * viewS;
 
-                GameObject go = poolNodes[used];
-                object tw = poolTex[used];
+                int slot = used;
+                GameObject go = poolNodes[slot];
+                object tw = poolTex[slot];
                 used++;
 
                 string ikey = IconKeyFor(m);
                 Texture2D itex = MapData.GetIcon(ikey);
-                Ngui.SetTexture(tw, itex);
                 int sz = IconSizeOnMinimap(m);
-                Ngui.Set(tw, "mWidth", sz);
-                Ngui.Set(tw, "mHeight", sz);
-                Ngui.SetColor(tw, m.IsOpened ? new Color(1f, 1f, 1f, 0.55f) : Color.white);
-                Ngui.MarkChanged(tw);
+                if (!object.ReferenceEquals(itex, poolLastTex[slot]) || sz != poolLastSize[slot] || m.IsOpened != poolLastOpen[slot])
+                {
+                    Ngui.SetTexture(tw, itex);
+                    Ngui.Set(tw, "mWidth", sz);
+                    Ngui.Set(tw, "mHeight", sz);
+                    Ngui.SetColor(tw, m.IsOpened ? new Color(1f, 1f, 1f, 0.55f) : Color.white);
+                    Ngui.MarkChanged(tw);
+                    poolLastTex[slot] = itex;
+                    poolLastSize[slot] = sz;
+                    poolLastOpen[slot] = m.IsOpened;
+                }
 
-                go.transform.localPosition = new Vector3(mx, my, 0f);
+                Vector3 mp = new Vector3(mx, my, 0f);
+                if ((mp - poolLastPos[slot]).sqrMagnitude > 0.09f)
+                {
+                    poolLastPos[slot] = mp;
+                    go.transform.localPosition = mp;
+                }
                 if (!go.activeSelf) go.SetActive(true);
             }
             for (int i = used; i < poolNodes.Count; i++)
@@ -438,19 +519,36 @@ namespace WuxiaMap
 
                 if (waypointGo != null)
                 {
-                    waypointGo.SetActive(inFrame);
-                    if (inFrame) waypointGo.transform.localPosition = new Vector3(wx, wy, 0f);
+                    if (waypointGo.activeSelf != inFrame) waypointGo.SetActive(inFrame);
+                    if (inFrame)
+                    {
+                        Vector3 wp = new Vector3(wx, wy, 0f);
+                        if ((wp - lastWpPos).sqrMagnitude > 0.04f)
+                        {
+                            lastWpPos = wp;
+                            waypointGo.transform.localPosition = wp;
+                        }
+                    }
                 }
                 if (edgeArrowGo != null)
                 {
-                    edgeArrowGo.SetActive(!inFrame);
+                    if (edgeArrowGo.activeSelf != (!inFrame)) edgeArrowGo.SetActive(!inFrame);
                     if (!inFrame)
                     {
                         float maxAbs = Mathf.Max(Mathf.Abs(wx), Mathf.Abs(wy));
                         float scale = maxAbs > 0.01f ? ((halfV - 11f) / maxAbs) : 1f;
-                        edgeArrowGo.transform.localPosition = new Vector3(wx * scale, wy * scale, 0f);
+                        Vector3 ep = new Vector3(wx * scale, wy * scale, 0f);
+                        if ((ep - lastEdgePos).sqrMagnitude > 0.04f)
+                        {
+                            lastEdgePos = ep;
+                            edgeArrowGo.transform.localPosition = ep;
+                        }
                         float ang = Mathf.Atan2(-wx, wy) * Mathf.Rad2Deg;
-                        edgeArrowGo.transform.localEulerAngles = new Vector3(0f, 0f, ang);
+                        if (Mathf.Abs(Mathf.DeltaAngle(lastEdgeRotZ, ang)) > 0.35f)
+                        {
+                            lastEdgeRotZ = ang;
+                            edgeArrowGo.transform.localEulerAngles = new Vector3(0f, 0f, ang);
+                        }
                     }
                 }
             }
@@ -518,6 +616,14 @@ namespace WuxiaMap
             edgeArrowGo = null;
             poolNodes.Clear();
             poolTex.Clear();
+            poolLastTex.Clear();
+            poolLastSize.Clear();
+            poolLastOpen.Clear();
+            lastMapTexRef = null;
+            lastTitleStr = "";
+            lastOrientStr = "";
+            lastZoomStr = "";
+            lastUvRect = new Rect(-1f, -1f, -1f, -1f);
             Ngui.CleanHandlers();
         }
     }

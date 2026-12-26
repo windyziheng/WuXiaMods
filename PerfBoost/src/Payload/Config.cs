@@ -23,6 +23,7 @@ namespace PerfBoost
         public bool PhysicsGuard;
         public bool VasGuard;
         public string StorageMode;      // auto / ssd / hdd
+        public string BalanceMode;      // auto / monitor / off
 
         public string WaterQuality;     // vanilla / high / medium / low / fastest
         public string ShadowMode;       // vanilla / 2_cascades / 1_cascade / off
@@ -54,6 +55,7 @@ namespace PerfBoost
         public static bool PhysicsGuard = true;
         public static bool VasGuard = true;
         public static string StorageMode = "auto";
+        public static string RawBalanceMode = "auto";
 
         public static string RawWaterQuality = "auto";
         public static string RawShadowMode = "auto";
@@ -95,6 +97,7 @@ namespace PerfBoost
             PhysicsGuard = BoolVal(kv, "physics_guard", true);
             VasGuard = BoolVal(kv, "vas_guard", true);
             StorageMode = NormStorage(StrVal(kv, "storage_mode", "auto"));
+            RawBalanceMode = NormBalanceMode(StrVal(kv, "balance_mode", "auto"));
 
             RawWaterQuality = NormWater(StrVal(kv, "water_quality", "auto"));
             RawShadowMode = NormShadowMode(StrVal(kv, "shadow_mode", "auto"));
@@ -134,6 +137,7 @@ namespace PerfBoost
             e.PhysicsGuard = PhysicsGuard;
             e.VasGuard = VasGuard;
             e.StorageMode = StorageMode;
+            e.BalanceMode = (Preset == "lossless") ? (RawBalanceMode == "auto" ? "monitor" : RawBalanceMode) : RawBalanceMode;
 
             // 先生成预设基线
             string water = "vanilla", shadow = "vanilla", ssao = "vanilla", bloom = "vanilla";
@@ -143,29 +147,29 @@ namespace PerfBoost
 
             if (Preset == "auto")
             {
-                // 1) CPU 维度（所有设备在 Unity 4.6 DX9 杭州均存在 CPU DrawCall 瓶颈）
-                water = HardwareProfile.Gpu == GpuTier.High && HardwareProfile.Pixels == PixelTier.Std ? "fastest" : "fastest";
+                // 1) CPU 维度（所有设备在 Unity 4.6 DX9 杭州均存在主线程 DrawCall / Forward DepthNormals 双遍提交瓶颈）
+                water = "fastest";
+                lod = HardwareProfile.Cpu == CpuTier.Low ? 0.85f : 1.0f;
                 if (HardwareProfile.Cpu == CpuTier.Low)
                 {
                     shadow = "1_cascade";
                     shadowDist = 25;
                     skinW = 1;
                     pixLights = 1;
-                    lod = 1.0f;
                     terrain = "fast";
                     camCull = "aggressive";
                 }
                 else
                 {
-                    shadow = "2_cascades";
-                    shadowDist = 35;
+                    shadow = "1_cascade";
+                    shadowDist = 30;
                     skinW = 2;
                     pixLights = 2;
                     terrain = "balanced";
                     camCull = "medium";
                 }
 
-                // 2) GPU / 分辨率填充率维度（正交：独显低分屏不砍 Bloom/AA/贴图；核显或 2K/4K 针对性降填充率与 RT VAS）
+                // 2) GPU / 分辨率填充率维度（正交：独显保留 FXAA+去HDR Bloom；核显降全特效并控温）
                 if (HardwareProfile.Gpu == GpuTier.LowIgpu)
                 {
                     ssao = "off";
@@ -177,26 +181,20 @@ namespace PerfBoost
                 }
                 else if (HardwareProfile.Pixels == PixelTier.HiDpi)
                 {
-                    // 2K / 3440x1440 / 4K：像素量 4-8x，半分辨率 SSAO + 去 HDR Bloom + 降采样描边省 75% RT 内存与带宽，肉眼几乎无损
-                    ssao = "half_res";
+                    // 2K / 3440x1440 / 4K：关 Forward DepthNormals 双遍提交 SSAO + 去 HDR Bloom + 仅 FXAA + 闲置零渲染描边
+                    ssao = "off";
                     bloom = "no_hdr";
+                    aa = "fxaa_only";
                     hl = "fast";
                     vsync = "off";
                     fpsCap = HardwareProfile.RefreshRate > 60 ? Math.Min(HardwareProfile.RefreshRate, 144) : 60;
                 }
-                else if (HardwareProfile.Gpu == GpuTier.Mid)
-                {
-                    ssao = "half_res";
-                    bloom = "no_hdr";
-                    hl = "fast";
-                    vsync = "off";
-                }
                 else
                 {
-                    // High GPU + <=1080P：保留高贴图、Bloom、AA、SSAO（只开半分辨率可选），专注 CPU DrawCall 降负
-                    ssao = HardwareProfile.Pixels == PixelTier.Fhd ? "half_res" : "vanilla";
-                    bloom = "vanilla";
-                    aa = "vanilla";
+                    // 1080P/标清 + 中高端独显：保留 FXAA、非 HDR 辉光与动态按需交互描边，彻底消灭 SSAO DepthNormals 双遍几何提交与 MSAA 冗余
+                    ssao = "off";
+                    bloom = "no_hdr";
+                    aa = "fxaa_only";
                     hl = "fast";
                     vsync = "off";
                 }
@@ -214,18 +212,21 @@ namespace PerfBoost
             }
             else if (Preset == "lossless")
             {
-                // 纯无损：仅启用无损层（读条加速、深度泄漏修复、远距灯/NPC裁剪、物理防雪崩、VAS守卫），不改画质参数
+                // 纯无损：仅启用无损层（读条加速、深度泄漏修复、远距灯/NPC/室内房间裁剪、物理防雪崩、VAS守卫与闲置零开销描边）
+                hl = "fast";
                 camCull = "medium";
             }
             else if (Preset == "balanced")
             {
                 water = "fastest";
-                shadow = "2_cascades";
-                shadowDist = 35;
+                shadow = "1_cascade";
+                shadowDist = 32;
                 ssao = "half_res";
                 bloom = "no_hdr";
+                aa = "fxaa_only";
                 pixelLightsDefault(ref pixLights, 2);
                 skinW = 2;
+                lod = 1.0f;
                 hl = "fast";
                 terrain = "balanced";
                 camCull = "medium";
@@ -327,6 +328,7 @@ namespace PerfBoost
                    " skin=" + (e.SkinWeights > 0 ? e.SkinWeights + "B" : "van") +
                    " lightCull=" + (e.CullFarLights ? e.LightCullDist + "m" : "off") +
                    " npcCull=" + (e.CullFarNpcs ? e.NpcCullDist + "m" : "off") +
+                   " bal=" + e.BalanceMode +
                    " vsync=" + e.VsyncMode +
                    " cap=" + (e.FpsCap < 0 ? "van" : (e.FpsCap == 0 ? "inf" : e.FpsCap.ToString())) +
                    " hud=" + (ShowHud ? "on" : "off") + "(" + HotkeyClient.GetSpec("perfboost.hud") + ")";
@@ -352,6 +354,21 @@ namespace PerfBoost
             if (v.IndexOf("hdd") >= 0 || v.IndexOf("机械") >= 0) return "hdd";
             if (v.IndexOf("ssd") >= 0 || v.IndexOf("固态") >= 0) return "ssd";
             return "auto";
+        }
+
+        public static string NormBalanceMode(string s)
+        {
+            string v = (s ?? "").Trim().ToLowerInvariant();
+            if (v == "仅监控" || v == "监控" || v == "monitor") return "monitor";
+            if (v == "关闭" || v == "off" || v == "0") return "off";
+            return "auto";
+        }
+
+        public static string BalanceModeDisplayName(string m)
+        {
+            if (m == "monitor") return "仅监控";
+            if (m == "off") return "关闭";
+            return "自动平衡";
         }
 
         static string NormWater(string s)
@@ -412,6 +429,7 @@ namespace PerfBoost
             string v = (s ?? "").Trim().ToLowerInvariant();
             if (v == "跟随预设" || v == "auto" || v == "") return "auto";
             if (v == "原版" || v == "vanilla") return "vanilla";
+            if (v == "仅fxaa(省msaa)" || v == "仅fxaa" || v == "fxaa_only" || v == "fxaa") return "fxaa_only";
             if (v == "开启" || v == "on" || v == "1") return "on";
             if (v == "关闭" || v == "off" || v == "0") return "off";
             return "auto";

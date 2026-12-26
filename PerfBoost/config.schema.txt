@@ -13,6 +13,7 @@ npc_cull_dist|int|  └ NPC裁剪距离（米）|50|25,100,5
 physics_guard|bool|弱CPU物理步长防雪崩保护|1|
 vas_guard|bool|32位虚拟地址空间(VAS)警戒保护|1|
 storage_mode|enum|磁盘流式策略（防机械盘进图卡顿）|自动|自动,SSD固态,HDD机械
+balance_mode|enum|CPU/GPU算力双向动态平衡|自动平衡|自动平衡,仅监控,关闭
 
 # ---- 分项画质与帧率微调（跟随预设=按预设/硬件决定）----
 water_quality|enum|水面画质（杭州提帧最显著）|跟随预设|跟随预设,原版,高,中,低,极速
@@ -20,7 +21,7 @@ shadow_mode|enum|阴影级联模式|跟随预设|跟随预设,原版,2级联,1�
 shadow_distance|enum|阴影渲染距离（米）|跟随预设|跟随预设,原版,60,45,35,25
 ssao_mode|enum|环境光遮蔽(SSAO)|跟随预设|跟随预设,原版,半分辨率,关闭
 bloom_mode|enum|泛光(Bloom)优化|跟随预设|跟随预设,原版,去HDR,轻量,关闭
-aa_mode|enum|抗锯齿(MSAA)|跟随预设|跟随预设,原版,开启,关闭
+aa_mode|enum|抗锯齿模式|跟随预设|跟随预设,原版,仅FXAA(省MSAA),开启,关闭
 pixel_lights|enum|每物体实时像素光源上限|跟随预设|跟随预设,原版,4,2,1,0
 skin_weights|enum|角色蒙皮骨骼数（省CPU）|跟随预设|跟随预设,原版,4骨骼,2骨骼,1骨骼
 lod_bias|enum|模型LOD细节倍率|跟随预设|跟随预设,原版,2.0,1.0,0.7

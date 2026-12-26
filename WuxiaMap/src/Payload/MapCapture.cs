@@ -56,6 +56,27 @@ namespace WuxiaMap
             ClearWaypoint();
         }
 
+        static System.Reflection.MethodInfo miPerfCaptureBypass;
+        static bool perfBypassChecked;
+
+        static void SetPerfCaptureBypass(bool bypass)
+        {
+            try
+            {
+                if (!perfBypassChecked)
+                {
+                    perfBypassChecked = true;
+                    Type sc = Util.Find("PerfBoost.SceneCuller");
+                    if (sc != null)
+                        miPerfCaptureBypass = sc.GetMethod("SetCaptureBypass",
+                            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                }
+                if (miPerfCaptureBypass != null)
+                    miPerfCaptureBypass.Invoke(null, new object[] { bypass });
+            }
+            catch { }
+        }
+
         public static bool CaptureCurrentScene(SceneScanResult scan)
         {
             if (scan == null) return false;
@@ -162,6 +183,7 @@ namespace WuxiaMap
             RenderTexture prevRT = RenderTexture.active;
             RenderTexture rt = null;
             Texture2D tex = null;
+            SetPerfCaptureBypass(true);
             try
             {
                 RenderSettings.fog = false;
@@ -197,6 +219,7 @@ namespace WuxiaMap
             }
             finally
             {
+                SetPerfCaptureBypass(false);
                 cam.targetTexture = null;
                 RenderTexture.active = prevRT;
                 if (rt != null) RenderTexture.ReleaseTemporary(rt);

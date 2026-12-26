@@ -18,7 +18,7 @@ namespace PerfBoost
         public static float CurrentFps { get; private set; }
         public static float CurrentMs { get; private set; }
 
-        const int PillW = 540;
+        const int PillW = 640;
         const int PillH = 38;
         const int PillR = 10;
 
@@ -183,8 +183,8 @@ namespace PerfBoost
                     ApplyCrispShadow(fpsComp);
                 }
 
-                // 详细信息（32位VAS | 场景与档位）
-                GameObject infoGo = Ngui.Node("Info", pill.transform, new Vector3(-PillW * 0.5f + 204f, 0f, 0f));
+                // 详细信息（32位VAS | CPU/GPU负载 | 场景与档位）
+                GameObject infoGo = Ngui.Node("Info", pill.transform, new Vector3(-PillW * 0.5f + 196f, 0f, 0f));
                 infoComp = Ngui.Label(infoGo, uiFont, "", 16, ColMist, 16, "Left", "Left", false, 0);
                 if (infoComp != null)
                 {
@@ -246,10 +246,19 @@ namespace PerfBoost
             string scTag = ShortSceneLabel(sc);
             string presetTag = Config.PresetDisplayName(Config.Preset);
             string vasWarn = HardwareProfile.VasWarning ? "!" : "";
+            string workTag = "";
+            if (WorkloadProbe.IsActive && WorkloadProbe.CpuSampleReady)
+            {
+                workTag = " | CPU " + WorkloadProbe.MainThreadCpuPct.ToString("F0", CultureInfo.InvariantCulture) + "%";
+                if (WorkloadProbe.GpuCounterAvailable && WorkloadProbe.GpuSampleReady)
+                    workTag += " · GPU " + WorkloadProbe.Gpu3dAdapterPct.ToString("F0", CultureInfo.InvariantCulture) + "%(" + WorkloadProbe.BottleneckShortLabel() + ")";
+                else
+                    workTag += "(" + WorkloadProbe.BottleneckShortLabel() + ")";
+            }
 
             string infoStr = "| VAS " + vasUsedG.ToString("F1", CultureInfo.InvariantCulture) + "/" +
                              vasTotG.ToString("F1", CultureInfo.InvariantCulture) + "G" + vasWarn +
-                             " | " + scTag + " · " + presetTag;
+                             workTag + " | " + scTag + "·" + presetTag;
             Ngui.SetText(infoComp, infoStr);
             Ngui.SetColor(infoComp, HardwareProfile.VasWarning ? ColLow : ColMist);
         }

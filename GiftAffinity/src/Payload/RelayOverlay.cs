@@ -45,6 +45,8 @@ namespace GiftAffinity
         static GameObject mainRoot;
         static Component boundRelay;
         static object uiFont;
+        static bool globalChecked;
+        static FieldInfo fGlobalCFormOpen, fGlobalDevelop;
 
         static readonly SlotBadge[] slotBadges = new SlotBadge[MaxSlots];
         static PillWidget detailPill;
@@ -122,8 +124,33 @@ namespace GiftAffinity
             return go.GetComponent(rt);
         }
 
+        static bool IsRelayIdleContext()
+        {
+            if (!globalChecked)
+            {
+                globalChecked = true;
+                Type gg = Util.Find("GameGlobal");
+                if (gg != null)
+                {
+                    fGlobalCFormOpen = Util.FindField(gg, "m_bCFormOpen");
+                    fGlobalDevelop = Util.FindField(gg, "m_bUIDevelop");
+                }
+            }
+            if (fGlobalCFormOpen == null || fGlobalDevelop == null) return false;
+            try
+            {
+                if (fGlobalCFormOpen.GetValue(null) is bool && (bool)fGlobalCFormOpen.GetValue(null)) return false;
+                if (fGlobalDevelop.GetValue(null) is bool && (bool)fGlobalDevelop.GetValue(null)) return false;
+                return true;
+            }
+            catch { return false; }
+        }
+
         public static void Tick()
         {
+            if (!HasOverlayObjects && IsRelayIdleContext())
+                return;
+
             Component relay = FindUIRelay();
             if (relay == null)
             {

@@ -50,6 +50,7 @@ namespace WuxiaMap
         public string Summary;
         public string Reward;
         public string DoneFlag;
+        public string CodexUri;
     }
 
     public sealed class LandmarkMeta
@@ -234,6 +235,7 @@ namespace WuxiaMap
                 m.Summary = r[5].Trim();
                 m.Reward = r[6].Trim();
                 m.DoneFlag = r.Length > 7 ? r[7].Trim() : "";
+                m.CodexUri = r.Length > 8 ? r[8].Trim() : "";
                 if (string.IsNullOrEmpty(m.MapCode)) continue;
                 List<QuestNpcMeta> list;
                 if (!questNpcsByMap.TryGetValue(m.MapCode, out list))
@@ -280,6 +282,12 @@ namespace WuxiaMap
             return scenes.TryGetValue(mapCode, out m) ? m : null;
         }
 
+        public static string GetSceneGuideUri(string mapCode)
+        {
+            SceneMeta m = GetSceneMeta(mapCode);
+            return (m != null && !string.IsNullOrEmpty(m.GuideUri)) ? m.GuideUri : "";
+        }
+
         public static ChestMeta GetChestMeta(string boxId)
         {
             EnsureLoaded();
@@ -309,14 +317,17 @@ namespace WuxiaMap
             if (!string.IsNullOrEmpty(npcName))
             {
                 string clean = npcName.Trim();
+                // 当现场已读出有效 NpcId 时，姓名兜底仅允许匹配未指定 NpcId(<=0) 的泛用条目，防止重名普通村民误标为任务 NPC
                 for (int i = 0; i < list.Count; i++)
                 {
                     QuestNpcMeta q = list[i];
+                    if (npcId > 0 && q.NpcId > 0) continue;
                     if (string.Equals(q.NpcName, clean, StringComparison.Ordinal)) return q;
                 }
                 for (int i = 0; i < list.Count; i++)
                 {
                     QuestNpcMeta q = list[i];
+                    if (npcId > 0 && q.NpcId > 0) continue;
                     if (q.NpcName.Length >= 2 && clean.IndexOf(q.NpcName, StringComparison.Ordinal) >= 0) return q;
                 }
             }
@@ -396,13 +407,24 @@ namespace WuxiaMap
             return false;
         }
 
+        static readonly Dictionary<string, FieldInfo> globalBoolFieldCache =
+            new Dictionary<string, FieldInfo>(StringComparer.Ordinal);
+        static string todTimeSearchedScene = "";
+        static UnityEngine.Object cachedTodTime;
+        static FieldInfo cachedTodInsideField;
+
         public static bool GetGlobalBool(string fieldName)
         {
             EnsureReflect();
-            if (tGameGlobal == null) return false;
+            if (tGameGlobal == null || string.IsNullOrEmpty(fieldName)) return false;
             try
             {
-                FieldInfo f = tGameGlobal.GetField(fieldName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                FieldInfo f;
+                if (!globalBoolFieldCache.TryGetValue(fieldName, out f))
+                {
+                    f = tGameGlobal.GetField(fieldName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                    globalBoolFieldCache[fieldName] = f;
+                }
                 if (f != null) { object v = f.GetValue(null); return v is bool && (bool)v; }
             }
             catch { }
@@ -412,10 +434,15 @@ namespace WuxiaMap
         public static void SetGlobalBool(string fieldName, bool value)
         {
             EnsureReflect();
-            if (tGameGlobal == null) return;
+            if (tGameGlobal == null || string.IsNullOrEmpty(fieldName)) return;
             try
             {
-                FieldInfo f = tGameGlobal.GetField(fieldName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                FieldInfo f;
+                if (!globalBoolFieldCache.TryGetValue(fieldName, out f))
+                {
+                    f = tGameGlobal.GetField(fieldName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                    globalBoolFieldCache[fieldName] = f;
+                }
                 if (f != null) f.SetValue(null, value);
             }
             catch { }
@@ -471,11 +498,21 @@ namespace WuxiaMap
             {
                 try
                 {
-                    UnityEngine.Object inst = UnityEngine.Object.FindObjectOfType(tTODTime);
-                    if (inst != null)
+                    string sc = "";
+                    try { sc = Application.loadedLevelName ?? ""; } catch { }
+                    if (cachedTodTime == null && !string.Equals(todTimeSearchedScene, sc, StringComparison.Ordinal))
                     {
-                        FieldInfo f = tTODTime.GetField("m_bInside", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                        if (f != null) { object v = f.GetValue(inst); if (v is bool && (bool)v) return true; }
+                        todTimeSearchedScene = sc;
+                        GameObject sky = GameObject.FindGameObjectWithTag("WorldTime");
+                        if (sky != null) cachedTodTime = sky.GetComponent(tTODTime);
+                        if (cachedTodTime == null) cachedTodTime = UnityEngine.Object.FindObjectOfType(tTODTime);
+                        if (cachedTodTime != null && cachedTodInsideField == null)
+                            cachedTodInsideField = tTODTime.GetField("m_bInside", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    }
+                    if (cachedTodTime != null && cachedTodInsideField != null)
+                    {
+                        object v = cachedTodInsideField.GetValue(cachedTodTime);
+                        if (v is bool && (bool)v) return true;
                     }
                 }
                 catch { }
@@ -653,14 +690,33 @@ namespace WuxiaMap
 
         public static bool HasCollectionFlag(string flag)
         {
+            return HasListFlag(fiCollectionList, flag);
+        }
+
+        public static bool HasAnyQuestFlag(string csvFlags)
+        {
+            if (string.IsNullOrEmpty(csvFlags)) return false;
+            string[] toks = csvFlags.Split(',');
+            for (int i = 0; i < toks.Length; i++)
+            {
+                string f = toks[i].Trim();
+                if (f.Length == 0) continue;
+                if (HasListFlag(fiCollectionList, f) || HasListFlag(fiEventList, f))
+                    return true;
+            }
+            return false;
+        }
+
+        static bool HasListFlag(FieldInfo listField, string flag)
+        {
             if (string.IsNullOrEmpty(flag)) return false;
             string cleanFlag = flag.Trim();
             if (cleanFlag.Length == 0) return false;
             object ps = GetPlayerStatusInstance();
-            if (ps == null || fiCollectionList == null) return false;
+            if (ps == null || listField == null) return false;
             try
             {
-                IList list = fiCollectionList.GetValue(ps) as IList;
+                IList list = listField.GetValue(ps) as IList;
                 if (list != null)
                 {
                     for (int i = 0; i < list.Count; i++)

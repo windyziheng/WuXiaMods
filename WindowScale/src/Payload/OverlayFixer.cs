@@ -27,6 +27,11 @@ namespace WindowScale
     {
         static bool typesLookedUp;
 
+        static Type tGameGlobal;
+        static FieldInfo fGlobalBattle;
+        static string stringSearchedScene = "";
+        static bool stringMissingInScene;
+
         static Type tUiRoot;
         static PropertyInfo pRootActiveHeight;
         static PropertyInfo pRootPsa;
@@ -87,6 +92,10 @@ namespace WindowScale
         {
             if (typesLookedUp) return;
             typesLookedUp = true;
+
+            tGameGlobal = Util.Find("GameGlobal") ?? Util.Find("Heluo.Wulin.GameGlobal");
+            if (tGameGlobal != null)
+                fGlobalBattle = Util.FindField(tGameGlobal, "m_bBattle");
 
             tUiRoot = Ngui.T("UIRoot");
             if (tUiRoot != null)
@@ -151,6 +160,8 @@ namespace WindowScale
             activeListOverlays.Clear();
             cachedBattleOverlay = null;
             cachedStringOverlay = null;
+            stringSearchedScene = "";
+            stringMissingInScene = false;
             LastHpBarsFixed = 0;
             LastBattleEffectsFixed = 0;
             LastHoverFixed = 0;
@@ -298,6 +309,17 @@ namespace WindowScale
             LastBattleEffectsFixed = 0;
             LastHoverFixed = 0;
 
+            bool inBattle = false;
+            if (fGlobalBattle != null)
+            {
+                try { inBattle = (bool)fGlobalBattle.GetValue(null); } catch { }
+            }
+            if (!inBattle)
+            {
+                if ((object)cachedBattleOverlay != null) cachedBattleOverlay = null;
+                return;
+            }
+
             Component ov = FindCachedComponent(ref cachedBattleOverlay, ref nextBattleScan, tUiNgOverlay, 0.35f);
             if (ov == null || !ov.gameObject.activeInHierarchy) return;
 
@@ -384,6 +406,34 @@ namespace WindowScale
         {
             LastStringListFixed = 0;
             LastTalkClonesFixed = 0;
+
+            if (cachedStringOverlay == null && tUiStringOverlay != null)
+            {
+                string sc = "";
+                try { sc = Application.loadedLevelName ?? ""; } catch { }
+                if (stringMissingInScene && string.Equals(sc, stringSearchedScene, StringComparison.Ordinal))
+                    return;
+
+                Transform ur = Util.UiRootTransform();
+                if (ur != null)
+                {
+                    int n = ur.childCount;
+                    for (int i = 0; i < n; i++)
+                    {
+                        Component c = ur.GetChild(i).GetComponent(tUiStringOverlay);
+                        if (c != null) { cachedStringOverlay = c; break; }
+                    }
+                    if (cachedStringOverlay == null)
+                        cachedStringOverlay = ur.GetComponentInChildren(tUiStringOverlay);
+                    if (cachedStringOverlay == null)
+                    {
+                        stringSearchedScene = sc;
+                        stringMissingInScene = true;
+                        return;
+                    }
+                    stringMissingInScene = false;
+                }
+            }
 
             Component so = FindCachedComponent(ref cachedStringOverlay, ref nextStringScan, tUiStringOverlay, 0.5f);
             if (so == null || !so.gameObject.activeInHierarchy) return;

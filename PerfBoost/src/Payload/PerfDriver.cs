@@ -32,6 +32,7 @@ namespace PerfBoost
             }
             catch { gateEnabled = Config.Enabled; }
             IsGateEnabled = gateEnabled;
+            if (gateEnabled) WorkloadProbe.EnsureStarted();
         }
 
         void Update()
@@ -56,13 +57,17 @@ namespace PerfBoost
                 if (gateEnabled && !wasEnabled)
                 {
                     Log.Line("gate: ENABLED - applying PerfBoost (" + Config.Summary() + ")");
+                    WorkloadProbe.EnsureStarted();
                     LoadAccelerator.BumpGeneration();
                     RenderOptimizer.MarkAllDirty();
                 }
                 else if (!gateEnabled && wasEnabled)
                 {
                     Log.Line("gate: DISABLED - restoring all vanilla rendering/culling/loading states");
+                    AdaptiveBalancer.RestoreAll();
+                    WorkloadProbe.Stop();
                     LoadAccelerator.RestoreAll("mod disabled");
+                    SceneCuller.ShutdownWorker();
                     SceneCuller.RestoreAll();
                     RenderOptimizer.RestoreAll();
                     FpsOverlay.Destroy();
@@ -72,8 +77,14 @@ namespace PerfBoost
 
             if (!gateEnabled) return;
 
+            try { WorkloadProbe.SampleMainThread(); }
+            catch (Exception e) { Errors.Record("perf.probe", e); }
+
             try { LoadAccelerator.Tick(true); }
             catch (Exception e) { Errors.Record("perf.load", e); Log.Line("load tick " + e.GetType().Name + ": " + e.Message); }
+
+            try { AdaptiveBalancer.Tick(true); }
+            catch (Exception e) { Errors.Record("perf.balance", e); Log.Line("balance tick " + e.GetType().Name + ": " + e.Message); }
 
             try { RenderOptimizer.Tick(true); }
             catch (Exception e) { Errors.Record("perf.render", e); Log.Line("render tick " + e.GetType().Name + ": " + e.Message); }
@@ -86,6 +97,18 @@ namespace PerfBoost
 
             try { FpsOverlay.Tick(Config.ShowHud && !LoadAccelerator.IsActive); }
             catch (Exception e) { Errors.Record("perf.hud", e); Log.Line("hud tick " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        void OnDestroy()
+        {
+            WorkloadProbe.Stop();
+            SceneCuller.ShutdownWorker();
+        }
+
+        void OnApplicationQuit()
+        {
+            WorkloadProbe.Stop();
+            SceneCuller.ShutdownWorker();
         }
 
         void LateUpdate()

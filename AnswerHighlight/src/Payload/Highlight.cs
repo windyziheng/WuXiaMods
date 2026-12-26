@@ -23,7 +23,7 @@ namespace AnswerHighlight
     public static class Highlight
     {
         static Type tUIQuestion, tAnswerBtnNode, tControl, tTextParser, tGameGlobal, tUIStart;
-        static FieldInfo fBtnAnswerList, fAnswerType, fBtnAnswer, fGroup, fUIStart, fUIDevelop, fLoading;
+        static FieldInfo fBtnAnswerList, fAnswerType, fBtnAnswer, fGroup, fUIStart, fUIDevelop, fLoading, fPlayerTalk, fMovie, fCFormOpen;
         static MethodInfo mChangeColor;
         static PropertyInfo pText;
         static bool inited, initFailed, globalChecked;
@@ -47,6 +47,9 @@ namespace AnswerHighlight
                     fUIStart = Util.FindField(tGameGlobal, "m_bUIStart");
                     fUIDevelop = Util.FindField(tGameGlobal, "m_bUIDevelop");
                     fLoading = Util.FindField(tGameGlobal, "m_bLoading");
+                    fPlayerTalk = Util.FindField(tGameGlobal, "m_bPlayerTalk");
+                    fMovie = Util.FindField(tGameGlobal, "m_bMovie");
+                    fCFormOpen = Util.FindField(tGameGlobal, "m_bCFormOpen");
                 }
                 tUIStart = Util.Find("Heluo.Wulin.UI.UIStart");
             }
@@ -86,10 +89,26 @@ namespace AnswerHighlight
             return false;
         }
 
+        internal static bool IsExplorationIdle()
+        {
+            if (!globalChecked) IsTitleOrLoading();
+            if (fUIDevelop == null || fPlayerTalk == null || fMovie == null) return false;
+            try
+            {
+                if (fUIDevelop.GetValue(null) is bool && (bool)fUIDevelop.GetValue(null)) return false;
+                if (fPlayerTalk.GetValue(null) is bool && (bool)fPlayerTalk.GetValue(null)) return false;
+                if (fMovie.GetValue(null) is bool && (bool)fMovie.GetValue(null)) return false;
+                if (fCFormOpen != null && fCFormOpen.GetValue(null) is bool && (bool)fCFormOpen.GetValue(null)) return false;
+                return true;
+            }
+            catch { return false; }
+        }
+
         public static void Tick()
         {
             if (!Config.Enabled || !Config.Question) { LastState = "disabled"; return; }
             if (IsTitleOrLoading()) { LastState = "idle(title/loading)"; return; }
+            if (IsExplorationIdle()) { LastState = "idle(explore)"; return; }
             try { Apply(); }
             catch (Exception e)
             {
