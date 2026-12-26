@@ -77,6 +77,12 @@ namespace PerfBoost
                     return PerfProbe.Census();
                 case "ab":
                     return PerfProbe.Ab(p.Length > 2 ? p[2] : "reset");
+                case "audit":
+                    return PerfProbe.AuditSubScenes(p.Length > 2 ? p[2] : "");
+                case "enter":
+                    return PerfProbe.EnterPortal(p.Length > 2 ? p[2] : "0");
+                case "exit":
+                    return PerfProbe.ExitPortal(p.Length > 2 ? p[2] : "0");
                 default:
                     return "unknown perf subcommand: " + sub + "\n" + ModHelp();
             }
@@ -166,6 +172,9 @@ namespace PerfBoost
                     "before=" + beforeBypass + " bypass=" + duringBypass);
                 int uiDc = SceneCuller.CountIndexedUiDrawCalls();
                 chk("M0013 Zero UIDrawCall renderers indexed", uiDc == 0, "uiDrawCalls=" + uiDc);
+                int overlaps = SceneCuller.CountIndoorWorldOverlaps();
+                chk("M0013 Zero indoor/world component overlap", overlaps == 0,
+                    "overlap=" + overlaps + " dedup=" + SceneCuller.DuplicateIndoorSkipped + " pass2=" + SceneCuller.Pass2RecoveredRenderers);
                 chk("M0013 BgCuller worker alive", SceneCuller.IsBgWorkerAlive, "bgJobs=" + SceneCuller.BgCullJobsCompleted);
                 chk("M0013 PointLight ForceVertex active", !AdaptiveBalancer.IsActiveMode || SceneCuller.TotalPointLights == 0 || SceneCuller.VertexOffloadedLights > 0,
                     "vLights=" + SceneCuller.VertexOffloadedLights + "/" + SceneCuller.TotalPointLights);

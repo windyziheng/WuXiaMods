@@ -47,6 +47,8 @@ namespace PerfBoost
         {
             public Behaviour Portal;
             public Transform AnchorTr;
+            public Bounds RoomBounds;
+            public bool HasBounds;
             public Renderer[] Renderers;
             public bool[] OrigRenEnabled;
             public Light[] Lights;
@@ -54,6 +56,34 @@ namespace PerfBoost
             public ParticleSystem[] Particles;
             public bool[] OrigPartPlay;
             public bool Culled;
+        }
+
+        sealed class Pass1RoomCandidate
+        {
+            public Behaviour Portal;
+            public Transform Room;
+            public Transform Anchor;
+            public int Depth;
+            public float CentroidDistSq;
+        }
+
+        sealed class MutableIndoorRoom
+        {
+            public IndoorRoomEntry Entry;
+            public bool IsPass2Created;
+            public List<Renderer> Rens = new List<Renderer>();
+            public List<Light> Lights = new List<Light>();
+            public List<ParticleSystem> Pss = new List<ParticleSystem>();
+        }
+
+        sealed class IndoorAnchorInfo
+        {
+            public Behaviour Portal;
+            public Vector3 InPos;
+            public Vector3 OutPos;
+            public bool Is2F;
+            public MutableIndoorRoom Room;
+            public float MaxRadius;
         }
 
         sealed class ParticleEntry
@@ -122,7 +152,7 @@ namespace PerfBoost
         static Type tHighlightable, tTreasureBox, tStore, tMoveScene, tMovieCube, tDoorOpen, tTashWater, tTodSky, tRopeLink;
         static Type tUiDrawCall, tUiWidget, tUiPanel;
         static FieldInfo fGoNpc, fMovie, fBattle, fHouseInside, fNpcTalk, fOminTime;
-        static FieldInfo fPeAllRoom, fPeOutToOut, fPeMouseHit, fPeInsidePos;
+        static FieldInfo fPeAllRoom, fPeOutToOut, fPeMouseHit, fPeInsidePos, fPeOutCol, fPeGoOut;
 
         static string indexedScene = "";
         static int indexedLoadGen = -1;
@@ -176,6 +206,7 @@ namespace PerfBoost
         static readonly List<LightEntry> lightEntries = new List<LightEntry>();
         static readonly List<NpcEntry> npcEntries = new List<NpcEntry>();
         static readonly List<IndoorRoomEntry> indoorEntries = new List<IndoorRoomEntry>();
+        static readonly List<Behaviour> allPortalEffects = new List<Behaviour>();
         static readonly List<ParticleEntry> particleEntries = new List<ParticleEntry>();
         static readonly List<WaterScrollEntry> waterScrollEntries = new List<WaterScrollEntry>();
         static readonly List<WorldRenEntry> worldRenEntries = new List<WorldRenEntry>();
@@ -184,7 +215,35 @@ namespace PerfBoost
         static readonly List<RopeRbEntry> ropeRbEntries = new List<RopeRbEntry>();
         static readonly HashSet<int> indexedNpcIds = new HashSet<int>();
         static readonly HashSet<int> indoorObjIds = new HashSet<int>();
+        static readonly HashSet<int> claimedIndoorRenIds = new HashSet<int>();
+        static readonly HashSet<int> claimedIndoorLightIds = new HashSet<int>();
+        static readonly HashSet<int> claimedIndoorPsIds = new HashSet<int>();
         static readonly HashSet<int> protectedWorldIds = new HashSet<int>();
+        static readonly Dictionary<int, int> worldRenIdxById = new Dictionary<int, int>();
+
+        internal static int IndexedIndoorRoomCount { get { return indoorEntries.Count; } }
+        internal static int DuplicateIndoorSkipped { get; private set; }
+        internal static int Pass2RecoveredRenderers { get; private set; }
+        internal static int SkippedZeroBoundWorldRens { get; private set; }
+        internal static bool IsIndoorObject(int goInstanceId) { return indoorObjIds.Contains(goInstanceId); }
+        internal static bool TryGetWorldRenInfo(int renInstanceId, out bool culled, out Vector3 indexedCenter, out float indexedRad, out bool origEnabled)
+        {
+            int idx;
+            if (worldRenIdxById.TryGetValue(renInstanceId, out idx) && idx >= 0 && idx < worldRenEntries.Count)
+            {
+                WorldRenEntry wr = worldRenEntries[idx];
+                culled = wr.CulledByDist;
+                indexedCenter = new Vector3(wr.Cx, wr.Cy, wr.Cz);
+                indexedRad = wr.Radius;
+                origEnabled = wr.OrigEnabled;
+                return true;
+            }
+            culled = false;
+            indexedCenter = Vector3.zero;
+            indexedRad = 0f;
+            origEnabled = false;
+            return false;
+        }
 
         public static int TotalPointLights { get { return lightEntries.Count; } }
         public static int CulledPointLights { get; private set; }
@@ -271,6 +330,8 @@ namespace PerfBoost
                 fPeOutToOut = Util.FindField(tPortalEffect, "OutToOutSide");
                 fPeMouseHit = Util.FindField(tPortalEffect, "mousehit");
                 fPeInsidePos = Util.FindField(tPortalEffect, "PortalInsidePosition");
+                fPeOutCol = Util.FindField(tPortalEffect, "OutSideHitcollider");
+                fPeGoOut = Util.FindField(tPortalEffect, "GoingToOutSide");
             }
             tPartDay = Util.Find("ParticleAtDay");
             tPartNight = Util.Find("ParticleAtNight");
@@ -279,7 +340,7 @@ namespace PerfBoost
             tHighlightable = Util.Find("HighlightableObject");
             tTreasureBox = Util.Find("TreasureBox");
             tStore = Util.Find("Store");
-            tMoveScene = Util.Find("MoveScene");
+            tMoveScene = Util.Find("MoveScenes") ?? Util.Find("MoveScene");
             tMovieCube = Util.Find("MovieEventCube");
             tDoorOpen = Util.Find("DoorOpen");
             tTashWater = Util.Find("TasharenWater");
@@ -350,11 +411,34 @@ namespace PerfBoost
         static bool IsAnyPortalTransitioning()
         {
             if (fPeMouseHit == null) return false;
-            for (int i = 0; i < indoorEntries.Count; i++)
+            for (int i = 0; i < allPortalEffects.Count; i++)
             {
-                Behaviour p = indoorEntries[i].Portal;
+                Behaviour p = allPortalEffects[i];
                 if (p == null) continue;
                 try { if ((bool)fPeMouseHit.GetValue(p)) return true; } catch { }
+            }
+            return false;
+        }
+
+        static bool IsPosInAnyIndoorRoom(Vector3 pos, float pad)
+        {
+            float padSq = pad * pad;
+            for (int i = 0; i < indoorEntries.Count; i++)
+            {
+                IndoorRoomEntry ie = indoorEntries[i];
+                if (ie.HasBounds)
+                {
+                    Bounds b = ie.RoomBounds;
+                    if (pos.x >= b.min.x - pad && pos.x <= b.max.x + pad &&
+                        pos.z >= b.min.z - pad && pos.z <= b.max.z + pad)
+                        return true;
+                }
+                else if (ie.AnchorTr != null)
+                {
+                    Vector3 d = ie.AnchorTr.position - pos;
+                    if (d.x * d.x + d.z * d.z <= padSq)
+                        return true;
+                }
             }
             return false;
         }
@@ -404,8 +488,9 @@ namespace PerfBoost
             float now = Time.realtimeSinceStartup;
             if (!sceneExtrasIndexed)
             {
-                IndexSceneLights();
+                PopulateProtectedWorldIds();
                 IndexIndoorRooms();
+                IndexSceneLights();
                 IndexParticlesAndWater();
                 IndexWorldRenderersAndExtras();
                 sceneExtrasIndexed = true;
@@ -419,18 +504,28 @@ namespace PerfBoost
 
             EffectiveSettings e = Config.Effective;
             bool suspendCull = IsMoviePlaying() || IsInBattle();
-            bool keepIndoorAll = !e.CullFarLights || suspendCull || IsHouseInside() || IsAnyPortalTransitioning();
+            bool houseInside = IsHouseInside();
+            bool keepIndoorAll = !e.CullFarLights || suspendCull || houseInside || IsAnyPortalTransitioning();
             if (keepIndoorAll && CulledIndoorRenderers > 0)
             {
                 UpdateIndoors(false, Vector3.zero, false);
+            }
+
+            Camera mcQuick = Camera.main;
+            bool unrecognizedIndoor = false;
+            if (houseInside)
+            {
+                Transform quickFocus = GetFocusTransform(now);
+                bool camInRoom = (mcQuick != null && IsPosInAnyIndoorRoom(mcQuick.transform.position, 65f));
+                bool playerInRoom = (quickFocus != null && IsPosInAnyIndoorRoom(quickFocus.position, 65f));
+                unrecognizedIndoor = !(camInRoom || playerInRoom);
             }
 
             bool allowWorldWait = (now - sceneIndexedAt >= 1.0f);
             if (!captureBypass && allowWorldWait && (now >= nextWorldCheck || !lastWorldCamValid))
             {
                 nextWorldCheck = now + 0.05f;
-                Camera mcQuick = Camera.main;
-                bool worldQuickActive = e.CullFarLights && !suspendCull && mcQuick != null;
+                bool worldQuickActive = e.CullFarLights && !suspendCull && !unrecognizedIndoor && mcQuick != null;
                 if (worldQuickActive || CulledWorldRenderers > 0 || CulledSmallShadows > 0 || lastWorldCamValid)
                     UpdateWorldRenderers(worldQuickActive, mcQuick, e);
             }
@@ -442,17 +537,21 @@ namespace PerfBoost
             Vector3 focusPos = focus != null ? focus.position : Vector3.zero;
             bool hasFocus = focus != null;
 
-            Camera cam = Camera.main;
-            UpdateLights(e.CullFarLights && !suspendCull && hasFocus, e.LightCullDist, focusPos);
-            UpdateIndoors(!keepIndoorAll, cam != null ? cam.transform.position : Vector3.zero, cam != null);
-            UpdateParticlesAndWater(e.CullFarLights && !suspendCull && hasFocus, AdaptiveBalancer.AdjustParticleCullDist(e.LightCullDist + 10), focusPos);
+            Camera cam = mcQuick != null ? mcQuick : Camera.main;
+            Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
+            bool hasCam = (cam != null);
+            bool hasAnyFocus = hasFocus || hasCam;
+
+            UpdateLights(e.CullFarLights && !suspendCull && hasAnyFocus, e.LightCullDist, focusPos, hasFocus, camPos, hasCam);
+            UpdateIndoors(!keepIndoorAll, camPos, hasCam);
+            UpdateParticlesAndWater(e.CullFarLights && !suspendCull && hasAnyFocus, AdaptiveBalancer.AdjustParticleCullDist(e.LightCullDist + 10), focusPos, hasFocus, camPos, hasCam);
 
             int effNpcDist = e.NpcCullDist;
             if (cam != null && cam.farClipPlane > 5f && cam.farClipPlane < 50f)
                 effNpcDist = Math.Min(effNpcDist, (int)cam.farClipPlane + 6);
-            UpdateNpcs(e.CullFarNpcs && !suspendCull && hasFocus, effNpcDist, focusPos);
+            UpdateNpcs(e.CullFarNpcs && !suspendCull && hasAnyFocus, effNpcDist, focusPos, hasFocus, camPos, hasCam);
 
-            bool worldActive = !captureBypass && allowWorldWait && e.CullFarLights && !suspendCull && cam != null;
+            bool worldActive = !captureBypass && allowWorldWait && e.CullFarLights && !suspendCull && !unrecognizedIndoor && cam != null;
             if (!worldActive)
                 UpdateWorldRenderers(false, cam, e);
             UpdateWorldAnimsAndRopes(worldActive, cam);
@@ -468,6 +567,7 @@ namespace PerfBoost
             lightEntries.Clear();
             npcEntries.Clear();
             indoorEntries.Clear();
+            allPortalEffects.Clear();
             particleEntries.Clear();
             waterScrollEntries.Clear();
             worldRenEntries.Clear();
@@ -476,7 +576,14 @@ namespace PerfBoost
             ropeRbEntries.Clear();
             indexedNpcIds.Clear();
             indoorObjIds.Clear();
+            claimedIndoorRenIds.Clear();
+            claimedIndoorLightIds.Clear();
+            claimedIndoorPsIds.Clear();
             protectedWorldIds.Clear();
+            worldRenIdxById.Clear();
+            DuplicateIndoorSkipped = 0;
+            Pass2RecoveredRenderers = 0;
+            SkippedZeroBoundWorldRens = 0;
             indexedScene = sc;
             indexedLoadGen = gen;
             sceneExtrasIndexed = false;
@@ -510,8 +617,10 @@ namespace PerfBoost
             for (int i = 0; i < all.Length; i++)
             {
                 Light l = all[i];
-                if (l == null) continue;
+                if (l == null || l.gameObject == null) continue;
                 if (l.type != LightType.Point && l.type != LightType.Spot) continue;
+                if (claimedIndoorLightIds.Contains(l.GetInstanceID()) || indoorObjIds.Contains(l.gameObject.GetInstanceID()))
+                    continue;
 
                 LightEntry entry = new LightEntry();
                 entry.Light = l;
@@ -535,65 +644,497 @@ namespace PerfBoost
                 Log.Line("culler indexed " + lightEntries.Count + " point/spot lights (staggered " + StaggeredLanterns + " OminLightSwitvh)");
         }
 
+        static int GetTransformDepth(Transform tr)
+        {
+            int depth = 0;
+            for (Transform cur = tr; cur != null; cur = cur.parent) depth++;
+            return depth;
+        }
+
+        static bool Is2FPortal(Component pe, Transform goOut)
+        {
+            try
+            {
+                if (pe != null)
+                {
+                    Transform[] peTrs = pe.GetComponentsInChildren<Transform>(true);
+                    for (int k = 0; k < peTrs.Length; k++)
+                        if (peTrs[k] != null && peTrs[k].CompareTag("Room_2F")) return true;
+                }
+                if (goOut != null)
+                {
+                    Transform[] goTrs = goOut.GetComponentsInChildren<Transform>(true);
+                    for (int k = 0; k < goTrs.Length; k++)
+                        if (goTrs[k] != null && goTrs[k].CompareTag("Room_2F")) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        static Vector3 GetPortalOutPos(Component pe)
+        {
+            Vector3 outPos = pe.transform.position;
+            Collider outCol = null;
+            Transform goOut = null;
+            if (fPeOutCol != null) { try { outCol = fPeOutCol.GetValue(pe) as Collider; } catch { } }
+            if (fPeGoOut != null) { try { goOut = fPeGoOut.GetValue(pe) as Transform; } catch { } }
+            if (outCol != null)
+            {
+                outPos = outCol.bounds.center;
+                if (outPos.sqrMagnitude < 0.01f) outPos = outCol.transform.position;
+            }
+            else if (goOut != null)
+            {
+                outPos = goOut.position;
+            }
+            return outPos;
+        }
+
+        static bool IsIndexableIndoorRenderer(Renderer r)
+        {
+            if (r == null || !r.enabled || r.gameObject == null) return false;
+            if (r.gameObject.hideFlags != HideFlags.None) return false;
+            if (r is SkinnedMeshRenderer || r is ParticleRenderer || r.GetType().Name == "ParticleSystemRenderer") return false;
+            if (tUiDrawCall != null && r.GetComponent(tUiDrawCall) != null) return false;
+            if (tUiWidget != null && r.GetComponent(tUiWidget) != null) return false;
+            Material sm = r.sharedMaterial;
+            if (sm != null && sm.name != null && sm.name.StartsWith("[NGUI]", StringComparison.Ordinal)) return false;
+            int layer = r.gameObject.layer;
+            if (layer == 5 || layer == 31) return false;
+            if (IsExcludedWorldHierarchy(r.transform)) return false;
+            return true;
+        }
+
+        static void EncapsulateIndoorBounds(IndoorRoomEntry ie, Vector3 pt, Bounds b, bool hasValidBounds)
+        {
+            if (!ie.HasBounds)
+            {
+                ie.RoomBounds = hasValidBounds ? b : new Bounds(pt, Vector3.zero);
+                ie.HasBounds = true;
+            }
+            else if (hasValidBounds)
+            {
+                ie.RoomBounds.Encapsulate(b);
+            }
+            else
+            {
+                ie.RoomBounds.Encapsulate(pt);
+            }
+        }
+
+        static float XzDistSq(Vector3 a, Vector3 b)
+        {
+            float dx = a.x - b.x;
+            float dz = a.z - b.z;
+            return dx * dx + dz * dz;
+        }
+
+        static float ComputeRoomCentroidDistSq(Transform room, Transform anchor)
+        {
+            if (room == null || anchor == null) return 0f;
+            Vector3 anchorPos = anchor.position;
+            Renderer[] rens = room.GetComponentsInChildren<Renderer>(true);
+            Vector3 sum = Vector3.zero;
+            int cnt = 0;
+            for (int i = 0; i < rens.Length && cnt < 32; i++)
+            {
+                Renderer r = rens[i];
+                if (r == null || !r.enabled) continue;
+                Vector3 p = r.bounds.extents.sqrMagnitude >= 1e-4f ? r.bounds.center : r.transform.position;
+                sum += p;
+                cnt++;
+            }
+            Vector3 c = (cnt > 0) ? (sum / (float)cnt) : room.position;
+            return XzDistSq(c, anchorPos);
+        }
+
         static void IndexIndoorRooms()
         {
             indoorEntries.Clear();
+            allPortalEffects.Clear();
             indoorObjIds.Clear();
+            claimedIndoorRenIds.Clear();
+            claimedIndoorLightIds.Clear();
+            claimedIndoorPsIds.Clear();
             TotalIndoorRenderersVal = 0;
             CulledIndoorRenderers = 0;
+            DuplicateIndoorSkipped = 0;
+            Pass2RecoveredRenderers = 0;
             if (tPortalEffect == null || fPeAllRoom == null) return;
 
             UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(tPortalEffect);
-            HashSet<int> roomRootIds = new HashSet<int>();
+            List<Pass1RoomCandidate> pass1Candidates = new List<Pass1RoomCandidate>(all.Length);
+            List<Behaviour> indoorPortals = new List<Behaviour>(all.Length);
+
             for (int i = 0; i < all.Length; i++)
             {
                 Behaviour pe = all[i] as Behaviour;
                 if (pe == null) continue;
+                allPortalEffects.Add(pe);
+
                 bool outToOut = false;
                 if (fPeOutToOut != null) { try { outToOut = (bool)fPeOutToOut.GetValue(pe); } catch { } }
                 if (outToOut) continue;
+                indoorPortals.Add(pe);
 
                 Transform room = null;
                 try { room = fPeAllRoom.GetValue(pe) as Transform; } catch { }
                 if (room == null) continue;
-                if (!roomRootIds.Add(room.GetInstanceID())) continue;
 
                 Transform anchor = null;
                 if (fPeInsidePos != null) { try { anchor = fPeInsidePos.GetValue(pe) as Transform; } catch { } }
 
+                Pass1RoomCandidate cand = new Pass1RoomCandidate();
+                cand.Portal = pe;
+                cand.Room = room;
+                cand.Anchor = anchor;
+                cand.Depth = GetTransformDepth(room);
+                cand.CentroidDistSq = ComputeRoomCentroidDistSq(room, anchor);
+                pass1Candidates.Add(cand);
+            }
+
+            // Pass 1：按 Transform 层级由深到浅排序（子房间如 HZRoom/M001317/ship_house 优先于父节点 M001317），
+            // 再按质心距 PortalInsidePosition 由近及远排序（避免 M001313 误引 M001318 时抢占原主房间），
+            // 并全局按组件 InstanceID 严格去重，确保每个 Renderer/Light/ParticleSystem 至多归属一个房间！
+            pass1Candidates.Sort(delegate(Pass1RoomCandidate a, Pass1RoomCandidate b)
+            {
+                int dCmp = b.Depth.CompareTo(a.Depth);
+                if (dCmp != 0) return dCmp;
+                return a.CentroidDistSq.CompareTo(b.CentroidDistSq);
+            });
+
+            List<MutableIndoorRoom> mutableRooms = new List<MutableIndoorRoom>(indoorPortals.Count);
+            Dictionary<int, MutableIndoorRoom> roomByPortalId = new Dictionary<int, MutableIndoorRoom>();
+            HashSet<int> roomRootIds = new HashSet<int>();
+
+            for (int i = 0; i < pass1Candidates.Count; i++)
+            {
+                Pass1RoomCandidate cand = pass1Candidates[i];
+                if (!roomRootIds.Add(cand.Room.GetInstanceID())) continue;
+
                 IndoorRoomEntry ie = new IndoorRoomEntry();
-                ie.Portal = pe;
-                ie.AnchorTr = anchor != null ? anchor : room;
-                ie.Renderers = room.GetComponentsInChildren<Renderer>(true);
-                ie.OrigRenEnabled = new bool[ie.Renderers.Length];
-                for (int r = 0; r < ie.Renderers.Length; r++)
+                ie.Portal = cand.Portal;
+                ie.AnchorTr = cand.Anchor != null ? cand.Anchor : cand.Room;
+
+                MutableIndoorRoom mr = new MutableIndoorRoom();
+                mr.Entry = ie;
+                mr.IsPass2Created = false;
+
+                Renderer[] rawR = cand.Room.GetComponentsInChildren<Renderer>(true);
+                for (int rIdx = 0; rIdx < rawR.Length; rIdx++)
                 {
-                    if (ie.Renderers[r] != null) ie.OrigRenEnabled[r] = ie.Renderers[r].enabled;
-                }
-                ie.Lights = room.GetComponentsInChildren<Light>(true);
-                ie.OrigLightEnabled = new bool[ie.Lights.Length];
-                for (int l = 0; l < ie.Lights.Length; l++)
-                {
-                    if (ie.Lights[l] != null) ie.OrigLightEnabled[l] = ie.Lights[l].enabled;
-                }
-                ie.Particles = room.GetComponentsInChildren<ParticleSystem>(true);
-                ie.OrigPartPlay = new bool[ie.Particles.Length];
-                for (int p = 0; p < ie.Particles.Length; p++)
-                {
-                    if (ie.Particles[p] != null) ie.OrigPartPlay[p] = ie.Particles[p].isPlaying;
+                    Renderer r = rawR[rIdx];
+                    if (!IsIndexableIndoorRenderer(r)) continue;
+                    if (!claimedIndoorRenIds.Add(r.GetInstanceID()))
+                    {
+                        DuplicateIndoorSkipped++;
+                        continue;
+                    }
+                    mr.Rens.Add(r);
+                    indoorObjIds.Add(r.gameObject.GetInstanceID());
+                    Bounds b = r.bounds;
+                    EncapsulateIndoorBounds(ie, r.transform.position, b, b.extents.sqrMagnitude >= 1e-4f);
                 }
 
-                Transform[] allTr = room.GetComponentsInChildren<Transform>(true);
+                Light[] rawL = cand.Room.GetComponentsInChildren<Light>(true);
+                for (int lIdx = 0; lIdx < rawL.Length; lIdx++)
+                {
+                    Light l = rawL[lIdx];
+                    if (l == null || !l.enabled || l.gameObject == null) continue;
+                    if (l.type != LightType.Point && l.type != LightType.Spot) continue;
+                    if (!claimedIndoorLightIds.Add(l.GetInstanceID()))
+                    {
+                        DuplicateIndoorSkipped++;
+                        continue;
+                    }
+                    mr.Lights.Add(l);
+                    indoorObjIds.Add(l.gameObject.GetInstanceID());
+                }
+
+                ParticleSystem[] rawP = cand.Room.GetComponentsInChildren<ParticleSystem>(true);
+                for (int pIdx = 0; pIdx < rawP.Length; pIdx++)
+                {
+                    ParticleSystem p = rawP[pIdx];
+                    if (p == null || p.gameObject == null || IsExcludedParticleHierarchy(p.transform)) continue;
+                    if (!claimedIndoorPsIds.Add(p.GetInstanceID()))
+                    {
+                        DuplicateIndoorSkipped++;
+                        continue;
+                    }
+                    mr.Pss.Add(p);
+                    indoorObjIds.Add(p.gameObject.GetInstanceID());
+                }
+
+                Transform[] allTr = cand.Room.GetComponentsInChildren<Transform>(true);
                 for (int t = 0; t < allTr.Length; t++)
+                {
                     if (allTr[t] != null && allTr[t].gameObject != null)
                         indoorObjIds.Add(allTr[t].gameObject.GetInstanceID());
+                }
+                if (cand.Anchor != null)
+                    EncapsulateIndoorBounds(ie, cand.Anchor.position, default(Bounds), false);
+
+                mutableRooms.Add(mr);
+                roomByPortalId[cand.Portal.GetInstanceID()] = mr;
+            }
+
+            // Pass 2：按所有 !OutToOutSide PortalEffect.PortalInsidePosition 做空间邻近补全：
+            // 收编 AllRoomThing=null（如 M0004/M0030）、原版误指重复房间（如 M001313->M001318）、以及挂在同级节点外的室内道具/光锥。
+            List<IndoorAnchorInfo> anchors = new List<IndoorAnchorInfo>(indoorPortals.Count);
+            List<Vector3> outdoorAnchors = new List<Vector3>(indoorPortals.Count);
+
+            for (int i = 0; i < indoorPortals.Count; i++)
+            {
+                Behaviour pe = indoorPortals[i];
+                Transform inPosTr = null;
+                if (fPeInsidePos != null) { try { inPosTr = fPeInsidePos.GetValue(pe) as Transform; } catch { } }
+                if (inPosTr == null) continue;
+
+                Vector3 outPos = GetPortalOutPos(pe);
+                Vector3 inPos = inPosTr.position;
+                if (XzDistSq(outPos, inPos) <= 50f * 50f) continue;
+
+                MutableIndoorRoom targetRoom = null;
+                if (!roomByPortalId.TryGetValue(pe.GetInstanceID(), out targetRoom))
+                {
+                    for (int m = 0; m < mutableRooms.Count; m++)
+                    {
+                        IndoorRoomEntry ex = mutableRooms[m].Entry;
+                        if (ex.HasBounds &&
+                            inPos.x >= ex.RoomBounds.min.x - 35f && inPos.x <= ex.RoomBounds.max.x + 35f &&
+                            inPos.z >= ex.RoomBounds.min.z - 35f && inPos.z <= ex.RoomBounds.max.z + 35f)
+                        {
+                            targetRoom = mutableRooms[m];
+                            break;
+                        }
+                    }
+                    if (targetRoom == null)
+                    {
+                        IndoorRoomEntry ieNew = new IndoorRoomEntry();
+                        ieNew.Portal = pe;
+                        ieNew.AnchorTr = inPosTr;
+                        ieNew.RoomBounds = new Bounds(inPos, Vector3.zero);
+                        ieNew.HasBounds = true;
+
+                        targetRoom = new MutableIndoorRoom();
+                        targetRoom.Entry = ieNew;
+                        targetRoom.IsPass2Created = true;
+                        mutableRooms.Add(targetRoom);
+                        roomByPortalId[pe.GetInstanceID()] = targetRoom;
+                    }
+                }
+
+                IndoorAnchorInfo info = new IndoorAnchorInfo();
+                info.Portal = pe;
+                info.InPos = inPos;
+                info.OutPos = outPos;
+                Transform goOut = null;
+                if (fPeGoOut != null) { try { goOut = fPeGoOut.GetValue(pe) as Transform; } catch { } }
+                info.Is2F = Is2FPortal(pe, goOut);
+                info.Room = targetRoom;
+                anchors.Add(info);
+            }
+
+            if (anchors.Count > 0)
+            {
+                for (int i = 0; i < anchors.Count; i++)
+                {
+                    if (anchors[i].Is2F) continue;
+                    Vector3 op = anchors[i].OutPos;
+                    bool insideAnyAnchor = false;
+                    for (int j = 0; j < anchors.Count; j++)
+                    {
+                        if (XzDistSq(op, anchors[j].InPos) <= 55f * 55f)
+                        {
+                            insideAnyAnchor = true;
+                            break;
+                        }
+                    }
+                    if (!insideAnyAnchor) outdoorAnchors.Add(op);
+                }
+
+                for (int i = 0; i < anchors.Count; i++)
+                {
+                    float minOutSq = 9999f * 9999f;
+                    for (int o = 0; o < outdoorAnchors.Count; o++)
+                    {
+                        float dSq = XzDistSq(anchors[i].InPos, outdoorAnchors[o]);
+                        if (dSq < minOutSq) minOutSq = dSq;
+                    }
+                    float minOut = Mathf.Sqrt(minOutSq);
+                    anchors[i].MaxRadius = (minOut > 200f) ? 65f : Math.Min(40f, minOut * 0.45f);
+                }
+
+                // Pass 2a：补全未认领室内静态/激活网格（如 sf_lightcone / NoFireLamp_Group / M0004_MinHouse / M0030_ValuableIsland / M001313）
+                Renderer[] sceneRens = UnityEngine.Object.FindObjectsOfType<Renderer>();
+                for (int i = 0; i < sceneRens.Length; i++)
+                {
+                    Renderer r = sceneRens[i];
+                    if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                    if (!IsIndexableIndoorRenderer(r)) continue;
+                    if (claimedIndoorRenIds.Contains(r.GetInstanceID())) continue;
+                    int goId = r.gameObject.GetInstanceID();
+                    if (indoorObjIds.Contains(goId) || protectedWorldIds.Contains(goId)) continue;
+                    int layer = r.gameObject.layer;
+                    if (layer == 4 || layer == 5 || layer == 8 || layer == 12 || layer == 13 || layer == 15 || layer == 29 || layer == 31) continue;
+
+                    Bounds b = r.bounds;
+                    bool hasValidB = (b.extents.sqrMagnitude >= 1e-4f);
+                    Vector3 pos = hasValidB ? b.center : r.transform.position;
+                    if (Mathf.Abs(pos.y) > 800f) continue;
+
+                    IndoorAnchorInfo best = null;
+                    float bestSq = float.MaxValue;
+                    for (int a = 0; a < anchors.Count; a++)
+                    {
+                        float dSq = XzDistSq(pos, anchors[a].InPos);
+                        float maxR = anchors[a].MaxRadius;
+                        if (dSq <= maxR * maxR && dSq < bestSq)
+                        {
+                            bestSq = dSq;
+                            best = anchors[a];
+                        }
+                    }
+                    if (best == null) continue;
+
+                    bool nearOutdoor = false;
+                    for (int o = 0; o < outdoorAnchors.Count; o++)
+                    {
+                        float oSq = XzDistSq(pos, outdoorAnchors[o]);
+                        if (oSq <= 40f * 40f || oSq < bestSq)
+                        {
+                            nearOutdoor = true;
+                            break;
+                        }
+                    }
+                    if (nearOutdoor) continue;
+
+                    claimedIndoorRenIds.Add(r.GetInstanceID());
+                    indoorObjIds.Add(goId);
+                    best.Room.Rens.Add(r);
+                    Pass2RecoveredRenderers++;
+                    EncapsulateIndoorBounds(best.Room.Entry, pos, b, hasValidB);
+                }
+
+                // Pass 2b：补全未认领室内点光源/聚光灯
+                Light[] sceneLights = UnityEngine.Object.FindObjectsOfType<Light>();
+                for (int i = 0; i < sceneLights.Length; i++)
+                {
+                    Light l = sceneLights[i];
+                    if (l == null || !l.enabled || l.gameObject == null || !l.gameObject.activeInHierarchy) continue;
+                    if (l.type != LightType.Point && l.type != LightType.Spot) continue;
+                    if (claimedIndoorLightIds.Contains(l.GetInstanceID())) continue;
+                    int goId = l.gameObject.GetInstanceID();
+                    if (indoorObjIds.Contains(goId) || protectedWorldIds.Contains(goId)) continue;
+                    if (IsExcludedWorldHierarchy(l.transform)) continue;
+
+                    Vector3 pos = l.transform.position;
+                    IndoorAnchorInfo best = null;
+                    float bestSq = float.MaxValue;
+                    for (int a = 0; a < anchors.Count; a++)
+                    {
+                        float dSq = XzDistSq(pos, anchors[a].InPos);
+                        float maxR = anchors[a].MaxRadius;
+                        if (dSq <= maxR * maxR && dSq < bestSq)
+                        {
+                            bestSq = dSq;
+                            best = anchors[a];
+                        }
+                    }
+                    if (best == null) continue;
+
+                    bool nearOutdoor = false;
+                    for (int o = 0; o < outdoorAnchors.Count; o++)
+                    {
+                        float oSq = XzDistSq(pos, outdoorAnchors[o]);
+                        if (oSq <= 40f * 40f || oSq < bestSq)
+                        {
+                            nearOutdoor = true;
+                            break;
+                        }
+                    }
+                    if (nearOutdoor) continue;
+
+                    claimedIndoorLightIds.Add(l.GetInstanceID());
+                    indoorObjIds.Add(goId);
+                    best.Room.Lights.Add(l);
+                }
+
+                // Pass 2c：补全未认领室内粒子
+                ParticleSystem[] scenePs = UnityEngine.Object.FindObjectsOfType<ParticleSystem>();
+                for (int i = 0; i < scenePs.Length; i++)
+                {
+                    ParticleSystem p = scenePs[i];
+                    if (p == null || p.gameObject == null || !p.gameObject.activeInHierarchy) continue;
+                    if (claimedIndoorPsIds.Contains(p.GetInstanceID())) continue;
+                    int goId = p.gameObject.GetInstanceID();
+                    if (indoorObjIds.Contains(goId)) continue;
+                    if (IsExcludedParticleHierarchy(p.transform)) continue;
+
+                    Vector3 pos = p.transform.position;
+                    IndoorAnchorInfo best = null;
+                    float bestSq = float.MaxValue;
+                    for (int a = 0; a < anchors.Count; a++)
+                    {
+                        float dSq = XzDistSq(pos, anchors[a].InPos);
+                        float maxR = anchors[a].MaxRadius;
+                        if (dSq <= maxR * maxR && dSq < bestSq)
+                        {
+                            bestSq = dSq;
+                            best = anchors[a];
+                        }
+                    }
+                    if (best == null) continue;
+
+                    bool nearOutdoor = false;
+                    for (int o = 0; o < outdoorAnchors.Count; o++)
+                    {
+                        float oSq = XzDistSq(pos, outdoorAnchors[o]);
+                        if (oSq <= 40f * 40f || oSq < bestSq)
+                        {
+                            nearOutdoor = true;
+                            break;
+                        }
+                    }
+                    if (nearOutdoor) continue;
+
+                    claimedIndoorPsIds.Add(p.GetInstanceID());
+                    indoorObjIds.Add(goId);
+                    best.Room.Pss.Add(p);
+                }
+            }
+
+            // 冻结所有有效室内房间快照
+            for (int i = 0; i < mutableRooms.Count; i++)
+            {
+                MutableIndoorRoom mr = mutableRooms[i];
+                if (mr.IsPass2Created && mr.Rens.Count == 0 && mr.Lights.Count == 0 && mr.Pss.Count == 0)
+                    continue;
+
+                IndoorRoomEntry ie = mr.Entry;
+                ie.Renderers = mr.Rens.ToArray();
+                ie.OrigRenEnabled = new bool[ie.Renderers.Length];
+                for (int r = 0; r < ie.Renderers.Length; r++)
+                    ie.OrigRenEnabled[r] = ie.Renderers[r].enabled;
+
+                ie.Lights = mr.Lights.ToArray();
+                ie.OrigLightEnabled = new bool[ie.Lights.Length];
+                for (int l = 0; l < ie.Lights.Length; l++)
+                    ie.OrigLightEnabled[l] = ie.Lights[l].enabled;
+
+                ie.Particles = mr.Pss.ToArray();
+                ie.OrigPartPlay = new bool[ie.Particles.Length];
+                for (int p = 0; p < ie.Particles.Length; p++)
+                    ie.OrigPartPlay[p] = ie.Particles[p].isPlaying;
 
                 TotalIndoorRenderersVal += ie.Renderers.Length;
                 indoorEntries.Add(ie);
             }
 
             if (Config.Verbose && indoorEntries.Count > 0)
-                Log.Line("culler indexed " + indoorEntries.Count + " indoor rooms (" + TotalIndoorRenderersVal + " renderers)");
+                Log.Line("culler indexed " + indoorEntries.Count + " indoor rooms (" + TotalIndoorRenderersVal +
+                         " renderers, pass2=" + Pass2RecoveredRenderers + ", dedup=" + DuplicateIndoorSkipped + ")");
         }
 
         static bool IsExcludedParticleHierarchy(Transform tr)
@@ -618,7 +1159,7 @@ namespace PerfBoost
             {
                 ParticleSystem ps = pss[i];
                 if (ps == null || ps.transform == null || ps.gameObject == null) continue;
-                if (indoorObjIds.Contains(ps.gameObject.GetInstanceID())) continue;
+                if (claimedIndoorPsIds.Contains(ps.GetInstanceID()) || indoorObjIds.Contains(ps.gameObject.GetInstanceID())) continue;
                 if (IsExcludedParticleHierarchy(ps.transform)) continue;
 
                 ParticleEntry pe = new ParticleEntry();
@@ -748,7 +1289,26 @@ namespace PerfBoost
             }
         }
 
-        static void UpdateLights(bool active, int dist, Vector3 focusPos)
+        static float MinXzDistSq(Vector3 target, Vector3 focusPos, bool hasFocus, Vector3 camPos, bool hasCam)
+        {
+            float best = float.MaxValue;
+            if (hasFocus)
+            {
+                float dx = target.x - focusPos.x;
+                float dz = target.z - focusPos.z;
+                best = dx * dx + dz * dz;
+            }
+            if (hasCam)
+            {
+                float dx = target.x - camPos.x;
+                float dz = target.z - camPos.z;
+                float sq = dx * dx + dz * dz;
+                if (sq < best) best = sq;
+            }
+            return best;
+        }
+
+        static void UpdateLights(bool active, int dist, Vector3 focusPos, bool hasFocus, Vector3 camPos, bool hasCam)
         {
             float onSq = (float)dist * (float)dist;
             float offSq = (float)(dist + 4) * (float)(dist + 4);
@@ -771,8 +1331,7 @@ namespace PerfBoost
                     continue;
                 }
 
-                Vector3 d = le.Tr.position - focusPos;
-                float sq = d.x * d.x + d.z * d.z; // 俯视角用水平距离即可，避免高低坡误差
+                float sq = MinXzDistSq(le.Tr.position, focusPos, hasFocus, camPos, hasCam); // 俯视角用水平距离即可，避免高低坡误差
                 if (!le.Culled && sq > offSq)
                 {
                     // 保存当前真实状态（例如昼夜系统可能刚开关过该灯）
@@ -841,7 +1400,7 @@ namespace PerfBoost
             le.VertexOffloaded = false;
         }
 
-        static void UpdateNpcs(bool active, int dist, Vector3 focusPos)
+        static void UpdateNpcs(bool active, int dist, Vector3 focusPos, bool hasFocus, Vector3 camPos, bool hasCam)
         {
             float onSq = (float)dist * (float)dist;
             float offSq = (float)(dist + 5) * (float)(dist + 5);
@@ -884,8 +1443,7 @@ namespace PerfBoost
                     continue;
                 }
 
-                Vector3 d = ne.Tr.position - focusPos;
-                float sq = d.x * d.x + d.z * d.z;
+                float sq = MinXzDistSq(ne.Tr.position, focusPos, hasFocus, camPos, hasCam);
                 if (!ne.Culled && sq > offSq)
                 {
                     ne.OrigColliderEnabled = ne.NpcCollider.enabled;
@@ -920,17 +1478,28 @@ namespace PerfBoost
 
         static void UpdateIndoors(bool cullOutdoors, Vector3 camPos, bool hasCam)
         {
-            const float KeepNearCamSq = 55f * 55f;
+            const float KeepNearCamPad = 55f;
+            const float KeepNearCamSq = KeepNearCamPad * KeepNearCamPad;
             int culled = 0;
             for (int i = 0; i < indoorEntries.Count; i++)
             {
                 IndoorRoomEntry ie = indoorEntries[i];
                 bool nearCam = false;
-                if (cullOutdoors && hasCam && ie.AnchorTr != null)
+                if (cullOutdoors && hasCam)
                 {
-                    Vector3 d = ie.AnchorTr.position - camPos;
-                    if (d.x * d.x + d.z * d.z < KeepNearCamSq)
-                        nearCam = true;
+                    if (ie.HasBounds)
+                    {
+                        Bounds b = ie.RoomBounds;
+                        if (camPos.x >= b.min.x - KeepNearCamPad && camPos.x <= b.max.x + KeepNearCamPad &&
+                            camPos.z >= b.min.z - KeepNearCamPad && camPos.z <= b.max.z + KeepNearCamPad)
+                            nearCam = true;
+                    }
+                    else if (ie.AnchorTr != null)
+                    {
+                        Vector3 d = ie.AnchorTr.position - camPos;
+                        if (d.x * d.x + d.z * d.z < KeepNearCamSq)
+                            nearCam = true;
+                    }
                 }
                 bool shouldCull = cullOutdoors && !nearCam;
                 if (shouldCull && !ie.Culled)
@@ -981,7 +1550,7 @@ namespace PerfBoost
             ie.Culled = false;
         }
 
-        static void UpdateParticlesAndWater(bool active, int dist, Vector3 focusPos)
+        static void UpdateParticlesAndWater(bool active, int dist, Vector3 focusPos, bool hasFocus, Vector3 camPos, bool hasCam)
         {
             float onSq = (float)Math.Max(12, dist - 4) * (float)Math.Max(12, dist - 4);
             float offSq = (float)(dist + 2) * (float)(dist + 2);
@@ -995,8 +1564,7 @@ namespace PerfBoost
                     if (pe.Culled) RestoreParticleEntry(pe);
                     continue;
                 }
-                Vector3 d = pe.Tr.position - focusPos;
-                float sq = d.x * d.x + d.z * d.z;
+                float sq = MinXzDistSq(pe.Tr.position, focusPos, hasFocus, camPos, hasCam);
                 if (!pe.Culled && sq > offSq)
                 {
                     pe.WasPlaying = pe.Ps.isPlaying;
@@ -1029,8 +1597,7 @@ namespace PerfBoost
                     if (we.Culled) { we.Comp.enabled = we.OrigEnabled; we.Culled = false; }
                     continue;
                 }
-                Vector3 d = we.Tr.position - focusPos;
-                float sq = d.x * d.x + d.z * d.z;
+                float sq = MinXzDistSq(we.Tr.position, focusPos, hasFocus, camPos, hasCam);
                 if (!we.Culled && sq > offSq)
                 {
                     we.OrigEnabled = we.Comp.enabled;
@@ -1084,14 +1651,9 @@ namespace PerfBoost
             return false;
         }
 
-        static void IndexWorldRenderersAndExtras()
+        static void PopulateProtectedWorldIds()
         {
-            worldRenEntries.Clear();
-            worldAnimEntries.Clear();
-            worldBehavEntries.Clear();
-            ropeRbEntries.Clear();
             protectedWorldIds.Clear();
-
             MarkProtectedSubtree(tHighlightable);
             MarkProtectedSubtree(tNpcCollider);
             MarkProtectedSubtree(tTreasureBox);
@@ -1106,6 +1668,15 @@ namespace PerfBoost
             MarkProtectedSubtree(typeof(Animation));
             MarkProtectedSubtree(typeof(Animator));
             MarkProtectedSubtree(typeof(Rigidbody));
+        }
+
+        static void IndexWorldRenderersAndExtras()
+        {
+            worldRenEntries.Clear();
+            worldRenIdxById.Clear();
+            worldAnimEntries.Clear();
+            worldBehavEntries.Clear();
+            ropeRbEntries.Clear();
 
             Renderer[] rens = UnityEngine.Object.FindObjectsOfType<Renderer>();
             for (int i = 0; i < rens.Length; i++)
@@ -1119,7 +1690,7 @@ namespace PerfBoost
                 Material sm = r.sharedMaterial;
                 if (sm != null && sm.name != null && sm.name.StartsWith("[NGUI]", StringComparison.Ordinal)) continue;
                 int id = r.gameObject.GetInstanceID();
-                if (indoorObjIds.Contains(id) || protectedWorldIds.Contains(id)) continue;
+                if (claimedIndoorRenIds.Contains(r.GetInstanceID()) || indoorObjIds.Contains(id) || protectedWorldIds.Contains(id)) continue;
                 int layer = r.gameObject.layer;
                 if (layer == 4 || layer == 5 || layer == 8 || layer == 12 || layer == 13 || layer == 15 || layer == 29) continue;
                 if (IsExcludedWorldHierarchy(r.transform)) continue;
@@ -1127,6 +1698,7 @@ namespace PerfBoost
                 Bounds b = r.bounds;
                 if (Mathf.Abs(b.center.y) > 800f) continue;
                 float rad = b.extents.magnitude;
+                if (rad < 0.01f) { SkippedZeroBoundWorldRens++; continue; }
                 if (rad > 22f) continue; // 大型城墙/地面/河渠桥面永不裁剪
 
                 WorldRenEntry wr = new WorldRenEntry();
@@ -1138,6 +1710,7 @@ namespace PerfBoost
                 wr.OrigEnabled = r.enabled;
                 wr.OrigCastShadow = r.castShadows;
                 worldRenEntries.Add(wr);
+                worldRenIdxById[r.GetInstanceID()] = worldRenEntries.Count - 1;
             }
 
             Animation[] anims = UnityEngine.Object.FindObjectsOfType<Animation>();
@@ -1584,6 +2157,50 @@ namespace PerfBoost
             }
             CulledWorldRenderers = culledCnt;
             CulledSmallShadows = shadowCnt;
+        }
+
+        public static int CountIndoorWorldOverlaps()
+        {
+            int overlaps = 0;
+            HashSet<int> indoorRenIds = new HashSet<int>();
+            HashSet<int> indoorLightIds = new HashSet<int>();
+
+            for (int i = 0; i < indoorEntries.Count; i++)
+            {
+                IndoorRoomEntry ie = indoorEntries[i];
+                if (ie.Renderers != null)
+                {
+                    for (int r = 0; r < ie.Renderers.Length; r++)
+                    {
+                        if (ie.Renderers[r] != null && !indoorRenIds.Add(ie.Renderers[r].GetInstanceID()))
+                            overlaps++;
+                    }
+                }
+                if (ie.Lights != null)
+                {
+                    for (int l = 0; l < ie.Lights.Length; l++)
+                    {
+                        if (ie.Lights[l] != null && !indoorLightIds.Add(ie.Lights[l].GetInstanceID()))
+                            overlaps++;
+                    }
+                }
+            }
+
+            for (int i = 0; i < worldRenEntries.Count; i++)
+            {
+                Renderer r = worldRenEntries[i].Ren;
+                if (r != null && indoorRenIds.Contains(r.GetInstanceID()))
+                    overlaps++;
+            }
+
+            for (int i = 0; i < lightEntries.Count; i++)
+            {
+                Light l = lightEntries[i].Light;
+                if (l != null && indoorLightIds.Contains(l.GetInstanceID()))
+                    overlaps++;
+            }
+
+            return overlaps;
         }
 
         public static int CountIndexedUiDrawCalls()

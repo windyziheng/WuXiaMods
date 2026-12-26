@@ -117,6 +117,7 @@ namespace PerfBoost
         static bool skyIsolatedNow;
         static bool lastMovieState;
         static bool lastBattleState;
+        static bool lastHouseInside;
         static int hlLastNpcChildCount = -1;
         static string lastScene = "";
         static int lastLoadGen = -1;
@@ -130,7 +131,7 @@ namespace PerfBoost
         static FieldInfo fBloomQual, fBloomHdr, fBloomDoHdr, fBloomIter;
         static FieldInfo fHlDown, fHlIter, fHlStencilBuffer;
         static FieldInfo fHoOnce, fHoFlash, fHoConst, fHoTrans;
-        static FieldInfo fGlobalMovie, fGlobalBattle, fGoNpc;
+        static FieldInfo fGlobalMovie, fGlobalBattle, fGlobalHouseInside, fGoNpc;
         static FieldInfo fOrbitHighligh, fOrbitGoHide, fOrbitGoAlpha;
         static MonoBehaviour orbitCamComp;
 
@@ -225,6 +226,7 @@ namespace PerfBoost
             {
                 fGlobalMovie = Util.FindField(tGameGlobal, "m_bMovie");
                 fGlobalBattle = Util.FindField(tGameGlobal, "m_bBattle");
+                fGlobalHouseInside = Util.FindField(tGameGlobal, "m_bHouseInside");
             }
             tMapData = Util.Find("Heluo.Wulin.MapData");
             if (tMapData != null) fGoNpc = Util.FindField(tMapData, "go_Npc");
@@ -268,6 +270,7 @@ namespace PerfBoost
                 skyIsolatedNow = false;
                 lastMovieState = false;
                 lastBattleState = false;
+                lastHouseInside = false;
                 hlLastNpcChildCount = -1;
                 sceneDirty = true;
                 globalsDirty = true;
@@ -281,10 +284,12 @@ namespace PerfBoost
 
             bool movieNow = IsMoviePlaying();
             bool battleNow = IsInBattle();
-            if (movieNow != lastMovieState || battleNow != lastBattleState)
+            bool insideNow = IsHouseInside();
+            if (movieNow != lastMovieState || battleNow != lastBattleState || insideNow != lastHouseInside)
             {
                 lastMovieState = movieNow;
                 lastBattleState = battleNow;
+                lastHouseInside = insideNow;
                 sceneDirty = true;
             }
 
@@ -492,6 +497,12 @@ namespace PerfBoost
         {
             if (fGlobalBattle == null) return false;
             try { return (bool)fGlobalBattle.GetValue(null); } catch { return false; }
+        }
+
+        static bool IsHouseInside()
+        {
+            if (fGlobalHouseInside == null) return false;
+            try { return (bool)fGlobalHouseInside.GetValue(null); } catch { return false; }
         }
 
         static void SyncLateHighlightables()
@@ -882,7 +893,7 @@ namespace PerfBoost
             EffectiveSettings e = Config.Effective;
 
             int targetSkyLayer = EnsureDedicatedSkyLayer();
-            bool suspendPerf = lastMovieState || lastBattleState;
+            bool suspendPerf = lastMovieState || lastBattleState || lastHouseInside;
             bool isolateSky = (e.CameraCull != "vanilla" && !suspendPerf && skyNodeSnaps.Count > 0 && cachedSkyLayer >= 0 && cachedSkyLayer != targetSkyLayer);
             int skyLayerArg = cachedSkyLayer;
             if (isolateSky)
@@ -1105,8 +1116,8 @@ namespace PerfBoost
 
         static void ApplyCameraCull(Camera cam, CamSnap snap, string mode, int skyLayer)
         {
-            // 仅对城镇/地图主相机（ShiauYauGuCamera）启用分层远裁剪，且绝不裁剪天空盒/地形/水面所在层
-            if (mode == "vanilla" || lastMovieState || lastBattleState || (cam.name != "ShiauYauGuCamera" && cam != Camera.main))
+            // 仅对城镇/地图主相机（ShiauYauGuCamera）启用分层远裁剪，且绝不裁剪天空盒/地形/水面所在层，室内恢复原版裁剪
+            if (mode == "vanilla" || lastMovieState || lastBattleState || lastHouseInside || (cam.name != "ShiauYauGuCamera" && cam != Camera.main))
             {
                 cam.layerCullDistances = (float[])snap.LayerCull.Clone();
                 cam.layerCullSpherical = snap.LayerCullSpherical;
