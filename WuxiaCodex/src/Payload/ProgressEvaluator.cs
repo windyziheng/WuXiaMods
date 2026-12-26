@@ -1405,7 +1405,7 @@ namespace WuxiaCodex
             for (int i = 0; i < Mengchang15.Length; i++)
                 if (s.Aff(Mengchang15[i].NpcId) >= 100) maxed++;
 
-            bool d1 = s.HasFlag("7920123"), d2 = s.HasFlag("7900129"),
+            bool d1 = s.HasFlag("7920123"), d2 = s.HasFlag("7900129") || s.HasFlag("7900131"),
                  d3 = s.HasFlag("10007001"), d4 = s.HasFlag("4050001");
             int flagDone = (d1 ? 1 : 0) + (d2 ? 1 : 0) + (d3 ? 1 : 0) + (d4 ? 1 : 0);
 
@@ -1524,10 +1524,10 @@ namespace WuxiaCodex
                 "唐冠南(" + Math.Max(0, s.Aff(100081)) + "/90) · 商仲仁(" + Math.Max(0, s.Aff(100089)) + "/90)，2年2月底洛阳后可随时驿站送礼",
                 "唐冠南爱暗器/毒物/古玩，商仲仁爱字帖/刀剑；二人须在 4年8月底前均达到 90"));
 
-            AddStepAndTally(c2, BuildStepItem(s, 3, "7900129", "终章·森林助唐冠南/商仲仁退敌", "森林闲逛",
+            AddStepAndTally(c2, BuildStepItem(s, 3, "7900129/7900131", "终章·森林助唐冠南/商仲仁退敌", "森林闲逛",
                 145, 180, d2, "", c2s1Conf, "", c2AffOk && !f10019002,
                 "4年1月底~养成末(R145~180)闲逛森林胜战即可达成",
-                "开战务必打赢，胜后同时可得暗器绝学《唐门大散手》与《暴雨梨花》"));
+                "开战务必打赢，胜后可得暗器绝学《唐门大散手》与《暴雨梨花》（框架已自动补齐原版漏存的 7900127/7900129 标记）"));
             FinalizeCustomTimeline(c2, d2, "✓ 终章已成", "待好感≥90");
             list.Add(c2);
 
@@ -2228,7 +2228,7 @@ namespace WuxiaCodex
                 {
                     WanderDeadlineInfo w = ws[i];
                     if (w.IsPerm) continue;
-                    if (s.HasFlag(w.Id)) continue;
+                    if (s.HasFlag(w.Id) || (w.Id == 7900127 && s.HasFlag("7900131"))) continue;
                     if (r < w.RoundStart || r > w.RoundEnd) continue;
                     int rem = w.RoundEnd - r + 1;
                     if (rem <= 10) due.Add(w);

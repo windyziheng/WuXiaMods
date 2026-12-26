@@ -18,7 +18,7 @@ namespace ModManager
             ModEntry.Run("ModManager", new ModHooks
             {
                 Configure = ManagerConfig.Load,
-                Tick = ManagerUI.Tick,
+                Tick = delegate { ManagerUI.Tick(); VanillaBugFix.Tick(); },
                 Command = Commands.Execute,
             });
         }

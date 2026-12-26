@@ -377,6 +377,8 @@ namespace WanderPicker
             Component uid = FindActiveUIDevelop();
             if (uid == null) return;
 
+            ReconcileVanillaQuestFlags(GetDoneQuestList());
+
             IList list = Ngui.Get(uid, "m_BtnWanderist") as IList;
             if (list == null || list.Count == 0) return;
 
@@ -721,6 +723,7 @@ namespace WanderPicker
                 if (openClick == null) return result;
 
                 IList doneList = GetDoneQuestList();
+                ReconcileVanillaQuestFlags(doneList);
                 int curRound = GetCurrentRound(uid);
                 int maxRound = GetMaxCultivationRound();
 
@@ -735,7 +738,7 @@ namespace WanderPicker
                     if (!(idObj is int)) continue;
                     int eventId = (int)idObj;
 
-                    if (doneList != null && doneList.Contains(eventId)) continue;
+                    if (doneList != null && (doneList.Contains(eventId) || (eventId == 7900127 && doneList.Contains(7900131)))) continue;
 
                     Candidate c = new Candidate();
                     c.EventId = eventId;
@@ -956,6 +959,27 @@ namespace WanderPicker
             object ps = GetPlayerStatus();
             if (ps == null) return null;
             return Ngui.Get(ps, "m_DevelopQuestList") as IList;
+        }
+
+        // 原版 DevelopQuestData.txt 漏存 7900127/7900129，若已完成领奖对话 7900131 则兜底补齐
+        static void ReconcileVanillaQuestFlags(IList doneList)
+        {
+            if (doneList == null || !doneList.Contains(7900131)) return;
+            List<string> added = null;
+            if (!doneList.Contains(7900127))
+            {
+                doneList.Add(7900127);
+                if (added == null) added = new List<string>();
+                added.Add("7900127");
+            }
+            if (!doneList.Contains(7900129))
+            {
+                doneList.Add(7900129);
+                if (added == null) added = new List<string>();
+                added.Add("7900129");
+            }
+            if (added != null)
+                Log.Line("[WanderHook] 检测到 7900131 已完成，补齐原版漏存标记: " + string.Join(", ", added.ToArray()));
         }
 
         static void InvokeQuestAchievement(string eventIdStr, int val)
