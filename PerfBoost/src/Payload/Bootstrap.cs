@@ -18,6 +18,8 @@ namespace PerfBoost
             {
                 Configure = delegate
                 {
+                    HotkeyClient.RegisterAction("perfboost.hud", "性能监控浮标开关",
+                        "切换左上角 FPS / 帧耗时 / VAS 内存监控角标显示", "PerfBoost", "F10");
                     HardwareProfile.Detect();
                     Config.Load();
                     PerfDriver.Ensure();

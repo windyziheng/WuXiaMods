@@ -243,11 +243,10 @@ namespace QuickBattle
                     return snap;
                 }
 
-                // F9 Mod 管理器开启时不响应
-                GameObject mgr = Util.FindUiChild("cFormModManager");
-                if (mgr != null && mgr.activeInHierarchy)
+                // 全屏 Mod 模态弹窗（F9/F11/百科等）开启时不响应
+                if (ModBus.IsAnyOverlayOpen(null))
                 {
-                    snap.DenyReason = "Mod 管理器已打开";
+                    snap.DenyReason = "Mod 弹窗已打开";
                     return snap;
                 }
 

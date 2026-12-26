@@ -37,7 +37,7 @@ namespace ModManager
         static float progressMaxW;
         static float Wd = 1920f, Hd = 1080f;
         static float builtW, builtH;
-        static bool builtPerfOffset;
+        static float builtRightReserve;
 
         static StartupReport activeReport;
         static StartupReport lastReport;
@@ -102,14 +102,14 @@ namespace ModManager
                     return;
                 }
 
-                // 分辨率 / WindowScale / PerfBoost 角标显隐变化时原地重建
+                // 分辨率 / WindowScale / 右上角其他 HUD 预留变化时原地重建
                 Transform urTr = Util.UiRootTransform();
                 if (urTr != null)
                 {
                     float nw, nh;
                     MeasureDesignSpace(urTr.gameObject, out nw, out nh);
-                    bool perfOn = IsPerfHudVisible();
-                    if (Mathf.Abs(nw - builtW) > 1f || Mathf.Abs(nh - builtH) > 1f || perfOn != builtPerfOffset)
+                    float rr = ModBus.GetHudReserve("TopRight", "ModManager.StartupBanner");
+                    if (Mathf.Abs(nw - builtW) > 1f || Mathf.Abs(nh - builtH) > 1f || Mathf.Abs(rr - builtRightReserve) > 1f)
                     {
                         RebuildVisual();
                         return;
@@ -270,7 +270,7 @@ namespace ModManager
             MeasureDesignSpace(uiRoot, out Wd, out Hd);
             builtW = Wd;
             builtH = Hd;
-            builtPerfOffset = IsPerfHudVisible();
+            builtRightReserve = ModBus.GetHudReserve("TopRight", "ModManager.StartupBanner");
 
             WidgetStyle style = ManagerUI.SharedButtonStyle();
             int depthBase = FindSafeDepth(uiRoot);
@@ -308,7 +308,7 @@ namespace ModManager
                     Ngui.Set(panel, "mDepth", depthBase);
                 }
 
-                float topMargin = builtPerfOffset ? 66f : 24f;
+                float topMargin = 24f + builtRightReserve;
                 float rightMargin = 24f;
                 Vector3 cardPos = new Vector3(
                     Wd * 0.5f - rightMargin - cardW * 0.5f,
@@ -640,16 +640,6 @@ namespace ModManager
                 Vector3 wp = cam.ScreenToWorldPoint(Input.mousePosition);
                 Vector3 lp = cardNode.transform.InverseTransformPoint(wp);
                 return Mathf.Abs(lp.x) <= cardW * 0.5f && Mathf.Abs(lp.y) <= cardH * 0.5f;
-            }
-            catch { return false; }
-        }
-
-        static bool IsPerfHudVisible()
-        {
-            try
-            {
-                GameObject hud = GameObject.Find("PerfBoostHud");
-                return hud != null && hud.activeInHierarchy;
             }
             catch { return false; }
         }

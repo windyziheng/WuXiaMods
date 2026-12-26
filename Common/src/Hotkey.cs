@@ -404,29 +404,6 @@ namespace WuxiaMod
                 "随时呼出或关闭全局快捷键统一管理面板",
                 "core", "HotkeyManager", HotkeyMods.None, 292 /*F11*/, false, 0, false));
 
-            // ---- 玩法与界面 Mod ----
-            list.Add(Make("wuxiacodex.toggle", "打开/关闭武林通鉴",
-                "开启或收起内置武林通鉴百科（攻略/进度/图鉴）",
-                "mod", "WuxiaCodex", HotkeyMods.None, 282 /*F1*/, false, 0, false));
-            list.Add(Make("quicksave.save", "快速存档",
-                "写入快速存档 Mod 指定的专用手动存档槽位",
-                "mod", "QuickSave", HotkeyMods.None, 286 /*F5*/, false, 0, false));
-            list.Add(Make("quickbattle.win", "快速战斗 · 直接战胜",
-                "战斗中快速判定当前战斗直接获胜（可配二次确认）",
-                "mod", "QuickBattle", HotkeyMods.None, 287 /*F6*/, false, 0, false));
-            list.Add(Make("quickbattle.lose", "快速战斗 · 直接战败",
-                "战斗中快速判定当前战斗直接战败（可配二次确认）",
-                "mod", "QuickBattle", HotkeyMods.None, 288 /*F7*/, false, 0, false));
-            list.Add(Make("quicksave.load", "快速读档",
-                "读取快速存档 Mod 指定的专用手动存档槽位",
-                "mod", "QuickSave", HotkeyMods.None, 289 /*F8*/, false, 0, false));
-            list.Add(Make("perfboost.hud", "性能监控浮标开关",
-                "切换左上角 FPS / 帧耗时 / VAS 内存监控角标显示",
-                "mod", "PerfBoost", HotkeyMods.None, 291 /*F10*/, false, 0, false));
-            list.Add(Make("wuxiamap.toggle", "打开/关闭完整地图",
-                "探索场景内打开或关闭全屏江湖舆图与自动寻路",
-                "mod", "WuxiaMap", HotkeyMods.None, 109 /*M*/, false, 0, false));
-
             // ---- 大地图八向移动 ----
             list.Add(Make("mapmove.up", "大地图向上移动",
                 "大地图与城镇探索场景向屏幕对应方向移动（支持双键八向与轻功冲刺）",
@@ -494,6 +471,126 @@ namespace WuxiaMod
             d.NativeKeyCode = nativeKey;
             d.NativeUsesHold = nativeHold;
             return d;
+        }
+
+        // 从 Mods\ 中真实存在的 Mod 目录的 config.schema.txt 声明式发现快捷键（完全去硬编码）。
+        // 返回历史 config.txt 迁移元组 { folder, cfgKey, actionId }，供首次初始化 hotkeys.txt 无损迁移。
+        public static List<string[]> DiscoverModHotkeys(string modsDir, List<HotkeyActionDef> target)
+        {
+            List<string[]> migs = new List<string[]>();
+            migs.Add(new string[] { "ModManager", "hotkey", "modmanager.toggle" });
+
+            if (string.IsNullOrEmpty(modsDir) || !Directory.Exists(modsDir))
+                return migs;
+
+            List<string> folders = new List<string>();
+            HashSet<string> seenFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            List<ManifestEntry> manifest = ModManifest.Read(modsDir);
+            for (int i = 0; i < manifest.Count; i++)
+            {
+                string f = manifest[i].Folder;
+                if (!string.IsNullOrEmpty(f) && seenFolders.Add(f)) folders.Add(f);
+            }
+            if (folders.Count == 0)
+            {
+                try
+                {
+                    string[] dirs = Directory.GetDirectories(modsDir);
+                    Array.Sort(dirs, StringComparer.OrdinalIgnoreCase);
+                    for (int i = 0; i < dirs.Length; i++)
+                    {
+                        string bn = Path.GetFileName(dirs[i]);
+                        if (!string.IsNullOrEmpty(bn) && seenFolders.Add(bn)) folders.Add(bn);
+                    }
+                }
+                catch { }
+            }
+
+            List<HotkeyActionDef> builtinMods = new List<HotkeyActionDef>();
+            List<HotkeyActionDef> thirdPartyMods = new List<HotkeyActionDef>();
+
+            for (int i = 0; i < folders.Count; i++)
+            {
+                string folder = folders[i];
+                string modDir = Path.Combine(modsDir, folder);
+                if (!Directory.Exists(modDir)) continue;
+
+                List<ConfigField> fields = ConfigSchema.Read(modDir);
+                if (fields == null || fields.Count == 0) continue;
+
+                bool isCore = ManagerState.IsCoreMod(folder);
+                bool isThird = !isCore && string.Equals(ModPackage.ReadModMeta(modDir).SourceOrigin,
+                    "third_party", StringComparison.OrdinalIgnoreCase);
+
+                for (int j = 0; j < fields.Count; j++)
+                {
+                    ConfigField cf = fields[j];
+                    if (!string.Equals(cf.Type, "hotkey", StringComparison.OrdinalIgnoreCase)) continue;
+                    string actionId = (cf.Default ?? "").Trim();
+                    if (actionId.Length == 0) continue;
+
+                    if (!isCore)
+                        migs.Add(new string[] { folder, cf.Key, actionId });
+
+                    if (target == null || isCore) continue;
+                    if (Find(target, actionId) != null) continue;
+                    string extra = (cf.Extra ?? "").Trim();
+                    if (extra.Length == 0) continue;
+
+                    string[] ep = extra.Split(';');
+                    string rawSpec = ep[0].Trim();
+                    HotkeyCombo defCombo = HotkeyCombo.None;
+                    if (rawSpec.Length > 0 && !HotkeyCombo.TryParse(rawSpec, out defCombo))
+                        continue;
+
+                    string dName = (ep.Length >= 2 && ep[1].Trim().Length > 0)
+                        ? ep[1].Trim()
+                        : (string.IsNullOrEmpty(cf.Label) ? actionId : cf.Label);
+                    string dDesc = (ep.Length >= 3 && ep[2].Trim().Length > 0)
+                        ? ep[2].Trim()
+                        : (string.IsNullOrEmpty(cf.Label) ? dName : cf.Label);
+
+                    HotkeyActionDef def = Make(actionId, dName, dDesc, isThird ? "third_party" : "mod",
+                        folder, defCombo.Mods, defCombo.Key, false, 0, false);
+                    if (isThird) thirdPartyMods.Add(def);
+                    else builtinMods.Add(def);
+                }
+            }
+
+            if (target != null)
+            {
+                if (builtinMods.Count > 0)
+                {
+                    int modIdx = FindInsertIndexBefore(target, new string[] { "mapmove", "third_party", "native_common", "native_battle" });
+                    for (int i = 0; i < builtinMods.Count; i++)
+                    {
+                        if (Find(target, builtinMods[i].Id) == null)
+                            target.Insert(modIdx++, builtinMods[i]);
+                    }
+                }
+                if (thirdPartyMods.Count > 0)
+                {
+                    int tpIdx = FindInsertIndexBefore(target, new string[] { "native_common", "native_battle" });
+                    for (int i = 0; i < thirdPartyMods.Count; i++)
+                    {
+                        if (Find(target, thirdPartyMods[i].Id) == null)
+                            target.Insert(tpIdx++, thirdPartyMods[i]);
+                    }
+                }
+            }
+
+            return migs;
+        }
+
+        static int FindInsertIndexBefore(List<HotkeyActionDef> target, string[] stopCats)
+        {
+            for (int i = 0; i < target.Count; i++)
+            {
+                string c = target[i].Category;
+                for (int s = 0; s < stopCats.Length; s++)
+                    if (string.Equals(c, stopCats[s], StringComparison.Ordinal)) return i;
+            }
+            return target.Count;
         }
 
         public static HotkeyActionDef Find(List<HotkeyActionDef> defs, string actionId)
@@ -677,6 +774,22 @@ namespace WuxiaMod
             return true;
         }
 
+        public static bool UnregisterDynamic(List<HotkeyActionDef> defs, Dictionary<string, HotkeyCombo> map, string actionId)
+        {
+            if (defs == null || map == null || string.IsNullOrEmpty(actionId)) return false;
+            bool removed = false;
+            for (int i = defs.Count - 1; i >= 0; i--)
+            {
+                if (defs[i].IsDynamic && string.Equals(defs[i].Id, actionId, StringComparison.OrdinalIgnoreCase))
+                {
+                    defs.RemoveAt(i);
+                    removed = true;
+                }
+            }
+            if (removed) map.Remove(actionId);
+            return removed;
+        }
+
         public static Dictionary<string, HotkeyCombo> CreateDefaultMap(List<HotkeyActionDef> defs)
         {
             Dictionary<string, HotkeyCombo> map = new Dictionary<string, HotkeyCombo>(StringComparer.OrdinalIgnoreCase);
@@ -691,18 +804,9 @@ namespace WuxiaMod
             List<string> notes = new List<string>();
             if (string.IsNullOrEmpty(modsDir)) return notes;
 
-            string[][] sources = new string[][] {
-                new string[] { "ModManager",  "hotkey",     "modmanager.toggle" },
-                new string[] { "PerfBoost",   "hud_key",    "perfboost.hud" },
-                new string[] { "QuickSave",   "savekey",    "quicksave.save" },
-                new string[] { "QuickSave",   "loadkey",    "quicksave.load" },
-                new string[] { "QuickBattle", "win_key",    "quickbattle.win" },
-                new string[] { "QuickBattle", "lose_key",   "quickbattle.lose" },
-                new string[] { "WuxiaCodex",  "toggle_key", "wuxiacodex.toggle" },
-                new string[] { "WuxiaMap",    "toggle_key", "wuxiamap.toggle" }
-            };
+            List<string[]> sources = HotkeyCatalog.DiscoverModHotkeys(modsDir, null);
 
-            for (int i = 0; i < sources.Length; i++)
+            for (int i = 0; i < sources.Count; i++)
             {
                 string folder = sources[i][0];
                 string cfgKey = sources[i][1];

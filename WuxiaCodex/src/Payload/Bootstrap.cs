@@ -18,6 +18,8 @@ namespace WuxiaCodex
             {
                 Configure = delegate
                 {
+                    HotkeyClient.RegisterAction("wuxiacodex.toggle", "打开/关闭武林通鉴",
+                        "开启或收起内置武林通鉴百科（攻略/进度/图鉴）", "WuxiaCodex", "F1");
                     Config.Load();
                     CodexDriver.Ensure();
                     if (CodexUI.IsOpen) CodexUI.OnConfigChanged();
@@ -35,6 +37,7 @@ namespace WuxiaCodex
         static CodexDriver instance;
         static string modsDir;
         bool lastAllowed = true;
+        bool busRegistered;
         int lastGateFrame = -999;
 
         public static void Ensure()
@@ -46,10 +49,32 @@ namespace WuxiaCodex
                 GameObject go = new GameObject("WuxiaCodexDriver");
                 DontDestroyOnLoad(go);
                 instance = go.AddComponent<CodexDriver>();
+                instance.SyncBus(instance.IsAllowed());
             }
             catch (Exception ex)
             {
                 Log.Line("CodexDriver.Ensure failed: " + ex.Message);
+            }
+        }
+
+        void SyncBus(bool active)
+        {
+            if (active && !busRegistered)
+            {
+                ModBus.RegisterOverlay("WuxiaCodex", false, delegate { return CodexUI.IsOpen; }, CodexUI.Close);
+                ModBus.RegisterUriHandler("codex", delegate(string uri)
+                {
+                    if (!IsAllowed()) return false;
+                    CodexUI.Open(uri);
+                    return true;
+                });
+                busRegistered = true;
+            }
+            else if (!active && busRegistered)
+            {
+                ModBus.UnregisterUriHandler("codex");
+                ModBus.UnregisterOverlay("WuxiaCodex");
+                busRegistered = false;
             }
         }
 
@@ -67,10 +92,8 @@ namespace WuxiaCodex
 
         static bool IsSafeToToggleOpen()
         {
-            // F9 / F11 管理器打开时屏蔽
-            if (HotkeyClient.IsUIOpen()) return false;
-            GameObject mgr = Util.FindUiChild("cFormModManager");
-            if (mgr != null && mgr.activeInHierarchy) return false;
+            // F9 / F11 核心管理器打开时屏蔽
+            if (ModBus.IsCoreOverlayOpen()) return false;
             // 仅在非养成模式的真实换场 Loading 界面屏蔽（养成模式 loadedLevelName 恒为 "Loading" 但 m_bUIDevelop=true）
             bool inDev = false;
             try
@@ -100,7 +123,9 @@ namespace WuxiaCodex
         {
             try
             {
-                if (!IsAllowed())
+                bool allowed = IsAllowed();
+                SyncBus(allowed);
+                if (!allowed)
                 {
                     if (CodexUI.IsOpen) CodexUI.Close();
                     return;
@@ -130,6 +155,11 @@ namespace WuxiaCodex
             {
                 Errors.Record("codex.tick", ex);
             }
+        }
+
+        void OnDestroy()
+        {
+            SyncBus(false);
         }
     }
 }

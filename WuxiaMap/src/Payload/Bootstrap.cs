@@ -23,6 +23,8 @@ namespace WuxiaMap
             {
                 Configure = delegate
                 {
+                    HotkeyClient.RegisterAction("wuxiamap.toggle", "打开/关闭完整地图",
+                        "探索场景内打开或关闭全屏江湖舆图与自动寻路", "WuxiaMap", "M");
                     Config.Load();
                     bool needRebake = (prevOrient != Config.OrientScreen) || (prevNavMesh != Config.ShowNavMesh);
                     prevOrient = Config.OrientScreen;
@@ -56,6 +58,7 @@ namespace WuxiaMap
         static string modsDir;
 
         bool lastAllowed = true;
+        bool busRegistered;
         int lastGateFrame = -999;
 
         string activeScene = "";
@@ -130,7 +133,6 @@ namespace WuxiaMap
 
         static bool IsSafeToToggleFullMap()
         {
-            if (HotkeyClient.IsUIOpen()) return false;
             if (MapData.IsBlockedForMinimap()) return false;
             // 正在输入文字时不误触 M 键
             try
@@ -150,8 +152,14 @@ namespace WuxiaMap
         {
             try
             {
-                if (!IsAllowed())
+                bool allowed = IsAllowed();
+                if (!allowed)
                 {
+                    if (busRegistered)
+                    {
+                        ModBus.UnregisterOverlay("WuxiaMap");
+                        busRegistered = false;
+                    }
                     if (FullMapUI.IsOpen) FullMapUI.Close();
                     if (MinimapHUD.IsVisible) MinimapHUD.Destroy();
                     if (MapCapture.HasValidMap)
@@ -161,6 +169,11 @@ namespace WuxiaMap
                         activeScene = "";
                     }
                     return;
+                }
+                if (!busRegistered)
+                {
+                    ModBus.RegisterOverlay("WuxiaMap", false, delegate { return FullMapUI.IsOpen; }, FullMapUI.Close);
+                    busRegistered = true;
                 }
 
                 // 1. 场景切换检测
@@ -262,6 +275,12 @@ namespace WuxiaMap
             {
                 Errors.Record("map.tick", ex);
             }
+        }
+
+        void OnDestroy()
+        {
+            ModBus.UnregisterOverlay("WuxiaMap");
+            busRegistered = false;
         }
     }
 }

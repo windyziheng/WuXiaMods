@@ -242,29 +242,7 @@ namespace HotkeyManager
 
         static void CloseOtherModOverlays()
         {
-            string[] typeNames = new string[] {
-                "WuxiaCodex.CodexUI",
-                "WuxiaMap.FullMapUI"
-            };
-            try
-            {
-                Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
-                for (int i = 0; i < all.Length; i++)
-                {
-                    for (int j = 0; j < typeNames.Length; j++)
-                    {
-                        Type t = null;
-                        try { t = all[i].GetType(typeNames[j], false); } catch { }
-                        if (t == null) continue;
-                        PropertyInfo pOpen = t.GetProperty("IsOpen", BindingFlags.Public | BindingFlags.Static);
-                        bool op = pOpen != null && (bool)pOpen.GetValue(null, null);
-                        if (!op) continue;
-                        MethodInfo mc = t.GetMethod("Close", BindingFlags.Public | BindingFlags.Static);
-                        if (mc != null) mc.Invoke(null, null);
-                    }
-                }
-            }
-            catch { }
+            ModBus.CloseOtherOverlays("HotkeyManager");
         }
 
         static void CloseNativeSystemIfOpen()

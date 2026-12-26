@@ -1,7 +1,7 @@
 # 江湖舆图 (WuxiaMap) 动态配置声明（由 F9 Mod 管理器读取）
 # key|type|label|default|extra
 enabled|bool|总开关（启用江湖舆图）|1|
-toggle_key|hotkey|完整地图快捷键|wuxiamap.toggle|
+toggle_key|hotkey|完整地图快捷键|wuxiamap.toggle|M;打开/关闭完整地图;探索场景内打开或关闭全屏江湖舆图与自动寻路
 show_minimap|bool|显示常驻迷你小地图|1|
 minimap_pos|enum|小地图显示位置|左上|左上,右下,左下
 minimap_size|enum|小地图尺寸|中(240)|小(200),中(240),大(290)

@@ -46,6 +46,9 @@ namespace HotkeyManager
 
         public static void Load()
         {
+            Defs.Clear();
+            Defs.AddRange(HotkeyCatalog.BuildDefaults());
+            HotkeyCatalog.DiscoverModHotkeys(ModsDir, Defs);
             byId.Clear();
             for (int i = 0; i < Defs.Count; i++) byId[Defs[i].Id] = Defs[i];
 
@@ -167,7 +170,8 @@ namespace HotkeyManager
                         if (string.IsNullOrEmpty(ow) || string.Equals(ow, "Native", StringComparison.OrdinalIgnoreCase)) continue;
                         if (ownerEnabledCache.ContainsKey(ow)) continue;
                         ModState ms;
-                        bool en = st.TryGetValue(ow, out ms) ? ms.Enabled : ManagerState.DefaultOf(ModsDir, ow).Enabled;
+                        bool dirExists = !string.IsNullOrEmpty(ModsDir) && Directory.Exists(Path.Combine(ModsDir, ow));
+                        bool en = dirExists && (st.TryGetValue(ow, out ms) ? ms.Enabled : ManagerState.DefaultOf(ModsDir, ow).Enabled);
                         ownerEnabledCache[ow] = en;
                     }
                 }
@@ -294,6 +298,18 @@ namespace HotkeyManager
             else Revision++;
             if (Verbose) Log.Line("dynamic: " + msg);
             return msg;
+        }
+
+        public static bool UnregisterDynamic(string actionId, bool saveToDisk)
+        {
+            bool removed = HotkeyStore.UnregisterDynamic(Defs, bindings, actionId);
+            if (removed)
+            {
+                byId.Remove(actionId);
+                if (saveToDisk) SaveAndNotify();
+                else Revision++;
+            }
+            return removed;
         }
 
         static void SaveAndNotify()

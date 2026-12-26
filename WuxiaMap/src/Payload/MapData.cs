@@ -478,10 +478,7 @@ namespace WuxiaMap
             if (GetGlobalBool("m_bUIStart")) return "m_bUIStart";
             if (GetGlobalBool("m_bUIEnd")) return "m_bUIEnd";
             if (GetGlobalBool("m_bCFormOpen")) return "m_bCFormOpen";
-            GameObject mgr = Util.FindUiChild("cFormModManager");
-            if (mgr != null && mgr.activeInHierarchy) return "cFormModManager";
-            GameObject codex = Util.FindUiChild("cFormWuxiaCodex");
-            if (codex != null && codex.activeInHierarchy) return "cFormWuxiaCodex";
+            if (ModBus.IsAnyOverlayOpen("WuxiaMap")) return "ModOverlay";
             return "";
         }
 
@@ -898,24 +895,15 @@ namespace WuxiaMap
             return false;
         }
 
-        // 零硬依赖软联动：检查是否已加载 WuxiaCodex 并跳转到对应城市攻略/宝箱页
+        // 零硬依赖软联动：经 ModBus URI 总线检查攻略百科是否就绪并跳转
         public static bool IsCodexAvailable()
         {
-            return Util.Find("WuxiaCodex.CodexUI") != null;
+            return ModBus.HasUriHandler("codex");
         }
 
         public static bool TryOpenCodex(string uri)
         {
-            try
-            {
-                Type t = Util.Find("WuxiaCodex.CodexUI");
-                if (t == null) return false;
-                MethodInfo mi = t.GetMethod("Open", BindingFlags.Public | BindingFlags.Static, null, new Type[] { typeof(string) }, null);
-                if (mi == null) return false;
-                mi.Invoke(null, new object[] { uri });
-                return true;
-            }
-            catch { return false; }
+            return ModBus.OpenUri(uri);
         }
 
         public static void ClearRuntimeCaches()

@@ -380,13 +380,7 @@ namespace PerfBoost
                     continue;
                 Type t = mb.GetType();
                 string ns = t.Namespace ?? "";
-                if (ns.StartsWith("WuxiaMod", StringComparison.Ordinal) ||
-                    ns.StartsWith("PerfBoost", StringComparison.Ordinal) ||
-                    ns.StartsWith("ModManager", StringComparison.Ordinal) ||
-                    ns.StartsWith("HotkeyManager", StringComparison.Ordinal) ||
-                    ns.StartsWith("WindowScale", StringComparison.Ordinal) ||
-                    ns.StartsWith("WuxiaMap", StringComparison.Ordinal) ||
-                    ns.StartsWith("WuxiaCodex", StringComparison.Ordinal))
+                if (ns.StartsWith("WuxiaMod", StringComparison.Ordinal) || IsModAssembly(t.Assembly))
                     continue;
                 string tn = t.Name;
                 if (tn == "OrbitCam" || tn == "PlayerController" || tn == "TOD_Sky" || tn == "TOD_Time")
@@ -639,6 +633,32 @@ namespace PerfBoost
             if (layer == 4 || layer == 5 || layer == 8 || layer == 12 || layer == 13 || layer == 15 || layer == 29)
                 return true;
             return IsExcludedHierarchy(r.transform);
+        }
+
+        static Dictionary<System.Reflection.Assembly, bool> modAsmCache;
+        static int lastModAsmCount = -1;
+
+        static bool IsModAssembly(System.Reflection.Assembly asm)
+        {
+            if (asm == null) return false;
+            try
+            {
+                System.Reflection.Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
+                if (modAsmCache == null || all.Length != lastModAsmCount)
+                {
+                    modAsmCache = new Dictionary<System.Reflection.Assembly, bool>();
+                    lastModAsmCount = all.Length;
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        bool isMod = false;
+                        try { isMod = all[i].GetType("WuxiaMod.ModEntry", false) != null; } catch { }
+                        modAsmCache[all[i]] = isMod;
+                    }
+                }
+                bool res;
+                return modAsmCache.TryGetValue(asm, out res) && res;
+            }
+            catch { return false; }
         }
     }
 }

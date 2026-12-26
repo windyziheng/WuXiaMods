@@ -83,9 +83,7 @@ namespace Payload
         static FieldInfo fIgnoreTimeScale, fTweenDuration;
         static PropertyInfo pIgnoreTimeScale;
 
-        // 可选检测 ModManager.ManagerUI.IsOpen（零硬依赖）与 GameGlobal 小游戏空转守卫
-        static float nextMgrCheck;
-        static FieldInfo fMgrIsOpen;
+        // 全局全屏模态弹窗状态守卫
         static bool globalChecked;
         static Type tGameGlobal;
         static FieldInfo fGlobalSmallGame, fGlobalDevelop, fGlobalCForm;
@@ -710,19 +708,7 @@ namespace Payload
 
         static bool IsModManagerOpen()
         {
-            if (fMgrIsOpen == null && Time.realtimeSinceStartup >= nextMgrCheck)
-            {
-                nextMgrCheck = Time.realtimeSinceStartup + 5f;
-                Type ui = Util.Find("ModManager.ManagerUI");
-                if (ui != null) fMgrIsOpen = ui.GetField("IsOpen", StatFlags);
-            }
-            if (fMgrIsOpen == null) return false;
-            try
-            {
-                object v = fMgrIsOpen.GetValue(null);
-                return v is bool && (bool)v;
-            }
-            catch { return false; }
+            return ModBus.IsAnyOverlayOpen(null);
         }
 
         static FieldInfo Field(Type t, string name)

@@ -124,7 +124,8 @@ namespace WuxiaMap
                 MapCapture.CaptureCurrentScene(scan);
             if (!MapCapture.HasValidMap) return;
 
-            // 先隐藏小地图，防止叠层
+            // 先关闭其他已开全屏 Mod 浮窗，并隐藏小地图防止叠层
+            ModBus.CloseOtherOverlays("WuxiaMap");
             MinimapHUD.Destroy();
 
             pendingEscClose = false;
@@ -211,12 +212,8 @@ namespace WuxiaMap
                 return;
             }
 
-            // F9 / F11 / 武林通鉴打开时让位关闭
-            GameObject mgr = Util.FindUiChild("cFormModManager");
-            if (mgr != null && mgr.activeInHierarchy) { Close(); return; }
-            GameObject cdx = Util.FindUiChild("cFormWuxiaCodex");
-            if (cdx != null && cdx.activeInHierarchy) { Close(); return; }
-            if (HotkeyClient.IsUIOpen()) { Close(); return; }
+            // 其他全屏 Mod 浮窗（F9 / F11 / 百科 / 三方浮窗）打开时让位关闭
+            if (ModBus.IsAnyOverlayOpen("WuxiaMap")) { Close(); return; }
 
             if (HotkeyClient.RawKeyDown(KeyCode.Escape))
             {

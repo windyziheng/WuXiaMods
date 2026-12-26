@@ -18,6 +18,10 @@ namespace QuickBattle
             {
                 Configure = delegate
                 {
+                    HotkeyClient.RegisterAction("quickbattle.win", "快速战斗 · 直接战胜",
+                        "战斗中快速判定当前战斗直接获胜（可配二次确认）", "QuickBattle", "F6");
+                    HotkeyClient.RegisterAction("quickbattle.lose", "快速战斗 · 直接战败",
+                        "战斗中快速判定当前战斗直接战败（可配二次确认）", "QuickBattle", "F7");
                     Config.Load();
                     QuickBattleDriver.Ensure();
                     ConfirmUI.DestroyHint();

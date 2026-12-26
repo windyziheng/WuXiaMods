@@ -251,8 +251,8 @@ namespace ModManager
             r.ChainStatus = 8;
 
             StartupIssue a = new StartupIssue();
-            a.Folder = "AutoMiniGame";
-            a.DisplayName = "小游戏自动化";
+            a.Folder = "DemoModA";
+            a.DisplayName = "示例 Mod A";
             a.Kind = "missing";
             a.Detail = "负载 DLL 缺失（未编译或被移除）";
             a.LogPath = "Mods\\Common\\logs\\native.txt";
@@ -260,11 +260,11 @@ namespace ModManager
             r.Issues.Add(a);
 
             StartupIssue b = new StartupIssue();
-            b.Folder = "PerfBoost";
-            b.DisplayName = "性能优化";
+            b.Folder = "DemoModB";
+            b.DisplayName = "示例 Mod B";
             b.Kind = "exception";
             b.Detail = "初始化报错（1 次，MissingFieldException）";
-            b.LogPath = "Mods\\PerfBoost\\logs\\errors.log";
+            b.LogPath = "Mods\\DemoModB\\logs\\errors.log";
             b.OpenLogTab = true;
             r.Issues.Add(b);
 

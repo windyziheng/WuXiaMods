@@ -18,6 +18,10 @@ namespace QuickSave
             {
                 Configure = delegate
                 {
+                    HotkeyClient.RegisterAction("quicksave.save", "快速存档",
+                        "写入快速存档 Mod 指定的专用手动存档槽位", "QuickSave", "F5");
+                    HotkeyClient.RegisterAction("quicksave.load", "快速读档",
+                        "读取快速存档 Mod 指定的专用手动存档槽位", "QuickSave", "F8");
                     Config.Load();
                     Driver.Ensure();
                     Log.Line("QuickSave ready (save=" + HotkeyClient.GetSpec("quicksave.save") +

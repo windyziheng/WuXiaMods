@@ -212,7 +212,7 @@ namespace HotkeyManager
             StringBuilder sb = new StringBuilder();
             int pass = 0, warn = 0, fail = 0;
 
-            Check(sb, ref pass, ref fail, "defs >= 23", HotkeyRegistry.Defs.Count >= 23, "count=" + HotkeyRegistry.Defs.Count);
+            Check(sb, ref pass, ref fail, "defs >= 16", HotkeyRegistry.Defs.Count >= 16, "count=" + HotkeyRegistry.Defs.Count);
             Check(sb, ref pass, ref fail, "hotkeymanager.core", ManagerState.IsCoreMod("HotkeyManager") && ManagerState.CorePriority("HotkeyManager") == 95,
                   "core=true prio=" + ManagerState.CorePriority("HotkeyManager"));
             Check(sb, ref pass, ref fail, "driver alive", GameObject.Find("HotkeyManagerDriver") != null, "DontDestroyOnLoad");
@@ -272,28 +272,32 @@ namespace HotkeyManager
             bool escParseBlocked = !HotkeyCombo.TryParse("Esc", out bad);
             Check(sb, ref pass, ref fail, "Esc locked guard", !escSet.Success && escParseBlocked, escSet.Message);
 
-            // 组合键 + 防冲突互换往返实测（测后还原，保证不污染当前用户绑定）
-            HotkeyCombo oldCodex = HotkeyRegistry.GetCombo("wuxiacodex.toggle");
-            HotkeyCombo oldSave = HotkeyRegistry.GetCombo("quicksave.save");
+            // 组合键 + 防冲突互换往返实测（使用隔离临时动态动作 + 核心原生动作，零依赖非核心 Mod）
+            const string tmpA = "_selftest.mod_a";
+            const string tmpB = "_selftest.mod_b";
             HotkeyCombo oldStatus = HotkeyRegistry.GetCombo("native.player_status");
+            HotkeyRegistry.RegisterDynamic(tmpA, "自检测试动作 A", "临时隔离测试项", "HotkeyManager", "Alt+F2");
+            HotkeyRegistry.RegisterDynamic(tmpB, "自检测试动作 B", "临时隔离测试项", "HotkeyManager", "Alt+F3");
+            HotkeyCombo oldA = HotkeyRegistry.GetCombo(tmpA);
+            HotkeyCombo oldB = HotkeyRegistry.GetCombo(tmpB);
             try
             {
-                HotkeySwapResult s1 = HotkeyRegistry.Set("wuxiacodex.toggle", oldSave);
+                HotkeySwapResult s1 = HotkeyRegistry.Set(tmpA, oldB);
                 bool swapOk = s1.Success &&
-                              HotkeyRegistry.GetCombo("wuxiacodex.toggle") == oldSave &&
-                              HotkeyRegistry.GetCombo("quicksave.save") == oldCodex;
+                              HotkeyRegistry.GetCombo(tmpA) == oldB &&
+                              HotkeyRegistry.GetCombo(tmpB) == oldA;
                 Check(sb, ref pass, ref fail, "Mod<->Mod atomic swap", swapOk, s1.Message);
 
                 HotkeyCombo altF1;
                 bool pOk = HotkeyCombo.TryParse("alt + f1", out altF1) && altF1.ToSpec() == "Alt+F1";
-                HotkeySwapResult s2 = HotkeyRegistry.Set("wuxiacodex.toggle", altF1);
-                Check(sb, ref pass, ref fail, "multi-key Alt+F1", pOk && s2.Success && HotkeyRegistry.GetCombo("wuxiacodex.toggle") == altF1,
-                      HotkeyRegistry.GetCombo("wuxiacodex.toggle").ToDisplay());
+                HotkeySwapResult s2 = HotkeyRegistry.Set(tmpA, altF1);
+                Check(sb, ref pass, ref fail, "multi-key Alt+F1", pOk && s2.Success && HotkeyRegistry.GetCombo(tmpA) == altF1,
+                      HotkeyRegistry.GetCombo(tmpA).ToDisplay());
 
                 HotkeySwapResult s3 = HotkeyRegistry.Set("native.player_status", altF1);
                 bool nativeSwapOk = s3.Success &&
                                     HotkeyRegistry.GetCombo("native.player_status") == altF1 &&
-                                    HotkeyRegistry.GetCombo("wuxiacodex.toggle") == oldStatus;
+                                    HotkeyRegistry.GetCombo(tmpA) == oldStatus;
                 Check(sb, ref pass, ref fail, "Native<->Mod swap", nativeSwapOk, s3.Message);
 
                 string prevStyle = HotkeyRegistry.MapMoveStyle;
@@ -308,14 +312,16 @@ namespace HotkeyManager
             }
             finally
             {
-                // 按顺序无损还原
+                // 按顺序无损还原并注销临时动作
                 HotkeyRegistry.Set("native.player_status", oldStatus);
-                HotkeyRegistry.Set("quicksave.save", oldSave);
-                HotkeyRegistry.Set("wuxiacodex.toggle", oldCodex);
+                HotkeyRegistry.Set(tmpB, oldB);
+                HotkeyRegistry.Set(tmpA, oldA);
+                HotkeyRegistry.UnregisterDynamic(tmpA, false);
+                HotkeyRegistry.UnregisterDynamic(tmpB, true);
             }
 
-            bool restoredOk = HotkeyRegistry.GetCombo("wuxiacodex.toggle") == oldCodex &&
-                              HotkeyRegistry.GetCombo("quicksave.save") == oldSave &&
+            bool restoredOk = HotkeyRegistry.Find(tmpA) == null &&
+                              HotkeyRegistry.Find(tmpB) == null &&
                               HotkeyRegistry.GetCombo("native.player_status") == oldStatus;
             Check(sb, ref pass, ref fail, "selftest roundtrip restore", restoredOk, "clean");
 

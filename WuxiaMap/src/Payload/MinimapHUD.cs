@@ -49,14 +49,14 @@ namespace WuxiaMap
         static float builtW, builtH;
         static string builtPos = "";
         static int builtSize;
-        static bool builtPerfAvoid;
+        static float builtTopReserve;
         static float nextUpdate;
         static int uiLayer;
 
         // Throttled layout & dirty-check caches (avoid 20Hz NGUI panel geometry rebuilds)
         static int lastScreenW, lastScreenH;
         static float nextLayoutCheck;
-        static bool cachedPerfActive;
+        static float cachedTopReserve;
         static string lastTitleStr = "", lastOrientStr = "", lastZoomStr = "";
         static Rect lastUvRect = new Rect(-1f, -1f, -1f, -1f);
         static Texture lastMapTexRef;
@@ -104,16 +104,16 @@ namespace WuxiaMap
                 lastScreenH = Screen.height;
                 nextLayoutCheck = now + 0.25f;
                 MeasureDesignSpace(ur.gameObject);
-                cachedPerfActive = IsPerfHudActive();
+                cachedTopReserve = (Config.MinimapPos == "左上") ? ModBus.GetHudReserve("TopLeft", "WuxiaMap.Minimap") : 0f;
             }
-            bool perfActive = cachedPerfActive;
+            float topReserve = cachedTopReserve;
 
             if (root == null || mountedParent != ur ||
                 Mathf.Abs(Wd - builtW) > 2f || Mathf.Abs(Hd - builtH) > 2f ||
                 builtPos != Config.MinimapPos || builtSize != Config.MinimapSize ||
-                builtPerfAvoid != perfActive)
+                Mathf.Abs(topReserve - builtTopReserve) > 1f)
             {
-                Build(ur, perfActive);
+                Build(ur, topReserve);
                 if (root == null) return;
                 RefreshVisuals(scan);
                 return;
@@ -129,12 +129,6 @@ namespace WuxiaMap
             if (now < nextUpdate) return;
             nextUpdate = now + 0.033f; // 30Hz 顺滑跟随 + 脏检查零静态重构
             RefreshVisuals(scan);
-        }
-
-        static bool IsPerfHudActive()
-        {
-            GameObject p = Util.FindUiChild("PerfBoostHud");
-            return p != null && p.activeInHierarchy;
         }
 
         static void MeasureDesignSpace(GameObject uiRoot)
@@ -185,7 +179,7 @@ namespace WuxiaMap
             }
         }
 
-        static void Build(Transform host, bool perfAvoid)
+        static void Build(Transform host, float topReserve)
         {
             Destroy();
             EnsureFont(host.root.gameObject);
@@ -196,14 +190,14 @@ namespace WuxiaMap
             builtPos = Config.MinimapPos;
             builtSize = Config.MinimapSize & ~1;
             if (builtSize < 200) builtSize = 200;
-            builtPerfAvoid = perfAvoid;
+            builtTopReserve = topReserve;
 
             int viewS = builtSize;
             int outerW = (viewS + FramePad * 2) & ~1;
             int outerH = (viewS + HeaderH + FooterH + FramePad * 2) & ~1;
 
             float marginX = 16f;
-            float marginTop = (builtPos == "左上" && perfAvoid) ? 62f : 16f;
+            float marginTop = (builtPos == "左上") ? (16f + topReserve) : 16f;
             float marginBot = 16f;
 
             float cx, cy;

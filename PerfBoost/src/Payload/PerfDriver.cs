@@ -32,7 +32,11 @@ namespace PerfBoost
             }
             catch { gateEnabled = Config.Enabled; }
             IsGateEnabled = gateEnabled;
-            if (gateEnabled) WorkloadProbe.EnsureStarted();
+            if (gateEnabled)
+            {
+                WorkloadProbe.EnsureStarted();
+                ModBus.RegisterCaptureBypass("PerfBoost", SceneCuller.SetCaptureBypass);
+            }
         }
 
         void Update()
@@ -58,12 +62,15 @@ namespace PerfBoost
                 {
                     Log.Line("gate: ENABLED - applying PerfBoost (" + Config.Summary() + ")");
                     WorkloadProbe.EnsureStarted();
+                    ModBus.RegisterCaptureBypass("PerfBoost", SceneCuller.SetCaptureBypass);
                     LoadAccelerator.BumpGeneration();
                     RenderOptimizer.MarkAllDirty();
                 }
                 else if (!gateEnabled && wasEnabled)
                 {
                     Log.Line("gate: DISABLED - restoring all vanilla rendering/culling/loading states");
+                    ModBus.UnregisterCaptureBypass("PerfBoost");
+                    ModBus.ClearHudReserve("PerfBoost.Fps");
                     AdaptiveBalancer.RestoreAll();
                     WorkloadProbe.Stop();
                     LoadAccelerator.RestoreAll("mod disabled");
@@ -101,6 +108,8 @@ namespace PerfBoost
 
         void OnDestroy()
         {
+            ModBus.UnregisterCaptureBypass("PerfBoost");
+            ModBus.ClearHudReserve("PerfBoost.Fps");
             WorkloadProbe.Stop();
             SceneCuller.ShutdownWorker();
         }
@@ -121,10 +130,8 @@ namespace PerfBoost
         static void PollHudHotkey()
         {
             if (!HotkeyClient.IsDown("perfboost.hud")) return;
-            // F9 / F11 管理器开启时不响应，避免干扰配置界面
-            if (HotkeyClient.IsUIOpen()) return;
-            GameObject mgr = Util.FindUiChild("cFormModManager");
-            if (mgr != null && mgr.activeInHierarchy) return;
+            // F9 / F11 / 百科 / 全屏地图等模态面板开启时不响应，避免干扰配置界面
+            if (ModBus.IsAnyOverlayOpen(null)) return;
 
             bool next = !Config.ShowHud;
             Config.SetAndSave("show_hud", next ? "1" : "0");

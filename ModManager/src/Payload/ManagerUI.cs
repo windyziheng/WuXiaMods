@@ -489,6 +489,7 @@ namespace ModManager
             }
             catch (Exception e) { Log.Line("FormClose failed: " + e.Message); }
 
+            ModBus.CloseOtherOverlays("ModManager");
             if (logoClone != null) logoClone.SetActive(false);
             IsOpen = true;
             demoLoadingActive = false;

@@ -255,7 +255,11 @@ namespace WuxiaMod
 
         static void EnsureFallbackMap()
         {
-            if (fallbackDefs == null) fallbackDefs = HotkeyCatalog.BuildDefaults();
+            if (fallbackDefs == null)
+            {
+                fallbackDefs = HotkeyCatalog.BuildDefaults();
+                HotkeyCatalog.DiscoverModHotkeys(ResolveModsDir(), fallbackDefs);
+            }
             if (fallbackUnknown == null) fallbackUnknown = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             string modsDir = ResolveModsDir();
             if (string.IsNullOrEmpty(modsDir))
@@ -274,6 +278,8 @@ namespace WuxiaMod
                 FileInfo fi = new FileInfo(path);
                 if (fallbackMap != null && fi.LastWriteTimeUtc == fallbackMtime && fi.Length == fallbackLen)
                     return;
+                fallbackDefs = HotkeyCatalog.BuildDefaults();
+                HotkeyCatalog.DiscoverModHotkeys(modsDir, fallbackDefs);
                 List<string> warn;
                 fallbackMap = HotkeyStore.LoadOrMigrate(modsDir, fallbackDefs, out warn, out fallbackUnknown);
                 fallbackMtime = fi.LastWriteTimeUtc;

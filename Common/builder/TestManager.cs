@@ -120,7 +120,36 @@ static class TestManager
             bool allUnique = true;
             foreach (HotkeyActionDef d in hkDefs)
                 if (!hkMap[d.Id].IsNone && !uniq.Add(hkMap[d.Id])) { allUnique = false; break; }
-            Check("hotkey catalog zero defaults conflict", hkDefs.Count == 23 && allUnique, "count=" + hkDefs.Count);
+            Check("hotkey catalog zero defaults conflict", hkDefs.Count == 16 && allUnique, "core+native=" + hkDefs.Count);
+
+            // Declarative schema discovery + disappeared mod key release
+            string discModsDir = Path.Combine(dir, "discmods");
+            Directory.CreateDirectory(discModsDir);
+            Directory.CreateDirectory(Path.Combine(discModsDir, "WuxiaCodex"));
+            Directory.CreateDirectory(Path.Combine(discModsDir, "WuxiaMap"));
+            File.WriteAllText(Path.Combine(discModsDir, "mods.txt"),
+                "WuxiaCodex|WuxiaCodex\\payload\\WuxiaCodex.dll|WuxiaCodex\r\n" +
+                "WuxiaMap|WuxiaMap\\payload\\WuxiaMap.dll|WuxiaMap\r\n");
+            File.WriteAllText(Path.Combine(discModsDir, "WuxiaCodex\\config.schema.txt"),
+                "toggle_key|hotkey|呼出快捷键|wuxiacodex.toggle|F1;打开/关闭武林通鉴;百科\r\n");
+            File.WriteAllText(Path.Combine(discModsDir, "WuxiaMap\\config.schema.txt"),
+                "toggle_key|hotkey|完整地图快捷键|wuxiamap.toggle|M;打开/关闭完整地图;地图\r\n");
+            HotkeyCatalog.DiscoverModHotkeys(discModsDir, hkDefs);
+            Check("hotkey schema declarative discovery",
+                  hkDefs.Count == 18 &&
+                  HotkeyCatalog.Find(hkDefs, "wuxiacodex.toggle") != null &&
+                  HotkeyCatalog.Find(hkDefs, "wuxiamap.toggle") != null,
+                  "discovered=" + hkDefs.Count);
+            Directory.Delete(Path.Combine(discModsDir, "WuxiaCodex"), true);
+            List<HotkeyActionDef> reducedDefs = HotkeyCatalog.BuildDefaults();
+            HotkeyCatalog.DiscoverModHotkeys(discModsDir, reducedDefs);
+            Check("hotkey removed mod drops binding",
+                  reducedDefs.Count == 17 &&
+                  HotkeyCatalog.Find(reducedDefs, "wuxiacodex.toggle") == null &&
+                  HotkeyCatalog.Find(reducedDefs, "wuxiamap.toggle") != null,
+                  "afterRemove=" + reducedDefs.Count);
+
+            hkMap = HotkeyStore.CreateDefaultMap(hkDefs);
 
             // arrow key parse/format + MapMove preset switching + atomic swap with occupied keys
             HotkeyCombo kUp = HotkeyCombo.None, kDown = HotkeyCombo.None, kLeft = HotkeyCombo.None, kRight = HotkeyCombo.None;
@@ -175,8 +204,8 @@ static class TestManager
                   sw1.Message);
 
             // locked Esc rejection
-            HotkeySwapResult escDeny = HotkeyStore.ApplySet(hkMap, hkDefs, "quicksave.save", HotkeyCombo.EscapeLocked);
-            Check("hotkey Esc overwrite refused", !escDeny.Success, escDeny.Message);
+            HotkeySwapResult escDeny = HotkeyStore.ApplySet(hkMap, hkDefs, "wuxiacodex.toggle", HotkeyCombo.EscapeLocked);
+            Check("hotkey Esc overwrite refused", !escDeny.Success && escDeny.Message.IndexOf("Esc", StringComparison.Ordinal) >= 0, escDeny.Message);
 
             // roundtrip save + duplicate sanitization
             string hkModsDir = Path.Combine(dir, "hktest");
@@ -255,8 +284,13 @@ static class TestManager
             // ---- Dynamic Hotkey Registration + Unknown Keys Preservation ----
             string dynDir = Path.Combine(dir, "dynhk");
             Directory.CreateDirectory(dynDir);
+            Directory.CreateDirectory(Path.Combine(dynDir, "WuxiaCodex"));
+            File.WriteAllText(Path.Combine(dynDir, "mods.txt"), "WuxiaCodex|WuxiaCodex\\payload\\WuxiaCodex.dll|WuxiaCodex\r\n");
+            File.WriteAllText(Path.Combine(dynDir, "WuxiaCodex\\config.schema.txt"),
+                "toggle_key|hotkey|呼出快捷键|wuxiacodex.toggle|F1;打开/关闭武林通鉴;百科\r\n");
             File.WriteAllText(Path.Combine(dynDir, "hotkeys.txt"), "wuxiacodex.toggle=F1\r\nhello.latekey=Alt+L\r\n");
             List<HotkeyActionDef> dynDefs = HotkeyCatalog.BuildDefaults();
+            HotkeyCatalog.DiscoverModHotkeys(dynDir, dynDefs);
             List<string> dynNotes;
             Dictionary<string, string> dynUnknown;
             Dictionary<string, HotkeyCombo> dynMap = HotkeyStore.LoadOrMigrate(dynDir, dynDefs, out dynNotes, out dynUnknown);
@@ -281,6 +315,50 @@ static class TestManager
             Check("dynamic hotkey conflict degrades without stealing",
                   dynAdded2 && dynMap["hello.conflict"].IsNone && dynMap["wuxiacodex.toggle"].ToSpec() == "F1",
                   dynMsg2);
+
+            // ---- ModBus isolation contracts ----
+            ModBus.ResetForTest();
+            bool ovA = true, ovB = true;
+            int ovAClosed = 0, ovBClosed = 0;
+            ModBus.RegisterOverlay("ModCore", true, delegate { return ovA; }, delegate { ovA = false; ovAClosed++; });
+            ModBus.RegisterOverlay("ModOpt", false, delegate { return ovB; }, delegate { ovB = false; ovBClosed++; });
+            bool busCoreOpen = ModBus.IsCoreOverlayOpen();
+            bool busAnyOther = ModBus.IsAnyOverlayOpen("ModOpt");
+            ModBus.CloseOtherOverlays("ModCore");
+            bool busClosedOk = ovA && !ovB && ovAClosed == 0 && ovBClosed == 1 && !ModBus.IsAnyOverlayOpen("ModCore");
+            ModBus.UnregisterOverlay("ModCore");
+            bool busCoreUnregOk = !ModBus.IsCoreOverlayOpen();
+            Check("modbus overlay exclusion & core guard", busCoreOpen && busAnyOther && busClosedOk && busCoreUnregOk,
+                  "closedB=" + ovBClosed);
+
+            bool bypassVal = false;
+            ModBus.RegisterCaptureBypass("Faulty", delegate(bool b) { throw new InvalidOperationException("boom"); });
+            ModBus.RegisterCaptureBypass("Perf", delegate(bool b) { bypassVal = b; });
+            ModBus.SetCaptureBypass(true);
+            bool bypassHit = bypassVal;
+            ModBus.UnregisterCaptureBypass("Perf");
+            bypassVal = false;
+            ModBus.SetCaptureBypass(true);
+            Check("modbus capture bypass & fault isolation", bypassHit && !bypassVal, "isolated");
+
+            ModBus.SetHudReserve("PerfFps", "TopLeft", 48f);
+            ModBus.SetHudReserve("OtherTop", "TopLeft", 20f);
+            float tlAll = ModBus.GetHudReserve("TopLeft", null);
+            float tlEx = ModBus.GetHudReserve("TopLeft", "OtherTop");
+            float trOther = ModBus.GetHudReserve("TopRight", null);
+            ModBus.ClearHudReserve("PerfFps");
+            float tlAfter = ModBus.GetHudReserve("TopLeft", "OtherTop");
+            Check("modbus hud reserve corner & exclusion",
+                  tlAll == 68f && tlEx == 48f && trOther == 0f && tlAfter == 0f,
+                  "tl=" + tlEx + " tr=" + trOther);
+
+            string openedUri = "";
+            ModBus.RegisterUriHandler("codex", delegate(string u) { openedUri = u; return true; });
+            bool uriBefore = ModBus.HasUriHandler("codex") && ModBus.OpenUri("codex://tongjian/rank") && openedUri == "codex://tongjian/rank";
+            ModBus.UnregisterUriHandler("codex");
+            bool uriAfter = !ModBus.HasUriHandler("codex") && !ModBus.OpenUri("codex://tongjian/rank");
+            Check("modbus uri handler unregister prevents resurrection", uriBefore && uriAfter, "resurrection-blocked");
+            ModBus.ResetForTest();
 
             // ---- ModPackage: PE Check / Code & Hybrid Import / Upgrade Preserve / Lock Uninstall ----
             string pkgMods = Path.Combine(dir, "pkgmods");

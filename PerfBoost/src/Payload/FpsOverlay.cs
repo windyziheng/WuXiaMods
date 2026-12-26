@@ -18,15 +18,24 @@ namespace PerfBoost
         public static float CurrentFps { get; private set; }
         public static float CurrentMs { get; private set; }
 
-        const int PillW = 640;
+        const int MinPillW = 540;
         const int PillH = 38;
         const int PillR = 10;
+        const int PadRight = 18;
+        const float LeftFpsOffset = 34f;
+        const float GapBetweenLabels = 12f;
 
         static GameObject root;
+        static GameObject pillGo;
+        static GameObject fpsGo;
+        static GameObject infoGo;
         static Transform mountedParent;
         static object fpsComp;
         static object infoComp;
+        static RoundRef bgRef;
+        static RoundRef bdRef;
         static RoundRef dotRef;
+        static int curPillW = MinPillW;
         static object uiFont;
         static float Wd = 1920f, Hd = 1080f;
         static float builtW, builtH;
@@ -60,12 +69,8 @@ namespace PerfBoost
 
         public static void Tick(bool show)
         {
-            // 打开 F9 Mod 管理器时自动暂隐角标，关闭即自动恢复，避免遮挡管理器顶部栏
-            if (show)
-            {
-                GameObject mgr = Util.FindUiChild("cFormModManager");
-                if (mgr != null && mgr.activeInHierarchy) show = false;
-            }
+            // 任意全屏 Mod 模态浮窗打开时自动暂隐角标，关闭即自动恢复，避免遮挡顶部栏
+            if (show && ModBus.IsAnyOverlayOpen(null)) show = false;
 
             if (!show)
             {
@@ -99,6 +104,7 @@ namespace PerfBoost
             if (now < nextUiRefresh) return;
             nextUiRefresh = now + 0.30f;
             UpdateText();
+            ModBus.SetHudReserve("PerfBoost.Fps", "TopLeft", PillH + 10f);
         }
 
         static Transform FindActiveUiHost()
@@ -164,18 +170,22 @@ namespace PerfBoost
                 root = Ngui.Node("PerfBoostHud", host, Vector3.zero);
                 Ngui.Panel(root, 480);
 
-                float px = -Wd * 0.5f + 16f + PillW * 0.5f;
-                float py = Hd * 0.5f - 14f - PillH * 0.5f;
-                GameObject pill = Ngui.Node("Pill", root.transform, new Vector3(px, py, 0f));
+                int maxW = MaxPillWidth();
+                curPillW = MinPillW;
+                if (curPillW > maxW) curPillW = maxW;
 
-                UiKit.RoundSolid(pill.transform, "Bg", Vector3.zero, PillW, PillH, PillR, PillBg, 10);
-                UiKit.RoundFrame(pill.transform, "Bd", Vector3.zero, PillW, PillH, PillR, 2, PillBd, 12);
+                float px = -Wd * 0.5f + 16f + curPillW * 0.5f;
+                float py = Hd * 0.5f - 14f - PillH * 0.5f;
+                pillGo = Ngui.Node("Pill", root.transform, new Vector3(px, py, 0f));
+
+                bgRef = UiKit.RoundSolid(pillGo.transform, "Bg", Vector3.zero, curPillW, PillH, PillR, PillBg, 10);
+                bdRef = UiKit.RoundFrame(pillGo.transform, "Bd", Vector3.zero, curPillW, PillH, PillR, 2, PillBd, 12);
 
                 // 左侧状态圆点（10x10 r=4 全偶数）
-                dotRef = UiKit.RoundSolid(pill.transform, "Dot", new Vector3(-PillW * 0.5f + 18f, 0f, 0f), 10, 10, 4, ColGood, 14);
+                dotRef = UiKit.RoundSolid(pillGo.transform, "Dot", new Vector3(-curPillW * 0.5f + 18f, 0f, 0f), 10, 10, 4, ColGood, 14);
 
                 // FPS 主数值标签（保存 UILabel 组件句柄，不做 ResizeFreely 外的 width/height 强写）
-                GameObject fpsGo = Ngui.Node("FpsVal", pill.transform, new Vector3(-PillW * 0.5f + 34f, 0f, 0f));
+                fpsGo = Ngui.Node("FpsVal", pillGo.transform, new Vector3(-curPillW * 0.5f + LeftFpsOffset, 0f, 0f));
                 fpsComp = Ngui.Label(fpsGo, uiFont, "-- FPS · --ms", 18, ColGood, 16, "Left", "Left", false, 0);
                 if (fpsComp != null)
                 {
@@ -184,7 +194,7 @@ namespace PerfBoost
                 }
 
                 // 详细信息（32位VAS | CPU/GPU负载 | 场景与档位）
-                GameObject infoGo = Ngui.Node("Info", pill.transform, new Vector3(-PillW * 0.5f + 196f, 0f, 0f));
+                infoGo = Ngui.Node("Info", pillGo.transform, new Vector3(-curPillW * 0.5f + 196f, 0f, 0f));
                 infoComp = Ngui.Label(infoGo, uiFont, "", 16, ColMist, 16, "Left", "Left", false, 0);
                 if (infoComp != null)
                 {
@@ -199,6 +209,85 @@ namespace PerfBoost
                 Ngui.DepthOffset = prevOff;
             }
             UpdateText();
+            ModBus.SetHudReserve("PerfBoost.Fps", "TopLeft", PillH + 10f);
+        }
+
+        static int MaxPillWidth()
+        {
+            int maxW = ((int)(Wd - 32f)) & ~1;
+            return maxW < 240 ? 240 : maxW;
+        }
+
+        static float MeasureLabelWidth(object lbl, string text, int fontSize)
+        {
+            if (lbl != null)
+            {
+                try
+                {
+                    Ngui.ProcessLabel(lbl);
+                    object psObj = Ngui.Get(lbl, "printedSize");
+                    if (psObj is Vector2)
+                    {
+                        Vector2 ps = (Vector2)psObj;
+                        if (ps.x > 1f) return ps.x;
+                    }
+                }
+                catch { }
+            }
+            if (string.IsNullOrEmpty(text)) return 0f;
+            float w = 0f;
+            for (int i = 0; i < text.Length; i++)
+                w += text[i] > 127 ? fontSize * 1.05f : fontSize * 0.56f;
+            return w;
+        }
+
+        static void SyncPillLayout(float fpsW, float infoW)
+        {
+            if (pillGo == null || root == null) return;
+            float infoX = LeftFpsOffset + Mathf.Max(136f, Mathf.Ceil(fpsW)) + GapBetweenLabels;
+            int needed = (int)Mathf.Ceil(infoX + infoW + PadRight);
+            int maxW = MaxPillWidth();
+            int minW = Math.Min(MinPillW, maxW);
+            int targetW = ((needed + 15) / 16) * 16;
+            if ((targetW & 1) != 0) targetW++;
+            if (targetW < minW) targetW = minW;
+            if (targetW > maxW) targetW = maxW;
+
+            if (targetW > curPillW || curPillW - targetW >= 48)
+            {
+                if (targetW != curPillW)
+                {
+                    curPillW = targetW;
+                    float px = -Wd * 0.5f + 16f + curPillW * 0.5f;
+                    float py = Hd * 0.5f - 14f - PillH * 0.5f;
+                    pillGo.transform.localPosition = new Vector3(px, py, 0f);
+
+                    int layer = root.layer;
+                    int prevOff = Ngui.DepthOffset;
+                    Ngui.DepthOffset = 0;
+                    try
+                    {
+                        if (bgRef != null && bgRef.Root != null) UnityEngine.Object.Destroy(bgRef.Root);
+                        if (bdRef != null && bdRef.Root != null) UnityEngine.Object.Destroy(bdRef.Root);
+                        bgRef = UiKit.RoundSolid(pillGo.transform, "Bg", Vector3.zero, curPillW, PillH, PillR, PillBg, 10);
+                        bdRef = UiKit.RoundFrame(pillGo.transform, "Bd", Vector3.zero, curPillW, PillH, PillR, 2, PillBd, 12);
+                        if (bgRef != null && bgRef.Root != null) SetLayerRecursive(bgRef.Root, layer);
+                        if (bdRef != null && bdRef.Root != null) SetLayerRecursive(bdRef.Root, layer);
+                    }
+                    finally
+                    {
+                        Ngui.DepthOffset = prevOff;
+                    }
+                }
+            }
+
+            float halfW = curPillW * 0.5f;
+            if (dotRef != null && dotRef.Root != null)
+                dotRef.Root.transform.localPosition = new Vector3(-halfW + 18f, 0f, 0f);
+            if (fpsGo != null)
+                fpsGo.transform.localPosition = new Vector3(-halfW + LeftFpsOffset, 0f, 0f);
+            if (infoGo != null)
+                infoGo.transform.localPosition = new Vector3(-halfW + infoX, 0f, 0f);
         }
 
         static void ApplyCrispShadow(object lbl)
@@ -261,6 +350,10 @@ namespace PerfBoost
                              workTag + " | " + scTag + "·" + presetTag;
             Ngui.SetText(infoComp, infoStr);
             Ngui.SetColor(infoComp, HardwareProfile.VasWarning ? ColLow : ColMist);
+
+            float fpsW = MeasureLabelWidth(fpsComp, fpsStr, 18);
+            float infoW = MeasureLabelWidth(infoComp, infoStr, 16);
+            SyncPillLayout(fpsW, infoW);
         }
 
         static string ShortSceneLabel(string s)
@@ -268,6 +361,12 @@ namespace PerfBoost
             if (s == "M0013") return "杭州";
             if (s == "M0019") return "成都";
             if (s == "M0001") return "洛阳";
+            if (s == "M0005") return "杜康村";
+            if (s == "M0010") return "铸剑山庄";
+            if (s == "M0006") return "少林";
+            if (s == "M0007") return "武当";
+            if (s == "M0031") return "忘忧谷";
+            if (s == "M0033") return "洛阳地宫";
             if (s == "M0000") return "大地图";
             if (s == "Develop") return "养成";
             if (s == "GameStart") return "标题";
@@ -277,11 +376,17 @@ namespace PerfBoost
 
         public static void Destroy()
         {
+            ModBus.ClearHudReserve("PerfBoost.Fps");
             if (root != null) UnityEngine.Object.Destroy(root);
             root = null;
+            pillGo = null;
+            fpsGo = null;
+            infoGo = null;
             mountedParent = null;
             fpsComp = null;
             infoComp = null;
+            bgRef = null;
+            bdRef = null;
             dotRef = null;
         }
     }

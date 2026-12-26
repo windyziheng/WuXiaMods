@@ -11,6 +11,7 @@ namespace HotkeyManager
         {
             ReplCore.Extension = Commands.ModCommand;
             ReplCore.ExtraHelp = Commands.ModHelp();
+            ModBus.RegisterOverlay("HotkeyManager", true, delegate { return HotkeyUI.IsOpen; }, HotkeyUI.Close);
 
             ModEntry.Run("HotkeyManager", new ModHooks
             {

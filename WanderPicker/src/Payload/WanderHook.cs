@@ -106,12 +106,17 @@ namespace WanderPicker
             {
                 if (gateEnabled)
                 {
-                    if (!wasEnabled) Log.Line("gate: ENABLED - installing wander hooks");
+                    if (!wasEnabled)
+                    {
+                        Log.Line("gate: ENABLED - installing wander hooks");
+                        ModBus.RegisterOverlay("WanderPicker", false, delegate { return PickerUI.IsOpen; }, PickerUI.Close);
+                    }
                     WanderHook.Sync();
                 }
                 else if (wasEnabled || WanderHook.HookedCount > 0 || PickerUI.IsOpen)
                 {
                     Log.Line("gate: DISABLED - restoring vanilla wander handlers");
+                    ModBus.UnregisterOverlay("WanderPicker");
                     PickerUI.Close();
                     WanderHook.RestoreAll();
                 }
@@ -122,6 +127,11 @@ namespace WanderPicker
                 Errors.Record("driver", e);
                 Log.Line("driver " + e.GetType().Name + ": " + e.Message);
             }
+        }
+
+        void OnDestroy()
+        {
+            ModBus.UnregisterOverlay("WanderPicker");
         }
     }
 

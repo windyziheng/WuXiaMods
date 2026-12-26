@@ -1,8 +1,8 @@
 # QuickBattle 配置契约（F9 管理器自动渲染；快捷键由 HotkeyManager 统一管理）
 # key|type|label|default|extra
 enabled|bool|快速战斗总开关|1|
-win_key|hotkey|直接战胜快捷键|quickbattle.win|
-lose_key|hotkey|直接战败快捷键|quickbattle.lose|
+win_key|hotkey|直接战胜快捷键|quickbattle.win|F6;快速战斗 · 直接战胜;战斗中快速判定当前战斗直接获胜（可配二次确认）
+lose_key|hotkey|直接战败快捷键|quickbattle.lose|F7;快速战斗 · 直接战败;战斗中快速判定当前战斗直接战败（可配二次确认）
 confirm|bool|触发前弹出二次确认窗口|1|
 show_hint|bool|战斗角落显示快捷键提示|0|
 log|bool|详细日志|1|

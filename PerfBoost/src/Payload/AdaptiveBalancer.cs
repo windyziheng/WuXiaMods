@@ -72,9 +72,7 @@ namespace PerfBoost
             {
                 try { if ((bool)fGlobalMovie.GetValue(null)) return true; } catch { }
             }
-            if (HotkeyClient.IsUIOpen()) return true;
-            GameObject mgr = Util.FindUiChild("cFormModManager");
-            if (mgr != null && mgr.activeInHierarchy) return true;
+            if (ModBus.IsAnyOverlayOpen(null)) return true;
             return false;
         }
 

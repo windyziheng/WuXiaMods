@@ -1,7 +1,7 @@
 # QuickSave 快速存档/读档（快捷键由 HotkeyManager 统一管理，支持多键组合与防冲突互换）
 # key|type|label|default|extra
-savekey|hotkey|快速存档键|quicksave.save|
-loadkey|hotkey|快速读档键|quicksave.load|
+savekey|hotkey|快速存档键|quicksave.save|F5;快速存档;写入快速存档 Mod 指定的专用手动存档槽位
+loadkey|hotkey|快速读档键|quicksave.load|F8;快速读档;读取快速存档 Mod 指定的专用手动存档槽位
 slot|int|快速槽位(1..20)|20|1,20,1
 titleload|bool|标题界面允许快速读档|1|
 toast|bool|屏幕提示|1|

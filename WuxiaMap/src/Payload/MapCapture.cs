@@ -56,25 +56,9 @@ namespace WuxiaMap
             ClearWaypoint();
         }
 
-        static System.Reflection.MethodInfo miPerfCaptureBypass;
-        static bool perfBypassChecked;
-
         static void SetPerfCaptureBypass(bool bypass)
         {
-            try
-            {
-                if (!perfBypassChecked)
-                {
-                    perfBypassChecked = true;
-                    Type sc = Util.Find("PerfBoost.SceneCuller");
-                    if (sc != null)
-                        miPerfCaptureBypass = sc.GetMethod("SetCaptureBypass",
-                            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                }
-                if (miPerfCaptureBypass != null)
-                    miPerfCaptureBypass.Invoke(null, new object[] { bypass });
-            }
-            catch { }
+            ModBus.SetCaptureBypass(bypass);
         }
 
         public static bool CaptureCurrentScene(SceneScanResult scan)

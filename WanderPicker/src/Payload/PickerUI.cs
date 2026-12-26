@@ -179,6 +179,7 @@ namespace WanderPicker
                 return;
             }
 
+            ModBus.CloseOtherOverlays("WanderPicker");
             currentUid = uid;
             CurrentLoc = loc;
             currentCandidates = candidates;
@@ -202,6 +203,7 @@ namespace WanderPicker
             EventCatalog.Load(false);
             List<Candidate> cands = WanderHook.QueryCandidates(uid, CurrentLoc.IType, false);
             if (cands.Count == 0) { Close(); return; }
+            ModBus.CloseOtherOverlays("WanderPicker");
             currentUid = uid;
             currentCandidates = cands;
             Rebuild();
@@ -253,8 +255,7 @@ namespace WanderPicker
                 Close();
                 return;
             }
-            GameObject mgr = Util.FindUiChild("cFormModManager");
-            if ((mgr != null && mgr.activeInHierarchy) || HotkeyClient.IsUIOpen())
+            if (ModBus.IsAnyOverlayOpen("WanderPicker"))
             {
                 Close();
                 return;
@@ -662,6 +663,7 @@ namespace WanderPicker
             EventCatalog.Load(false);
             List<Candidate> cands = WanderHook.QueryCandidates(uid, targetLoc.IType, false);
             if (cands.Count == 0) return;
+            ModBus.CloseOtherOverlays("WanderPicker");
             currentUid = uid;
             CurrentLoc = targetLoc;
             currentCandidates = cands;

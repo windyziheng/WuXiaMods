@@ -196,6 +196,7 @@ namespace WuxiaCodex
 
         public static void Open(string uri)
         {
+            ModBus.CloseOtherOverlays("WuxiaCodex");
             MemProbe.Poll(false);
             currentSnap = SnapshotEngine.Get(false);
 
@@ -457,9 +458,7 @@ namespace WuxiaCodex
                 return;
             }
 
-            GameObject mgr = Util.FindUiChild("cFormModManager");
-            if (mgr != null && mgr.activeInHierarchy) { Close(); return; }
-            if (HotkeyClient.IsUIOpen()) { Close(); return; }
+            if (ModBus.IsAnyOverlayOpen("WuxiaCodex")) { Close(); return; }
 
             if (pendingRenderSteps.Count > 0)
             {

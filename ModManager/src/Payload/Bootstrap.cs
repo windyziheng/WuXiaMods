@@ -13,6 +13,7 @@ namespace ModManager
         {
             ReplCore.Extension = Commands.ModCommand;
             ReplCore.ExtraHelp = Commands.ModHelp();
+            ModBus.RegisterOverlay("ModManager", true, delegate { return ManagerUI.IsOpen; }, ManagerUI.Close);
 
             ModEntry.Run("ModManager", new ModHooks
             {
