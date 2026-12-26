@@ -18,10 +18,10 @@ namespace TownMiniGame
         public static int AlchemyCostMoney = 500;
 
         public static bool OverrideMapGameTime = false;
-        public static int MiningTimeMinutes = 30;
+        public static int MiningTimeMinutes = 18;
         public static int HerbsTimeMinutes = 30;
-        public static int HuntTimeMinutes = 30;
-        public static int FishTimeMinutes = 30;
+        public static int HuntTimeMinutes = 18;
+        public static int FishTimeMinutes = 12;
 
         public static bool Verbose = true;
         public static int Version = 1;
@@ -60,10 +60,10 @@ namespace TownMiniGame
                 AlchemyCostMoney = Clamp(ConfigFile.Int(kv, "alchemy_cost_money", 500), 0, 10000);
 
                 OverrideMapGameTime = ConfigFile.Bool(kv, "override_map_game_time", false);
-                MiningTimeMinutes = Clamp(ConfigFile.Int(kv, "mining_time_minutes", 30), 0, 120);
+                MiningTimeMinutes = Clamp(ConfigFile.Int(kv, "mining_time_minutes", 18), 0, 120);
                 HerbsTimeMinutes = Clamp(ConfigFile.Int(kv, "herbs_time_minutes", 30), 0, 120);
-                HuntTimeMinutes = Clamp(ConfigFile.Int(kv, "hunt_time_minutes", 30), 0, 120);
-                FishTimeMinutes = Clamp(ConfigFile.Int(kv, "fish_time_minutes", 30), 0, 120);
+                HuntTimeMinutes = Clamp(ConfigFile.Int(kv, "hunt_time_minutes", 18), 0, 120);
+                FishTimeMinutes = Clamp(ConfigFile.Int(kv, "fish_time_minutes", 12), 0, 120);
 
                 Verbose = ConfigFile.Bool(kv, "log", true);
                 Version++;
@@ -124,10 +124,10 @@ namespace TownMiniGame
                     "alchemy_time_minutes=20\r\n" +
                     "alchemy_cost_money=500\r\n" +
                     "override_map_game_time=0\r\n" +
-                    "mining_time_minutes=30\r\n" +
+                    "mining_time_minutes=18\r\n" +
                     "herbs_time_minutes=30\r\n" +
-                    "hunt_time_minutes=30\r\n" +
-                    "fish_time_minutes=30\r\n" +
+                    "hunt_time_minutes=18\r\n" +
+                    "fish_time_minutes=12\r\n" +
                     "log=1\r\n",
                     new UTF8Encoding(false));
             }
