@@ -34,6 +34,7 @@ namespace WuxiaCodex
         public readonly Dictionary<string, bool> Collections = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         public readonly Dictionary<string, bool> ActiveQuests = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         public readonly Dictionary<string, bool> Chests = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        public readonly Dictionary<int, bool> MovieEvents = new Dictionary<int, bool>();
 
         public readonly Dictionary<int, int> RoutineLevels = new Dictionary<int, int>();
         public readonly Dictionary<int, int> NeigongLevels = new Dictionary<int, int>();
@@ -89,6 +90,11 @@ namespace WuxiaCodex
         public bool HasCollection(string id)
         {
             return !string.IsNullOrEmpty(id) && Collections.ContainsKey(id);
+        }
+
+        public bool HasMovieEvent(int id)
+        {
+            return MovieEvents.ContainsKey(id);
         }
 
         public bool HasDev(int id)
@@ -282,7 +288,7 @@ namespace WuxiaCodex
         static FieldInfo fGuid, fName, fLastName, fScene, fYear, fMonth, fIntv, fRound, fMoney, fPhy, fMood;
         static FieldInfo fTal1, fTal2, fTal3, fAtk, fDef, fHp, fMp, fCrit, fDodge, fBaseCounter, fEqCrit, fEqDodge, fEqCounter, fActiveNg, fActiveRout;
         static FieldInfo fRoutines, fNeigongs, fBackpack, fWeap, fEquip, fAcc;
-        static FieldInfo fDevQuests, fCollections, fQuests, fAbilities, fMartialBooks, fChests, fTitles, fTeam;
+        static FieldInfo fDevQuests, fCollections, fQuests, fEvents, fAbilities, fMartialBooks, fChests, fTitles, fTeam;
         static FieldInfo fBookTypeNodeList, fBookTypeIdList, fBookNodeId;
         static MethodInfo mGetPropert2;
 
@@ -347,6 +353,7 @@ namespace WuxiaCodex
                     fDevQuests = tPS.GetField("m_DevelopQuestList", BF);
                     fCollections = tPS.GetField("m_CollectionList", BF);
                     fQuests = tPS.GetField("m_QuestList", BF);
+                    fEvents = tPS.GetField("m_EventList", BF);
                     fAbilities = tPS.GetField("m_AbilityIDList", BF);
                     fMartialBooks = tPS.GetField("m_MartialIDList", BF);
                     fChests = tPS.GetField("m_TreasureBoxIDList", BF);
@@ -436,8 +443,13 @@ namespace WuxiaCodex
             int mood = ReadInt(fMood, ps);
             int bpC = ListCount(fBackpack, ps);
             int devC = ListCount(fDevQuests, ps);
-            int colC = ListCount(fCollections, ps);
+            IList colRaw = ReadList(fCollections, ps);
+            int colC = colRaw != null ? colRaw.Count : 0;
+            int colTailHash = 0;
+            if (colC > 0 && colRaw[colC - 1] != null)
+                colTailHash = colRaw[colC - 1].ToString().GetHashCode();
             int qC = ListCount(fQuests, ps);
+            int evC = ListCount(fEvents, ps);
             int abC = CountBookTypeNodes(ReadList(fAbilities, ps));
             int mbC = CountBookTypeNodes(ReadList(fMartialBooks, ps));
             int chC = ListCount(fChests, ps);
@@ -477,7 +489,7 @@ namespace WuxiaCodex
             catch { }
 
             return guidStr + "|" + sceneCode + "|" + round + "|" + money + "|" + phy + "|" + mood + "|" +
-                   routC + "," + ngC + "," + bpC + "," + devC + "," + colC + "," + qC + "," +
+                   routC + "," + ngC + "," + bpC + "," + devC + "," + colC + "," + qC + "," + evC + "," + colTailHash + "," +
                    abC + "," + mbC + "," + chC + "," + tiC + "," + tmC + "|" + atk + "," + def + "|" + affHash;
         }
 
@@ -556,10 +568,11 @@ namespace WuxiaCodex
                 if (s.Prop(0, 5) > 0) s.MaxHp = s.Prop(0, 5);
                 if (s.Prop(0, 6) > 0) s.MaxMp = s.Prop(0, 6);
 
-                // 养成标记 / 收集 / 进行中任务 / 宝箱
+                // 养成标记 / 收集 / 进行中任务 / 大地图事件 / 宝箱
                 CopyStrSet(ReadList(fDevQuests, ps), s.DevFlags);
                 CopyStrSet(ReadList(fCollections, ps), s.Collections);
                 CopyStrSet(ReadList(fQuests, ps), s.ActiveQuests);
+                CopyIntSet(ReadList(fEvents, ps), s.MovieEvents);
                 CopyStrSet(ReadList(fChests, ps), s.Chests);
 
                 // 技艺书(含天书与打铁配方) / 武艺书 / 称号 / 同伴

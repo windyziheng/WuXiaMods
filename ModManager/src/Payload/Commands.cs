@@ -381,7 +381,7 @@ namespace ModManager
                 "mgr datamod rebuild|merge <id> - 重建合并视图 / 查看重合裁决",
                 "mgr datamod list|version  - 数据 Mod 一览 / 游戏版本",
                 "mgr selftest              - manager verification suite",
-                "mgr vanillafix            - 检测并补齐原版 1.0.3.1 漏存任务标记（如唐门大散手 7900127/7900129）",
+                "mgr vanillafix            - 检测并补齐原版 1.0.3.1 漏存/写反任务标记（7900127/7900129 与武当寿宴 10007001）",
                 "mgr uiclick <Node/Path>   - fire a panel button handler (entry = settings plank)",
             });
         }

@@ -1405,8 +1405,10 @@ namespace WuxiaCodex
             for (int i = 0; i < Mengchang15.Length; i++)
                 if (s.Aff(Mengchang15[i].NpcId) >= 100) maxed++;
 
+            bool wudangHelpedEv = s.HasMovieEvent(20710004) || s.HasMovieEvent(20710005) ||
+                                  s.HasMovieEvent(20710006) || s.HasMovieEvent(20710007);
             bool d1 = s.HasFlag("7920123"), d2 = s.HasFlag("7900129") || s.HasFlag("7900131"),
-                 d3 = s.HasFlag("10007001"), d4 = s.HasFlag("4050001");
+                 d3 = s.HasFlag("10007001") || wudangHelpedEv, d4 = s.HasFlag("4050001");
             int flagDone = (d1 ? 1 : 0) + (d2 ? 1 : 0) + (d3 ? 1 : 0) + (d4 ? 1 : 0);
 
             // ── 链 1：酒馆豪饮终章（傅剑寒×陆少临）完整 8 步倒推 ──
@@ -1538,10 +1540,10 @@ namespace WuxiaCodex
             c3.Summary = "4年3月底自动赴武当寿宴：面对方云华诬陷时力挺古实，获「武当帮古实」收集标记。";
             c3.AvatarQHead = "100036_01"; c3.AvatarChar = "古";
             c3.StepsLabel = "倒推步骤";
-            c3.Conds.Add(s.HasCollection("10007001")
+            c3.Conds.Add(d3
                 ? MakeCond("武当帮古实(寿宴力挺)", "已达成", CondState.Done, -1f, "")
-                : (s.HasFlag("10007002") || (s.Round > 155)
-                    ? MakeCond("武当帮古实(寿宴力挺)", s.HasFlag("10007002") ? "已选不帮古实" : "已过4年3月底武当寿宴", CondState.Failed, -1f, "")
+                : ((s.HasFlag("10007002") && !wudangHelpedEv) || (s.Round > 155)
+                    ? MakeCond("武当帮古实(寿宴力挺)", (s.HasFlag("10007002") && !wudangHelpedEv) ? "已选不帮古实" : "已过4年3月底武当寿宴", CondState.Failed, -1f, "")
                     : MakeCond("武当帮古实(寿宴力挺)", "待4年3月底(R155)触发", CondState.InProgress, -1f, "")));
 
             bool c3s1Done = d3 || s.HasFlag("4063001") || s.Round > 155;
@@ -1550,12 +1552,12 @@ namespace WuxiaCodex
                 "4年3月底(R155)师父自动派你赴武当山祝寿，无额外属性或好感前置门槛",
                 "提前准备好战力与丹药；进武当山后为一整套连贯支线"));
 
-            bool f10007002 = s.HasFlag("10007002");
+            bool f10007002 = s.HasFlag("10007002") && !wudangHelpedEv;
             string c3Conf = (!d3 && f10007002) ? "武当寿宴选择「别贸然出手」，再世孟尝已锁死！" : "";
             AddStepAndTally(c3, BuildStepItem(s, 2, "10007001", "方云华诬陷时选择力挺古实", "大地图·武当",
                 155, 155, d3, "", c3Conf, "", true,
                 "遇方云华反咬古实时，必选二「在下相信古兄为人。」并帮古实搜证清白",
-                "切勿选一「别贸然出手」；选对后帮到底即永不丢失"));
+                "切勿选一「别贸然出手」；选二力挺古实即可（原版 1.0.3.1 脚本将 10007001/10007002 写反，框架已自动为力挺古实路线修正为 10007001）"));
             FinalizeCustomTimeline(c3, d3, "✓ 已力挺古实", "4年3月底触发");
             list.Add(c3);
 
