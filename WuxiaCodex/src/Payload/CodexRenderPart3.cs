@@ -706,7 +706,7 @@ namespace WuxiaCodex
             if (mapCode == "M0001" || mapCode == "M0003") return "codex://guide/scene/luoyang";
             if (mapCode == "M0013" || mapCode == "M0025" || mapCode == "M0028") return "codex://guide/scene/hangzhou";
             if (mapCode == "M0019") return "codex://guide/scene/chengdu";
-            if (mapCode == "M0030") return "codex://guide/scene/end_court";
+            if (mapCode == "M0030") return "codex://guide/scene/end_dongchang";
             return "codex://guide/scene/end_mengzhu";
         }
 

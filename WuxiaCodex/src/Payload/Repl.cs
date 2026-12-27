@@ -407,7 +407,7 @@ namespace WuxiaCodex
             SceneInfo scAn = CodexData.FindScene("end_animals");
             SceneInfo scMz = CodexData.FindScene("end_mengzhu");
             if (scHz == null || scLy == null || scCd == null || scAn == null || scMz == null ||
-                scCd.Steps.Count != 7 || scAn.Steps.Count != 4)
+                scCd.Steps.Count != 16 || scAn.Steps.Count != 5)
                 okAuditClean = false;
             else
             {

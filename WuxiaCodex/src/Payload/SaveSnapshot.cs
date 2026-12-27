@@ -92,6 +92,17 @@ namespace WuxiaCodex
             return !string.IsNullOrEmpty(id) && Collections.ContainsKey(id);
         }
 
+        public bool HasActiveQuest(string id)
+        {
+            return !string.IsNullOrEmpty(id) && ActiveQuests.ContainsKey(id);
+        }
+
+        public bool HasQuest(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            return ActiveQuests.ContainsKey(id) || Collections.ContainsKey(id);
+        }
+
         public bool HasMovieEvent(int id)
         {
             return MovieEvents.ContainsKey(id);
@@ -288,7 +299,7 @@ namespace WuxiaCodex
         static FieldInfo fGuid, fName, fLastName, fScene, fYear, fMonth, fIntv, fRound, fMoney, fPhy, fMood;
         static FieldInfo fTal1, fTal2, fTal3, fAtk, fDef, fHp, fMp, fCrit, fDodge, fBaseCounter, fEqCrit, fEqDodge, fEqCounter, fActiveNg, fActiveRout;
         static FieldInfo fRoutines, fNeigongs, fBackpack, fWeap, fEquip, fAcc;
-        static FieldInfo fDevQuests, fCollections, fQuests, fEvents, fAbilities, fMartialBooks, fChests, fTitles, fTeam;
+        static FieldInfo fDevQuests, fCollections, fQuests, fTimeQuests, fEvents, fAbilities, fMartialBooks, fChests, fTitles, fTeam;
         static FieldInfo fBookTypeNodeList, fBookTypeIdList, fBookNodeId;
         static MethodInfo mGetPropert2;
 
@@ -353,6 +364,7 @@ namespace WuxiaCodex
                     fDevQuests = tPS.GetField("m_DevelopQuestList", BF);
                     fCollections = tPS.GetField("m_CollectionList", BF);
                     fQuests = tPS.GetField("m_QuestList", BF);
+                    fTimeQuests = tPS.GetField("m_TimeQuestList", BF);
                     fEvents = tPS.GetField("m_EventList", BF);
                     fAbilities = tPS.GetField("m_AbilityIDList", BF);
                     fMartialBooks = tPS.GetField("m_MartialIDList", BF);
@@ -448,7 +460,7 @@ namespace WuxiaCodex
             int colTailHash = 0;
             if (colC > 0 && colRaw[colC - 1] != null)
                 colTailHash = colRaw[colC - 1].ToString().GetHashCode();
-            int qC = ListCount(fQuests, ps);
+            int qC = ListCount(fQuests, ps) + ListCount(fTimeQuests, ps);
             int evC = ListCount(fEvents, ps);
             int abC = CountBookTypeNodes(ReadList(fAbilities, ps));
             int mbC = CountBookTypeNodes(ReadList(fMartialBooks, ps));
@@ -572,6 +584,7 @@ namespace WuxiaCodex
                 CopyStrSet(ReadList(fDevQuests, ps), s.DevFlags);
                 CopyStrSet(ReadList(fCollections, ps), s.Collections);
                 CopyStrSet(ReadList(fQuests, ps), s.ActiveQuests);
+                CopyStrSet(ReadList(fTimeQuests, ps), s.ActiveQuests);
                 CopyIntSet(ReadList(fEvents, ps), s.MovieEvents);
                 CopyStrSet(ReadList(fChests, ps), s.Chests);
 

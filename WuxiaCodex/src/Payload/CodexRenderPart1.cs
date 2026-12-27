@@ -42,18 +42,64 @@ namespace WuxiaCodex
             return c;
         }
 
-        static bool HasAnyStepFlag(SaveSnapshot snap, string csvFlag, string boxId)
+        static bool EvalStepAtom(SaveSnapshot snap, string token)
+        {
+            if (string.IsNullOrEmpty(token)) return false;
+            int colon = token.IndexOf(':');
+            if (colon > 0)
+            {
+                string kind = token.Substring(0, colon).Trim().ToLowerInvariant();
+                string val = token.Substring(colon + 1).Trim();
+                if (val.Length == 0) return false;
+                int id;
+                if (kind == "title") return int.TryParse(val, out id) && snap.HasTitle(id);
+                if (kind == "ev") return int.TryParse(val, out id) && snap.HasMovieEvent(id);
+                if (kind == "ng") return int.TryParse(val, out id) && snap.NeigongLv(id) > 0;
+                if (kind == "rt") return int.TryParse(val, out id) && snap.RoutineLv(id) > 0;
+                if (kind == "q") return snap.HasQuest(val);
+                if (kind == "col") return snap.HasCollection(val);
+                if (kind == "dev") return int.TryParse(val, out id) && snap.HasDev(id);
+                if (kind == "item") return int.TryParse(val, out id) && snap.OwnsItem(id);
+                if (kind == "team") return int.TryParse(val, out id) && snap.HasCompanion(id);
+                if (kind == "achi") return int.TryParse(val, out id) && snap.IsAchiOpen(id);
+            }
+            return snap.HasFlag(token);
+        }
+
+        // 支持逗号 AND、竖线 OR 及前缀 title:/ev:/q:/ng:/rt:/col:/dev:/item:/team:/achi:
+        static bool EvalStepDone(SaveSnapshot snap, string flagExpr, string boxId)
         {
             if (snap == null || !snap.HasSave) return false;
-            if (!string.IsNullOrEmpty(boxId) && snap.HasChest(boxId)) return true;
-            if (string.IsNullOrEmpty(csvFlag)) return false;
-            string[] parts = csvFlag.Split(',');
-            for (int i = 0; i < parts.Length; i++)
+            bool hasBoxes = false;
+            if (!string.IsNullOrEmpty(boxId))
             {
-                string f = parts[i].Trim();
-                if (f.Length > 0 && snap.HasFlag(f)) return true;
+                string[] boxes = boxId.Split(',');
+                for (int i = 0; i < boxes.Length; i++)
+                {
+                    string bid = boxes[i].Trim();
+                    if (bid.Length == 0) continue;
+                    hasBoxes = true;
+                    if (!snap.HasChest(bid)) return false;
+                }
             }
-            return false;
+            if (string.IsNullOrEmpty(flagExpr)) return hasBoxes;
+            string[] clauses = flagExpr.Split(',');
+            bool anyClause = false;
+            for (int i = 0; i < clauses.Length; i++)
+            {
+                string clause = clauses[i].Trim();
+                if (clause.Length == 0) continue;
+                anyClause = true;
+                string[] alts = clause.Split('|');
+                bool ok = false;
+                for (int j = 0; j < alts.Length; j++)
+                {
+                    string atom = alts[j].Trim();
+                    if (atom.Length > 0 && EvalStepAtom(snap, atom)) { ok = true; break; }
+                }
+                if (!ok) return false;
+            }
+            return anyClause || hasBoxes;
         }
 
         // ── 1. 大场景与终局大地图全攻略 ────────────────────────────────────────
@@ -111,7 +157,7 @@ namespace WuxiaCodex
                 if (hasSave && (!string.IsNullOrEmpty(st.FlagId) || !string.IsNullOrEmpty(st.BoxId)))
                 {
                     trackedSteps++;
-                    if (HasAnyStepFlag(snap, st.FlagId, st.BoxId)) doneSteps++;
+                    if (EvalStepDone(snap, st.FlagId, st.BoxId)) doneSteps++;
                 }
             }
 
@@ -184,7 +230,9 @@ namespace WuxiaCodex
                     continue;
                 rendered++;
 
-                bool isDone = hasSave && HasAnyStepFlag(snap, st.FlagId, st.BoxId);
+                bool isDone = hasSave && EvalStepDone(snap, st.FlagId, st.BoxId);
+                bool isUntracked = hasSave && string.IsNullOrEmpty(st.FlagId) && string.IsNullOrEmpty(st.BoxId) &&
+                                   st.Tag != "入口" && st.Tag != "结局" && st.Tag != "分支";
                 bool isP1 = st.Priority == 1;
                 string subLbl = SubSceneLabel(st.SubScene);
 
@@ -236,7 +284,7 @@ namespace WuxiaCodex
                     CodexUI.DrawPill(card.transform, px + tagW * 0.5f, topY, tagW, 26, st.Tag, tBg, tBd, tTx, 5);
                     px += tagW + 10f;
 
-                    float rightUsed = 22f + (!string.IsNullOrEmpty(st.LinkUri) ? 136f : 0f) + (isDone ? 96f : 0f);
+                    float rightUsed = 22f + (!string.IsNullOrEmpty(st.LinkUri) ? 136f : 0f) + (isDone ? 96f : (isUntracked ? 116f : 0f));
                     int titleMaxW = Math.Max(180, Mathf.RoundToInt(w * 0.5f - rightUsed - px));
                     object tl = Ngui.Label(Ngui.Node("Title", card.transform, new Vector3(px, topY, 0f)),
                         CodexUI.UiFont, st.Title, 20, isDone ? CodexUI.DoneTx : CodexUI.Ivory, 6, "Left", "Left", false, 0);
@@ -245,6 +293,8 @@ namespace WuxiaCodex
 
                     if (isDone)
                         CodexUI.DrawPill(card.transform, w * 0.5f - (!string.IsNullOrEmpty(st.LinkUri) ? 196f : 62f), topY, 84, 26, "已完成", CodexUI.DoneBg, CodexUI.DoneBd, CodexUI.DoneTx, 6);
+                    else if (isUntracked)
+                        CodexUI.DrawPill(card.transform, w * 0.5f - (!string.IsNullOrEmpty(st.LinkUri) ? 206f : 72f), topY, 104, 26, "无存档标记", CodexUI.LockBg, CodexUI.LockBd, CodexUI.MutedText, 6);
 
                     if (!string.IsNullOrEmpty(st.LinkUri))
                         CodexUI.DrawActionLink(card.transform, w * 0.5f - 16f, topY, "关联详情 →", st.LinkUri, 6);
