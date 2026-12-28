@@ -20,22 +20,20 @@
 |---|---|
 | 快速存档 | 游戏内按 **F5**（默认） |
 | 快速读档 | 游戏内或标题按 **F8**（默认） |
-| 改键 / 改槽位 | **F9** 管理器 → 快速存档 → 循环按钮改键、−/+ 改槽位（即时生效） |
+| 改键 / 改槽位 | **F11** 快捷键管理（从 F9 配置页亦可一键跳转）录入任意单键或组合键；**F9** → 快速存档 → −/+ 改槽位（即时生效） |
 | 命令行改键 | `qsl key <save\|load> <键名\|None\|reset>` |
 | 命令行改槽 | `qsl slot <1..20> \| reset` |
 | 状态 / 自检 | `qsl status` / `qsl selftest` |
 | 手动触发 | `qsl save` / `qsl load`（走同一门控） |
 
-候选键（白名单，已排除原版占用）：`None, F1, F4, F5, F6, F7, F8, F10, F11, Insert, Home, End, PageUp, PageDown`。
-排除依据（IL 实证）：Esc=菜单/关表单、Space=捏人重随、C=人物状态、Q=电影跳过、F12=截图、F9=管理器。
-两键设成相同（非 None）= 冲突，两键均失效并警告（selftest FAIL）。
+快捷键已统一接入核心模块 `HotkeyManager`（**F11**），通过 `HotkeyClient.RegisterAction` 注册 `quicksave.save`（默认 `F5`）与 `quicksave.load`（默认 `F8`）：支持录入任意单键或 `Ctrl`/`Alt`/`Shift` 组合键，全局防冲突并自动 1 对 1 原子互换（保留键 `Esc` 不可占用）。
 
 ## 配置（`config.txt`，F9 可视化编辑）
 
 | 键 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `savekey` | enum | F5 | 快速存档键（None=禁用） |
-| `loadkey` | enum | F8 | 快速读档键（None=禁用） |
+| `savekey` | hotkey | `quicksave.save`（默认 `F5`） | 跳转 F11 修改快速存档快捷键 |
+| `loadkey` | hotkey | `quicksave.load`（默认 `F8`） | 跳转 F11 修改快速读档快捷键 |
 | `slot` | int | 20 | 快速槽位 1..20（对应 Save0..19.Save） |
 | `titleload` | bool | 1 | 标题界面允许快速读档 |
 | `toast` | bool | 1 | 屏幕提示 |

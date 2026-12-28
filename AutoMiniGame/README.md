@@ -46,13 +46,13 @@ Shim.dll（公共入口）→ Mods\AutoMiniGame\payload\Payload.dll
 
 ```powershell
 # 构建本 Mod 负载 + 共用入口（包装 Common 管线；入口通常无需重建）
-pwsh -NoProfile -File "Mods\AutoMiniGame\build-all.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "Mods\AutoMiniGame\build-all.ps1"
 # 仅构建不安装
-pwsh -NoProfile -File "Mods\AutoMiniGame\build-all.ps1" -NoInstall
+powershell -NoProfile -ExecutionPolicy Bypass -File "Mods\AutoMiniGame\build-all.ps1" -NoInstall
 # 精确卸载共用入口：还原原版 Mod.dll，仅移除我们新增的文件
-pwsh -NoProfile -File "Mods\AutoMiniGame\build-all.ps1" -Uninstall
+powershell -NoProfile -ExecutionPolicy Bypass -File "Mods\AutoMiniGame\build-all.ps1" -Uninstall
 # 查看安装状态与哈希（等价于 Common\build-entry.ps1 -Verify）
-pwsh -NoProfile -File "Mods\AutoMiniGame\build-all.ps1" -Verify
+powershell -NoProfile -ExecutionPolicy Bypass -File "Mods\AutoMiniGame\build-all.ps1" -Verify
 ```
 
 **构建/安装后，请在 Steam 里完全退出游戏再重新启动**，然后看 `logs\native.txt`（`status=8` 即成功）。

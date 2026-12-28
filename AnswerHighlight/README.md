@@ -62,9 +62,9 @@ Shim.dll（公共入口）→ Mods\AnswerHighlight\payload\AnswerHighlight.dll
 
 ```powershell
 # 构建本 Mod 负载（公共 src + 本 Mod src，包装 Common\build-payload.ps1）
-pwsh -NoProfile -File "Mods\AnswerHighlight\build.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "Mods\AnswerHighlight\build.ps1"
 # 共用入口有改动时才需要重建（清单驱动，通常无需）
-pwsh -NoProfile -File "Mods\Common\build-entry.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "Mods\Common\build-entry.ps1"
 ```
 
 **构建/安装后，请在 Steam 里完全退出游戏再重新启动**（直接启动会 Steamworks 未初始化闪退）。

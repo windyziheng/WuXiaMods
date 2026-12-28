@@ -25,29 +25,50 @@
    - 代码与脚本内**严禁**出现个人磁盘绝对路径（如 `H:\...`、`D:\...`）。
    - **严禁**提交任何 `.dll`、`.exe`、游戏原生纹理/立绘 PNG、未整理的原始题库/文本 dump（应先参考 `Common/docs/intel/README.md` 与 `.gitignore`）。
    - 严守 `.NET 3.5 / C# 3.0` 语法规范（避免 C# 4.0+ 特性）。
+   - 非核心 Mod 之间禁止硬耦合，跨 Mod 协作请统一走公共 **`ModBus`** 软总线（并在提交前通过 `Test-Isolation.ps1` 静态守卫）；游戏进程内打包 `.zip` 必须使用纯托管 **`ZipCreate`**，禁用 `System.IO.Compression.DeflateStream`（Unity 4.6.9f1 Mono 缺失 `CreateZStream`）。
 4. **中文沟通与提交信息**：
    - 玩家可见的 UI 文本、配置名称（`config.schema.txt`）、文档与 Git Commit Message 请使用**简体中文**（专有名词、命令、标识符保留原文）。
-5. **Markdown 文档兼容写法**：
-   - 正文中表示范围或近似值的波浪号必须转义为 `\~`（如 `25\~30`、`1年9月初 \~ 4年8月底`），不要直接写 `~`；GitHub（GFM）会把成对的 `~` 或 `~~` 解析成删除线。
-   - 只有确实需要删除线时才使用未转义的 `~~文本~~`；行内代码中的 `~` 无需转义。
-   - 自动生成 Markdown 的脚本必须调用 `Common/tools/intel/md-escape.js` 的 `escapeLiteralTildes()`，避免重新引入未转义波浪号。
+5. **Markdown 与 GitHub（GFM）文档规范**（均由 `Common\tools\Test-Docs.ps1` 自动校验）：
+   - **波浪号转义**：正文中表示范围或近似值的波浪号必须转义为 `\~`（如 `25\~30`、`1年9月初 \~ 4年8月底`），不要直接写 `~`；GFM 会把成对 `~` 或 `~~` 解析成删除线。只有确实需要删除线时才用 `~~文本~~`；行内代码内无需转义。自动生成脚本须调用 `Common/tools/intel/md-escape.js` 的 `escapeLiteralTildes()`；存量单 `~` 可用 `Test-Docs.ps1 -FixTildes` 自动转义。
+   - **链接规范**：相对路径一律使用正斜杠 **`/`**（禁用 `\`），且目标文件**必须已被 Git 追踪**——严禁链接到 `.gitignore` 本地产物（如 `reverse/`、`analysis/`、`shots/`），避免 GitHub 404。
+   - **CLI 兼容**：文档命令统一写 `powershell -NoProfile -ExecutionPolicy Bypass -File ...`，避免写 `pwsh`（Win10/11 默认仅自带 PowerShell 5.1）。
+   - **隐私与地址**：严禁出现本机绝对路径、私有标记或过期仓库地址；克隆地址统一为 `https://github.com/windyziheng/WuXiaMods.git`。
+   - **数字口径**：涉及装备总数/可获取数、断言数、Mod 数量等统计时，与脚本/数据源保持一致（如装备写明 `209 项（208 可获取）`）。
 
 ---
 
-## 三、提 PR 前自检清单
+## 三、改代码 → 必更文档联动矩阵
+
+> 提交前可跑 `Test-Docs.ps1 -Diff`（或 `-Diff -Staged`），脚本会按 `git diff` 自动提醒本表中的待检文档。
+
+| 变更内容 | 必查 / 必更文档 |
+|---|---|
+| 修改某内置 Mod 的功能 / 配置 / 快捷键 / REPL | `<Mod>/README.md`；若改了默认键位、核心能力或面向小白的体验，同步 `README.md`、`Common/release/使用说明.txt`、`docs/PLAYER_GUIDE.md`、`Common/docs/repl.md` |
+| 新增 / 移除 Mod（改 `mods.txt`） | `README.md`（总表与启停计数）、`Common/README.md`、`Common/docs/repl.md`、`docs/PLAYER_GUIDE.md`、`CONTRIBUTING.md`、新 Mod 的 `README.md` + `config.schema.txt` |
+| 新增 / 修改 `Common/src/*.cs` 公共 SDK | `Common/README.md`、`Common/docs/architecture.md`；涉及外部开发契约（如 `ModBus` / `HotkeyClient` / `ZipCreate`）同步 `docs/MOD_DEV_GUIDE.md` |
+| 新增 / 修改 `Common/tools/*.ps1` 工具脚本 | `Common/README.md`、`Common/docs/architecture.md` |
+| 增删离线测试断言（`TestManager.cs` / `Test-DataMod.ps1`） | `docs/BUILD_GUIDE.md`、`ModManager/README.md`、`Common/docs/architecture.md` |
+| 修改 `ModManager` 问题反馈 / 诊断打包 / 启动弹窗 | `ModManager/README.md`、`ModManager/docs/design.md`、`docs/PLAYER_GUIDE.md`、`Common/release/使用说明.txt` |
+| 修改 `Common/docs/guides/` 或 `intel/` | 运行 `node Common\tools\intel\validate-intel.js`（及核对 `Build-Guides.ps1` 渲染） |
+
+---
+
+## 四、提 PR 前自检清单
 
 在发起 PR 前，请本地跑通以下命令确保全部通过：
 
 ```powershell
-# 1. 全仓构建 15+ 个 Mod、入口与工具
+# 1. 全仓构建 16 个内置 Mod、入口与工具
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\build-all.ps1 -NoInstall
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\build-entry.ps1 -NoInstall -Tools
 
-# 2. 运行离线契约测试
+# 2. 运行离线契约、隔离守卫与文档规范守卫（含 git diff 联动提醒）
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-Manager.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-DataMod.ps1 -SkipReal
+powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-Isolation.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-Docs.ps1 -Diff
 
-# 3. 测试 Release 出包安全审计
+# 3. 测试 Release 出包安全审计（若改动 guides/intel，再加跑 node Common\tools\intel\validate-intel.js）
 powershell -NoProfile -ExecutionPolicy Bypass -File Export-Release.ps1 -Version test-pr
 ```
 如修改了游戏内交互逻辑或 UI 界面，请附带实机测试结果与截图说明。

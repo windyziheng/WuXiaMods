@@ -50,7 +50,7 @@ speed reload / restore / selftest
 ## 构建 / 测试
 
 ```
-pwsh -NoProfile -File Mods\MapSpeed\build.ps1            # 编译负载
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\MapSpeed\build.ps1            # 编译负载
 powershell -NoProfile -ExecutionPolicy Bypass -File Mods\MapSpeed\tools\Test-Config.ps1   # 离线契约（34 项）
 ```
 

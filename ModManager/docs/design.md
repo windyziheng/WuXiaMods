@@ -10,7 +10,7 @@
 |---|---|---|
 | 启用/停用 Mod | `Mods\manager.txt` 状态 + `Shim.dll` 启动跳过（停用项不载入，状态码 `9`） + 公共 Runner/Driver 门控（0.5s 轮询） | **即时**（启动停用=零内存零耗时，F9 勾选当场 `LiveLoad`；运行中停用=休眠并还原原版，下次重启不再载入） |
 | 启用/停用**数据 Mod** | 优先级合并视图重建（`DataMod`，硬链接）+ 存活 `*DataManager.ReLoadFile()` 热重载 | **即时**（表格热切换实证；战斗/剧情一致性建议重启） |
-| 导入/移除数据 Mod | F9"导入数据Mod"→系统文件夹/压缩包选择器（独立 STA 进程）→`DataMod.Import`（目录或 rar/zip/7z；zip 内置零依赖解析，rar/7z 通用工具链；源只读拷贝进 `Mods\Library\<id>`，自动优先级=-MB）/ `Remove` | 即时；失败保留对话框并反馈原因 |
+| 导入/移除 Mod（含数据/代码/混合） | F9「导入 Mod」→系统文件夹/压缩包选择器（独立 STA 进程）→`ModPackage` / `DataMod`（目录或 `.wuxiamod`/`.rar`/`.zip`/`.7z`；zip 内置零依赖解析，rar/7z 通用工具链；数据载荷拷贝进 `Mods\Library\<id>`）/ `Uninstall` | 即时；覆盖升级保配置，失败保留对话框并反馈原因 |
 | 数据 Mod 优先级 | 复用 manager.txt 整数优先级=重合裁决权（高者胜）；±/`mgr priority` 改后即时重建+热重载 | 即时 |
 | 启动加载（未加载的 Mod） | 管理器在 Mono 域内 `Assembly.LoadFrom` + 反射调 `<ns>.Bootstrap.Run()` | 即时 |
 | 加载顺序 | 重写 `Mods\mods.txt` 行序（保留注释），Shim 按行序加载 | 下次重启 |
@@ -29,7 +29,7 @@ AutoMiniGame|1|0
 AnswerHighlight|1|0
 ModManager|1|100
 ```
-缺省（`manager.txt` 无条目）先读 `Mods\<folder>\modinfo.txt` 中的 `default_enabled` / `default_priority`，仍缺失则回落为启用、`0`（核心 `ModManager` 恒为启用、`100`）。公共层 `ManagerState` 读写，写入保留注释行。
+缺省（`manager.txt` 无条目）先读 `Mods\<folder>\modinfo.txt` 中的 `default_enabled` / `default_priority`，仍缺失则回落为启用、`0`（核心 `ModManager` 恒为启用/`100`，`HotkeyManager` 恒为启用/`95`）。公共层 `ManagerState` 读写，写入保留注释行。
 
 ### 2.2 `Mods\<Mod>\config.schema.txt`（新增，可选；无则按键=值原始编辑）
 ```
@@ -83,6 +83,10 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
 | `ModOps.cs` | 全部操作：启停/即时加载/热重载/改配置/排序/优先级/日志尾 |
 | `ManagerUI.cs` | 面板布局与交互、系统菜单第 4 块木牌注入（系统设定之下）、热键、输入框提交 |
 | `Commands.cs` | REPL `mgr …` 命令表 + `mgr selftest` |
+| `FolderPicker.cs` | 独立 `powershell -STA` 系统文件夹/压缩包选择器 |
+| `VanillaBugFix.cs` | 原版已知缺陷启动/运行期保护修复（`mgr vanillafix`） |
+| `StartupBannerUI.cs` / `StartupReport.cs` | 主菜单四维启动健康提示弹窗（见 §4.4） |
+| `BugReportCore.cs` / `FeedbackHelper.cs` / `FeedbackCollector.cs` / `FeedbackUI.cs` | 开源 Bug 反馈入口与玩家授权脱敏诊断打包（见 §4.5） |
 
 ### 4.1 界面（NGUI，1920×1080 设计空间，反射构建；v2 全屏重设计）
 > 通用反射工厂与构件已沉淀到 Common（`Common\src\Ngui.cs`、`Common\src\UiKit.cs`），
@@ -156,7 +160,14 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
 - **四维启动健康上报**：汇总原生入口链（`Common\logs\native.txt`）、代码 Mod 载入态（区分正常运行与停用跳过状态码 `9`）、跨程序集本次启动托管异常（`WuxiaMod.Errors.Total`/`LastSummary`，无旧日志误报）及外部数据 Mod 联接态；异常态切换朱红警示皮肤，列出故障项、对应报错日志保存路径，并提供「打开管理器排查」按钮一键直达首个异常 Mod 的运行日志页。
 - **REPL 调试**：`mgr banner [status|show|testfail|hide|click <node>]`。
 
-### 4.5 关键运行期事实（本轮 REPL 取证，`analysis\probe-*`）
+### 4.5 问题反馈与玩家授权诊断打包（`FeedbackUI` + `BugReportCore`）
+- **入口**：主面板右上角「问题反馈」与启动异常弹窗「反馈问题」直达，支持针对三方 Mod 展示原作者与主页。
+- **可滚动下拉选择**：问题分类、关联 Mod 与存档选择均使用独立可滚动下拉弹窗，避免条目较多时来回翻切；存档条目展示游戏内元信息与**真实文件保存时间**。
+- **隐私脱敏与安全存档快照**：仅在玩家明确勾选授权后采集配置、运行日志、经 `ModBus` 汇总的非核心诊断、1 帧隐屏抓图（隐藏浮层）与可选存档；可选「实时快捷存档」仅写入临时内存/诊断包，**绝不修改或覆盖任何玩家真实存档槽**。
+- **纯托管打包与提交流程**：通过 `Common\src\ZipCreate.cs`（规避 Unity 4.6 Mono 缺失 `DeflateStream` 原生符号）输出至 `<游戏根>\BugReports\WuXiaMods-BugReport-*.zip`，自动复制 GitHub Issue 正文模板至剪贴板，提供「① 打开 GitHub 提交」与「② 打开压缩包目录」按钮。
+- **REPL 调试**：`mgr feedback open|close|status|saves|preview|pack`。
+
+### 4.6 关键运行期事实（本轮 REPL 取证，`analysis\probe-*`）
 - 设置链：齿轮 → `UISystem.SystemOpen` → 竹卷 6 木牌（继续游戏/人物状态/系统设定/
   加载进度/储存进度/回主选单）；"系统设定"=`GameSetting` 画面子面板。
 - 按钮接线：`Control.add_OnClick(VoidDelegate)`（Control 是包装类，内含

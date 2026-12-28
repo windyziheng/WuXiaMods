@@ -74,6 +74,7 @@ InvalidOperationException: Steamworks is not initialized.
 | status | 含义 |
 |---|---|
 | 0..8 | 正常推进到该阶段，**8 = 全流程成功** |
+| 9 | 启动期按 `manager.txt` / `default_enabled=0` 跳过载入（正常休眠，可在 F9 勾选即时热载） |
 | 21 | 加载 `ModHook.dll` 失败 |
 | 23 | 加载 `mono.dll` 失败（游戏外跑测试宿主时会看到，属正常） |
 | 25 | `mono_domain_get` 返回空 |
@@ -96,6 +97,7 @@ InvalidOperationException: Steamworks is not initialized.
 - REPL：`Common\tools\Send-Cmd.ps1 -Mod <名> "命令"`（写 `Mods\<名>\cmd.txt` 读 `logs\repl.txt`）。
 - `Get-ModLog.ps1`：日志分析（见下节）。
 - `Test-ModHealth.ps1`：一键体检/验证（见下节）。
+- 游戏内 **F9 → 问题反馈**（或启动报错弹窗「反馈问题」）：在玩家明确授权后一键采集脱敏配置/日志/1 帧隐屏截图/可选临时快照存档，输出 `.zip` 至 `<游戏根目录>\BugReports\` 并复制 GitHub Issue 模板。
 
 ## 5. 日志分析与验证工具（公共，排查首选）
 
@@ -143,5 +145,4 @@ Test-ModHealth.ps1 -SkipLive  # 只做静态检查
 - 游戏根目录的正确状态是三个文件并存：`Mod.dll`（ilasm 入口壳）、`Shim.dll`（csc 引导）、
   `ModHook.dll`（原版 hook）。用 `Common\build-entry.ps1 -Verify` 可核对哈希与运行状态。
 - 卸载用 `Common\build-entry.ps1 -Uninstall`：精确还原原版 `Mod.dll`、只移除我们新增的文件，不动任何游戏资源。
-- 禁用单个 Mod：删其负载 DLL 或删 `Mods\mods.txt` 里对应行（AutoMiniGame/AnswerHighlight 另支持
-  `config.txt` 的 `enabled` 设 0；ModManager 门控用 `mgr disable <Mod>`），其它 Mod 不受影响。
+- 禁用单个 Mod：在游戏内 **F9** 取消勾选（写入 `manager.txt` 统一门控，立即休眠且下次启动跳过加载，状态码 `9`），或离线 `mgr disable <Mod>` / 删除其负载 DLL 与 `Mods\mods.txt` 对应行，其它 Mod 不受影响。

@@ -19,7 +19,10 @@
 | 单项重置 | 每个配置行右侧"重置"按钮；`mgr reset <mod> <key>` | 删该键（保留注释）回到 schema 默认/隐式默认 + 热重载，即时 |
 | 清单成员 | "加入清单/移出清单"；`mgr add|remove <mod>` | 下次重启 |
 | 日志/状态/自检 | "查看日志"、`mgr log/info/list/selftest` | 即时 |
-| 问题反馈与诊断打包 | 顶部右上角"问题反馈"（或启动报错卡"反馈问题"）；`mgr feedback open|saves|preview|pack` | 玩家授权后本地生成脱敏 `.zip` 至 `<游戏根>\BugReports\`，支持 1 帧隐屏抓图与只读实时快照存档，并引导提交至 GitHub Issue |
+| 导入/卸载三方 Mod | 左上"导入 Mod" / 右侧"卸载 Mod"；`mgr import\|uninstall` | 统一支持代码/数据/混合包，覆盖升级保留配置 |
+| 快捷键管理直达 | 顶部右上角"快捷键管理"（F11） | 一键切换至全局快捷键管理中心 |
+| 启动健康弹窗 | 启动稳定进入主菜单后自动提示（可配置 `startup_tip`）；`mgr banner` | 汇总入口链/代码 Mod/异常/数据 Mod 状态，异常态直达排查或反馈 |
+| 问题反馈与诊断打包 | 顶部右上角"问题反馈"（或启动报错卡"反馈问题"）；`mgr feedback open|saves|preview|pack` | 玩家授权后本地生成脱敏 `.zip` 至 `<游戏根>\BugReports\`，支持可滚动下拉选择（分类/关联 Mod/含真实时间的存档）、1 帧隐屏抓图与绝不覆盖真实存档的临时快照，并引导提交至 GitHub Issue |
 
 **自我保护**：管理器自身不能被停用或移出清单（界面与 REPL 均拒绝）。
 
@@ -56,7 +59,8 @@ Mods\
     config.schema.txt       自身配置 schema
     modinfo.txt             展示元数据
     src\Payload\            Bootstrap/ManagerConfig/ModRegistry/ModOps/ManagerUI/Commands
-                            StartupBannerUI/StartupReport/BugReportCore/FeedbackHelper/FeedbackCollector/FeedbackUI
+                            FolderPicker/VanillaBugFix/StartupBannerUI/StartupReport
+                            BugReportCore/FeedbackHelper/FeedbackCollector/FeedbackUI
                             （Ngui/UiKit/ZipCreate 在 Common\src，编译进负载）
     payload\ModManager.dll  负载
     docs\design.md          设计契约
@@ -71,11 +75,11 @@ Mods\
 ## 构建 / 验证
 
 ```powershell
-pwsh -NoProfile -File Mods\ModManager\build.ps1          # 编译负载（公共 src + 本 Mod src）
-pwsh -NoProfile -File Mods\Common\tools\Test-Manager.ps1 # 游戏外文件契约测试（18 项）
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\ModManager\build.ps1          # 编译负载（公共 src + 本 Mod src）
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Test-Manager.ps1 # 游戏外文件契约测试（58 项）
 # 游戏内经 Steam 重启后：
-pwsh -NoProfile -File Mods\ModManager\tools\Send-Cmd.ps1 "mgr selftest"
-pwsh -NoProfile -File Mods\ModManager\tools\Send-Cmd.ps1 "mgr list"
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\ModManager\tools\Send-Cmd.ps1 "mgr selftest"
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\ModManager\tools\Send-Cmd.ps1 "mgr list"
 ```
 
 公共层配套改动（编译进所有负载）：`ManagerState/ModManifest/ConfigSchema/ConfigFile`

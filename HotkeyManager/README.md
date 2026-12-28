@@ -21,6 +21,8 @@
    - `Esc` 为系统全局返回/关窗/系统菜单/战斗取消保留键，列表锁定展示，不可被占用或互换。
 6. **原生游戏按键底层接管（`InputHook`）**
    - 通过 Mono `mono_add_internal_call`（附 `mono_compile_method` 5 字节相对跳转兜底）接管 `UnityEngine.Input.GetKeyDownInt / GetKeyInt / GetKeyUpInt`，在游戏代码零修改前提下实现原生按键重映射、组合键支持及录键防误触隔离。
+7. **统一剧情与对话跳过（`Q` 键 / `StorySkipController`）**
+   - 默认开启（配置键 `story_skip=1`），同步接管原生过场电影跳过门控（`m_bCanJumpMovie`），并支持在大地图与养成模式按 `Q` 快速跳过对话直至结束或遇到多分支选项点（内置多级选项队列防死锁与回调重入保护）。
 
 ## REPL 诊断命令（通道 `Mods\HotkeyManager\cmd.txt`）
 
@@ -32,4 +34,5 @@
 - `hk open [id]` / `hk close` / `hk filter <all|mod|native|custom>`
 - `hk capture <id>` / `hk cancel`
 - `hk hook`：查看原生按键钩子状态（模式、探针、命中/重映射计数）
+- `hk skip [status|on|off]`：触发跳过当前剧情/对话，或查询/开关增强跳过
 - `hk selftest`：端到端契约自检

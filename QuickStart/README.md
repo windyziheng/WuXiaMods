@@ -41,7 +41,7 @@
 - **直接跳过电影（不播放）**：用游戏自带的跳过通道——`MovieEventMap.bJump = true` +
   `StartCoroutine(MovieEventMap.JumpMovieFadeOut())`（即游戏里按 F2 跳过的同一逻辑）。
   跳过后 `M0026` 直接转场到 `M0005`（杜康村）并继续跳过村内开场，**电影一帧都不播**。
-  注：游戏 `Update` 里的 F2 路径还要求 `GameGlobal.m_bCanJumpMovie`，但直接调协程可绕过该门控。
+  注：游戏 `Update` 里的原版 F2 路径还要求 `GameGlobal.m_bCanJumpMovie`，但直接调协程可绕过该门控（日常手动跳过剧情/对话现已由 `HotkeyManager` 的 `Q` 键统一接管并增强）。
 - **自动通关**：仇霸战 `BattleControl.iLastBattleID = 210038`（= `105003` 复用）时
   `BattleControl.EndBattle(0)` 判玩家胜；胜利结算把 `10500004` 写入 `PlayerStatus.m_EventList`，
   作为"教程已过"的终点，随后停手（战后史刚对话照常）。

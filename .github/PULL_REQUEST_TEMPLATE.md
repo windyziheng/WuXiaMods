@@ -9,5 +9,5 @@ Closes #
 - [ ] 新增代码严格遵守 `.NET 3.5 / C# 3.0` 与 `Unity 4.6.9f1` 约束
 - [ ] 涉及剧透或作弊/改平衡的新 Mod 在 `modinfo.txt` 中设置了 `default_enabled=0`
 - [ ] 快捷键全部通过 `HotkeyClient.RegisterAction` + `HotkeyClient.IsDown` 接入，未私自抢键
-- [ ] 已运行 `build-all.ps1 -NoInstall`、`Test-Manager.ps1` 与 `Test-DataMod.ps1 -SkipReal` 全部通过
+- [ ] 已运行 `build-all.ps1 -NoInstall`、`Test-Manager.ps1`、`Test-DataMod.ps1 -SkipReal`、`Test-Isolation.ps1` 与 `Test-Docs.ps1 -Diff` 全部通过（且已按提醒同步对应文档）
 - [ ] （UI/玩法改动）已在 Steam 原版游戏中实机截图或验证无异常

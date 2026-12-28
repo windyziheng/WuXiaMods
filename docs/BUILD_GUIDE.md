@@ -23,14 +23,14 @@
 
 ### 方式 A：独立目录克隆（推荐，仓库更干净）
 ```powershell
-git clone https://github.com/WuXiaMods/WuXiaMods.git D:\Code\WuXiaMods
+git clone https://github.com/windyziheng/WuXiaMods.git D:\Code\WuXiaMods
 cd D:\Code\WuXiaMods
 ```
 或者直接双击资源管理器中的 **`编译并安装.bat`**。
 
 ### 方式 B：直接克隆为游戏 `Mods` 目录（原地开发模式）
 ```powershell
-git clone https://github.com/WuXiaMods/WuXiaMods.git "<你的游戏路径>\Mods"
+git clone https://github.com/windyziheng/WuXiaMods.git "<你的游戏路径>\Mods"
 ```
 构建脚本会自动检测到上级目录有 `wuxia.exe`，自动进入原地编译模式，无需多份拷贝。
 
@@ -82,11 +82,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Uninstall.ps1
 # 1. 重编测试宿主（TestManager.exe / TestManifest.exe / TestPayloads.exe）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\build-entry.ps1 -NoInstall -Tools
 
-# 2. 运行管理器/快捷键/三方包核心契约回归（~45 项断言）
+# 2. 运行管理器/快捷键/三方包核心契约回归（58 项断言）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\tools\Test-Manager.ps1
 
-# 3. 运行外部数据 Mod 多包合并视图回归（~53 项断言）
+# 3. 运行外部数据 Mod 多包合并视图回归（74 项断言）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\tools\Test-DataMod.ps1 -SkipReal
+
+# 4. 运行非核心 Mod 零耦合隔离静态守卫
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\tools\Test-Isolation.ps1
+
+# 5. 运行文档规范、GFM 转义、链接可达性与变更联动守卫
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\tools\Test-Docs.ps1 -Diff
 ```
 
 ## 五、活体诊断与日志排错

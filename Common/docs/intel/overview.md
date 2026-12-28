@@ -1,7 +1,7 @@
 # 《侠客风云传》v1.0.3.1 原版数据调查报告
 
 > 调查方式：游戏运行时反射 + IL 反汇编（AnswerHighlight mod REPL）+ 原版 Config 数据表转储（UTF-16→UTF-8）。所有数据 mod 已禁用，结论以原版表与托管代码为准。证据行号见各分报告。
-> 分报告：[结局](endings.md)｜[女主攻略](heroines.md)｜[送礼好感](gifts.md)｜[江湖历练/成就](achievements.md)｜[天赋](talents.md)｜[养成事件语义](develop-mechanics.md)｜[养成事件总表附录](events-catalog.md)｜[结局电影图分析](reverse\ending-analysis.md)｜[女主标记链](reverse\heroine-chains.md)
+> 分报告：[结局](endings.md)｜[女主攻略](heroines.md)｜[送礼好感](gifts.md)｜[江湖历练/成就](achievements.md)｜[天赋](talents.md)｜[养成事件语义](develop-mechanics.md)｜[养成事件总表附录](events-catalog.md)｜结局电影图分析（本地 `reverse/ending-analysis.md`）｜女主标记链（本地 `reverse/heroine-chains.md`）
 
 ---
 
@@ -134,7 +134,7 @@ DevelopQuestData 2091 条：主列表 iType0=1668、路由 iType3=155、闲逛 4
 
 ## 五、所有结局达成条件
 
-> 完整条件链/战斗胜负表/路线变体见 [结局分报告](endings.md)（282 行）；电影图自动分析见 [reverse\ending-analysis.md](reverse\ending-analysis.md)。子结局（女主CG）见第六节。
+> 完整条件链/战斗胜负表/路线变体见 [结局分报告](endings.md)（282 行）；电影图自动分析见本地 `reverse/ending-analysis.md`（不入库）。子结局（女主CG）见第六节。
 
 ### 5.0 判定口径
 

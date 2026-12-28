@@ -11,7 +11,7 @@ Mods\
   mods.txt                 Mod 清单（入口分支的唯一事实来源：目录|负载|命名空间；行序=加载顺序）
   manager.txt              管理器状态（目录|启用|优先级）：公共 Runner 门控依据
   Common\
-    src\                   公共托管源码（编译进每个 Mod 负载）
+    src\                   公共托管源码（23 文件，编译进每个 Mod 负载）
       Mod.cs               Mod 上下文 / Log
       ConfigFile.cs        config.txt 解析/原位更新（纯文件逻辑）
       ManagerState.cs      manager.txt 读写（启停/优先级）
@@ -22,20 +22,34 @@ Mods\
       ReplCore.cs          公共 REPL 命令集（含 reload/gate；Mod 用 Extension/ExtraHelp 扩展）
       Util.cs              统一反射助手 + 全量格式化 + analysis 输出
       Ngui.cs              反射 NGUI widget 工厂（UI Mod 共享；深度/锚定/事件 wiring）
-      UiKit.cs             通用 UI 构件（框/复选/绿钮/阴影/裁剪/滚动区；UI Mod 共享）
+      UiKit.cs             通用 UI 构件（框/复选/绿钮/圆角/滑条/滚动区；UI Mod 共享）
       IlDump.cs            IL 反汇编器
       TypeDump.cs          游戏类型面转储
       Diagnostics.cs       异常捕获（Errors→errors.log）+ 健康统计（Health）
+      MemProbe.cs          32 位 VAS / 内存余量探测
+      ModBus.cs            非核心 Mod 跨程序集解耦总线（浮层/截图避让/角标留白/URI/诊断采集）
+      Hotkey.cs            全局快捷键表与 hotkeys.txt 持久化
+      HotkeyClient.cs      跨程序集动态热键注册与零分配按键查询
+      DataMod.cs           外部数据 Mod 导入、裁决与硬链接合并视图
+      ModPackage.cs        统一三方 Mod（code/data/hybrid）探测、PE 校验、导入/升级与卸载
+      ArchiveExtract.cs    通用归档探测、多工具解压回退与壳剥离
+      ZipExtract.cs        零依赖纯托管 ZIP 读取器（store+deflate，zip-slip 防护）
+      ZipCreate.cs         零依赖纯托管 ZIP 写入器（Store + RFC 1951 Deflate，规避 Unity 4.6 DeflateStream 缺陷）
     builder\               原生入口与诊断源码
       Mod.il               ilasm 原生导出壳（_HelloWorld@0）
       Shim.cs              csc 引导：链式保留原版 Hook + 按清单加载所有 Mod
       MiniDebugger.cs / TestDllHost.cs / TestManifest.cs / TestPayloads.cs / TestManager.cs
-    tools\                 Send-Cmd.ps1(-Mod) / Get-ModLog.ps1(日志分析) / Test-ModHealth.ps1(体检)
-                           Test-Manager.ps1(管理器文件契约测试) / Install-ModDll.ps1 / PE/程序集/模块检查 / gametools
-      intel\              取证、提取与校验脚本（extract-codex.js / validate-intel.js / send.ps1 / dump-movies.ps1
+    tools\                 21 个构建/调试/回归工具：
+                           Send-Cmd.ps1 / Get-ModLog.ps1 / Test-ModHealth.ps1 / Test-Manager.ps1 / Test-Isolation.ps1 / Test-Docs.ps1
+                           Install-ModDll.ps1 / Resolve-GameRoot.ps1 / Advance-Dialogue.ps1
+                           New-Mod.ps1 / Build-ThirdPartyMod.ps1 / Pack-Mod.ps1 / Import-Mod.ps1
+                           Import-DataMod.ps1 / Set-DataMod.ps1 / Test-DataMod.ps1
+                           Build-Guides.ps1 / Export-Release.ps1 / Dump-Assembly.ps1 / Get-GameModules.ps1 / Get-PEInfo.ps1
+                           gametools\（截图与键鼠注入）
+      intel\              取证、提取与校验脚本（extract-codex.js / build-codex-pack.js / build-map-pack.js / validate-intel.js / send.ps1 / dump-movies.ps1
                            / analyze-movies.js / movielib.js / gen-develop-catalog.js / trace-heroines.js
                            / trace-routes.js / audit-groups.js / check-graph.js）
-    docs\                  architecture.md / troubleshooting.md / repl.md / ui-build-playbook.md
+    docs\                  architecture.md / troubleshooting.md / repl.md / ui-build-playbook.md / codex-mod-design.md
       intel\              轨道一：AI Agent 机读层 & 技术取证规格（入口见 AGENT_INDEX.md / README.md）
         AGENT_INDEX.md    AI Agent 极速路由、防幻觉红线、校验命令
         data\             10 份全量结构化 JSON 数据集 + schema.md（武功/内功/装备/天书/天赋/商店/宝箱/称号/闲逛/四城）
@@ -71,12 +85,12 @@ Mods\
 
 ```powershell
 # 单个 Mod 负载（公共 src + Mod src → 各自 payload）
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AnswerHighlight
-pwsh -NoProfile -File Mods\Common\build-payload.ps1 -Mod AutoMiniGame
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\build-payload.ps1 -Mod AnswerHighlight
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\build-payload.ps1 -Mod AutoMiniGame
 # 共用原生入口（改了 Shim/清单机制才需要）
-pwsh -NoProfile -File Mods\Common\build-entry.ps1            # 构建+安装
-pwsh -NoProfile -File Mods\Common\build-entry.ps1 -Verify    # 哈希+运行状态
-pwsh -NoProfile -File Mods\Common\build-entry.ps1 -Uninstall # 精确还原原版
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\build-entry.ps1            # 构建+安装
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\build-entry.ps1 -Verify    # 哈希+运行状态
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\build-entry.ps1 -Uninstall # 精确还原原版
 ```
 
 Mod 目录下的 `build.ps1` / `build-all.ps1` 是上述管线的便捷包装。
@@ -86,12 +100,16 @@ Mod 目录下的 `build.ps1` / `build-all.ps1` 是上述管线的便捷包装。
 
 ```powershell
 # 一键体检（静态检查 + 游戏在运行时自动 REPL 实测；退出码 0/1/2 = 过/警告/失败）
-pwsh -NoProfile -File Mods\Common\tools\Test-ModHealth.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Test-ModHealth.ps1
+# 非核心 Mod 零耦合隔离静态守卫
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Test-Isolation.ps1
+# 文档规范、GFM 转义、链接与代码↔文档联动守卫（可加 -FixTildes 自动转义裸 ~）
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Test-Docs.ps1 -Diff
 # 日志分析（native 状态解码、错误过滤、errors.log 堆栈、游戏日志签名、实时跟踪）
-pwsh -NoProfile -File Mods\Common\tools\Get-ModLog.ps1 -ErrorsOnly
-pwsh -NoProfile -File Mods\Common\tools\Get-ModLog.ps1 -GameLog
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Get-ModLog.ps1 -ErrorsOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Get-ModLog.ps1 -GameLog
 # 游戏内（经 Send-Cmd）：health 健康报告 / errors 最近异常 / selftest 验证套件
-pwsh -NoProfile -File Mods\Common\tools\Send-Cmd.ps1 -Mod AutoMiniGame "selftest"
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Send-Cmd.ps1 -Mod AutoMiniGame "selftest"
 ```
 
 公共守卫（入口致命错误、每帧 tick、轮询、命令执行）捕获的异常自动进
@@ -105,9 +123,9 @@ pwsh -NoProfile -File Mods\Common\tools\Send-Cmd.ps1 -Mod AutoMiniGame "selftest
 3. **编译器产出，不猜**：PE 由 ilasm 生成、引导由 csc 校验；关键事实经反汇编/实测确认。
 4. **经 Steam 启动**：游戏需要 Steamworks 上下文。
 
-## 新增一个 Mod（三步）
+## 新增一个 Mod（推荐使用脚手架）
 
-1. 建 `Mods\<新Mod>\src\Payload\`，写薄壳 `Bootstrap.cs`（填 `ModHooks`：Configure/Tick/Command）与玩法逻辑；
-   反射/REPL/日志直接用命名空间 `WuxiaMod` 下的公共类（`Mod` / `Log` / `ReplCore` / `Util` 等，见 `src\`）。
-2. `Mods\mods.txt` 加一行：`<新Mod>|<新Mod>\payload\<dll名>|<命名空间>`。
-3. `build-payload.ps1 -Mod <新Mod>` 编译；入口无需改动（清单驱动）。
+请使用 [`tools/New-Mod.ps1`](tools/New-Mod.ps1) 一键生成标准骨架（内置 `modinfo.txt`、`config.schema.txt`、`HotkeyClient`、`ReplCore.Extension` 与构建脚本），完整规范见 [`docs/MOD_DEV_GUIDE.md`](../docs/MOD_DEV_GUIDE.md)：
+
+1. 独立三方 Mod：`New-Mod.ps1 -Name MyMod -Mode External -OutDir <目录>` → `Build-ThirdPartyMod.ps1` → `Pack-Mod.ps1` 打 `.wuxiamod.zip`（游戏内 F9 导入）；
+2. 合入主仓：`New-Mod.ps1 -Name MyMod -Mode InRepo` → 接入 `HotkeyClient` 与 `ModBus`（禁止非核心 Mod 互耦合）→ 通过 `Test-Isolation.ps1` 与 `Test-Manager.ps1` 后提 PR。

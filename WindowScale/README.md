@@ -42,7 +42,7 @@ ws selftest            验证套件
 
 ## 构建 / 安装
 ```
-pwsh -NoProfile -File Mods\WindowScale\build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\WindowScale\build.ps1
 ```
 入口无需改动（清单驱动，已在 `Mods\mods.txt` 注册）。**构建后经 Steam 完全退出并重启游戏**。
 脚本绝不启动/强杀游戏。

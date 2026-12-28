@@ -188,8 +188,9 @@ RoundRef cardFr = UiKit.RoundFrame(root.transform, "CardFr", pos, w, h, 12, 1, U
 UiKit.GreenButton(parent, "BtnOk", pos, 140, 38, "确定", 18, onClick, uiFont, style);
 UiKit.GhostButton(parent, "BtnSub", pos, 120, 34, "重置", 17, UiKit.Teal, Color.white, onClick, uiFont, style);
 GameObject ck = UiKit.CheckBox(parent, "Toggle", pos, isOn, 4, onToggle, style, null);
-object fillW;
-GameObject slider = UiKit.NativeSliderTrack(parent, "Strip", pos, 166, 20, 4, out fillW);
+// 新版圆润水墨滑条推荐 UiKit.InkSlider；旧版原生蓝玉条封装仍保留兼容：
+SliderRef inkSlider = UiKit.InkSlider(parent, "Slider", pos, 166, 4);
+// 旧版兼容：object fillW; GameObject slider = UiKit.NativeSliderTrack(parent, "Strip", pos, 166, 20, 4, out fillW);
 
 // 滚动内容区 + 胶囊滚动条 + 行转发（操作后保位用 UiKit.SetScroll）
 GameObject content;

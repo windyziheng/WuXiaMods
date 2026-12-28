@@ -6,8 +6,8 @@
 客户端（公共）：
 
 ```powershell
-pwsh -NoProfile -File Mods\Common\tools\Send-Cmd.ps1 -Mod AutoMiniGame "ui"
-pwsh -NoProfile -File Mods\Common\tools\Send-Cmd.ps1 -Mod AnswerHighlight "highlight status"
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Send-Cmd.ps1 -Mod AutoMiniGame "ui"
+powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Send-Cmd.ps1 -Mod AnswerHighlight "highlight status"
 # 各 Mod 目录下有固定 -Mod 的便捷包装：Mods\<Mod名>\tools\Send-Cmd.ps1 "命令"
 ```
 
@@ -42,19 +42,26 @@ pwsh -NoProfile -File Mods\Common\tools\Send-Cmd.ps1 -Mod AnswerHighlight "highl
 | `savetex <name> <path>` | 导出指定贴图为 PNG（非 readable 走 RenderTexture blit 回退） |
 | `fonts` | 列 Font 资产（dynamic/字号/图集） |
 | `atlas [name]` | 列 NGUI 图集；带名字则导出 sprite 名与矩形（换肤对齐用） |
-| `log [path] [lines]` |  tail 日志文件（默认 `logs/mod.log` 40 行） |
+| `log [path] [lines]` | tail 日志文件（默认 `logs/mod.log` 40 行） |
 
-## Mod 专属命令
+## Mod 专属命令（16 个内置 Mod 命令前缀一览）
 
-- **AutoMiniGame**：`auto <mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|puzzle|acupuncture|all> on|off|status`、
-  `speed [status|on|off|reset|mining <on|off|原版|20|10|5>|hunt <…>]`（挖矿/打猎整局加速）、
-  `mock …`（测试专用）、`bag`、`books` —— 见其 README。
-- **AnswerHighlight**：`highlight`、`talk`、`dumpq`、`catalog`、`scanqa`、`dumptalk`、`talkgroup`、
-  `dumpmovie`、`dumpdata`、`textfile`、`closeq`；其 `il/ilfile/ilall` 覆写为写 `analysis\` —— 见其 README。
-- **ModManager**：`mgr list/open/close/enable/disable/load/reload/set/get/priority/move/sort/add/remove/info/log/selftest/reset/world`
-  及 `mgr datamod import|enable|disable|remove|list|version|rebuild|merge`（外部数据 Mod）
-  及 UI 调试子命令 `toggle/res/uiinfo/dcdump/scroll/hover/uidbg/entrydbg/uiclick/dlgpath`
-  —— 内嵌 Mod 管理器的操作通道，见 `Mods\ModManager\README.md` 与游戏内 `mgr` help。
+- **ModManager**：`mgr list/open/close/toggle/enable/disable/load/reload/set/get/reset/priority/move/sort/add/remove/info/log/selftest/world`、`mgr import|uninstall`、`mgr feedback open|close|status|saves|preview|pack`、`mgr banner`、`mgr flush|cache|cacheclear`、`mgr loadingdemo`、`mgr vanillafix`、`mgr datamod …` 及 UI 调试子命令（`res/uiinfo/dcdump/scroll/hover/uidbg/entrydbg/uiclick/dlgpath`）—— 见 `ModManager/README.md`。
+- **HotkeyManager**：`hk list|get|set|clear|reset|rclick|movestyle|move|open|close|filter|capture|cancel|hook|skip|selftest` —— 见 `HotkeyManager/README.md`。
+- **WindowScale**：`ws status|size|scale|fit|range|cams|overlays|style|restore|selftest` —— 见 `WindowScale/README.md`。
+- **PerfBoost**：`perf status|hw|preset|balance|set|hud|restore|selftest` —— 见 `PerfBoost/README.md`。
+- **QuickSave**：`qsl status|save|load|key|slot|selftest` —— 见 `QuickSave/README.md`。
+- **QuickStart**：`qs status|intro|fire|reset|temple|reload|selftest` —— 见 `QuickStart/README.md`。
+- **GiftAffinity**：`gift status|list|selftest` —— 见 `GiftAffinity/README.md`。
+- **AnswerHighlight**：`highlight`、`talk`、`dumpq`、`catalog`、`scanqa`、`dumptalk`、`talkgroup`、`dumpmovie`、`dumpdata`、`textfile`、`closeq`；其 `il/ilfile/ilall` 覆写为写 `analysis\` —— 见 `AnswerHighlight/README.md`。
+- **WuxiaCodex**：`codex status|open|close|nav|back|click|search|scroll|spoiler|snap|selftest` —— 见 `WuxiaCodex/README.md`。
+- **WuxiaMap**：`map status|scan|capture|open|close|mini|zoom|focus|filter|orient|nav|goto|offmesh|selftest` —— 见 `WuxiaMap/README.md`。
+- **MapSpeed**：`speed status|mode|mult|min|max|reset|reload|restore|selftest` —— 见 `MapSpeed/README.md`。
+- **PhysicalTune**：`phy status|list|dev|set|reset|reload|restore|selftest` —— 见 `PhysicalTune/README.md`。
+- **WanderPicker**：`wander status|list|open|close|scroll|reload|set|reset|selftest` —— 见 `WanderPicker/README.md`。
+- **TownMiniGame**：`craft status|check|time|talk|click|open|close|reload|set|reset|selftest` —— 见 `TownMiniGame/README.md`。
+- **AutoMiniGame**：`auto <mining|herbs|hunt|fish|treasure|alchemy|cooking|flower|puzzle|acupuncture|all> on|off|status`、`speed [status|on|off|reset|mining …|hunt …|herbs …]`（含采药一键全挖）、`mock …`、`bag`、`books` —— 见 `AutoMiniGame/README.md`。
+- **QuickBattle**：`qb status|preview|key|selftest` —— 见 `QuickBattle/README.md`。
 
 ## 扩展契约（新 Mod 如何挂自己的命令）
 

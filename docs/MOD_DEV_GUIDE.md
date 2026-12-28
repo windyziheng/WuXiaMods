@@ -6,7 +6,7 @@
 
 ## 一、运行原理与编译红线
 
-1. **为什么必须在进程内以托管反思运行？**
+1. **为什么必须在进程内以托管反射运行？**
    原版游戏程序集（`Assembly-CSharp.dll` 等）及 `.pk`/`.s` 资源包在磁盘上处于原生层 AES 流加密状态，无法做常规静态反编译修改；唯独在游戏启动加载后，原版 `Mod.dll` (`ModHook.dll`) 会把程序集解密进 Unity Mono 域。详见 [`Common/docs/architecture.md`](../Common/docs/architecture.md)。
 2. **一拖多独立架构**
    `Shim.dll` 按 `Mods\mods.txt` 顺序依次向 Mono 域载入每个独立 Mod DLL，并反射调用 `<Namespace>.Bootstrap.Run()`。每个 Mod 把 `Common\src\*.cs` 编译进自己的 DLL，因此各 Mod 运行期静态状态、配置与日志完全隔离。
@@ -58,7 +58,7 @@ version=1.0.0
 author=YourName
 description=一句话介绍该 Mod 的核心功能与开启条件。
 kind=code                     # code | data | hybrid（缺省自动探测）
-api_version=1                 # 要求框架最低 API 版本（当前 FrameworkApiVersion = 1）
+min_api=1                     # 要求框架最低 API 版本（向后兼容别名 api_version=1；当前 FrameworkApiVersion = 1）
 source_origin=third_party     # 三方包导入器自动维持 third_party，支持 F9 一键卸载
 default_enabled=0             # 1=首次默认启用（仅零侵入基础设施），0=默认停用
 default_priority=10           # 整数优先级（核心模块 95/100 不可抢占）
@@ -120,7 +120,17 @@ hotkey|hotkey|快捷键|hellowuxia.toast|
 - 遵循 [`Common/docs/ui-build-playbook.md`](../Common/docs/ui-build-playbook.md) 的 NGUI 面板、自适应坐标 `Wd/Hd (F/K/Hv)`、`m_bCFormOpen` 世界暂停与 `ESC` / 右键返程契约。
 - `UiKit` 直接提供圆角底块 (`RoundSolid`)、圆角描边 (`RoundFrame`)、复选框 (`CheckBox`)、幽灵按钮 (`GhostButton`)、滑条、滚动条、阴影文字等。
 
-### 5. 反射、IL 逆向与游戏内 REPL (`Util` / `IlDump` / `ReplCore`)
+### 5. 跨 Mod 软耦合总线、纯托管 Zip 与内存探针 (`ModBus` / `ZipCreate` / `MemProbe`)
+- **`ModBus`**：非核心 Mod 禁止互相引用程序集或直接反射对方私有类。请统一使用 `ModBus` 提供的解耦契约：
+  - 模态界面协调：`RegisterOverlay` / `CloseOtherOverlays` / `IsAnyOverlayOpen` / `IsCoreOverlayOpen`
+  - 隐屏截图避让：`RegisterCaptureBypass` / `SetCaptureBypass`
+  - 角落悬浮留白避让：`SetHudReserve` / `ClearHudReserve` / `GetHudReserve`
+  - 跨 Mod 协议路由：`RegisterUriHandler` / `OpenUri`（如 `codex://...`）
+  - 授权诊断信息采集：`RegisterDiagnostic` / `CollectDiagnostics`
+- **`ZipCreate`**：在游戏进程内生成 `.zip`（如诊断打包）时必须使用纯托管 `ZipCreate.Create` / `CreateToBytes`；**严禁**在 Unity 4.6.9f1 Mono 中调用 `System.IO.Compression.DeflateStream`（运行时缺失 `MonoPosixHelper!CreateZStream`）。
+- **`MemProbe`**：读取 32 位进程 VAS 余量以做内存感知缓存或贴图降采样（如 `WuxiaMap`、`WuxiaCodex`、`ModManager`）。
+
+### 6. 反射、IL 逆向与游戏内 REPL (`Util` / `IlDump` / `ReplCore`)
 - 通过 `ReplCore.Extension` 注入 Mod 专属 REPL 命令，然后无需重启游戏，用命令行向运行中的游戏发指令实时排查：
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Send-Cmd.ps1 -Mod HelloWuxia "hello"
@@ -137,10 +147,13 @@ hotkey|hotkey|快捷键|hellowuxia.toast|
 # 1. 编译仓库外 Mod 并通过 TestPayloads.exe 静态契约校验（加 -Deploy 可顺便部署测试）
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Build-ThirdPartyMod.ps1 -ModPath Examples\HelloWuxia
 
-# 2. 打出面向玩家分发的 .wuxiamod.zip（自动白名单、不含源码与本地配置）
+# 2. 若提交主仓内置 Mod，请额外运行非核心 Mod 零耦合隔离守卫
+powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-Isolation.ps1
+
+# 3. 打出面向玩家分发的 .wuxiamod.zip（自动白名单、不含源码与本地配置）
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Pack-Mod.ps1 -ModPath Examples\HelloWuxia
 
-# 3. 测试离线安装 / 卸载闭环（等价于游戏内 F9「导入 Mod」）
+# 4. 测试离线安装 / 卸载闭环（等价于游戏内 F9「导入 Mod」）
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Import-Mod.ps1 -Source Examples\HelloWuxia\dist\HelloWuxia-v1.0.0.wuxiamod.zip
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Import-Mod.ps1 -Action Uninstall -Id HelloWuxia
 ```
