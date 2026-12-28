@@ -61,7 +61,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\build-payload.ps1 -
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Export-Release.ps1 -Version 1.0.0
 ```
-产物将生成于 `dist\WuXiaMods-v1.0.0-Release.zip` 与对应的 `.sha256` 校验文件，内含编译产物、白名单数据资产、小白双击安装器与单文件 `侠客风云传全攻略手册.html`。
+产物将生成于 `dist\WuXiaMods-v1.0.0-Release.zip`、`dist\WuXiaMods-v1.0.0-Release.zip.sha256` 与 `dist\WuXiaMods-manifest.json`（供游戏内一键更新读取版本差与 SHA-256 校验），zip 内含编译产物、白名单数据资产、`framework.txt` / `release-manifest.json`、小白双击安装器与单文件 `侠客风云传全攻略手册.html`。
 
 ### 4. 校验与卸载还原
 ```powershell
@@ -76,13 +76,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Uninstall.ps1
 
 ## 四、运行离线自动化回归测试
 
-无需打开游戏，即可验证整个框架的文件契约、数据包合并、快捷键防冲突与三方导入闭环：
+无需打开游戏，即可验证整个框架的文件契约、数据包合并、快捷键防冲突、版本/兼容引擎与三方导入闭环：
 
 ```powershell
 # 1. 重编测试宿主（TestManager.exe / TestManifest.exe / TestPayloads.exe）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\build-entry.ps1 -NoInstall -Tools
 
-# 2. 运行管理器/快捷键/三方包核心契约回归（58 项断言）
+# 2. 运行管理器/快捷键/版本兼容/更新安全核心契约回归（73 项断言）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\tools\Test-Manager.ps1
 
 # 3. 运行外部数据 Mod 多包合并视图回归（74 项断言）
@@ -91,7 +91,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\tools\Test-DataMod.
 # 4. 运行非核心 Mod 零耦合隔离静态守卫
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\tools\Test-Isolation.ps1
 
-# 5. 运行文档规范、GFM 转义、链接可达性与变更联动守卫
+# 5. 运行 Mod 版本号、单原作者与 Schema v2 元数据守卫
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\tools\Test-ModMeta.ps1 -Diff
+
+# 6. 运行文档规范、GFM 转义、链接可达性与变更联动守卫
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Common\tools\Test-Docs.ps1 -Diff
 ```
 

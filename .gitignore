@@ -14,6 +14,10 @@ datamerge.txt
 .pending-delete.txt
 .staging-*/
 .wuxia-local.json
+.wuxia-author.json
+.updater/
+/framework.txt
+/release-manifest.json
 
 # ── 发布与打包输出（Export-Release / Pack-Mod 生成，不入库） ──
 /dist/

@@ -381,10 +381,18 @@ namespace ModManager
                     object guideLbl = Ngui.Label(guideGo, font, "按下快捷键随时打开 Mod 管理界面", 19, Ivory, 5, "Left", "Left", false, 0);
                     SetSingleLineShrink(guideLbl, contentW - keyW - 10, 28);
 
-                    // 行 2：启动健康简报
+                    // 行 2：启动健康简报（若本地缓存已探测到 GitHub 新版本则顺带轻提示）
                     cursorY -= 32f;
+                    string summaryTxt = activeReport.SummaryLine(hk);
+                    Color summaryCol = Mist;
+                    string cachedRem; bool cachedHasUpd;
+                    if (UpdateCore.TryReadCachedRemoteVersion(ModRegistry.ModsDir, out cachedRem, out cachedHasUpd) && cachedHasUpd)
+                    {
+                        summaryTxt = "发现框架新版 v" + cachedRem + "（按 " + hk + " 点「检查更新」可一键升级）";
+                        summaryCol = Gold;
+                    }
                     GameObject sumGo = Ngui.Node("Summary", cardNode.transform, new Vector3(leftX, cursorY, 0f));
-                    object sumLbl = Ngui.Label(sumGo, font, activeReport.SummaryLine(hk), 17, Mist, 5, "Left", "Left", false, 0);
+                    object sumLbl = Ngui.Label(sumGo, font, summaryTxt, 17, summaryCol, 5, "Left", "Left", false, 0);
                     Ngui.Set(sumLbl, "mEncoding", false);
                     SetSingleLineShrink(sumLbl, contentW, 26);
                 }

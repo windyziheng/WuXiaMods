@@ -14,11 +14,14 @@ $exe = Join-Path $RepoRoot 'Common\build\TestManager.exe'
 if (-not (Test-Path -LiteralPath $exe)) { throw "TestManager.exe 尚未编译，请先运行 Common\build-entry.ps1 -Tools ($exe)" }
 $neutral = Join-Path $env:TEMP ('wuxia-mgr-runner-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $neutral | Out-Null
+$prevMgrDll = $env:WUXIA_MGR_DLL
 try {
+  $env:WUXIA_MGR_DLL = Join-Path $RepoRoot 'ModManager\payload\ModManager.dll'
   Copy-Item -LiteralPath $exe -Destination (Join-Path $neutral 'TestManager.exe') -Force
   & (Join-Path $neutral 'TestManager.exe')
   exit $LASTEXITCODE
 }
 finally {
+  $env:WUXIA_MGR_DLL = $prevMgrDll
   Remove-Item -LiteralPath $neutral -Recurse -Force -ErrorAction SilentlyContinue
 }

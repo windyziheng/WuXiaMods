@@ -19,10 +19,17 @@ namespace ModManager
     {
         public static string SetEnabled(string folder, bool on)
         {
+            return SetEnabled(folder, on, false);
+        }
+
+        public static string SetEnabled(string folder, bool on, bool forceIncompatible)
+        {
             ModRecord r = ModRegistry.Find(folder);
             if (r == null) return "no such mod: " + folder;
             if (!on && ManagerState.IsCoreMod(r.Folder))
                 return "refused: " + r.Folder + " 为核心模块，不可停用";
+            if (on && !forceIncompatible && r.Compat != null && r.Compat.Worst == CompatSeverity.Error)
+                return "refused-compat: 「" + r.Name + "」存在严重兼容性问题：" + r.Compat.SummaryLine();
             if (r.Kind == "data")
             {
                 // 数据 Mod：启停=合并视图重建（DataMod 内部同步 manager.txt），无 Runner 门控。

@@ -85,8 +85,9 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
 | `Commands.cs` | REPL `mgr …` 命令表 + `mgr selftest` |
 | `FolderPicker.cs` | 独立 `powershell -STA` 系统文件夹/压缩包选择器 |
 | `VanillaBugFix.cs` | 原版已知缺陷启动/运行期保护修复（`mgr vanillafix`） |
-| `StartupBannerUI.cs` / `StartupReport.cs` | 主菜单四维启动健康提示弹窗（见 §4.4） |
+| `StartupBannerUI.cs` / `StartupReport.cs` | 主菜单五维启动健康提示弹窗（新增不兼容预警与新版可升级提示，见 §4.4） |
 | `BugReportCore.cs` / `FeedbackHelper.cs` / `FeedbackCollector.cs` / `FeedbackUI.cs` | 开源 Bug 反馈入口与玩家授权脱敏诊断打包（见 §4.5） |
+| `UpdateCore.cs` / `UpdateHelper.cs` / `UpdateUI.cs` | GitHub Release 异步检查、SHA-256 原子升级与非 GitHub 三方兼容预检模态窗（见 §4.6） |
 
 ### 4.1 界面（NGUI，1920×1080 设计空间，反射构建；v2 全屏重设计）
 > 通用反射工厂与构件已沉淀到 Common（`Common\src\Ngui.cs`、`Common\src\UiKit.cs`），
@@ -167,7 +168,14 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
 - **纯托管打包与提交流程**：通过 `Common\src\ZipCreate.cs`（规避 Unity 4.6 Mono 缺失 `DeflateStream` 原生符号）输出至 `<游戏根>\BugReports\WuXiaMods-BugReport-*.zip`，自动复制 GitHub Issue 正文模板至剪贴板，提供「① 打开 GitHub 提交」与「② 打开压缩包目录」按钮。
 - **REPL 调试**：`mgr feedback open|close|status|saves|preview|pack`。
 
-### 4.6 关键运行期事实（本轮 REPL 取证，`analysis\probe-*`）
+### 4.6 GitHub Release 更新器与非 GitHub 兼容引擎（`UpdateCore` + `UpdateHelper` + `UpdateUI`）
+- **异步 TLS 1.2 子进程**：Unity 4.6.9f1 Mono 缺少 TLS 1.2 与现代根证书库，因此检测（10s 超时）与下载解压（SHA-256 校验、系统代理、`https://` 镜像自动回退直连、API 403/429 自动回退 `/releases/latest` 重定向解析）均在隐藏 `powershell.exe` 子进程执行，主游戏线程零阻塞。
+- **静默检查频次**：支持 `update_check` 配置为 `每日一次`（默认：成功 24 小时冷却、失败 1 小时退避）、`每次启动` 或 `关闭(仅手动)`。
+- **安全增量落盘**：仅更新随官方 Release 发布的 `builtin` 与 `community` Mod、`Mod.dll`/`Shim.dll` 与离线攻略手册，自动备份 `mods.txt`/`framework.txt`/`release-manifest.json`，绝不覆盖 `config.txt`、`hotkeys.txt` 及 `source_origin=third_party` 目录；正在运行的 DLL 使用 `.old` 换名或 `.next` 暂存，由下次启动时 `Shim.cs` 自动清理与晋升。
+- **7 维兼容预检与门控**：基于 `Common\src\CompatChecker.cs` 对非 GitHub 托管三方 Mod 检查 API/依赖/冲突/游戏版本/来源/数据叠加/运行态与 SDK 元数据；列表徽章新增 `[社区]`，详情页顶部嵌入兼容诊断卡片，严重 `不兼容` 项勾选启用前弹出 `ConfirmCompatModal` 二次确认。
+- **REPL 调试**：`mgr update open|close|check|cancel|apply|mock|status`、`mgr compat [all|<id>]`。
+
+### 4.7 关键运行期事实（本轮 REPL 取证，`analysis\probe-*`）
 - 设置链：齿轮 → `UISystem.SystemOpen` → 竹卷 6 木牌（继续游戏/人物状态/系统设定/
   加载进度/储存进度/回主选单）；"系统设定"=`GameSetting` 画面子面板。
 - 按钮接线：`Control.add_OnClick(VoidDelegate)`（Control 是包装类，内含
@@ -180,7 +188,7 @@ type ∈ `bool/int/float/string/enum/color`；extra：数值 `min,max[,step]`，
 
 ## 5. 验证
 
-- 游戏外：`Common\build\TestPayloads.exe`（入口契约）+ `TestManifest.exe`（清单解析）。
+- 游戏外：`Common\build\TestPayloads.exe`（入口契约）+ `TestManifest.exe`（清单解析）+ `TestManager.exe`（73 项离线契约，含 `SemVer` / `CompatChecker` / `UpdateCore`）。
 - 游戏内（重启后）：`mgr selftest`、`mgr list`、启停实测（高亮消失/恢复）、
   改色热重载、排序写盘核对、设置木牌与面板截图。
 - 纪律：构建/安装后经 Steam 重启游戏；脚本不启动/强杀游戏。

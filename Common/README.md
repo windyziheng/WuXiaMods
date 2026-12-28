@@ -11,7 +11,8 @@ Mods\
   mods.txt                 Mod 清单（入口分支的唯一事实来源：目录|负载|命名空间；行序=加载顺序）
   manager.txt              管理器状态（目录|启用|优先级）：公共 Runner 门控依据
   Common\
-    src\                   公共托管源码（23 文件，编译进每个 Mod 负载）
+    version.txt            框架唯一版本清单（framework_version/api_version/min_supported_api/game_version/repo）
+    src\                   公共托管源码（25 文件，编译进每个 Mod 负载）
       Mod.cs               Mod 上下文 / Log
       ConfigFile.cs        config.txt 解析/原位更新（纯文件逻辑）
       ManagerState.cs      manager.txt 读写（启停/优先级）
@@ -31,17 +32,20 @@ Mods\
       Hotkey.cs            全局快捷键表与 hotkeys.txt 持久化
       HotkeyClient.cs      跨程序集动态热键注册与零分配按键查询
       DataMod.cs           外部数据 Mod 导入、裁决与硬链接合并视图
-      ModPackage.cs        统一三方 Mod（code/data/hybrid）探测、PE 校验、导入/升级与卸载
+      ModPackage.cs        统一三方 Mod（code/data/hybrid）探测、PE ABI 指纹校验、保护来源/升级与卸载
+      SemVer.cs            零依赖 SemVer 解析、版本区间匹配（>=/<）与游戏版本通配对比
+      CompatChecker.cs     非 GitHub 集成三方 Mod 7 维兼容性检查引擎（API/依赖/游戏版本/来源/数据/运行态/SDK）
       ArchiveExtract.cs    通用归档探测、多工具解压回退与壳剥离
       ZipExtract.cs        零依赖纯托管 ZIP 读取器（store+deflate，zip-slip 防护）
       ZipCreate.cs         零依赖纯托管 ZIP 写入器（Store + RFC 1951 Deflate，规避 Unity 4.6 DeflateStream 缺陷）
     builder\               原生入口与诊断源码
       Mod.il               ilasm 原生导出壳（_HelloWorld@0）
-      Shim.cs              csc 引导：链式保留原版 Hook + 按清单加载所有 Mod
+      Shim.cs              csc 引导：链式保留原版 Hook、延迟清理/.next 升级、按清单加载所有 Mod
       MiniDebugger.cs / TestDllHost.cs / TestManifest.cs / TestPayloads.cs / TestManager.cs
-    tools\                 21 个构建/调试/回归工具：
-                           Send-Cmd.ps1 / Get-ModLog.ps1 / Test-ModHealth.ps1 / Test-Manager.ps1 / Test-Isolation.ps1 / Test-Docs.ps1
+    tools\                 25 个构建/调试/回归/署名治理工具：
+                           Send-Cmd.ps1 / Get-ModLog.ps1 / Test-ModHealth.ps1 / Test-Manager.ps1 / Test-Isolation.ps1 / Test-Docs.ps1 / Test-ModMeta.ps1
                            Install-ModDll.ps1 / Resolve-GameRoot.ps1 / Advance-Dialogue.ps1
+                           Resolve-Author.ps1 / Set-AuthorProfile.ps1 / Add-Contributor.ps1
                            New-Mod.ps1 / Build-ThirdPartyMod.ps1 / Pack-Mod.ps1 / Import-Mod.ps1
                            Import-DataMod.ps1 / Set-DataMod.ps1 / Test-DataMod.ps1
                            Build-Guides.ps1 / Export-Release.ps1 / Dump-Assembly.ps1 / Get-GameModules.ps1 / Get-PEInfo.ps1

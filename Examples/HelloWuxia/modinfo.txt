@@ -1,13 +1,18 @@
 id=HelloWuxia
 name=示例 · 江湖问候
 version=1.0.0
-author=WuXiaMods
+# 三方作者请改为自己的署名（可通过 Set-AuthorProfile.ps1 保存到 .wuxia-author.json）
+author=MoChan
+license=MIT
 description=官方三方 Mod 示例：演示动态注册 F11 快捷键、F9 热配置重载、屏幕提示与 REPL 命令。
 kind=code
-api_version=1
+min_api=1
+sdk_version=1.0.0
+game_version=1.0.3.1
 source_origin=third_party
 default_enabled=0
 default_priority=10
 load_phase=scene
 entry_dll=payload\HelloWuxia.dll
 entry_namespace=HelloWuxia
+homepage=https://github.com/windyziheng/WuXiaMods

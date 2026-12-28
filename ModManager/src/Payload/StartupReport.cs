@@ -235,6 +235,19 @@ namespace ModManager
                     continue;
                 }
 
+                if (m.Compat != null && m.Compat.Worst == CompatSeverity.Error)
+                {
+                    StartupIssue ci = new StartupIssue();
+                    ci.Folder = m.Folder;
+                    ci.DisplayName = display;
+                    ci.Kind = "compat";
+                    ci.Detail = "兼容性异常：" + m.Compat.SummaryLine();
+                    ci.LogPath = "Mods\\" + m.Folder + "\\modinfo.txt";
+                    ci.OpenLogTab = false;
+                    r.Issues.Add(ci);
+                    continue;
+                }
+
                 r.LoadedOk++;
             }
 

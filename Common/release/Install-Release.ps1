@@ -49,14 +49,22 @@ function Test-IsOurModDll($p, $buildModPath) {
 
 function Install-LockedSafe($src, $dst) {
   if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { throw "安装包文件缺失: $src" }
+  New-Item -ItemType Directory -Force (Split-Path -Parent $dst) | Out-Null
   try {
     Copy-Item -LiteralPath $src -Destination $dst -Force -ErrorAction Stop
   } catch {
     $aside = "$dst.old"
     if (Test-Path -LiteralPath $aside) { Remove-Item -LiteralPath $aside -Force -ErrorAction SilentlyContinue }
-    Rename-Item -LiteralPath $dst -NewName (Split-Path $aside -Leaf) -ErrorAction Stop
-    Copy-Item -LiteralPath $src -Destination $dst -Force
-    Write-Host "  [提示] 检测到游戏正在运行，旧文件已换名为 $(Split-Path $aside -Leaf)，重启游戏后生效。" -ForegroundColor Yellow
+    try {
+      if (Test-Path -LiteralPath $dst -PathType Leaf) {
+        Rename-Item -LiteralPath $dst -NewName (Split-Path $aside -Leaf) -ErrorAction Stop
+      }
+      Copy-Item -LiteralPath $src -Destination $dst -Force -ErrorAction Stop
+      Write-Host "  [提示] 检测到游戏正在运行，旧文件已换名为 $(Split-Path $aside -Leaf)，重启游戏后生效。" -ForegroundColor Yellow
+    } catch {
+      Copy-Item -LiteralPath $src -Destination "$dst.next" -Force -ErrorAction Stop
+      Write-Host "  [提示] 检测到文件被锁定，已写入 $(Split-Path "$dst.next" -Leaf)，重启游戏后生效。" -ForegroundColor Yellow
+    }
   }
 }
 
@@ -216,6 +224,13 @@ $srcModsRoot = Join-Path $payloadRoot 'Mods'
 $dstModsRoot = Join-Path $GameRoot 'Mods'
 New-Item -ItemType Directory -Force $dstModsRoot | Out-Null
 
+foreach ($metaFile in @('framework.txt', 'release-manifest.json')) {
+  $mp = Join-Path $srcModsRoot $metaFile
+  if (Test-Path -LiteralPath $mp -PathType Leaf) {
+    Copy-Item -LiteralPath $mp -Destination (Join-Path $dstModsRoot $metaFile) -Force
+  }
+}
+
 $modCount = 0
 Get-ChildItem -LiteralPath $srcModsRoot -Directory | ForEach-Object {
   $modName = $_.Name
@@ -223,7 +238,15 @@ Get-ChildItem -LiteralPath $srcModsRoot -Directory | ForEach-Object {
   $dstDir = Join-Path $dstModsRoot $modName
   New-Item -ItemType Directory -Force $dstDir | Out-Null
 
-  foreach ($sub in @('payload', 'data', 'assets')) {
+  $spay = Join-Path $srcDir 'payload'
+  if (Test-Path -LiteralPath $spay -PathType Container) {
+    $tpay = Join-Path $dstDir 'payload'
+    New-Item -ItemType Directory -Force $tpay | Out-Null
+    Get-ChildItem -LiteralPath $spay -File | ForEach-Object {
+      Install-LockedSafe $_.FullName (Join-Path $tpay $_.Name)
+    }
+  }
+  foreach ($sub in @('data', 'assets')) {
     $sd = Join-Path $srcDir $sub
     if (Test-Path -LiteralPath $sd -PathType Container) {
       $td = Join-Path $dstDir $sub

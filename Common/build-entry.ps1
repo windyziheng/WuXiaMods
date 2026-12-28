@@ -88,7 +88,7 @@ if ($Tools) {
     (Join-Path $common 'src\ZipExtract.cs'),
     (Join-Path $common 'src\ZipCreate.cs')
   )
-  foreach ($opt in @('src\ArchiveExtract.cs', 'src\DataMod.cs', 'src\ModPackage.cs', 'src\ModBus.cs', '..\ModManager\src\Payload\BugReportCore.cs')) {
+  foreach ($opt in @('src\ArchiveExtract.cs', 'src\DataMod.cs', 'src\ModPackage.cs', 'src\ModBus.cs', 'src\SemVer.cs', 'src\CompatChecker.cs', '..\ModManager\src\Payload\BugReportCore.cs', '..\ModManager\src\Payload\UpdateCore.cs')) {
     $op = Join-Path $common $opt
     if (Test-Path -LiteralPath $op) { $mgrSrcs += $op }
   }

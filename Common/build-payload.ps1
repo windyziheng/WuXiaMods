@@ -26,6 +26,24 @@ $common = $PSScriptRoot
 if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent $common }
 $RepoRoot = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/')
 
+function Read-KvSmall([string]$path) {
+  $map = @{}
+  if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $map }
+  foreach ($raw in [System.IO.File]::ReadAllLines($path, [System.Text.Encoding]::UTF8)) {
+    $t = $raw.Trim()
+    if ($t.Length -eq 0 -or $t.StartsWith('#')) { continue }
+    $eq = $t.IndexOf('=')
+    if ($eq -le 0) { continue }
+    $map[$t.Substring(0, $eq).Trim().ToLowerInvariant()] = $t.Substring($eq + 1).Trim()
+  }
+  return $map
+}
+
+function Esc-Cs([string]$s) {
+  if ($null -eq $s) { return '' }
+  return $s.Replace('\', '\\').Replace('"', '\"')
+}
+
 . (Join-Path $common 'tools\Resolve-GameRoot.ps1')
 $GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $RepoRoot
 
@@ -92,15 +110,51 @@ if ($OutDir) {
 }
 New-Item -ItemType Directory -Force (Split-Path -Parent $out) | Out-Null
 
-"== csc -> $modId payload (common + mod sources) =="
+$fwKv = Read-KvSmall (Join-Path $common 'version.txt')
+$fwVer  = if ($fwKv.ContainsKey('framework_version')) { $fwKv['framework_version'] } else { '1.0.0' }
+$fwApi  = if ($fwKv.ContainsKey('api_version')) { $fwKv['api_version'] } else { '1' }
+$fwGame = if ($fwKv.ContainsKey('game_version')) { $fwKv['game_version'] } else { '1.0.3.1' }
+
+$miKv = Read-KvSmall $infoPath
+$modVer    = if ($miKv.ContainsKey('version') -and $miKv['version']) { $miKv['version'] } else { '1.0.0' }
+$modAuthor = if ($miKv.ContainsKey('author') -and $miKv['author']) { $miKv['author'] } else { 'Unknown' }
+$modOrig   = if ($miKv.ContainsKey('source_origin') -and $miKv['source_origin']) { $miKv['source_origin'] } else { 'builtin' }
+$modApi    = if ($miKv.ContainsKey('min_api') -and $miKv['min_api']) { $miKv['min_api'] } elseif ($miKv.ContainsKey('api_version') -and $miKv['api_version']) { $miKv['api_version'] } else { $fwApi }
+$modSdk    = if ($miKv.ContainsKey('sdk_version') -and $miKv['sdk_version']) { $miKv['sdk_version'] } else { $fwVer }
+$modGame   = if ($miKv.ContainsKey('game_version') -and $miKv['game_version']) { $miKv['game_version'] } else { $fwGame }
+
+$asmVerNum = '1.0.0.0'
+if ($modVer -match '^(\d+)\.(\d+)\.(\d+)') {
+  $asmVerNum = "$($Matches[1]).$($Matches[2]).$($Matches[3]).0"
+}
+$stampText = "wuxiamod|id=$modId|ver=$modVer|api=$modApi|sdk=$modSdk|game=$modGame|origin=$modOrig"
+
+"== csc -> $modId payload (common + mod sources, ver=$modVer, author=$modAuthor) =="
 $commonSrc = Get-ChildItem -LiteralPath (Join-Path $common 'src') -Filter '*.cs' | ForEach-Object { $_.FullName }
 $modSrc = Get-ChildItem -LiteralPath $payloadSrc -Filter '*.cs' | ForEach-Object { $_.FullName }
-$sources = @($commonSrc) + @($modSrc)
 if ($modSrc.Count -eq 0) { throw "未找到任何 C# 源文件: $payloadSrc" }
 
-Remove-Item -LiteralPath $out -ErrorAction SilentlyContinue
-& $csc /nologo /target:library "/out:$out" "/r:$managed\UnityEngine.dll" $sources
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $out)) { throw "负载编译失败: $modId" }
+$asmInfoPath = Join-Path $env:TEMP ("WuxiaAsmInfo-" + [guid]::NewGuid().ToString('N').Substring(0, 8) + ".g.cs")
+$asmInfoCs = @"
+using System.Reflection;
+[assembly: AssemblyTitle("$(Esc-Cs $modId)")]
+[assembly: AssemblyProduct("WuXiaMods")]
+[assembly: AssemblyCompany("$(Esc-Cs $modAuthor)")]
+[assembly: AssemblyVersion("$asmVerNum")]
+[assembly: AssemblyFileVersion("$asmVerNum")]
+[assembly: AssemblyInformationalVersion("$(Esc-Cs ($modVer + '+sdk.' + $modSdk + '.api.' + $modApi))")]
+[assembly: AssemblyDescription("$(Esc-Cs $stampText)")]
+"@
+[System.IO.File]::WriteAllText($asmInfoPath, $asmInfoCs, (New-Object System.Text.UTF8Encoding($false)))
+
+try {
+  $sources = @($commonSrc) + @($modSrc) + @($asmInfoPath)
+  Remove-Item -LiteralPath $out -ErrorAction SilentlyContinue
+  & $csc /nologo /target:library "/out:$out" "/r:$managed\UnityEngine.dll" $sources
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $out)) { throw "负载编译失败: $modId" }
+} finally {
+  Remove-Item -LiteralPath $asmInfoPath -Force -ErrorAction SilentlyContinue
+}
 "built: $out"
 
 if ($Deploy) {

@@ -21,10 +21,11 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Export-Release.ps1 -Version 1.0.0
 #>
 param(
-  [string]$Version = '1.0.0',
+  [string]$Version = '',
   [string]$RepoRoot = '',
   [string]$GameRoot = '',
   [string]$OutDir = '',
+  [string]$BreakingNotes = '',
   [switch]$SkipBuild,
   [switch]$SkipTests
 )
@@ -48,6 +49,25 @@ New-Item -ItemType Directory -Force $OutDir | Out-Null
 $manifestPath = Join-Path $RepoRoot 'mods.txt'
 if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
   throw "未找到清单: $manifestPath"
+}
+
+$verFile = Join-Path $common 'version.txt'
+$fwKv = @{}
+if (Test-Path -LiteralPath $verFile -PathType Leaf) {
+  foreach ($raw in [System.IO.File]::ReadAllLines($verFile, [System.Text.Encoding]::UTF8)) {
+    $t = $raw.Trim(); if ($t.Length -eq 0 -or $t.StartsWith('#')) { continue }
+    $eq = $t.IndexOf('='); if ($eq -le 0) { continue }
+    $fwKv[$t.Substring(0, $eq).Trim().ToLowerInvariant()] = $t.Substring($eq + 1).Trim()
+  }
+}
+$fwVer    = if ($fwKv.ContainsKey('framework_version')) { $fwKv['framework_version'] } else { '1.0.0' }
+$fwApi    = if ($fwKv.ContainsKey('api_version')) { [int]$fwKv['api_version'] } else { 1 }
+$fwMinApi = if ($fwKv.ContainsKey('min_supported_api')) { [int]$fwKv['min_supported_api'] } else { 1 }
+$fwGame   = if ($fwKv.ContainsKey('game_version')) { $fwKv['game_version'] } else { '1.0.3.1' }
+$fwRepo   = if ($fwKv.ContainsKey('repo')) { $fwKv['repo'] } else { 'windyziheng/WuXiaMods' }
+if ([string]::IsNullOrWhiteSpace($Version)) { $Version = $fwVer }
+elseif ($Version -ne $fwVer) {
+  throw "传入的 -Version ($Version) 与 Common\version.txt 中的 framework_version ($fwVer) 不一致；请先同步更新 Common\version.txt。"
 }
 
 $entries = @()
@@ -78,6 +98,15 @@ if (-not $SkipTests) {
 
   & (Join-Path $PSScriptRoot 'Test-DataMod.ps1') -SkipReal -GameRoot $GameRoot
   if ($LASTEXITCODE -ne 0) { throw 'Test-DataMod 失败' }
+
+  & (Join-Path $PSScriptRoot 'Test-Isolation.ps1') -RepoRoot $RepoRoot
+  if ($LASTEXITCODE -ne 0) { throw 'Test-Isolation 失败' }
+
+  & (Join-Path $PSScriptRoot 'Test-ModMeta.ps1') -RepoRoot $RepoRoot
+  if ($LASTEXITCODE -ne 0) { throw 'Test-ModMeta 失败' }
+
+  & (Join-Path $PSScriptRoot 'Test-Docs.ps1') -RepoRoot $RepoRoot
+  if ($LASTEXITCODE -ne 0) { throw 'Test-Docs 失败' }
 
   $neutral = Join-Path $env:TEMP ('wuxia-reltest-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
   New-Item -ItemType Directory -Force $neutral | Out-Null
@@ -161,6 +190,10 @@ try {
   $modsPayRoot = Join-Path $payRoot 'Mods'
   New-Item -ItemType Directory -Force $modsPayRoot | Out-Null
   Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $modsPayRoot 'mods.txt') -Force
+  if (Test-Path -LiteralPath $verFile -PathType Leaf) {
+    Copy-Item -LiteralPath $verFile -Destination (Join-Path $modsPayRoot 'framework.txt') -Force
+  }
+  $manifestMods = New-Object System.Collections.Generic.List[object]
 
   foreach ($e in $entries) {
     $modName = $e[0]
@@ -188,7 +221,49 @@ try {
         Copy-Item -Path (Join-Path $sd '*') -Destination $td -Recurse -Force
       }
     }
+
+    $miPath = Join-Path $srcMod 'modinfo.txt'
+    $mkv = @{}
+    if (Test-Path -LiteralPath $miPath -PathType Leaf) {
+      foreach ($raw in [System.IO.File]::ReadAllLines($miPath, [System.Text.Encoding]::UTF8)) {
+        $t = $raw.Trim(); if ($t.Length -eq 0 -or $t.StartsWith('#')) { continue }
+        $eq = $t.IndexOf('='); if ($eq -le 0) { continue }
+        $mkv[$t.Substring(0, $eq).Trim().ToLowerInvariant()] = $t.Substring($eq + 1).Trim()
+      }
+    }
+    $mApi = $fwApi
+    $rawMApi = if ($mkv.ContainsKey('min_api')) { $mkv['min_api'] } elseif ($mkv.ContainsKey('api_version')) { $mkv['api_version'] } else { '' }
+    if ($rawMApi) { [void][int]::TryParse($rawMApi, [ref]$mApi) }
+    $manifestMods.Add([ordered]@{
+      id            = $modName
+      name          = if ($mkv.ContainsKey('name') -and $mkv['name']) { $mkv['name'] } else { $modName }
+      version       = if ($mkv.ContainsKey('version') -and $mkv['version']) { $mkv['version'] } else { $Version }
+      author        = if ($mkv.ContainsKey('author')) { $mkv['author'] } else { '' }
+      contributors  = if ($mkv.ContainsKey('contributors')) { $mkv['contributors'] } else { '' }
+      source_origin = if ($mkv.ContainsKey('source_origin') -and $mkv['source_origin']) { $mkv['source_origin'] } else { 'builtin' }
+      kind          = if ($mkv.ContainsKey('kind') -and $mkv['kind']) { $mkv['kind'] } else { 'code' }
+      min_api       = $mApi
+    })
   }
+
+  $zipName = "WuXiaMods-v$Version-Release.zip"
+  $publishedUtc = [DateTime]::UtcNow.ToString('o')
+  $relManifestObj = [ordered]@{
+    schema_version    = 1
+    framework_version = $Version
+    api_version       = $fwApi
+    min_supported_api = $fwMinApi
+    game_version      = $fwGame
+    repo              = $fwRepo
+    release_asset     = $zipName
+    sha256_asset      = "$zipName.sha256"
+    release_sha256    = ''
+    release_bytes     = 0
+    published_utc     = $publishedUtc
+    breaking_notes    = $BreakingNotes
+    mods              = $manifestMods.ToArray()
+  }
+  [System.IO.File]::WriteAllText((Join-Path $modsPayRoot 'release-manifest.json'), ($relManifestObj | ConvertTo-Json -Depth 4) + "`r`n", $utf8NoBom)
 
   # ── 4. 出包安全与完整性审计断言 ────────────────────────────
   '== [4/5] 执行出包安全与完整性审计 =='
@@ -198,23 +273,23 @@ try {
   $csFiles = @($allFiles | Where-Object { $_.Extension -eq '.cs' })
   if ($csFiles.Count -gt 0) { throw "审计失败：Release 包内不允许包含源码 *.cs ($($csFiles[0].FullName))" }
 
-  $badNames = @('ModHook.dll', 'Mod.dll.original', 'Mod.dll.original.sha256', 'Assembly-CSharp.dll', 'UnityEngine.dll', 'config.txt', 'manager.txt', 'hotkeys.txt')
+  $badNames = @('ModHook.dll', 'Mod.dll.original', 'Mod.dll.original.sha256', 'Assembly-CSharp.dll', 'UnityEngine.dll', 'config.txt', 'manager.txt', 'hotkeys.txt', '.wuxia-author.json')
   $badExts  = @('.pdb', '.exe', '.ilk', '.old', '.next', '.log')
   foreach ($f in $allFiles) {
     if ($badNames -contains $f.Name) { throw "审计失败：禁止出现运行态/原版文件 $($f.FullName)" }
     if ($badExts  -contains $f.Extension.ToLowerInvariant()) { throw "审计失败：禁止出现文件类型 $($f.FullName)" }
   }
-  $badDirs = @('logs', 'shots', 'Library', 'backup', 'analysis', 'reverse', 'src', 'acl-recovery')
+  $badDirs = @('logs', 'shots', 'Library', 'backup', 'analysis', 'reverse', 'src', 'acl-recovery', '.updater')
   foreach ($d in $allDirs) {
     if ($badDirs -contains $d.Name) { throw "审计失败：禁止出现目录 $($d.FullName)" }
   }
 
-  $textFiles = $allFiles | Where-Object { $_.Extension -in @('.ps1','.bat','.txt','.md','.html','.tsv') }
-  $auditPat = ('H:' + '\\SteamLibrary|G:' + '\\Download|Wuxia' + 'Private|yu' + 'que|Mo' + 'Chan')
+  $textFiles = $allFiles | Where-Object { $_.Extension -in @('.ps1','.bat','.txt','.md','.html','.tsv','.json') }
+  $auditPat = '(?i)(?:[A-Z]:\\SteamLibrary\\|[A-Z]:\\Download\\|C:\\Users\\(?!\.\.\.|<)[A-Za-z0-9_.-]+\\|WuxiaPrivate|\byuque\b)'
   $leakHits = $textFiles | Select-String -Pattern $auditPat -SimpleMatch:$false
   if ($leakHits) {
     $first = $leakHits | Select-Object -First 1
-    throw "审计失败：发现硬编码或私有引用 $($first.Path):$($first.LineNumber)"
+    throw "审计失败：发现硬编码本机路径或私有引用 $($first.Path):$($first.LineNumber)"
   }
 
   foreach ($e in $entries) {
@@ -232,22 +307,28 @@ try {
   }
   Write-Host "  审计通过: $($entries.Count) Mods, WuxiaCodex=$codexTsv tsv, WuxiaMap=$mapTsv tsv, 0 *.cs, 0 leaks" -ForegroundColor Green
 
-  # ── 5. 打包压缩与 SHA-256 ──────────────────────────────────
-  '== [5/5] 打包 Zip 并生成 SHA-256 =='
-  $zipName = "WuXiaMods-v$Version-Release.zip"
+  # ── 5. 打包压缩、SHA-256 与 GitHub Release 清单 ─────────────
+  '== [5/5] 打包 Zip、SHA-256 与 WuXiaMods-manifest.json =='
   $zipPath = Join-Path $OutDir $zipName
   $shaPath = "$zipPath.sha256"
-  Remove-Item -LiteralPath $zipPath, $shaPath -ErrorAction SilentlyContinue
+  $distManifestPath = Join-Path $OutDir 'WuXiaMods-manifest.json'
+  Remove-Item -LiteralPath $zipPath, $shaPath, $distManifestPath -ErrorAction SilentlyContinue
 
   [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
   $hash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLower()
+  $zipBytes = (Get-Item -LiteralPath $zipPath).Length
   [System.IO.File]::WriteAllText($shaPath, "$hash *$zipName`r`n", $utf8NoBom)
 
-  $mb = [Math]::Round((Get-Item -LiteralPath $zipPath).Length / 1048576.0, 2)
+  $relManifestObj.release_sha256 = $hash
+  $relManifestObj.release_bytes = $zipBytes
+  [System.IO.File]::WriteAllText($distManifestPath, ($relManifestObj | ConvertTo-Json -Depth 4) + "`r`n", $utf8NoBom)
+
+  $mb = [Math]::Round($zipBytes / 1048576.0, 2)
   Write-Host ''
   Write-Host "OK: 发布包已导出 -> $zipPath (${mb} MB)" -ForegroundColor Green
   Write-Host "    SHA-256      -> $hash"
   Write-Host "    校验文件     -> $shaPath"
+  Write-Host "    更新清单     -> $distManifestPath"
 } finally {
   Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 }

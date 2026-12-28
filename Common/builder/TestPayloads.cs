@@ -36,11 +36,12 @@ static class TestPayloads
             Type util = a.GetType("WuxiaMod.Util", false);
             Type errors = a.GetType("WuxiaMod.Errors", false);
             Type health = a.GetType("WuxiaMod.Health", false);
-            bool ok = run != null && entry != null && repl != null && util != null && errors != null && health != null;
-            Console.WriteLine((ok ? "OK  " : "FAIL") + "  " + dll);
+            Type pkg = a.GetType("WuxiaMod.ModPackage", false);
+            bool ok = run != null && entry != null && repl != null && util != null && errors != null && health != null && pkg != null;
+            Console.WriteLine((ok ? "OK  " : "FAIL") + "  " + dll + "  ver=" + a.GetName().Version);
             Console.WriteLine("      " + ns + ".Bootstrap.Run=" + (run != null) +
                               "  ModEntry=" + (entry != null) + "  ReplCore=" + (repl != null) + "  Util=" + (util != null) +
-                              "  Errors=" + (errors != null) + "  Health=" + (health != null));
+                              "  Errors=" + (errors != null) + "  Health=" + (health != null) + "  ModPackage=" + (pkg != null));
             if (!ok) bad++;
         }
         return bad;

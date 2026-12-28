@@ -124,7 +124,57 @@ namespace Shim
         {
             try
             {
+                foreach (string rootOld in new string[] { Path.Combine(root, "Mod.dll.old"), Path.Combine(root, "Shim.dll.old") })
+                {
+                    try { if (File.Exists(rootOld)) File.Delete(rootOld); } catch { }
+                }
+                foreach (string rootNext in new string[] { Path.Combine(root, "Mod.dll.next"), Path.Combine(root, "Shim.dll.next") })
+                {
+                    try
+                    {
+                        if (File.Exists(rootNext))
+                        {
+                            string dstRoot = rootNext.Substring(0, rootNext.Length - 5);
+                            if (File.Exists(dstRoot)) File.Delete(dstRoot);
+                            File.Move(rootNext, dstRoot);
+                        }
+                    }
+                    catch { }
+                }
                 string modsDir = Path.Combine(root, "Mods");
+                try
+                {
+                    string pendingRestart = Path.Combine(modsDir, ".updater\\pending-restart.txt");
+                    if (File.Exists(pendingRestart)) File.Delete(pendingRestart);
+                }
+                catch { }
+                try
+                {
+                    if (Directory.Exists(modsDir))
+                    {
+                        foreach (string modSub in Directory.GetDirectories(modsDir))
+                        {
+                            string pDir = Path.Combine(modSub, "payload");
+                            if (!Directory.Exists(pDir)) continue;
+                            foreach (string oldDll in Directory.GetFiles(pDir, "*.dll.old"))
+                            {
+                                try { File.Delete(oldDll); } catch { }
+                            }
+                            foreach (string nextDll in Directory.GetFiles(pDir, "*.dll.next"))
+                            {
+                                try
+                                {
+                                    string dstDll = nextDll.Substring(0, nextDll.Length - 5);
+                                    if (File.Exists(dstDll)) File.Delete(dstDll);
+                                    File.Move(nextDll, dstDll);
+                                }
+                                catch { }
+                            }
+                        }
+                    }
+                }
+                catch { }
+
                 string pendingFile = Path.Combine(modsDir, ".pending-delete.txt");
                 if (!File.Exists(pendingFile)) return;
                 List<string> remaining = new List<string>();

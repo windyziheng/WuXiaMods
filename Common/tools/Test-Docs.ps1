@@ -37,11 +37,11 @@ function Add-Fail([string]$msg) { $script:fails.Add($msg) }
 function Add-Warn([string]$msg) { $script:warns.Add($msg) }
 
 function Get-TrackedFiles([string]$pattern) {
-  $args = @('-C', $RepoRoot, '-c', 'core.quotepath=false', 'ls-files')
+  $args = @('-C', $RepoRoot, '-c', 'core.quotepath=false', 'ls-files', '--cached', '--others', '--exclude-standard')
   if ($pattern) { $args += $pattern }
   $out = & git @args
   if ($LASTEXITCODE -ne 0) { throw "git ls-files failed (exit=$LASTEXITCODE)" }
-  return @($out | Where-Object { $_ -and $_.Trim().Length -gt 0 })
+  return @($out | Where-Object { $_ -and $_.Trim().Length -gt 0 } | Select-Object -Unique)
 }
 
 function Strip-InlineCode([string]$line) {
@@ -331,6 +331,9 @@ if ($Diff) {
   }
   if ($changedSet | Where-Object { $_ -match '^ModManager/src/Payload/(Feedback|BugReport)' }) {
     Need-Doc 'Bug feedback code changed' @('ModManager/README.md', 'ModManager/docs/design.md', 'docs/PLAYER_GUIDE.md', 'Common/release/使用说明.txt')
+  }
+  if ($changedSet | Where-Object { $_ -eq 'Common/version.txt' -or $_ -match '^ModManager/src/Payload/Update' -or $_ -eq 'Common/src/CompatChecker.cs' }) {
+    Need-Doc 'Version/Updater/Compat changed' @('docs/MOD_GOVERNANCE.md', 'ModManager/README.md', 'ModManager/docs/design.md', 'docs/PLAYER_GUIDE.md', 'Common/release/使用说明.txt')
   }
   $modChanged = @($changedSet | ForEach-Object {
     if ($_ -match '^([A-Za-z0-9_]+)/(src|modinfo\.txt|config\.schema\.txt)') { $Matches[1] }

@@ -204,6 +204,8 @@ namespace ModManager
             public Dictionary<string, string> Kv;
             public long SchemaStamp;
             public int NextRowIdx;
+            public float CompatH;
+            public Transform RowsHost;
             public Stopwatch WallTimer;
         }
 
@@ -218,6 +220,8 @@ namespace ModManager
             public Dictionary<string, string> Kv;
             public long SchemaStamp;
             public int NextRowIdx;
+            public float CompatH;
+            public Transform RowsHost;
         }
 
         // 重型数据 Mod 操作（先亮空页面/遮罩 Loading，下帧再执行重建与热重载，防双点卡死体感）
@@ -275,6 +279,9 @@ namespace ModManager
         static GameObject btnReloadObj, btnLoadObj, btnManifestObj, btnUninstallObj;
         static object btnManifestLabel;
         static GameObject confirmUninstallModal;
+        static GameObject btnUpdateObj, confirmCompatModal;
+        static object btnUpdateLbl;
+        static bool silentUpdateChecked;
         static GameObject entryBtn;
         static Component entryTween;
         static bool pendingEscClose;
@@ -333,6 +340,17 @@ namespace ModManager
             EnsureEntry();
             SyncEntryTween();
             StartupBannerUI.Tick();
+            UpdateUI.TickBackground();
+            if (!silentUpdateChecked && Time.realtimeSinceStartup >= 3.0f)
+            {
+                silentUpdateChecked = true;
+                try
+                {
+                    if (UpdateCore.ShouldAutoCheck(ModRegistry.ModsDir, ManagerConfig.UpdateCheckMode, DateTime.UtcNow))
+                        UpdateUI.TriggerCheck(true);
+                }
+                catch { }
+            }
 
             if (built && root != null)
             {
@@ -353,7 +371,9 @@ namespace ModManager
             {
                 if (!HotkeyClient.IsUIOpen() && !HotkeyClient.IsCapturing() && HotkeyClient.RawKeyDown(KeyCode.Escape))
                 {
-                    if (confirmUninstallModal != null) CloseConfirmUninstallModal();
+                    if (confirmCompatModal != null) CloseConfirmCompatModal();
+                    else if (confirmUninstallModal != null) CloseConfirmUninstallModal();
+                    else if (UpdateUI.IsOpen) UpdateUI.HandleEscape();
                     else if (FeedbackUI.IsOpen) FeedbackUI.HandleEscape();
                     else if (importDialog != null) CloseImportDialog();
                     else if (dataOpJob == null) pendingEscClose = true;
@@ -423,7 +443,7 @@ namespace ModManager
                 return;
             }
 
-            if (importDialog != null || FeedbackUI.IsOpen)
+            if (importDialog != null || FeedbackUI.IsOpen || UpdateUI.IsOpen)
             {
                 if (importDialog != null)
                 {
@@ -445,7 +465,7 @@ namespace ModManager
                         UpdateFeedbackUi();
                     }
                 }
-                if (FeedbackUI.IsOpen) return;
+                if (FeedbackUI.IsOpen || UpdateUI.IsOpen) return;
             }
 
             CommitInputs();
@@ -483,6 +503,18 @@ namespace ModManager
             }
             if (root == null || uiFont == null) return;
             FeedbackUI.Open(root.transform, uiFont, style, checkTex, greenTex, Wd, Hd, F, K, Hv, DepthBase, preselectedMod);
+        }
+
+        public static void OpenUpdate()
+        {
+            if (!IsOpen || !built || root == null)
+            {
+                Open();
+                FlushPendingBuild();
+            }
+            if (root == null || uiFont == null) return;
+            UpdateUI.Open(root.transform, uiFont, style, Wd, Hd, F, K, Hv, DepthBase,
+                delegate { RefreshLabels(); UpdateBtnVisual(); });
         }
 
         public static void SetVisibleForScreenshot(bool visible)
@@ -558,6 +590,8 @@ namespace ModManager
             demoLoadingActive = false;
             CloseImportDialog();
             CloseConfirmUninstallModal();
+            CloseConfirmCompatModal();
+            UpdateUI.Close();
             FeedbackUI.Close();
             CancelDetailJob();
             CancelPrewarmJob();
@@ -594,11 +628,15 @@ namespace ModManager
             HideActiveDetail(true);
             CloseImportDialog();
             CloseConfirmUninstallModal();
+            CloseConfirmCompatModal();
+            UpdateUI.Close();
             FeedbackUI.Close();
             if (root != null) SafeDestroy(root);
             root = null;
             built = false;
             btnUninstallObj = null;
+            btnUpdateObj = null;
+            btnUpdateLbl = null;
             leftLoading = null;
             rightLoading = null;
             leftContent = null;
@@ -900,6 +938,13 @@ namespace ModManager
             GameObject title = Ngui.Node("Title", root.transform, new Vector3(0, Y(500), 0));
             Shadow(Ngui.Label(title, uiFont, "Mod 管理器", 44, Gold, 4, "Center", "Center", false, 0));
 
+            btnUpdateObj = UiKit.GhostButton(root.transform, "BtnUpdate", new Vector3(Half - 44f - 256f * K, Y(500), 0),
+                (int)(164f * K), 38, "检查更新", 18, TealBright, Color.white,
+                delegate { OpenUpdate(); }, uiFont, style);
+            Transform uLblTr = btnUpdateObj != null ? btnUpdateObj.transform.Find("Label") : null;
+            if (uLblTr != null) btnUpdateLbl = uLblTr.GetComponent(Ngui.T("UILabel"));
+            UpdateBtnVisual();
+
             UiKit.GhostButton(root.transform, "BtnFeedback", new Vector3(Half - 44f - 82f * K, Y(500), 0),
                 (int)(164f * K), 38, "问题反馈", 18, Gold, Gold,
                 delegate { OpenFeedback(selected); }, uiFont, style);
@@ -979,13 +1024,17 @@ namespace ModManager
             GameObject sn = Ngui.Node("SelName", root.transform, new Vector3(44f, Y(366), 0));
             selNameLabel = Ngui.Label(sn, uiFont, "", 26, Gold, 5, "Left", "Left", false, 0);
             Shadow(selNameLabel);
-            Ngui.Set(selNameLabel, "mWidth", (int)(ClipW - 280f * K));
+            Ngui.Set(selNameLabel, "mWidth", (int)(ClipW - 360f * K));
             Ngui.Set(selNameLabel, "mHeight", 34);
             Ngui.Set(selNameLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
             Ngui.MarkChanged(selNameLabel);
 
             GameObject au = Ngui.Node("Author", root.transform, new Vector3(Half - 44f, Y(366), 0));
             authorLabel = Ngui.Label(au, uiFont, "", 16, new Color(0.68f, 0.74f, 0.72f), 5, "Right", "Right", false, 0);
+            Ngui.Set(authorLabel, "mWidth", (int)(300f * K));
+            Ngui.Set(authorLabel, "mHeight", 28);
+            Ngui.Set(authorLabel, "mOverflow", Enum.Parse(Ngui.T("UILabel").GetNestedType("Overflow"), "ShrinkContent"));
+            Ngui.MarkChanged(authorLabel);
 
             // 卡片第 2 行（y=340，TopLeft 枢轴向下换行，限 3 行，彻底杜绝上撞作者/下撞控制行）
             GameObject ds = Ngui.Node("Desc", root.transform, new Vector3(44f, Y(340), 0));
@@ -1402,6 +1451,155 @@ namespace ModManager
             confirmUninstallModal = null;
         }
 
+        static void OpenConfirmCompatModal(ModRecord r, Action onForceEnable)
+        {
+            CloseConfirmCompatModal();
+            if (root == null || r == null) return;
+            confirmCompatModal = Ngui.Node("ConfirmCompatModal", root.transform, Vector3.zero);
+            Ngui.Panel(confirmCompatModal, DepthBase + 35);
+            Ngui.DepthOffset = DepthBase + 35;
+            GameObject bg = Ngui.Node("Bg", confirmCompatModal.transform, Vector3.zero);
+            Solid(bg, new Color(0f, 0f, 0f, 0.72f), (int)Wd, (int)Hd, 0);
+            Ngui.Box(bg, Wd, Hd, style != null && style.Trigger);
+            Ngui.Click(bg, delegate { CloseConfirmCompatModal(); });
+
+            GameObject box = Ngui.Node("Box", confirmCompatModal.transform, Vector3.zero);
+            int bw = (int)(820f * F);
+            int bh = 360;
+            UiKit.RoundSolid(box.transform, "Fill", Vector3.zero, bw, bh, 14, Ink, 1);
+            UiKit.RoundFrame(box.transform, "Fr", Vector3.zero, bw, bh, 14, 2, DangerBorder, 3);
+            Shadow(Ngui.Label(Ngui.Node("Title", box.transform, new Vector3(0f, 134f, 0f)), uiFont,
+                "兼容性警告：仍要启用此 Mod？", 26, Gold, 5, "Center", "Center", false, 0));
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("「").Append(r.Name).Append("」(").Append(r.Folder).Append(") ");
+            sb.Append(r.IsGithubManaged ? "存在兼容性冲突：" : "为非 GitHub 托管的本地三方 Mod，检测到严重兼容性风险：");
+            if (r.Compat != null)
+            {
+                int cap = Math.Min(r.Compat.Findings.Count, 5);
+                for (int i = 0; i < cap; i++)
+                {
+                    CompatFinding f = r.Compat.Findings[i];
+                    sb.Append("\n• [").Append(f.Severity == CompatSeverity.Error ? "严重" : (f.Severity == CompatSeverity.Warn ? "注意" : "提示")).Append("] ");
+                    sb.Append(f.Summary);
+                    if (!string.IsNullOrEmpty(f.Detail)) sb.Append("（").Append(f.Detail).Append("）");
+                }
+            }
+            object msgLbl = Ngui.Label(Ngui.Node("Msg", box.transform, new Vector3(0f, 18f, 0f)), uiFont,
+                sb.ToString(), 17, new Color(0.90f, 0.92f, 0.88f), 5, "Center", "Left", true, bw - 84);
+            Ngui.Set(msgLbl, "mEncoding", false);
+            Ngui.ProcessLabel(msgLbl);
+
+            UiKit.GhostButton(box.transform, "BtnOk", new Vector3(-110f * F, -130f, 0f), 176, 42, "仍强行启用", 19,
+                DangerBorder, DangerText, delegate
+                {
+                    CloseConfirmCompatModal();
+                    if (onForceEnable != null) onForceEnable();
+                }, uiFont, style);
+            UiKit.GhostButton(box.transform, "BtnCancel", new Vector3(110f * F, -130f, 0f), 148, 42, "取消", 19,
+                Teal, Color.white, delegate { CloseConfirmCompatModal(); }, uiFont, style);
+            Ngui.CleanHandlers();
+        }
+
+        static void CloseConfirmCompatModal()
+        {
+            if (confirmCompatModal != null) SafeDestroy(confirmCompatModal);
+            confirmCompatModal = null;
+        }
+
+        static void UpdateBtnVisual()
+        {
+            if (btnUpdateObj == null) return;
+            string pv;
+            bool pending = UpdateCore.IsPendingRestart(ModRegistry.ModsDir, out pv);
+            bool hasNew = UpdateUI.LastCheckResult != null && UpdateUI.LastCheckResult.HasUpdate;
+            if (!hasNew && !pending)
+            {
+                string rem; bool remNew;
+                if (UpdateCore.TryReadCachedRemoteVersion(ModRegistry.ModsDir, out rem, out remNew) && remNew)
+                    hasNew = true;
+            }
+            string txt = pending ? "待重启生效" : (hasNew ? "发现新版本!" : "检查更新");
+            Color col = pending ? new Color(0.55f, 0.96f, 0.62f) : (hasNew ? Gold : Color.white);
+            Color bdr = pending ? new Color(0.35f, 0.85f, 0.55f) : (hasNew ? Gold : TealBright);
+            if (btnUpdateLbl != null)
+            {
+                Ngui.SetText(btnUpdateLbl, txt);
+                Ngui.SetColor(btnUpdateLbl, col);
+            }
+            Transform fr = btnUpdateObj.transform.Find("Frame");
+            if (fr != null) UiKit.TintFrame(fr.gameObject, bdr);
+        }
+
+        static string OriginCn(string origin)
+        {
+            if (origin == "community") return "社区";
+            if (origin == "third_party") return "三方";
+            return "内置";
+        }
+
+        static string DisplayStatusCn(ModRecord r)
+        {
+            if (r != null && r.Compat != null)
+            {
+                if (r.Compat.Worst == CompatSeverity.Error) return "不兼容";
+                if (r.Compat.Worst == CompatSeverity.Warn)
+                    return (r.Status == "running" || r.Status == "linked") ? (r.StatusCn + "!") : "兼容注意";
+            }
+            return r != null ? r.StatusCn : "";
+        }
+
+        static Color DisplayStatusColor(ModRecord r)
+        {
+            if (r != null && r.Compat != null)
+            {
+                if (r.Compat.Worst == CompatSeverity.Error) return DangerText;
+                if (r.Compat.Worst == CompatSeverity.Warn) return new Color(0.95f, 0.80f, 0.30f);
+            }
+            return StatusColor(r);
+        }
+
+        static float BuildCompatCardOffscreen(ModRecord r, Transform parent)
+        {
+            if (r == null || r.Compat == null || r.Compat.Findings.Count == 0) return 0f;
+            CompatReport cr = r.Compat;
+            bool isErr = cr.Worst == CompatSeverity.Error;
+            bool isWarn = cr.Worst == CompatSeverity.Warn;
+            string hdr = isErr ? "兼容性严重警告" : (isWarn ? "兼容性注意事项" : "来源与兼容提示");
+            if (!r.IsGithubManaged) hdr += "（非 GitHub 托管三方 Mod）";
+
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < cr.Findings.Count; i++)
+            {
+                CompatFinding f = cr.Findings[i];
+                if (i > 0) sb.Append('\n');
+                string tag = f.Severity == CompatSeverity.Error ? "[严重] " : (f.Severity == CompatSeverity.Warn ? "[注意] " : "[提示] ");
+                sb.Append(tag).Append(f.Summary);
+                if (!string.IsNullOrEmpty(f.Detail)) sb.Append(" — ").Append(f.Detail);
+            }
+
+            float topY = RightH * 0.5f - 14f * Hv;
+            int cardW = (int)(ClipW - 44f);
+            GameObject card = Ngui.Node("CompatDiagCard", parent, new Vector3(-10f, 0f, 0f));
+            object hl = Ngui.Label(Ngui.Node("Hdr", card.transform, new Vector3(-cardW * 0.5f + 16f, topY - 12f, 0f)),
+                uiFont, hdr, 19, isErr ? DangerText : (isWarn ? Gold : TealBright), 6, "TopLeft", "Left", false, cardW - 32);
+            Shadow(hl);
+            object bl = Ngui.Label(Ngui.Node("Body", card.transform, new Vector3(-cardW * 0.5f + 16f, topY - 40f, 0f)),
+                uiFont, sb.ToString(), 16, new Color(0.88f, 0.90f, 0.86f), 6, "TopLeft", "Left", true, cardW - 32);
+            Ngui.Set(bl, "mEncoding", false);
+            Ngui.ProcessLabel(bl);
+            object bh = Ngui.Get(bl, "mHeight");
+            int textH = bh is int && (int)bh >= 20 ? (int)bh : 20;
+            int boxH = textH + 54;
+            float centerY = topY - boxH * 0.5f;
+            Color bgCol = isErr ? new Color(0.24f, 0.08f, 0.08f, 0.88f)
+                : (isWarn ? new Color(0.22f, 0.17f, 0.06f, 0.86f) : new Color(0.06f, 0.16f, 0.22f, 0.82f));
+            Color brdCol = isErr ? DangerBorder : (isWarn ? Gold : TealBright);
+            UiKit.RoundSolid(card.transform, "Bg", new Vector3(0f, centerY, 0f), cardW, boxH, 10, bgCol, 3);
+            UiKit.RoundFrame(card.transform, "Fr", new Vector3(0f, centerY, 0f), cardW, boxH, 10, 1, brdCol, 4);
+            return boxH + 16f * Hv;
+        }
+
         static void CloseImportDialog()
         {
             if (importDialog != null) SafeDestroy(importDialog);
@@ -1486,10 +1684,11 @@ namespace ModManager
                 row.SelAccent = UiKit.RoundSolid(row.Node.transform, "SelAccent", new Vector3(-ClipW * 0.5f + 22f, 0f, 0f), 6, (int)(38f * Hv), 3, Gold, 4).Root;
                 row.SelAccent.SetActive(false);
 
-                // 名称 + 胶囊徽章（核心 / 数据 / 混合 / 三方）
+                // 名称 + 胶囊徽章（核心 / 数据 / 混合 / 社区 / 三方）
+                bool isCommunity = !isCore && r.Kind != "data" && r.Origin == "community";
                 bool isThird = !isCore && r.Kind != "data" && r.Origin == "third_party";
                 bool isHybrid = r.Kind == "hybrid";
-                bool hasBadge = r.Kind == "data" || isCore || isThird || isHybrid;
+                bool hasBadge = r.Kind == "data" || isCore || isThird || isCommunity || isHybrid;
                 float nameW = hasBadge ? 270f * K : 334f * K;
                 GameObject nm = Ngui.Node("Name", row.Node.transform, new Vector3(-426f * K, 0f, 0f));
                 row.Name = Ngui.Label(nm, uiFont, r.Name, 23, Color.white, 5, "Left", "Left", false, 0);
@@ -1529,6 +1728,13 @@ namespace ModManager
                         badgeBorder = new Color(0.56f, 0.72f, 0.98f, 0.95f);
                         badgeTxt = new Color(0.86f, 0.92f, 1f);
                     }
+                    else if (isCommunity)
+                    {
+                        badgeText = "社区";
+                        badgeBg = new Color(0.08f, 0.26f, 0.22f, 0.88f);
+                        badgeBorder = new Color(0.36f, 0.86f, 0.68f, 0.92f);
+                        badgeTxt = new Color(0.80f, 0.98f, 0.90f);
+                    }
                     else if (isThird)
                     {
                         badgeText = "三方";
@@ -1555,24 +1761,33 @@ namespace ModManager
                         {
                             ModRecord x = ModRegistry.Find(folder);
                             if (x == null) return;
-                            if (x.Kind == "data" || x.Kind == "hybrid" || x.HasHybridData)
+                            bool nextOn = !x.Enabled;
+                            Action runToggle = delegate
                             {
-                                bool nextOn = !x.Enabled;
-                                string msg = x.Kind == "hybrid"
-                                    ? (nextOn ? "正在启用混合 Mod 并重建数据视图…" : "正在停用混合 Mod 并重建数据视图…")
-                                    : (nextOn ? "正在启用数据 Mod 并热重载数据表…" : "正在停用数据 Mod 并重建视图…");
-                                QueueDataOp(msg, delegate { feedback = ModOps.SetEnabled(folder, nextOn); });
+                                if (x.Kind == "data" || x.Kind == "hybrid" || x.HasHybridData)
+                                {
+                                    string msg = x.Kind == "hybrid"
+                                        ? (nextOn ? "正在启用混合 Mod 并重建数据视图…" : "正在停用混合 Mod 并重建数据视图…")
+                                        : (nextOn ? "正在启用数据 Mod 并热重载数据表…" : "正在停用数据 Mod 并重建视图…");
+                                    QueueDataOp(msg, delegate { feedback = ModOps.SetEnabled(folder, nextOn, true); });
+                                    return;
+                                }
+                                feedback = ModOps.SetEnabled(folder, nextOn, true);
+                                RefreshLabels();
+                            };
+                            if (nextOn && x.Compat != null && x.Compat.Worst == CompatSeverity.Error)
+                            {
+                                OpenConfirmCompatModal(x, runToggle);
                                 return;
                             }
-                            feedback = ModOps.SetEnabled(folder, !x.Enabled);
-                            RefreshLabels();
+                            runToggle();
                         });
                     WireScroll(row.Check, true);
                 }
 
                 // 运行/链接状态
                 GameObject st = Ngui.Node("Status", row.Node.transform, new Vector3(84f * K, 0f, 0f));
-                row.Status = Ngui.Label(st, uiFont, r.StatusCn, 20, StatusColor(r), 5, "Center", "Center", false, 0);
+                row.Status = Ngui.Label(st, uiFont, DisplayStatusCn(r), 20, DisplayStatusColor(r), 5, "Center", "Center", false, 0);
 
                 // 代码 Mod 加载顺序 ▲▼（核心模块固定首位，不显示顺序按钮）
                 if (isCore)
@@ -1764,8 +1979,13 @@ namespace ModManager
             if (logToolsObj != null) logToolsObj.SetActive(!isData && logView);
             if (btnHotkeysObj != null) btnHotkeysObj.SetActive(!(!isData && logView));
 
-            Ngui.SetText(selNameLabel, r.Name + (r.Version.Length > 0 ? "  v" + r.Version : ""));
-            Ngui.SetText(authorLabel, r.Author.Length > 0 ? "作者：" + r.Author : "");
+            Ngui.SetText(selNameLabel, r.Name + (r.Version.Length > 0 ? "  v" + r.Version : "") + " [" + OriginCn(r.Origin) + "]");
+            string auText = r.Author.Length > 0 ? ("作者：" + r.Author) : "";
+            if (!string.IsNullOrEmpty(r.Contributors))
+                auText += (auText.Length > 0 ? " · 贡献：" : "贡献：") + r.Contributors;
+            if (!string.IsNullOrEmpty(r.License))
+                auText += (auText.Length > 0 ? " · " : "") + r.License;
+            Ngui.SetText(authorLabel, auText);
             string descTxt = r.Description.Length > 0 ? r.Description : (isData ? "外部官方通道数据包（按优先级合并视图，源包只读）。" : "暂无简介");
             if (!string.IsNullOrEmpty(r.Homepage)) descTxt += "\n主页：" + r.Homepage;
             Ngui.SetText(descLabel, descTxt);
@@ -1889,6 +2109,8 @@ namespace ModManager
                 job.Kv = prewarmJob.Kv;
                 job.SchemaStamp = prewarmJob.SchemaStamp;
                 job.NextRowIdx = prewarmJob.NextRowIdx;
+                job.CompatH = prewarmJob.CompatH;
+                job.RowsHost = prewarmJob.RowsHost;
                 prewarmJob = null;
             }
             detailJob = job;
@@ -1954,14 +2176,16 @@ namespace ModManager
             Stopwatch frameSw = Stopwatch.StartNew();
             if (job.Keys.Count == 0)
             {
-                GameObject empty = Ngui.Node("EmptyCfg", job.PageRoot.transform, new Vector3(0f, RightH * 0.5f - 80f * Hv, 0f));
+                Transform emptyParent = job.RowsHost != null ? job.RowsHost : job.PageRoot.transform;
+                GameObject empty = Ngui.Node("EmptyCfg", emptyParent, new Vector3(0f, RightH * 0.5f - 80f * Hv, 0f));
                 Ngui.Label(empty, uiFont, "此 Mod 暂无可调配置项", 22, new Color(0.65f, 0.70f, 0.68f), 5, "Center", "Center", false, 0);
             }
             else
             {
+                Transform rowParent = job.RowsHost != null ? job.RowsHost : job.PageRoot.transform;
                 while (job.NextRowIdx < job.Keys.Count)
                 {
-                    CfgRow row = BuildOneConfigRow(job.Record.Folder, job.PageRoot.transform, job.NextRowIdx,
+                    CfgRow row = BuildOneConfigRow(job.Record.Folder, rowParent, job.NextRowIdx,
                         job.Keys[job.NextRowIdx], job.Schema, job.Kv);
                     job.Rows.Add(row);
                     job.NextRowIdx++;
@@ -1971,7 +2195,7 @@ namespace ModManager
             }
 
             // 全部行就绪 -> 按内存预算存入 LRU 缓存并原子显示
-            float contentH = job.Keys.Count == 0 ? RightH : (job.Keys.Count * RowStepR + 24f * Hv);
+            float contentH = job.CompatH + (job.Keys.Count == 0 ? (job.CompatH > 0f ? 110f * Hv : RightH) : (job.Keys.Count * RowStepR + 24f * Hv));
             detailJob = null;
 
             MemHeadroom hr; bool allowPrewarm; bool keepPanel;
@@ -2013,6 +2237,8 @@ namespace ModManager
             job.Initialized = true;
             job.PageRoot = Ngui.Node("CfgPage_" + job.Record.Folder, rightContent.transform, Vector3.zero);
             job.PageRoot.SetActive(false);
+            job.CompatH = BuildCompatCardOffscreen(job.Record, job.PageRoot.transform);
+            job.RowsHost = Ngui.Node("RowsHost", job.PageRoot.transform, new Vector3(0f, -job.CompatH, 0f)).transform;
             job.Rows = new List<CfgRow>();
             job.Kv = ReadKv(job.Record);
             job.Schema = ConfigSchema.Read(job.Record.Root);
@@ -2048,6 +2274,8 @@ namespace ModManager
                 pj.Record = target;
                 pj.PageRoot = Ngui.Node("CfgPage_" + target.Folder, rightContent.transform, Vector3.zero);
                 pj.PageRoot.SetActive(false);
+                pj.CompatH = BuildCompatCardOffscreen(target, pj.PageRoot.transform);
+                pj.RowsHost = Ngui.Node("RowsHost", pj.PageRoot.transform, new Vector3(0f, -pj.CompatH, 0f)).transform;
                 pj.Rows = new List<CfgRow>();
                 pj.Kv = ReadKv(target);
                 pj.Schema = ConfigSchema.Read(target.Root);
@@ -2064,14 +2292,16 @@ namespace ModManager
             Stopwatch sw = Stopwatch.StartNew();
             if (prewarmJob.Keys.Count == 0)
             {
-                GameObject empty = Ngui.Node("EmptyCfg", prewarmJob.PageRoot.transform, new Vector3(0f, RightH * 0.5f - 80f * Hv, 0f));
+                Transform emptyParent = prewarmJob.RowsHost != null ? prewarmJob.RowsHost : prewarmJob.PageRoot.transform;
+                GameObject empty = Ngui.Node("EmptyCfg", emptyParent, new Vector3(0f, RightH * 0.5f - 80f * Hv, 0f));
                 Ngui.Label(empty, uiFont, "此 Mod 暂无可调配置项", 22, new Color(0.65f, 0.70f, 0.68f), 5, "Center", "Center", false, 0);
             }
             else
             {
+                Transform rowParent = prewarmJob.RowsHost != null ? prewarmJob.RowsHost : prewarmJob.PageRoot.transform;
                 while (prewarmJob.NextRowIdx < prewarmJob.Keys.Count)
                 {
-                    CfgRow row = BuildOneConfigRow(prewarmJob.Record.Folder, prewarmJob.PageRoot.transform, prewarmJob.NextRowIdx,
+                    CfgRow row = BuildOneConfigRow(prewarmJob.Record.Folder, rowParent, prewarmJob.NextRowIdx,
                         prewarmJob.Keys[prewarmJob.NextRowIdx], prewarmJob.Schema, prewarmJob.Kv);
                     prewarmJob.Rows.Add(row);
                     prewarmJob.NextRowIdx++;
@@ -2084,7 +2314,7 @@ namespace ModManager
             cp.Folder = prewarmJob.Record.Folder;
             cp.PageRoot = prewarmJob.PageRoot;
             cp.Rows.AddRange(prewarmJob.Rows);
-            cp.ContentHeight = prewarmJob.Keys.Count == 0 ? RightH : (prewarmJob.Keys.Count * RowStepR + 24f * Hv);
+            cp.ContentHeight = prewarmJob.CompatH + (prewarmJob.Keys.Count == 0 ? (prewarmJob.CompatH > 0f ? 110f * Hv : RightH) : (prewarmJob.Keys.Count * RowStepR + 24f * Hv));
             cp.SchemaStamp = prewarmJob.SchemaStamp;
             cp.LastAccessTick = ++cacheClock;
             pageCache[prewarmJob.Record.Folder] = cp;
@@ -2461,7 +2691,8 @@ namespace ModManager
             rows.Add(new string[] { "手动法", "不走本导入：txt 复制到 游戏根\\Mods\\<版本>\\Config\\TextFiles\\，Image 合并到 游戏根\\Image\\，重启生效" });
             rows.Add(new string[] { "注意", "战斗/剧情一致性建议重启；停用后读 Mod 期存档可能异常；移除=清视图+删库副本" });
 
-            float y = RightH * 0.5f - 22f * Hv;
+            float compatH = BuildCompatCardOffscreen(r, parent);
+            float y = RightH * 0.5f - 22f * Hv - compatH;
             for (int j = 0; j < rows.Count; j++)
             {
                 GameObject node = Ngui.Node("DataInfo" + j, parent, new Vector3(0f, y, 0f));
@@ -2704,14 +2935,15 @@ namespace ModManager
                 foreach (ModRecord x in all)
                     if (string.Equals(x.Folder, row.Folder, StringComparison.OrdinalIgnoreCase)) { r = x; break; }
                 if (r == null) continue;
-                Ngui.SetText(row.Status, r.StatusCn);
-                Ngui.SetColor(row.Status, StatusColor(r));
+                Ngui.SetText(row.Status, DisplayStatusCn(r));
+                Ngui.SetColor(row.Status, DisplayStatusColor(r));
                 if (!row.IsCore)
                 {
                     SetCheck(row.Check, r.Enabled);
                     if (row.Prio != null) Ngui.SetText(row.Prio, r.Priority.ToString());
                 }
             }
+            UpdateBtnVisual();
 
             ModRecord sel = null;
             foreach (ModRecord x in all)

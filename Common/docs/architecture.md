@@ -117,7 +117,9 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 | `ZipCreate.cs` | 纯托管 ZIP 写入器（Store + RFC 1951 Deflate，规避 Unity 4.6 Mono 缺失 `CreateZStream`） |
 | `MemProbe.cs` | 32 位进程 VAS / 内存余量探测（供缓存淘汰与贴图降采样） |
 | `ModBus.cs` | 非核心 Mod 跨程序集解耦总线（浮层注册/隐屏抓图避让/角落留白/URI 路由/诊断采集） |
-| `ModPackage.cs` | 统一三方 Mod（`code`/`data`/`hybrid`）探测、无锁 PE 校验、两阶段暂存导入/保配置升级与卸载延迟清理队列 |
+| `ModPackage.cs` | 统一三方 Mod（`code`/`data`/`hybrid`）探测、无锁 PE 与 ABI 指纹校验、保护 `builtin`/`community` 目录、暂存导入/保配置升级与卸载延迟清理 |
+| `SemVer.cs` | 纯 `.NET 3.5` 语义化版本解析、区间匹配与游戏版本通配符对比 |
+| `CompatChecker.cs` | 非 GitHub 三方 Mod 7 维只读兼容性检测引擎与升级预检推演 |
 | `Hotkey.cs` / `HotkeyClient.cs` | 全局快捷键唯一注册表、`Mods\hotkeys.txt` 持久化（含未知三方键保留）及跨程序集动态注册 `HotkeyClient.RegisterAction` |
 
 每个 Mod 只保留**自己的** `Bootstrap.cs`（薄壳，填 `ModHooks`）、`config.txt` 解析映射与玩法逻辑：
@@ -168,8 +170,9 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 | `tools\Get-ModLog.ps1` | 日志分析：native 解码/错误过滤/errors.log/游戏日志签名/实时跟踪 |
 | `tools\Test-ModHealth.ps1` | 一键体检验证：静态检查 + 游戏运行时 REPL 实测（health/selftest） |
 | `tools\Install-ModDll.ps1` | 安装/卸载/校验（哈希校验、增量可逆、不杀游戏；备份缺失时从游戏侧原始文件回种）。原版 Mod.dll SHA-256：`a7b8afa5edcb953e6d7c47cac70ae93bda71cde2343455bd1dcc4dfe9b6b8e7f` |
-| `tools\Test-Manager.ps1` | 管理器文件契约测试（从中性目录运行，验证 manager.txt/mods.txt/hotkeys.txt/ModPackage/ModBus/ZipCreate 等 58 项断言） |
+| `tools\Test-Manager.ps1` | 管理器文件契约测试（从中性目录运行，验证 manager.txt/mods.txt/hotkeys.txt/ModPackage/ModBus/ZipCreate/SemVer/CompatChecker/UpdateCore 等 73 项断言） |
 | `tools\Test-Isolation.ps1` | 非核心 Mod 零耦合隔离静态守卫（防止跨 Mod 私下硬引用） |
+| `tools\Test-ModMeta.ps1` | Mod 版本号、单原作者不可变与 Schema v2 元数据守卫（含 `Set-AuthorProfile.ps1` / `Add-Contributor.ps1` / `Resolve-Author.ps1` 署名治理工具链） |
 | `tools\Test-Docs.ps1` | 文档规范、GFM `~` 转义、链接可达性、隐私泄漏、目录/断言数一致性与 `-Diff` 联动提醒守卫 |
 | `tools\Advance-Dialogue.ps1` | 实机验证辅助：推进游戏内对话节点 |
 | `tools\Import-DataMod.ps1` / `Set-DataMod.ps1` / `Test-DataMod.ps1` | 外部数据 Mod 导入 / 游戏外启停 / 离线回归（夹具 + 真实包往返） |
@@ -210,5 +213,5 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 - **顺序/优先级**：重写 mods.txt（下次重启生效）；优先级存 manager.txt，"按优先级排序"
   做稳定降序重排。
 
-游戏外验证：`builder\TestManager.cs`（`build\TestManager.exe`，58 项文件契约；
-经 `tools\Test-Manager.ps1` 从中性目录运行）+ `TestPayloads.exe`（入口契约）+ `tools\Test-Isolation.ps1`（零耦合静态守卫）+ `tools\Test-Docs.ps1`（文档规范守卫）。
+游戏外验证：`builder\TestManager.cs`（`build\TestManager.exe`，73 项文件契约；
+经 `tools\Test-Manager.ps1` 从中性目录运行）+ `TestPayloads.exe`（入口契约）+ `tools\Test-Isolation.ps1`（零耦合静态守卫）+ `tools\Test-ModMeta.ps1`（原作者与版本元数据守卫）+ `tools\Test-Docs.ps1`（文档规范守卫）。

@@ -28,15 +28,34 @@ namespace ModManager
         public string Name;
         public string Version = "";
         public string Author = "";
+        public string Contributors = "";
+        public string License = "";
         public string Description = "";
         public string LoadPhase = ""; // boot / title / scene（来自 modinfo.txt）
-        public string Origin = "builtin"; // builtin | third_party
+        public string Origin = "builtin"; // builtin | community | third_party
         public string Homepage = "";
+        public string UpdateRepo = "";
+        public int MinApi = 1;
+        public bool HasMinApi;
+        public int MaxApi;
+        public string SdkVersion = "";
+        public string GameVersionDecl = "";
         public string Requires = "";
         public string Conflicts = "";
         public bool HasHybridData;
         public string Source;         // data：源包出处（仅展示）
         public string DataState;      // data：DataMod.Status 结果码
+        public string DataModVersion = "";
+        public CompatReport Compat;
+
+        public bool IsGithubManaged
+        {
+            get
+            {
+                if (Origin == "builtin" || Origin == "community") return true;
+                return CompatChecker.IsValidRepoSlug(UpdateRepo);
+            }
+        }
 
         public string Status
         {
@@ -225,12 +244,14 @@ namespace ModManager
                             host.HasHybridData = true;
                             host.Source = d.Source;
                             host.DataState = DataMod.Status(ModsDir, d.Id, gv);
+                            host.DataModVersion = d.ModVersion ?? "";
                             continue;
                         }
                     }
                     if (seen.ContainsKey(d.Id)) continue;
                     ModRecord r = NewRecord(d.Id);
                     r.Kind = "data";
+                    r.Origin = "third_party";
                     r.HasPayload = false;
                     r.Name = d.Name;
                     r.Version = d.Version ?? "";
@@ -238,6 +259,7 @@ namespace ModManager
                     r.Description = d.Description ?? "";
                     r.Source = d.Source;
                     r.DataState = DataMod.Status(ModsDir, d.Id, gv);
+                    r.DataModVersion = d.ModVersion ?? "";
                     ModState s;
                     if (state.TryGetValue(d.Id, out s)) { r.Enabled = s.Enabled; r.Priority = s.Priority; }
                     else { r.Enabled = false; r.Priority = 0; }
@@ -246,9 +268,89 @@ namespace ModManager
                 }
             }
             catch { }
+
+            EvaluateCompatAll(list);
             cachedList = list;
             cachedStamp = stamp;
             return list;
+        }
+
+        static void EvaluateCompatAll(List<ModRecord> list)
+        {
+            try
+            {
+                string modsDir = ModsDir;
+                FrameworkEnv env = CompatChecker.ReadFrameworkEnv(modsDir, GameVersion());
+                List<ModCompatInput> inputs = new List<ModCompatInput>(list.Count);
+                for (int i = 0; i < list.Count; i++)
+                    inputs.Add(ToCompatInput(modsDir, list[i]));
+                Dictionary<string, CompatReport> reports = CompatChecker.EvaluateAll(modsDir, inputs, env);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    CompatReport cr;
+                    if (reports.TryGetValue(list[i].Folder, out cr)) list[i].Compat = cr;
+                }
+            }
+            catch { }
+        }
+
+        public static ModCompatInput ToCompatInput(string modsDir, ModRecord r)
+        {
+            ModCompatInput m = new ModCompatInput();
+            m.Id = r.Folder;
+            m.Name = r.Name;
+            m.Version = r.Version;
+            m.Author = r.Author;
+            m.Contributors = r.Contributors;
+            m.Origin = r.Origin;
+            m.Kind = r.Kind;
+            m.Enabled = r.Enabled;
+            m.Loaded = r.Loaded;
+            m.HasPayload = r.HasPayload;
+            m.DllPath = (r.HasPayload && !string.IsNullOrEmpty(r.Dll)) ? Path.Combine(modsDir, r.Dll) : "";
+            m.LoadedAsm = r.Asm;
+            m.MinApi = r.MinApi;
+            m.HasMinApi = r.HasMinApi;
+            m.MaxApi = r.MaxApi;
+            m.SdkVersion = r.SdkVersion;
+            m.GameVersion = r.GameVersionDecl;
+            m.UpdateRepo = r.UpdateRepo;
+            m.Requires = r.Requires;
+            m.Conflicts = r.Conflicts;
+            m.DataState = r.DataState;
+            m.DataModVersion = r.DataModVersion;
+            m.NativeStatus = ReadModNativeCode(r.Root);
+            m.RuntimeErrors = ReadAsmErrorsCount(r.Asm);
+            return m;
+        }
+
+        static int ReadModNativeCode(string modRoot)
+        {
+            try
+            {
+                string p = Path.Combine(modRoot, "logs\\native.txt");
+                if (!File.Exists(p)) return -1;
+                byte[] b = File.ReadAllBytes(p);
+                return b.Length >= 8 ? b[0] : -1;
+            }
+            catch { return -1; }
+        }
+
+        static int ReadAsmErrorsCount(Assembly asm)
+        {
+            if (asm == null) return 0;
+            try
+            {
+                Type et = asm.GetType("WuxiaMod.Errors", false);
+                PropertyInfo pt = et != null ? et.GetProperty("Total", BindingFlags.Public | BindingFlags.Static) : null;
+                if (pt != null)
+                {
+                    object v = pt.GetValue(null, null);
+                    if (v is int) return (int)v;
+                }
+            }
+            catch { }
+            return 0;
         }
 
         // 游戏版本（GameGlobal.m_strVersion，静态字段反射；进程内缓存）。
@@ -312,13 +414,32 @@ namespace ModManager
                     Dictionary<string, string> kv = ConfigFile.Read(info);
                     string v;
                     if (kv.TryGetValue("name", out v) && v.Length > 0) r.Name = v;
-                    if (kv.TryGetValue("version", out v)) r.Version = v;
-                    if (kv.TryGetValue("author", out v)) r.Author = v;
+                    if (kv.TryGetValue("version", out v)) r.Version = v.Trim();
+                    if (kv.TryGetValue("author", out v)) r.Author = v.Trim();
+                    if (kv.TryGetValue("contributors", out v)) r.Contributors = v.Trim();
+                    if (kv.TryGetValue("license", out v)) r.License = v.Trim();
                     if (kv.TryGetValue("description", out v)) r.Description = v;
-                    if (kv.TryGetValue("load_phase", out v)) r.LoadPhase = v;
-                    if (kv.TryGetValue("source_origin", out v) && string.Equals(v.Trim(), "third_party", StringComparison.OrdinalIgnoreCase))
-                        r.Origin = "third_party";
+                    if (kv.TryGetValue("load_phase", out v)) r.LoadPhase = v.Trim();
+                    if (kv.TryGetValue("source_origin", out v))
+                    {
+                        string o = v.Trim().ToLowerInvariant();
+                        if (o == "third_party" || o == "community" || o == "builtin") r.Origin = o;
+                    }
                     if (kv.TryGetValue("homepage", out v)) r.Homepage = v.Trim();
+                    if (kv.TryGetValue("update_repo", out v)) r.UpdateRepo = v.Trim();
+                    if (kv.TryGetValue("sdk_version", out v)) r.SdkVersion = v.Trim();
+                    if (kv.TryGetValue("game_version", out v)) r.GameVersionDecl = v.Trim();
+                    int parsedInt;
+                    if (kv.TryGetValue("min_api", out v) && int.TryParse(v.Trim(), out parsedInt) && parsedInt > 0)
+                    {
+                        r.MinApi = parsedInt; r.HasMinApi = true;
+                    }
+                    else if (kv.TryGetValue("api_version", out v) && int.TryParse(v.Trim(), out parsedInt) && parsedInt > 0)
+                    {
+                        r.MinApi = parsedInt; r.HasMinApi = true;
+                    }
+                    if (kv.TryGetValue("max_api", out v) && int.TryParse(v.Trim(), out parsedInt) && parsedInt > 0)
+                        r.MaxApi = parsedInt;
                     if (kv.TryGetValue("requires", out v)) r.Requires = v.Trim();
                     if (kv.TryGetValue("conflicts", out v)) r.Conflicts = v.Trim();
                     if (kv.TryGetValue("kind", out v) && string.Equals(v.Trim(), "hybrid", StringComparison.OrdinalIgnoreCase) && r.HasPayload)

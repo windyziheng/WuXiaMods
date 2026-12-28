@@ -28,7 +28,15 @@ namespace WuxiaMod
         public string Description = "";
         public string EntryDll = "";
         public string EntryNamespace = "";
+        public string MinApiStr = "";
         public int MinApi = 1;
+        public bool HasMinApi;
+        public int MaxApi;
+        public string SdkVersion = "";
+        public string GameVersion = "";
+        public string Contributors = "";
+        public string License = "";
+        public string UpdateRepo = "";
         public bool DefaultEnabled = false;
         public int DefaultPriority = 0;
         public string LoadPhase = "scene";
@@ -36,6 +44,7 @@ namespace WuxiaMod
         public string Conflicts = "";
         public string Homepage = "";
         public string SourceOrigin = "";
+        public bool Core = false;
         public string PackageRoot = "";
         public string DataRoot = "";
     }
@@ -45,17 +54,32 @@ namespace WuxiaMod
         public string Id = "";
         public string Kind = "code";
         public string SourceOrigin = "";
+        public string Author = "";
+        public string Contributors = "";
+        public string License = "";
+        public string Version = "";
         public string Homepage = "";
+        public string UpdateRepo = "";
+        public string SdkVersion = "";
+        public string GameVersion = "";
         public string Requires = "";
         public string Conflicts = "";
         public string EntryDll = "";
         public string EntryNamespace = "";
         public int MinApi = 1;
+        public bool HasMinApi;
+        public int MaxApi;
+        public bool Core = false;
     }
 
     public static class ModPackage
     {
         public const int FrameworkApiVersion = 1;
+
+        public static bool IsProtectedOrigin(string origin)
+        {
+            return !string.Equals((origin ?? "").Trim(), "third_party", StringComparison.OrdinalIgnoreCase);
+        }
 
         public static string PendingDeletePath(string modsDir)
         {
@@ -75,16 +99,104 @@ namespace WuxiaMod
                 if (kv.TryGetValue("id", out v)) m.Id = v.Trim();
                 if (kv.TryGetValue("kind", out v) && v.Length > 0) m.Kind = v.Trim().ToLowerInvariant();
                 if (kv.TryGetValue("source_origin", out v)) m.SourceOrigin = v.Trim().ToLowerInvariant();
+                if (kv.TryGetValue("author", out v)) m.Author = v.Trim();
+                if (kv.TryGetValue("contributors", out v)) m.Contributors = v.Trim();
+                if (kv.TryGetValue("license", out v)) m.License = v.Trim();
+                if (kv.TryGetValue("version", out v)) m.Version = v.Trim();
                 if (kv.TryGetValue("homepage", out v)) m.Homepage = v.Trim();
+                if (kv.TryGetValue("update_repo", out v)) m.UpdateRepo = v.Trim();
+                if (kv.TryGetValue("sdk_version", out v)) m.SdkVersion = v.Trim();
+                if (kv.TryGetValue("game_version", out v)) m.GameVersion = v.Trim();
                 if (kv.TryGetValue("requires", out v)) m.Requires = v.Trim();
                 if (kv.TryGetValue("conflicts", out v)) m.Conflicts = v.Trim();
                 if (kv.TryGetValue("entry_dll", out v)) m.EntryDll = v.Trim().Replace('/', '\\');
                 if (kv.TryGetValue("entry_namespace", out v)) m.EntryNamespace = v.Trim();
-                if (kv.TryGetValue("min_api", out v)) { int n; if (int.TryParse(v.Trim(), out n)) m.MinApi = n; }
-                else if (kv.TryGetValue("api_version", out v)) { int n2; if (int.TryParse(v.Trim(), out n2)) m.MinApi = n2; }
+                if (kv.TryGetValue("core", out v)) m.Core = ParseBool(v, false);
+                if (kv.TryGetValue("min_api", out v))
+                {
+                    int n;
+                    if (int.TryParse(v.Trim(), out n) && n > 0) { m.MinApi = n; m.HasMinApi = true; }
+                }
+                else if (kv.TryGetValue("api_version", out v))
+                {
+                    int n2;
+                    if (int.TryParse(v.Trim(), out n2) && n2 > 0) { m.MinApi = n2; m.HasMinApi = true; }
+                }
+                if (kv.TryGetValue("max_api", out v))
+                {
+                    int mx;
+                    if (int.TryParse(v.Trim(), out mx) && mx > 0) m.MaxApi = mx;
+                }
             }
             catch { }
             return m;
+        }
+
+        // 纯只读从托管 PE 中提取编译期写入的 "wuxiamod|id=...|ver=...|api=..." 指纹，零 AppDomain 加载风险。
+        public static bool TryReadAssemblyStamp(string dllPath, out Dictionary<string, string> stamp)
+        {
+            stamp = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(dllPath) || !File.Exists(dllPath)) return false;
+            try
+            {
+                byte[] bytes = File.ReadAllBytes(dllPath);
+                string found = FindStampUtf8(bytes);
+                if (found == null) found = FindStampUtf16(bytes);
+                if (found == null) return false;
+                string[] parts = found.Split('|');
+                for (int i = 1; i < parts.Length; i++)
+                {
+                    int eq = parts[i].IndexOf('=');
+                    if (eq <= 0) continue;
+                    string k = parts[i].Substring(0, eq).Trim();
+                    string val = parts[i].Substring(eq + 1).Trim();
+                    if (k.Length > 0) stamp[k] = val;
+                }
+                return stamp.ContainsKey("id") && stamp.ContainsKey("api");
+            }
+            catch { return false; }
+        }
+
+        static string FindStampUtf8(byte[] bytes)
+        {
+            byte[] pat = Encoding.ASCII.GetBytes("wuxiamod|id=");
+            int limit = bytes.Length - pat.Length;
+            for (int i = 0; i <= limit; i++)
+            {
+                bool match = true;
+                for (int j = 0; j < pat.Length; j++)
+                {
+                    if (bytes[i + j] != pat[j]) { match = false; break; }
+                }
+                if (!match) continue;
+                int end = i;
+                int maxEnd = Math.Min(bytes.Length, i + 256);
+                while (end < maxEnd && bytes[end] >= 0x20 && bytes[end] < 0x7F) end++;
+                string candidate = Encoding.UTF8.GetString(bytes, i, end - i);
+                if (candidate.IndexOf("|api=", StringComparison.Ordinal) > 0) return candidate;
+            }
+            return null;
+        }
+
+        static string FindStampUtf16(byte[] bytes)
+        {
+            byte[] pat = Encoding.Unicode.GetBytes("wuxiamod|id=");
+            int limit = bytes.Length - pat.Length;
+            for (int i = 0; i <= limit; i++)
+            {
+                bool match = true;
+                for (int j = 0; j < pat.Length; j++)
+                {
+                    if (bytes[i + j] != pat[j]) { match = false; break; }
+                }
+                if (!match) continue;
+                int end = i;
+                int maxEnd = Math.Min(bytes.Length - 1, i + 512);
+                while (end + 1 < maxEnd && bytes[end + 1] == 0 && bytes[end] >= 0x20 && bytes[end] < 0x7F) end += 2;
+                string candidate = Encoding.Unicode.GetString(bytes, i, end - i);
+                if (candidate.IndexOf("|api=", StringComparison.Ordinal) > 0) return candidate;
+            }
+            return null;
         }
 
         // 探测给定目录或压缩包解压根的三方 Mod 结构。非合法包返回 null。
@@ -136,19 +248,28 @@ namespace WuxiaMod
             if (info.Name.Length == 0) info.Name = info.Id;
             info.Version = Get(kv, "version");
             info.Author = Get(kv, "author");
+            info.Contributors = Get(kv, "contributors");
+            info.License = Get(kv, "license");
             info.Description = Get(kv, "description");
             info.LoadPhase = Get(kv, "load_phase");
             if (info.LoadPhase.Length == 0) info.LoadPhase = "scene";
             info.Requires = Get(kv, "requires");
             info.Conflicts = Get(kv, "conflicts");
             info.Homepage = Get(kv, "homepage");
+            info.UpdateRepo = Get(kv, "update_repo");
+            info.SdkVersion = Get(kv, "sdk_version");
+            info.GameVersion = Get(kv, "game_version");
             info.SourceOrigin = Get(kv, "source_origin").ToLowerInvariant();
             if (info.SourceOrigin.Length == 0) info.SourceOrigin = "third_party";
+            info.Core = ParseBool(Get(kv, "core"), false);
 
             int minApi;
             string rawApi = Get(kv, "min_api");
             if (rawApi.Length == 0) rawApi = Get(kv, "api_version");
-            info.MinApi = int.TryParse(rawApi, out minApi) && minApi > 0 ? minApi : 1;
+            info.HasMinApi = int.TryParse(rawApi, out minApi) && minApi > 0;
+            info.MinApi = info.HasMinApi ? minApi : 1;
+            int maxApi;
+            if (int.TryParse(Get(kv, "max_api"), out maxApi) && maxApi > 0) info.MaxApi = maxApi;
 
             string rawEn = Get(kv, "default_enabled");
             info.DefaultEnabled = ParseBool(rawEn, false);
@@ -292,9 +413,12 @@ namespace WuxiaMod
                 if (string.IsNullOrEmpty(pkg.Id))
                     return "FAIL: 无法推导合法 Mod ID（仅允许字母/数字/._-，且不能为系统保留名）";
 
-                if (pkg.MinApi > FrameworkApiVersion)
+                if (pkg.HasMinApi && pkg.MinApi > FrameworkApiVersion)
                     return string.Format("FAIL: Mod「{0}」需要框架 API v{1}，当前框架为 v{2}，请先升级 WuXiaMods 框架",
                         pkg.Name, pkg.MinApi, FrameworkApiVersion);
+                if (pkg.MaxApi > 0 && pkg.MaxApi < FrameworkApiVersion)
+                    return string.Format("FAIL: Mod「{0}」最高仅适配框架 API v{1}，当前框架已为 v{2}",
+                        pkg.Name, pkg.MaxApi, FrameworkApiVersion);
 
                 if (ManagerState.IsCoreMod(pkg.Id))
                     return "FAIL: 禁止覆盖核心模块：" + pkg.Id;
@@ -322,8 +446,8 @@ namespace WuxiaMod
                 if (Directory.Exists(targetDir))
                 {
                     ModMetaInfo existMeta = ReadModMeta(targetDir);
-                    if (existMeta.SourceOrigin != "third_party")
-                        return "FAIL: 目标目录「" + pkg.Id + "」属于内置 Mod，拒绝通过三方包接口覆盖";
+                    if (IsProtectedOrigin(existMeta.SourceOrigin))
+                        return "FAIL: 目标目录「" + pkg.Id + "」属于官方内置或社区集成 Mod，拒绝通过三方包接口覆盖";
                     isUpgrade = true;
                     prevState = ManagerState.Get(modsDir, pkg.Id);
                 }
@@ -421,8 +545,8 @@ namespace WuxiaMod
                 return "FAIL: 未找到 Mod：" + id;
 
             ModMetaInfo meta = ReadModMeta(modDir);
-            if (meta.SourceOrigin != "third_party")
-                return "FAIL: 「" + id + "」为内置 Mod，不允许卸载（请用停用或移出清单）";
+            if (IsProtectedOrigin(meta.SourceOrigin))
+                return "FAIL: 「" + id + "」为官方内置或社区集成 Mod，不允许卸载（请用停用或移出清单）";
 
             // 1. 移除清单与状态（并先把 modinfo default_enabled 改为 0 防回落误启）
             ModManifest.Remove(modsDir, id);
@@ -448,6 +572,21 @@ namespace WuxiaMod
             return "OK: 「" + id + "」已移出清单并停用（DLL 正被游戏占用，剩余文件将在下次启动游戏时自动清理）" + dataNote;
         }
 
+        static string ExtractDepIdToken(string raw)
+        {
+            string s = (raw ?? "").Trim();
+            int cut = 0;
+            while (cut < s.Length)
+            {
+                char ch = s[cut];
+                bool ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+                          (ch >= '0' && ch <= '9') || ch == '_' || ch == '-' || ch == '.';
+                if (!ok) break;
+                cut++;
+            }
+            return cut > 0 ? s.Substring(0, cut) : "";
+        }
+
         static string CheckDependenciesWarning(string modsDir, ModPackageInfo pkg)
         {
             StringBuilder sb = new StringBuilder();
@@ -455,11 +594,11 @@ namespace WuxiaMod
             {
                 foreach (string raw in pkg.Requires.Split(','))
                 {
-                    string dep = raw.Trim();
+                    string dep = ExtractDepIdToken(raw);
                     if (dep.Length == 0) continue;
                     string depDir = Path.Combine(modsDir, dep);
                     bool exists = Directory.Exists(depDir) || DataMod.ReadRecord(modsDir, dep) != null;
-                    if (!exists) sb.Append(" [注意: 缺少前置 Mod " + dep + "]");
+                    if (!exists) sb.Append(" [注意: 缺少前置 Mod " + raw.Trim() + "]");
                     else if (!ManagerState.IsEnabled(modsDir, dep)) sb.Append(" [提示: 前置 Mod " + dep + " 当前未启用]");
                 }
             }
@@ -467,7 +606,7 @@ namespace WuxiaMod
             {
                 foreach (string raw in pkg.Conflicts.Split(','))
                 {
-                    string cf = raw.Trim();
+                    string cf = ExtractDepIdToken(raw);
                     if (cf.Length == 0) continue;
                     bool exists = Directory.Exists(Path.Combine(modsDir, cf)) || DataMod.ReadRecord(modsDir, cf) != null;
                     if (exists && ManagerState.IsEnabled(modsDir, cf))
@@ -477,16 +616,21 @@ namespace WuxiaMod
             return sb.ToString();
         }
 
-        static void WriteThirdPartyModInfo(string dstPath, ModPackageInfo pkg)
+        public static void WriteThirdPartyModInfo(string dstPath, ModPackageInfo pkg)
         {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("id=" + pkg.Id);
             sb.AppendLine("name=" + (string.IsNullOrEmpty(pkg.Name) ? pkg.Id : pkg.Name));
             if (!string.IsNullOrEmpty(pkg.Version)) sb.AppendLine("version=" + pkg.Version);
             if (!string.IsNullOrEmpty(pkg.Author)) sb.AppendLine("author=" + pkg.Author);
+            if (!string.IsNullOrEmpty(pkg.Contributors)) sb.AppendLine("contributors=" + pkg.Contributors);
+            if (!string.IsNullOrEmpty(pkg.License)) sb.AppendLine("license=" + pkg.License);
             if (!string.IsNullOrEmpty(pkg.Description)) sb.AppendLine("description=" + pkg.Description);
             sb.AppendLine("kind=" + pkg.Kind);
-            sb.AppendLine("api_version=" + FrameworkApiVersion);
+            if (pkg.HasMinApi) sb.AppendLine("min_api=" + pkg.MinApi);
+            if (pkg.MaxApi > 0) sb.AppendLine("max_api=" + pkg.MaxApi);
+            if (!string.IsNullOrEmpty(pkg.SdkVersion)) sb.AppendLine("sdk_version=" + pkg.SdkVersion);
+            if (!string.IsNullOrEmpty(pkg.GameVersion)) sb.AppendLine("game_version=" + pkg.GameVersion);
             sb.AppendLine("source_origin=third_party");
             sb.AppendLine("default_enabled=" + (pkg.DefaultEnabled ? "1" : "0"));
             sb.AppendLine("default_priority=" + pkg.DefaultPriority);
@@ -496,6 +640,7 @@ namespace WuxiaMod
             if (!string.IsNullOrEmpty(pkg.Requires)) sb.AppendLine("requires=" + pkg.Requires);
             if (!string.IsNullOrEmpty(pkg.Conflicts)) sb.AppendLine("conflicts=" + pkg.Conflicts);
             if (!string.IsNullOrEmpty(pkg.Homepage)) sb.AppendLine("homepage=" + pkg.Homepage);
+            if (!string.IsNullOrEmpty(pkg.UpdateRepo)) sb.AppendLine("update_repo=" + pkg.UpdateRepo);
             File.WriteAllText(dstPath, sb.ToString(), new UTF8Encoding(false));
         }
 

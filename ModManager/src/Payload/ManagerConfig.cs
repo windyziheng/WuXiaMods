@@ -17,6 +17,9 @@ namespace ModManager
         public static string StartupTipRaw = "5秒";       // 主菜单启动提示倒计时标准值
         // 启动提示时长约定：-2=完全静默（报错也不弹），0=不显示（报错兜底5秒），3/5/10/30=正常倒计时秒数（报错常驻），-1=常驻
         public static int StartupTipSeconds = 5;
+        public static string UpdateCheckRaw = "每日一次";
+        public static string UpdateCheckMode = "daily";   // daily / always / off
+        public static string UpdateMirror = "";           // 可选 https:// 镜像前缀
         public static string PageCacheMode = "auto";      // auto / force_on / off
         public static int LogLines = 200;                 // 日志视图载入行数
         public static bool Verbose = true;
@@ -36,6 +39,21 @@ namespace ModManager
                     StartupTipRaw = "5秒";
                     StartupTipSeconds = 5;
                 }
+                string uc;
+                if (kv.TryGetValue("update_check", out uc))
+                    UpdateCheckRaw = NormUpdateCheck(uc, out UpdateCheckMode);
+                else
+                {
+                    UpdateCheckRaw = "每日一次";
+                    UpdateCheckMode = "daily";
+                }
+                string um;
+                if (kv.TryGetValue("update_mirror", out um))
+                {
+                    string u = (um ?? "").Trim();
+                    UpdateMirror = u.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? u : "";
+                }
+                else UpdateMirror = "";
                 string pc;
                 if (kv.TryGetValue("page_cache", out pc)) PageCacheMode = NormPageCache(pc);
                 else PageCacheMode = "auto";
@@ -44,9 +62,26 @@ namespace ModManager
                 Verbose = ConfigFile.Bool(kv, "log", Verbose);
                 if (LogLines < 20) LogLines = 20;
                 if (LogLines > 1000) LogLines = 1000;
-                Log.Line("config: hotkey=" + HotkeyDisplay + " startupTip=" + StartupTipRaw + "(" + StartupTipSeconds + ") pageCache=" + PageCacheMode + " logLines=" + LogLines);
+                Log.Line("config: hotkey=" + HotkeyDisplay + " startupTip=" + StartupTipRaw + "(" + StartupTipSeconds + ") updateCheck=" + UpdateCheckMode + " pageCache=" + PageCacheMode + " logLines=" + LogLines);
             }
             catch (Exception e) { Log.Line("config load failed: " + e.GetType().Name + " " + e.Message); }
+        }
+
+        public static string NormUpdateCheck(string raw, out string mode)
+        {
+            string v = (raw ?? "").Trim().ToLowerInvariant();
+            if (v.IndexOf("关") >= 0 || v == "off" || v == "manual" || v == "never" || v == "0")
+            {
+                mode = "off";
+                return "关闭(仅手动)";
+            }
+            if (v.IndexOf("每次") >= 0 || v.IndexOf("启动") >= 0 || v == "always" || v == "startup" || v == "2")
+            {
+                mode = "always";
+                return "每次启动";
+            }
+            mode = "daily";
+            return "每日一次";
         }
 
         public static string NormStartupTip(string raw, out int seconds)

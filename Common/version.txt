@@ -1,0 +1,6 @@
+# WuXiaMods 官方套件与公共 SDK 版本真值（由 build-payload / Export-Release / Test-ModMeta 读取）
+framework_version=1.0.0
+api_version=1
+min_supported_api=1
+game_version=1.0.3.1
+repo=windyziheng/WuXiaMods

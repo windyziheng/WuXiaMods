@@ -12,14 +12,38 @@
 param(
   [Parameter(Mandatory = $true)][string]$Name,
   [string]$DisplayName = '',
-  [string]$Author = 'WuxiaDeveloper',
+  [string]$Author = '',
+  [string]$Homepage = '',
+  [string]$License = 'MIT',
+  [string]$UpdateRepo = '',
   [ValidateSet('InRepo', 'External')]
   [string]$Mode = 'External',
   [string]$OutDir = '',
-  [switch]$Hybrid
+  [switch]$Hybrid,
+  [switch]$Builtin
 )
 $ErrorActionPreference = 'Stop'
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $PSScriptRoot 'Resolve-Author.ps1')
+$authorProf = Resolve-WuxiaAuthorProfile -RepoRoot $repoRoot -Author $Author -Homepage $Homepage -RequireAuthor
+$Author = $authorProf.Author
+$Homepage = $authorProf.Homepage
+
+$fwVer = '1.0.0'; $fwApi = '1'; $fwGame = '1.0.3.1'; $fwRepo = 'windyziheng/WuXiaMods'
+$verFile = Join-Path $repoRoot 'Common\version.txt'
+if (Test-Path -LiteralPath $verFile -PathType Leaf) {
+  foreach ($raw in [System.IO.File]::ReadAllLines($verFile, [System.Text.Encoding]::UTF8)) {
+    $t = $raw.Trim(); if ($t.Length -eq 0 -or $t.StartsWith('#')) { continue }
+    $eq = $t.IndexOf('='); if ($eq -le 0) { continue }
+    $k = $t.Substring(0, $eq).Trim().ToLowerInvariant(); $v = $t.Substring($eq + 1).Trim()
+    if ($k -eq 'framework_version' -and $v) { $fwVer = $v }
+    elseif ($k -eq 'api_version' -and $v) { $fwApi = $v }
+    elseif ($k -eq 'game_version' -and $v) { $fwGame = $v }
+    elseif ($k -eq 'repo' -and $v) { $fwRepo = $v }
+  }
+}
 
 if ($Name -notmatch '^[A-Za-z][A-Za-z0-9_.-]{1,40}$') {
   throw "非法的 Mod ID '$Name'（需以字母开头，仅含字母/数字/._-，长度 2~41）"
@@ -50,25 +74,33 @@ if ($Hybrid) {
 }
 
 $kind = if ($Hybrid) { 'hybrid' } else { 'code' }
-$origin = if ($Mode -eq 'External') { 'third_party' } else { 'builtin' }
+$origin = if ($Mode -eq 'External') { 'third_party' } elseif ($Builtin) { 'builtin' } else { 'community' }
+if ($origin -eq 'community' -and -not ($Homepage -match '^https://')) {
+  $Homepage = "https://github.com/$fwRepo"
+}
 $actionId = ($ns.ToLowerInvariant()) + '.action'
 
-# 1. modinfo.txt
+# 1. modinfo.txt (Schema v2)
 $modinfo = @"
 id=$Name
 name=$DisplayName
 version=1.0.0
 author=$Author
+license=$License
 description=基于 WuXiaMods SDK 创建的 Mod（支持 F9 启停、热配置重载与 F11 统一快捷键）。
 kind=$kind
-api_version=1
+min_api=$fwApi
+sdk_version=$fwVer
+game_version=$fwGame
 source_origin=$origin
 default_enabled=0
 default_priority=10
 load_phase=scene
 entry_dll=payload\$Name.dll
 entry_namespace=$ns
-"@
+"@ + "`r`n"
+if ($Homepage) { $modinfo += "homepage=$Homepage`r`n" }
+if ($UpdateRepo) { $modinfo += "update_repo=$UpdateRepo`r`n" }
 [System.IO.File]::WriteAllText((Join-Path $target 'modinfo.txt'), $modinfo, $utf8NoBom)
 
 # 2. config.schema.txt

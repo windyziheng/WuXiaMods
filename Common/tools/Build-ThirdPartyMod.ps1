@@ -25,6 +25,9 @@ $GameRoot = Resolve-WuxiaGameRoot -GameRoot $GameRoot -RepoRoot $RepoRoot
 & (Join-Path $common 'build-payload.ps1') -ModPath $ModPath -RepoRoot $RepoRoot -GameRoot $GameRoot -Deploy:$Deploy
 if ($LASTEXITCODE -ne 0) { throw "三方 Mod 编译失败 (exit=$LASTEXITCODE)" }
 
+& (Join-Path $PSScriptRoot 'Test-ModMeta.ps1') -RepoRoot $RepoRoot -ModPath $ModPath
+if ($LASTEXITCODE -ne 0) { throw "三方 Mod 元数据校验未通过 ($ModPath)" }
+
 # 解析入口 DLL 与命名空间，调用 TestPayloads.exe 做反射契约检查
 $infoPath = Join-Path $ModPath 'modinfo.txt'
 $modId = Split-Path -Leaf $ModPath

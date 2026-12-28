@@ -64,6 +64,15 @@ foreach ($e in $entries) {
   if ($LASTEXITCODE -ne 0) { throw "build-payload failed for $m (exit=$LASTEXITCODE)" }
 }
 
+if (-not $NoInstall) {
+  $verSrc = Join-Path $common 'version.txt'
+  if (Test-Path -LiteralPath $verSrc -PathType Leaf) {
+    New-Item -ItemType Directory -Force $gameModsDir | Out-Null
+    Copy-Item -LiteralPath $verSrc -Destination (Join-Path $gameModsDir 'framework.txt') -Force
+    "deployed: framework.txt"
+  }
+}
+
 if ($doDeploy -and $isOutOfTree) {
   New-Item -ItemType Directory -Force $gameModsDir | Out-Null
   $dstManifest = Join-Path $gameModsDir 'mods.txt'

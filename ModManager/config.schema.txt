@@ -2,6 +2,8 @@
 # key|type|label|default|extra
 hotkey|hotkey|面板开关快捷键|modmanager.toggle|
 startup_tip|enum|主菜单启动提示倒计时|5秒|完全静默,不显示（仅报错5秒）,3秒,5秒,10秒,30秒,常驻
+update_check|enum|启动自动检测更新|每日一次|每日一次,每次启动,关闭(仅手动)
+update_mirror|string|GitHub 镜像加速前缀(可选)||
 page_cache|enum|配置页缓存策略（空间换时间）|自动（按内存余量）|自动（按内存余量）,强制开启（高缓存）,关闭（极省内存）
 log_lines|int|日志视图载入行数|200|20,1000
 log|bool|详细日志|1|

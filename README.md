@@ -14,7 +14,7 @@
 |---|---|---|
 | **1. 纯小白玩家**<br>（不想装编译环境，只想开箱即用 & 看攻略） | 前往 **GitHub Releases** 下载最新的 `WuXiaMods-vX.Y.Z-Release.zip`，解压后双击 **`一键安装.bat`** 即可；同目录 **`侠客风云传全攻略手册.html`** 双击直接看全攻略并全文检索。 | [**纯小白安装与使用指南**](docs/PLAYER_GUIDE.md)<br>[**全攻略线上目录**](Common/docs/guides/README.md) |
 | **2. 进阶玩家**<br>（希望拉取 GitHub 最新源码自己编译） | `git clone` 本仓库到**任意目录**（或直接放进 `<游戏目录>\Mods`），双击 **`编译并安装.bat`** 或运行 `.\Build-And-Install.ps1`；无需 Visual Studio，仅靠 Windows 自带组件全自动编译并增量部署。 | [**源码自编译与部署指南**](docs/BUILD_GUIDE.md) |
-| **3. 硬核玩家 / Mod 作者**<br>（开发新 Mod、提交 PR 或制作三方 Mod 包） | 用 `New-Mod.ps1` 生成骨架：<br>• **提 PR 入库**：`New-Mod.ps1 -Mode InRepo` 提交新 Mod 至本仓；<br>• **独立发布**：`Build-ThirdPartyMod.ps1` + `Pack-Mod.ps1` 打包 `.wuxiamod.zip`，玩家按 **F9 → 导入 Mod** 一键装入。 | [**硬核 Mod 开发与 SDK 指南**](docs/MOD_DEV_GUIDE.md)<br>[**示例 Mod (HelloWuxia)**](Examples/HelloWuxia/README.md)<br>[**开源贡献指南**](CONTRIBUTING.md) |
+| **3. 硬核玩家 / Mod 作者**<br>（开发新 Mod、提交 PR 或制作三方 Mod 包） | 用 `New-Mod.ps1` 生成骨架：<br>• **提 PR 入库 (`community`)**：`Set-AuthorProfile.ps1` 配署名 → `New-Mod.ps1 -Mode InRepo` 提交 PR，随官方 Release 一同自动更新；<br>• **独立发布 (`third_party`)**：`Build-ThirdPartyMod.ps1` + `Pack-Mod.ps1` 打包 `.wuxiamod.zip`，玩家按 **F9 → 导入 Mod** 一键装入。 | [**硬核 Mod 开发与 SDK 指南**](docs/MOD_DEV_GUIDE.md)<br>[**版本署名与双轨治理规范**](docs/MOD_GOVERNANCE.md)<br>[**示例 Mod (HelloWuxia)**](Examples/HelloWuxia/README.md)<br>[**开源贡献指南**](CONTRIBUTING.md) |
 
 ---
 
@@ -24,7 +24,8 @@
 - **三段式零开销懒加载**：已停用 Mod 在游戏启动时直接跳过 DLL 加载（状态码 `9`，零耗时零 32 位虚拟内存占用）；游戏内按 `F9` 勾选时当场 `LiveLoad` 热加载生效，无需重启。
 - **核心统一快捷键中心 (`HotkeyManager`, `F11`)**：全框架与游戏原生按键唯一协调器，支持多键组合（如 `Alt+F1`），全局防碰撞（改键冲突自动 1 对 1 原子互换），支持**三方 Mod 运行期动态注册热键**；附带鼠标右键等效 `ESC` 返回与大地图/城镇 `WASD` / 方向键八向移动。
 - **统一三方 Mod 接入标准**：游戏内 `F9 → 导入 Mod` 及离线 CLI `Import-Mod.ps1` 统一支持**纯代码 Mod (`code`)**、**官方通道数据 Mod (`data`，v2 硬链接合并视图)** 与**混合 Mod (`hybrid`，代码+数据联动启停)**，支持文件夹及 `.wuxiamod` / `.zip` / `.rar` / `.7z` 压缩包，覆盖升级自动保留个人 `config.txt` 并支持一键彻底卸载。
-- **仓库与游戏目录彻底解耦**：构建工具自动解析 Steam 注册表 / `libraryfolders.vdf`（AppID `377530`）定位游戏根目录，源码可存放于任意路径，编译产物不含任何开发者本机路径。
+- **内置 GitHub 一键更新与非 GitHub 7 维兼容预检**：按 `F9` 打开 Mod 管理器点击 **`检查更新`**，可一键下载经 **SHA-256** 校验的官方与社区 Mod 升级（100% 保留个人 `config.txt`、`hotkeys.txt` 与第三方包；支持 `https://` 镜像回退与离线容错），并对本地三方与外部数据 Mod 自动执行 7 维兼容性预检及 `不兼容` 风险弹窗提示；采用**单原作者（不可篡改）+ 多贡献者**署名治理（见 [治理规范](docs/MOD_GOVERNANCE.md)）。
+- **仓库与游戏目录彻底解耦**：构建工具自动解析 Steam 注册表 / `libraryfolders.vdf`（AppID `377530`）定位游戏根目录，源码可存放于任意路径，编译产物不含任何开发者本机路径、OS 用户名或本地作者档案（`.wuxia-author.json`）。
 
 ---
 
@@ -35,7 +36,7 @@
 | 顺序 | 名称 | 优先级 | 首次默认 | 快捷键 | 目录 | 功能简介 | 文档 |
 |---:|---|---:|---|---|---|---|---|
 | — | **公共层 SDK** | — | 必选公共层 | — | [`Common/`](Common/README.md) | 入口链、Runner/REPL/UIKit/HotkeyClient/ModBus/ModPackage/DataMod/ZipCreate SDK 与隔离守卫工具链 | [架构说明](Common/docs/architecture.md) |
-| 1 | **Mod 管理器** | 100 | **启用（核心锁定）** | `F9` | [`ModManager/`](ModManager/README.md) | 游戏内 Mod 管理器：启停/热载、排序/优先级、配置热改、启动健康弹窗、授权脱敏 Bug 反馈打包、统一导入/卸载三方 Mod | [README](ModManager/README.md) · [设计](ModManager/docs/design.md) |
+| 1 | **Mod 管理器** | 100 | **启用（核心锁定）** | `F9` | [`ModManager/`](ModManager/README.md) | 游戏内 Mod 管理器：启停/热载、排序/优先级、配置热改、GitHub 一键检查更新与 7 维三方兼容预检、启动健康弹窗、授权脱敏 Bug 反馈打包、统一导入/卸载三方 Mod | [README](ModManager/README.md) · [设计](ModManager/docs/design.md) |
 | 2 | **快捷键管理** | 95 | **启用（核心锁定）** | `F11` | [`HotkeyManager/`](HotkeyManager/README.md) | 全局快捷键统一管理与动态注册中心、右键等效 `ESC` 返回、`Q` 统一剧情/对话跳过、大地图/城镇八向键盘移动 | [README](HotkeyManager/README.md) |
 | 3 | **窗口缩放** | 90 | **启用** | — | [`WindowScale/`](WindowScale/README.md) | 窗口化鼠标拖边框任意缩放，画面严格保持 16:9 居中显示，全屏模式零介入 | [README](WindowScale/README.md) |
 | 4 | **性能优化** | 85 | **启用** | `F10` | [`PerfBoost/`](PerfBoost/README.md) | 5 维跨硬件自适应性能优化：无损读条加速、SSAO 内存泄漏修复、远距裁剪、F10 性能角标 | [README](PerfBoost/README.md) |
@@ -84,13 +85,13 @@ WuXiaMods/
 ├─ Uninstall.ps1         / 卸载还原.bat     # 还原原版 Mod.dll，清理框架注入
 ├─ Export-Release.ps1                       # 维护者一键打包小白 Release 安装包 + 离线攻略
 ├─ Common/
-│  ├─ src/                                  # 公共 SDK（Mod/Runner/UiKit/HotkeyClient/ModBus/ModPackage/DataMod/ZipCreate/MemProbe）
+│  ├─ src/                                  # 公共 SDK（Mod/Runner/UiKit/HotkeyClient/ModBus/ModPackage/SemVer/CompatChecker/DataMod/ZipCreate/MemProbe）
 │  ├─ builder/                              # 注入壳 (Mod.il/Shim.cs) 与离线契约单测
 │  ├─ release/                              # 一键安装包内置安装器 (一键安装.bat / Install-Release.ps1)
-│  ├─ tools/                                # Resolve-GameRoot / New-Mod / Build-ThirdPartyMod / Pack-Mod / Import-Mod / Test-Isolation / Test-Docs / Build-Guides / Export-Release
+│  ├─ tools/                                # Resolve-GameRoot / Set-AuthorProfile / Add-Contributor / New-Mod / Pack-Mod / Test-ModMeta / Test-Isolation / Test-Docs / Export-Release
 │  └─ docs/                                 # 架构说明 / intel 机制库 / guides 玩家攻略库
 ├─ Examples/HelloWuxia/                     # 官方可运行三方 Mod 最小示例
-├─ docs/                                    # 小白指南 / 编译指南 / 三方 Mod SDK 开发指南
+├─ docs/                                    # 小白指南 / 编译指南 / 三方 Mod SDK 开发指南 / 版本治理规范
 ├─ ModManager/ HotkeyManager/ ... QuickBattle/  # 16 个内置功能 Mod
 ├─ mods.txt                                 # 启动加载清单
 ├─ CONTRIBUTING.md / LICENSE

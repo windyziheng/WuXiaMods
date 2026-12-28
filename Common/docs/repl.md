@@ -46,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Mods\Common\tools\Send-Cmd.p
 
 ## Mod 专属命令（16 个内置 Mod 命令前缀一览）
 
-- **ModManager**：`mgr list/open/close/toggle/enable/disable/load/reload/set/get/reset/priority/move/sort/add/remove/info/log/selftest/world`、`mgr import|uninstall`、`mgr feedback open|close|status|saves|preview|pack`、`mgr banner`、`mgr flush|cache|cacheclear`、`mgr loadingdemo`、`mgr vanillafix`、`mgr datamod …` 及 UI 调试子命令（`res/uiinfo/dcdump/scroll/hover/uidbg/entrydbg/uiclick/dlgpath`）—— 见 `ModManager/README.md`。
+- **ModManager**：`mgr list/open/close/toggle/enable/disable/load/reload/set/get/reset/priority/move/sort/add/remove/info/log/selftest/world`、`mgr enable <mod> [force]`、`mgr compat [all|<id>]`、`mgr update open|close|check|cancel|apply|mock|status`、`mgr import|uninstall`、`mgr feedback open|close|status|saves|preview|pack`、`mgr banner`、`mgr flush|cache|cacheclear`、`mgr loadingdemo`、`mgr vanillafix`、`mgr datamod …` 及 UI 调试子命令（`res/uiinfo/dcdump/scroll/hover/uidbg/entrydbg/uiclick/dlgpath`）—— 见 `ModManager/README.md`。
 - **HotkeyManager**：`hk list|get|set|clear|reset|rclick|movestyle|move|open|close|filter|capture|cancel|hook|skip|selftest` —— 见 `HotkeyManager/README.md`。
 - **WindowScale**：`ws status|size|scale|fit|range|cams|overlays|style|restore|selftest` —— 见 `WindowScale/README.md`。
 - **PerfBoost**：`perf status|hw|preset|balance|set|hud|restore|selftest` —— 见 `PerfBoost/README.md`。

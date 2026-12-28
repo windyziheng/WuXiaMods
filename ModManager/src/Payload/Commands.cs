@@ -49,6 +49,8 @@ namespace ModManager
                         return StartupBannerUI.StatusText();
                     }
                 case "feedback": return FeedbackCommand(p);
+                case "update": return UpdateCommand(p);
+                case "compat": return CompatCommand(p);
                 case "loadingdemo":
                     if (p.Length < 3) return "usage: mgr loadingdemo on|off [text]";
                     if (p[2].Equals("on", StringComparison.OrdinalIgnoreCase))
@@ -60,7 +62,7 @@ namespace ModManager
                     }
                     ManagerUI.DemoLoadingState(false, null);
                     return "loading demo OFF";
-                case "enable": return p.Length > 2 ? ModOps.SetEnabled(p[2], true) : "usage: mgr enable <folder>";
+                case "enable": return p.Length > 2 ? ModOps.SetEnabled(p[2], true, p.Length > 3 && p[3].Equals("force", StringComparison.OrdinalIgnoreCase)) : "usage: mgr enable <folder> [force]";
                 case "disable": return p.Length > 2 ? ModOps.SetEnabled(p[2], false) : "usage: mgr disable <folder>";
                 case "load": return p.Length > 2 ? ModOps.LiveLoad(p[2]) : "usage: mgr load <folder>";
                 case "reload": return p.Length > 2 ? ModOps.ReloadConfig(p[2]) : "usage: mgr reload <folder>";
@@ -109,10 +111,12 @@ namespace ModManager
                         ModRecord r = ModRegistry.Find(p[2]);
                         if (r == null) return "no such mod: " + p[2];
                         StringBuilder sb = new StringBuilder();
-                        sb.AppendLine("folder=" + r.Folder + "  name=" + r.Name + "  version=" + r.Version);
-                        sb.AppendLine("author=" + r.Author);
+                        sb.AppendLine("folder=" + r.Folder + "  name=" + r.Name + "  version=" + r.Version + "  origin=" + r.Origin);
+                        sb.AppendLine("author=" + r.Author + (string.IsNullOrEmpty(r.Contributors) ? "" : "  contributors=" + r.Contributors));
+                        sb.AppendLine("min_api=" + (r.HasMinApi ? r.MinApi.ToString() : "(unset)") + "  sdk=" + r.SdkVersion + "  game=" + r.GameVersionDecl + "  update_repo=" + r.UpdateRepo);
                         sb.AppendLine("description=" + r.Description);
-                        sb.AppendLine("status=" + r.Status + "  enabled=" + r.Enabled + "  priority=" + r.Priority);
+                        sb.AppendLine("status=" + r.Status + "  enabled=" + r.Enabled + "  priority=" + r.Priority +
+                                      (r.Compat != null ? "  compat=" + r.Compat.Worst + "(" + r.Compat.SummaryLine() + ")" : ""));
                         sb.AppendLine("manifest=" + (r.InManifest ? ("order " + (r.Order + 1)) : "absent") +
                                       "  payload=" + (r.HasPayload ? r.Dll : "MISSING") + "  loaded=" + r.Loaded);
                         List<ConfigField> schema = ConfigSchema.Read(r.Root);
@@ -364,7 +368,10 @@ namespace ModManager
                 "mgr open|close|toggle     - the in-game panel (hotkey " + ManagerConfig.HotkeyDisplay + ")",
                 "mgr cache|cacheclear|flush - 页缓存/内存余量状态、清缓存或同步完成分帧构建",
                 "mgr banner [status|show|testfail|hide|click <node>] - 主菜单启动提示弹窗状态与实机预览",
-                "mgr enable|disable <mod>  - live gate (manager.txt; tick suspended)",
+                "mgr feedback [open|close|status|saves|preview|pack] - Bug 反馈入口与本地脱敏诊断打包",
+                "mgr update [status|check|open|close|apply [zip]|cancel|mock <ver> <api> <minApi>] - GitHub 检查更新与一键升级",
+                "mgr compat [mod|all]      - 查看三方/内置 Mod 7 维兼容性诊断",
+                "mgr enable|disable <mod> [force] - live gate (manager.txt; 严重不兼容三方 Mod 需加 force 强启)",
                 "mgr load <mod>            - live-load an unloaded payload",
                 "mgr reload <mod>          - hot-reload its config.txt",
                 "mgr set <mod> <key> <val> - edit config (schema-validated) + reload",
@@ -515,6 +522,22 @@ namespace ModManager
                   tipNormOk && sr != null && sr.LoadedOk > 0,
                   sr != null ? sr.ShortLogSummary() : "null", false);
 
+            // 12. 兼容引擎、SemVer 与 GitHub 更新安全核心
+            SemVer sv1, sv2;
+            bool svOk = SemVer.TryParse("1.0.0", out sv1) && SemVer.TryParse("1.2.0", out sv2) &&
+                        sv2.CompareTo(sv1) > 0 && SemVer.Satisfies(sv2, ">=1.0.0");
+            FrameworkEnv fenv = CompatChecker.ReadFrameworkEnv(ModRegistry.ModsDir, gv);
+            bool safeUrlOk = UpdateCore.IsSafeDownloadUrl("https://github.com/windyziheng/WuXiaMods/releases/download/v1.0.0/WuXiaMods-v1.0.0-Release.zip", "") &&
+                             !UpdateCore.IsSafeDownloadUrl("http://github.com/windyziheng/WuXiaMods/a.zip", "") &&
+                             !UpdateCore.IsSafeDownloadUrl("https://evil.example.com/a.zip", "");
+            string um1, um2, um3;
+            bool updCfgOk = ManagerConfig.NormUpdateCheck("每日一次", out um1) == "每日一次" && um1 == "daily" &&
+                            ManagerConfig.NormUpdateCheck("每次启动", out um2) == "每次启动" && um2 == "always" &&
+                            ManagerConfig.NormUpdateCheck("关闭", out um3) == "关闭(仅手动)" && um3 == "off";
+            Check(sb, ref pass, ref warn, ref fail, "compat & update core",
+                  svOk && fenv != null && fenv.ApiVersion >= 1 && safeUrlOk && updCfgOk,
+                  "fw=v" + (fenv != null ? fenv.FrameworkVersion : "?") + " api=" + (fenv != null ? fenv.ApiVersion : 0), false);
+
             sb.AppendLine("summary: " + pass + " pass, " + warn + " warn, " + fail + " fail");
             return sb.ToString();
         }
@@ -659,6 +682,82 @@ namespace ModManager
                 default:
                     return "usage: mgr feedback open|close|status|saves|preview|pack";
             }
+        }
+
+        static string UpdateCommand(string[] p)
+        {
+            string act = p.Length > 2 ? p[2].ToLowerInvariant() : "status";
+            switch (act)
+            {
+                case "open":
+                    ManagerUI.OpenUpdate();
+                    return "update modal open";
+                case "close":
+                    UpdateUI.Close();
+                    return "update modal closed";
+                case "check":
+                    return UpdateUI.TriggerCheck(false);
+                case "cancel":
+                    UpdateHelper.CancelCheck();
+                    UpdateApplyStatus cs = UpdateHelper.CancelApply();
+                    return cs.Message;
+                case "apply":
+                    {
+                        string zipOverride = p.Length > 3 ? p[3] : null;
+                        return UpdateUI.TriggerApply(zipOverride);
+                    }
+                case "mock":
+                    {
+                        string ver = p.Length > 3 ? p[3] : "1.1.0";
+                        int api = 2, minApi = 2;
+                        if (p.Length > 4) int.TryParse(p[4], out api);
+                        if (p.Length > 5) int.TryParse(p[5], out minApi);
+                        return UpdateUI.InjectMockResult(ver, api, minApi);
+                    }
+                case "status":
+                default:
+                    {
+                        string pv;
+                        bool pr = UpdateCore.IsPendingRestart(ModRegistry.ModsDir, out pv);
+                        FrameworkEnv env = CompatChecker.ReadFrameworkEnv(ModRegistry.ModsDir, ModRegistry.GameVersion());
+                        UpdateCheckResult lr = UpdateUI.LastCheckResult;
+                        UpdateApplyStatus ap = UpdateUI.LastApplyStatus;
+                        return "local=v" + env.FrameworkVersion + "(api=" + env.ApiVersion + ") open=" + UpdateUI.IsOpen +
+                               " checkBusy=" + UpdateHelper.CheckPending + " applyBusy=" + UpdateHelper.ApplyPending +
+                               " pendingRestart=" + pr + (pr ? "(v" + pv + ")" : "") +
+                               " lastCheck=" + (lr == null ? "none" : (lr.Ok ? ("v" + lr.RemoteFrameworkVersion + " hasUpdate=" + lr.HasUpdate) : ("ERR:" + lr.ErrorCode + ":" + lr.ErrorMessage))) +
+                               " applyStage=" + ap.Stage + (ap.Percent > 0 ? ("(" + ap.Percent + "%)") : "");
+                    }
+            }
+        }
+
+        static string CompatCommand(string[] p)
+        {
+            string target = p.Length > 2 ? p[2] : "all";
+            List<ModRecord> all = ModRegistry.Scan();
+            StringBuilder sb = new StringBuilder();
+            FrameworkEnv env = CompatChecker.ReadFrameworkEnv(ModRegistry.ModsDir, ModRegistry.GameVersion());
+            sb.AppendLine("framework=v" + env.FrameworkVersion + " api=" + env.ApiVersion + " minSupported=" + env.MinSupportedApi + " game=" + env.GameVersion);
+            int hits = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                ModRecord r = all[i];
+                if (!string.Equals(target, "all", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(r.Folder, target, StringComparison.OrdinalIgnoreCase)) continue;
+                hits++;
+                CompatReport cr = r.Compat;
+                string worst = cr != null ? cr.Worst.ToString() : "Ok";
+                string gh = r.IsGithubManaged ? "github" : "non-github";
+                sb.AppendLine("[" + worst + "] " + r.Folder + " (" + r.Origin + ", " + gh + ", v" + r.Version + ", by " + r.Author +
+                    (string.IsNullOrEmpty(r.Contributors) ? "" : "+" + r.Contributors) + ")");
+                if (cr != null)
+                {
+                    for (int j = 0; j < cr.Findings.Count; j++)
+                        sb.AppendLine("   - " + cr.Findings[j].Severity + " " + cr.Findings[j].Code + ": " + cr.Findings[j].Summary + " | " + cr.Findings[j].Detail);
+                }
+            }
+            if (hits == 0) return "no such mod: " + target;
+            return sb.ToString();
         }
 
         static void Check(StringBuilder sb, ref int pass, ref int warn, ref int fail,

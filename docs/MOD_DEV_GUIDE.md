@@ -1,6 +1,6 @@
 # 硬核开发者与三方 Mod SDK 指南
 
-> 本文档面向希望基于 **WuXiaMods** 架构编写全新 Mod 的开发者。无论你想**向本仓库提交 PR 成为内置 Mod**，还是**独立编译发布 `.wuxiamod.zip` 给玩家按 F9 导入**，均可遵循同一套零耦合契约。
+> 本文档面向希望基于 **WuXiaMods** 架构编写全新 Mod 的开发者。无论你想**向本仓库提交 PR 成为社区集成 Mod (`community`)**，还是**独立编译发布 `.wuxiamod.zip` 给玩家按 F9 导入 (`third_party`)**，均可遵循同一套零耦合契约与版本治理规范（详见 [`MOD_GOVERNANCE.md`](MOD_GOVERNANCE.md)）。
 
 ---
 
@@ -20,19 +20,26 @@
 
 ## 二、快速上手：1 分钟生成标准 Mod 骨架
 
-仓库提供统一脚手架工具 [`Common/tools/New-Mod.ps1`](../Common/tools/New-Mod.ps1)：
+仓库提供统一脚手架工具 [`Common/tools/New-Mod.ps1`](../Common/tools/New-Mod.ps1)，建议先配置一次本地 `.wuxia-author.json`（不入库，无需每次手写 `-Author`）：
 
 ```powershell
-# 模式 1：作为独立三方 Mod 工程开发（位于仓库外任意目录）
+# 0. 配置本地作者署名与邮箱（保存至仓库根目录 .wuxia-author.json，已被 .gitignore 忽略）
+powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Set-AuthorProfile.ps1 `
+  -Author YourGitHubName -Email you@example.com -Homepage https://github.com/you
+
+# 1. 作为独立三方 Mod 工程开发（位于仓库外任意目录）
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\New-Mod.ps1 `
-  -Name MyMod -DisplayName "我的江湖增强" -Author YourName -Mode External -OutDir D:\WuxiaWork\MyMod
+  -Name MyMod -DisplayName "我的江湖增强" -Mode External -OutDir D:\WuxiaWork\MyMod
 
 # 如果是代码 + 数据覆盖混合包，加 -Hybrid：
 #   ... -Hybrid
 
-# 模式 2：准备提交 GitHub PR 成为内置 Mod
+# 2. 准备提交 GitHub PR 成为社区集成 Mod（默认写入 source_origin=community）
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\New-Mod.ps1 `
-  -Name MyMod -DisplayName "我的江湖增强" -Author YourName -Mode InRepo
+  -Name MyMod -DisplayName "我的江湖增强" -Mode InRepo
+
+# 3. 为他人已有 Mod 提交 PR 优化时，严禁修改原作者 author=，使用助手追加贡献者：
+powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Add-Contributor.ps1 -Mod TargetMod
 ```
 
 可直接参考仓库自带最小完整可运行范例：[`Examples/HelloWuxia/`](../Examples/HelloWuxia/README.md)。
@@ -49,28 +56,34 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\New-Mod.ps1 `
 | **数据 Mod (`data`)** | `Mods\<版本>\Config\TextFiles\*.txt`（UTF-16LE）与/或 `Image\...`；或根目录扁平 UTF-16LE 表 txt；可附带 `modinfo.txt` 提供中文元信息 | 委托 `DataMod` 拷贝入 `Mods\Library\<id>\`，源包只读；启用时以同卷硬链接合并至游戏侧并热重载表格 |
 | **混合 Mod (`hybrid`)** | 同时含代码负载 + `data_overlay\`（推荐放官方覆盖树 `data_overlay\Mods\...` / `Image\...`） | 代码进 `Mods\<id>\`，数据进 `Mods\Library\<id>\` 并绑定 `owner_mod=<id>`；在 F9 中合并为一个 `混合` 条目，勾选启停同步控制代码与数据视图 |
 
-### `modinfo.txt` 完整契约字段
+### `modinfo.txt` 完整契约字段（Schema v2）
 
 ```ini
 id=HelloWuxia
 name=示例 · 江湖问候
 version=1.0.0
-author=YourName
+author=YourGitHubName          # 唯一原作者（首次提交后不可篡改；禁止占位词与多人逗号拼接）
+contributors=                 # 可选：逗号分隔贡献者名单（用 Add-Contributor.ps1 追加）
+license=MIT
 description=一句话介绍该 Mod 的核心功能与开启条件。
 kind=code                     # code | data | hybrid（缺省自动探测）
-min_api=1                     # 要求框架最低 API 版本（向后兼容别名 api_version=1；当前 FrameworkApiVersion = 1）
-source_origin=third_party     # 三方包导入器自动维持 third_party，支持 F9 一键卸载
+min_api=1                     # 要求框架最低 ABI 版本（当前 FrameworkApiVersion = 1）
+# max_api=1                   # 可选：声明已知最高兼容 API（省略表示暂不限上限）
+sdk_version=1.0.0             # 编译所依赖的公共层版本（源自 Common/version.txt）
+game_version=1.0.3.1          # 经实测兼容的游戏版本（支持通配符如 1.0.3.*）
+source_origin=third_party     # builtin | community | third_party（三方包导入器强制维持 third_party）
 default_enabled=0             # 1=首次默认启用（仅零侵入基础设施），0=默认停用
 default_priority=10           # 整数优先级（核心模块 95/100 不可抢占）
 load_phase=scene              # boot | title | scene
 entry_dll=payload\HelloWuxia.dll
 entry_namespace=HelloWuxia
-requires=PerfBoost            # 可选：逗号分隔的前置 Mod ID
+requires=PerfBoost            # 可选：前置 Mod 与 SemVer 约束，如 PerfBoost>=1.0.0
 conflicts=SomeOtherMod        # 可选：逗号分隔的互斥 Mod ID
 homepage=https://github.com/...
+# update_repo=owner/repo      # 可选：独立发布三方包的 GitHub 仓库，供 F9 检查更新顺带探测新版
 ```
 
-> 安全守则：导入器会校验 `.dll` 的 CLR PE 头（仅只读校验文件，绝不直接向 AppDomain 预载）、拒绝高 `min_api` 包、拒绝覆盖核心模块与内置 Mod；同 ID 三方包覆盖导入时**自动保留玩家的 `config.txt`、`logs\` 与启停优先级**；卸载运行期被 Mono 锁住的 DLL 时会自动停用并登记 `Mods\.pending-delete.txt`，由 `Shim.dll` 下次启动游戏前清空。
+> 安全守则与 ABI 校验：`Build-ThirdPartyMod.ps1` 会自动将 `id`/`version`/`min_api`/`sdk_version` 编入程序集属性与 `wuxiamod|...` PE 指纹；导入器与 `CompatChecker` 会纯只读核验托管 PE 头、`min_api`/`max_api` 范围、前置/互斥依赖与游戏版本（不预先加载 DLL 至 `AppDomain`），并拒绝覆盖受保护的 `builtin` / `community` Mod；同 ID 三方包覆盖导入时**自动保留玩家的 `config.txt`、`logs\` 与启停优先级**；卸载运行期被 Mono 锁住的 DLL 时会自动停用并登记 `Mods\.pending-delete.txt`，由 `Shim.dll` 下次启动游戏前清空。
 
 ---
 
@@ -147,10 +160,11 @@ hotkey|hotkey|快捷键|hellowuxia.toast|
 # 1. 编译仓库外 Mod 并通过 TestPayloads.exe 静态契约校验（加 -Deploy 可顺便部署测试）
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Build-ThirdPartyMod.ps1 -ModPath Examples\HelloWuxia
 
-# 2. 若提交主仓内置 Mod，请额外运行非核心 Mod 零耦合隔离守卫
+# 2. 若提交主仓内置/社区 Mod，请额外运行零耦合隔离与元数据不可篡改守卫
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-Isolation.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-ModMeta.ps1 -Diff
 
-# 3. 打出面向玩家分发的 .wuxiamod.zip（自动白名单、不含源码与本地配置）
+# 3. 打出面向玩家分发的 .wuxiamod.zip 与 .sha256（自动白名单、不含源码与本地配置）
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Pack-Mod.ps1 -ModPath Examples\HelloWuxia
 
 # 4. 测试离线安装 / 卸载闭环（等价于游戏内 F9「导入 Mod」）

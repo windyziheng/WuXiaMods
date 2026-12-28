@@ -6,10 +6,17 @@
 
 ## 一、提交新 Mod 的两种方式
 
+> 作者署名、版本号语义、ABI 兼容与双轨规则详阅 [**Mod 版本治理与双轨规范**](docs/MOD_GOVERNANCE.md)。
+
 | 途径 | 适用场景 | 做法 |
 |---|---|---|
-| **独立发布三方包（推荐用于实验/重度改写）** | 玩法魔改、实验性功能、第三方个人项目 | 使用 `New-Mod.ps1 -Mode External` 开发并用 `Pack-Mod.ps1` 打出 `.wuxiamod.zip`，玩家可在游戏中按 **F9 → 导入 Mod** 直接加载 |
-| **提交 GitHub PR 合入主仓** | 通用性强、长期维护且契合整体体验的高质量 Mod | 使用 `New-Mod.ps1 -Mode InRepo` 开发并提交 Pull Request，通过审核后随官方发布包内置 |
+| **独立发布三方包（推荐用于实验/重度改写）** | 玩法魔改、实验性功能、第三方个人项目 | 使用 `New-Mod.ps1 -Mode External` 开发并用 `Pack-Mod.ps1` 打出 `.wuxiamod.zip` 与 `.sha256`，玩家可在游戏中按 **F9 → 导入 Mod** 直接加载，接受 7 维兼容性预检 |
+| **提交 GitHub PR 合入主仓** | 通用性强、长期维护且契合整体体验的高质量 Mod | 使用 `New-Mod.ps1 -Mode InRepo` 开发并提交 Pull Request（`source_origin=community`），通过审核后随官方 Release 一键更新同步下发 |
+
+### 作者署名与贡献者纪律（单原作者 + 多贡献者）
+1. 首次参与开发可先在仓库根目录配置本地 `.wuxia-author.json`（已 `.gitignore`，不入库、不依赖本机 OS 用户名）：
+   `powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Set-AuthorProfile.ps1 -Author "<你的GitHub昵称>" -Email "<邮箱>"`
+2. 每个 Mod 在 `modinfo.txt` 中的 `author=` **永久冻结为唯一原作者**，修改或优化他人 Mod **禁止改写 `author=`**，请用 `Common\tools\Add-Contributor.ps1 -Mod <目录名>` 追加到 `contributors=` 字段，并按需递增 `version=`。
 
 ---
 
@@ -50,6 +57,7 @@
 | 增删离线测试断言（`TestManager.cs` / `Test-DataMod.ps1`） | `docs/BUILD_GUIDE.md`、`ModManager/README.md`、`Common/docs/architecture.md` |
 | 修改 `ModManager` 问题反馈 / 诊断打包 / 启动弹窗 | `ModManager/README.md`、`ModManager/docs/design.md`、`docs/PLAYER_GUIDE.md`、`Common/release/使用说明.txt` |
 | 修改 `Common/docs/guides/` 或 `intel/` | 运行 `node Common\tools\intel\validate-intel.js`（及核对 `Build-Guides.ps1` 渲染） |
+| 修改 `Common/version.txt` / `Update*` / `CompatChecker` | `docs/MOD_GOVERNANCE.md`、`ModManager/README.md`、`ModManager/docs/design.md`、`docs/PLAYER_GUIDE.md`、`Common/release/使用说明.txt` |
 
 ---
 
@@ -66,6 +74,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Common\build-entry.ps1 -NoIn
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-Manager.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-DataMod.ps1 -SkipReal
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-Isolation.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-ModMeta.ps1 -Diff
 powershell -NoProfile -ExecutionPolicy Bypass -File Common\tools\Test-Docs.ps1 -Diff
 
 # 3. 测试 Release 出包安全审计（若改动 guides/intel，再加跑 node Common\tools\intel\validate-intel.js）

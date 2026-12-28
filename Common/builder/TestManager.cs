@@ -574,6 +574,156 @@ static class TestManager
                   diagMap["LongMod"].EndsWith("...[truncated]", StringComparison.Ordinal),
                   "count=" + diagMap.Count);
             ModBus.ResetForTest();
+
+            // ---- SemVer & version constraint matching ----
+            SemVer svA = default(SemVer), svB = default(SemVer), svPre = default(SemVer), svBad = default(SemVer);
+            bool svParsed = SemVer.TryParse("v1.0.0", out svA) && SemVer.TryParse("1.2.3", out svB) &&
+                            SemVer.TryParse("1.0.0-alpha.1", out svPre) && !SemVer.TryParse("not-a-ver", out svBad);
+            Check("semver parse & prerelease compare",
+                  svParsed && svB.CompareTo(svA) > 0 && svA.CompareTo(svPre) > 0,
+                  "vA=" + svA + " vB=" + svB);
+            Check("semver dependency range & game version",
+                  SemVer.Satisfies(svB, ">=1.0.0 <2.0.0") && !SemVer.Satisfies(svB, "<1.2.0") &&
+                  SemVer.MatchesGameVersion("1.0.3.*", "1.0.3.1") && !SemVer.MatchesGameVersion("1.0.2.*", "1.0.3.1"),
+                  "range=ok gameMatch=ok");
+
+            // ---- ModPackage Schema v2, community protection & PE stamp ----
+            string v2Root = Path.Combine(dir, "TestV2Mod");
+            Directory.CreateDirectory(v2Root);
+            ModPackageInfo v2In = new ModPackageInfo();
+            v2In.Id = "TestV2Mod";
+            v2In.Name = "测试二期包";
+            v2In.Version = "1.2.0";
+            v2In.Author = "AuthorA";
+            v2In.Contributors = "ContribB, ContribC";
+            v2In.License = "MIT";
+            v2In.Kind = "code";
+            v2In.EntryDll = "payload\\TestV2Mod.dll";
+            v2In.EntryNamespace = "TestV2Mod";
+            v2In.MinApi = 1;
+            v2In.HasMinApi = true;
+            v2In.MaxApi = 2;
+            v2In.SdkVersion = "1.0.0";
+            v2In.GameVersion = "1.0.3.1";
+            v2In.UpdateRepo = "example/testv2";
+            string v2ModInfoPath = Path.Combine(v2Root, "modinfo.txt");
+            ModPackage.WriteThirdPartyModInfo(v2ModInfoPath, v2In);
+            ModMetaInfo v2Out = ModPackage.ReadModMeta(v2Root);
+            Check("modpackage v2 meta preserve",
+                  v2Out.Author == "AuthorA" && v2Out.Contributors == "ContribB, ContribC" &&
+                  v2Out.License == "MIT" && v2Out.HasMinApi && v2Out.MinApi == 1 && v2Out.MaxApi == 2 &&
+                  v2Out.SdkVersion == "1.0.0" && v2Out.GameVersion == "1.0.3.1" && v2Out.UpdateRepo == "example/testv2",
+                  "author=" + v2Out.Author + " repo=" + v2Out.UpdateRepo);
+            Check("modpackage community protected origin",
+                  ModPackage.IsProtectedOrigin("builtin") && ModPackage.IsProtectedOrigin("community") &&
+                  !ModPackage.IsProtectedOrigin("third_party"),
+                  "builtin/community protected");
+
+            string mgrDllPath = Environment.GetEnvironmentVariable("WUXIA_MGR_DLL");
+            Dictionary<string, string> stampMap;
+            int stampApi = 0;
+            bool stampOk = !string.IsNullOrEmpty(mgrDllPath) && File.Exists(mgrDllPath) &&
+                           ModPackage.TryReadAssemblyStamp(mgrDllPath, out stampMap) &&
+                           stampMap.ContainsKey("id") && stampMap["id"] == "ModManager" &&
+                           stampMap.ContainsKey("api") && int.TryParse(stampMap["api"], out stampApi) && stampApi >= 1;
+            Check("modpackage PE ABI stamp scan", stampOk, "scanned=" + (!string.IsNullOrEmpty(mgrDllPath) ? Path.GetFileName(mgrDllPath) : "unset") + " api=" + stampApi);
+
+            // ---- CompatChecker 7-dimension engine & upgrade preflight ----
+            FrameworkEnv env = new FrameworkEnv();
+            env.FrameworkVersion = "1.0.0";
+            env.ApiVersion = 1;
+            env.MinSupportedApi = 1;
+            env.GameVersion = "1.0.3.1";
+
+            List<ModCompatInput> cMods = new List<ModCompatInput>();
+            ModCompatInput cHost = new ModCompatInput { Id = "ModManager", Name = "Mod管理器", Version = "1.0.0", Origin = "builtin", Enabled = true, Loaded = true, HasPayload = true, MinApi = 1, HasMinApi = true };
+            ModCompatInput cAbiHigh = new ModCompatInput { Id = "TpAbiHigh", Name = "高API包", Version = "1.0.0", Origin = "third_party", Enabled = false, HasPayload = true, MinApi = 5, HasMinApi = true };
+            ModCompatInput cDepBad = new ModCompatInput { Id = "TpDepBad", Name = "缺依赖包", Version = "1.0.0", Origin = "third_party", Enabled = false, HasPayload = true, MinApi = 1, HasMinApi = true, Requires = "MissingMod>=1.0.0, ModManager>=2.0.0", UpdateRepo = "user/depbad" };
+            ModCompatInput cConflict = new ModCompatInput { Id = "TpConflict", Name = "冲突包", Version = "1.0.0", Origin = "third_party", Enabled = true, Loaded = true, HasPayload = true, MinApi = 1, HasMinApi = true, Conflicts = "ModManager", GameVersion = "1.0.2.0", NativeStatus = 21, RuntimeErrors = 2 };
+            ModCompatInput cCleanLocal = new ModCompatInput { Id = "TpLocalOk", Name = "本地三方", Version = "1.0.0", Author = "ThirdDev", Origin = "third_party", Enabled = true, Loaded = true, HasPayload = true, MinApi = 1, HasMinApi = true, MaxApi = 1, SdkVersion = "1.0.0" };
+            ModCompatInput cNoSdk = new ModCompatInput { Id = "TpNoSdk", Name = "缺SDK三方", Version = "1.0.0", Origin = "third_party", Enabled = false, HasPayload = true, MinApi = 1, HasMinApi = true };
+            cMods.Add(cHost); cMods.Add(cAbiHigh); cMods.Add(cDepBad); cMods.Add(cConflict); cMods.Add(cCleanLocal); cMods.Add(cNoSdk);
+
+            Dictionary<string, CompatReport> creps = CompatChecker.EvaluateAll(null, cMods, env);
+            Check("compat min_api > framework error", creps["TpAbiHigh"].Worst == CompatSeverity.Error, creps["TpAbiHigh"].SummaryLine());
+            Check("compat requires missing/version error", creps["TpDepBad"].Worst == CompatSeverity.Error, creps["TpDepBad"].SummaryLine());
+            Check("compat conflicts/gamever/runtime findings",
+                  creps["TpConflict"].Worst == CompatSeverity.Error && creps["TpConflict"].Findings.Count >= 3,
+                  "findings=" + creps["TpConflict"].Findings.Count);
+            Check("compat missing sdk meta warn",
+                  creps["TpNoSdk"].Worst == CompatSeverity.Warn,
+                  creps["TpNoSdk"].SummaryLine());
+            Check("compat local non-github info badge",
+                  creps["TpLocalOk"].Worst == CompatSeverity.Info && !creps["TpLocalOk"].IsGithubManaged,
+                  creps["TpLocalOk"].SummaryLine());
+
+            UpgradeTargetSpec upSpec = new UpgradeTargetSpec();
+            upSpec.TargetFrameworkVersion = "1.2.0";
+            upSpec.TargetApiVersion = 2;
+            upSpec.TargetMinSupportedApi = 2;
+            upSpec.TargetGameVersion = "1.0.3.1";
+            upSpec.BreakingModIds.Add("TpDepBad");
+            List<CompatReport> upReps = CompatChecker.EvaluateForUpgrade(null, cMods, env, upSpec);
+            CompatReport upLocal = null, upDep = null;
+            for (int i = 0; i < upReps.Count; i++)
+            {
+                if (upReps[i].ModId == "TpLocalOk") upLocal = upReps[i];
+                if (upReps[i].ModId == "TpDepBad") upDep = upReps[i];
+            }
+            Check("compat upgrade preflight breaking warnings",
+                  upLocal != null && upLocal.Worst == CompatSeverity.Error && upDep != null && upDep.Worst == CompatSeverity.Error,
+                  "tpLocal=" + (upLocal != null ? upLocal.Worst.ToString() : "null"));
+
+            // ---- UpdateCore JSON manifest, URL security, network fault tolerance & schedule ----
+            Check("update URL & mirror whitelist security",
+                  UpdateCore.IsSafeDownloadUrl("https://github.com/windyziheng/WuXiaMods/releases/download/v1.1.0/pkg.zip", "") &&
+                  UpdateCore.IsSafeDownloadUrl("https://mirror.example.org/https://github.com/windyziheng/WuXiaMods/a.zip", "https://mirror.example.org/") &&
+                  !UpdateCore.IsSafeDownloadUrl("http://github.com/windyziheng/WuXiaMods/a.zip", "") &&
+                  !UpdateCore.IsSafeDownloadUrl("https://evil.example.com/a.zip", ""),
+                  "whitelist=ok");
+            Check("update offline/ratelimit/sha256 error classification",
+                  UpdateCore.ClassifyError("OFFLINE", "").IndexOf("离线", StringComparison.Ordinal) >= 0 &&
+                  UpdateCore.ClassifyError("RATE_LIMIT", "").IndexOf("受限", StringComparison.Ordinal) >= 0 &&
+                  UpdateCore.ClassifyError("SHA256_MISMATCH", "abc").IndexOf("SHA-256", StringComparison.Ordinal) >= 0,
+                  "errors classified");
+
+            string updModsDir = Path.Combine(dir, "upd-mods");
+            Directory.CreateDirectory(updModsDir);
+            string chkTxt = Path.Combine(dir, "check.txt");
+            string manJson = Path.Combine(dir, "manifest.json");
+            File.WriteAllLines(chkTxt, new string[] {
+                "ok=1",
+                "tag=v1.1.0",
+                "published_utc=2026-12-28T00:00:00Z",
+                "html_url=https://github.com/windyziheng/WuXiaMods/releases/tag/v1.1.0",
+                "zip_url=https://github.com/windyziheng/WuXiaMods/releases/download/v1.1.0/WuXiaMods-v1.1.0-Release.zip",
+                "expected_sha256=" + new string('a', 64),
+                "notes_b64=" + Convert.ToBase64String(Encoding.UTF8.GetBytes("Release Notes Line 1")),
+                "tp.TpDepBad=v2.0.0|https://github.com/user/depbad/releases/tag/v2.0.0|"
+            }, Encoding.UTF8);
+            File.WriteAllText(manJson, "{\"schema_version\":1,\"framework_version\":\"1.1.0\",\"api_version\":2,\"min_supported_api\":1,\"game_version\":\"1.0.3.1\",\"mods\":[{\"id\":\"ModManager\",\"name\":\"Mod管理器\",\"version\":\"1.1.0\",\"author\":\"MoChan\",\"source_origin\":\"builtin\"},{\"id\":\"CommunityNew\",\"name\":\"社区新Mod\",\"version\":\"1.0.0\",\"author\":\"Alice\",\"source_origin\":\"community\"}]}", Encoding.UTF8);
+            UpdateCheckResult uRes = UpdateCore.ParseCheckOutput(chkTxt, manJson, env, cMods);
+            Check("update ParseCheckOutput + MiniJson diff",
+                  uRes.Ok && uRes.HasUpdate && uRes.RemoteFrameworkVersion == "1.1.0" &&
+                  uRes.ModDiffs.Count == 2 && uRes.ModDiffs[0].DiffKind == "upgraded" &&
+                  uRes.ModDiffs[1].DiffKind == "new" && uRes.ThirdPartyUpdates.Count == 1 && uRes.ThirdPartyUpdates[0].HasUpdate,
+                  "diffs=" + uRes.ModDiffs.Count + " tpUpd=" + uRes.ThirdPartyUpdates.Count);
+
+            DateTime nowUtc = new DateTime(2026, 12, 28, 12, 0, 0, DateTimeKind.Utc);
+            UpdateCore.SaveLastCheck(updModsDir, uRes, nowUtc);
+            UpdateCore.MarkPendingRestart(updModsDir, "1.1.0");
+            string cachedVer;
+            bool cachedHasUpd;
+            string pendVer = "";
+            Check("update schedule cache & pending restart",
+                  UpdateCore.TryReadCachedRemoteVersion(updModsDir, out cachedVer, out cachedHasUpd) &&
+                  cachedVer == "1.1.0" && cachedHasUpd &&
+                  !UpdateCore.ShouldAutoCheck(updModsDir, "off", nowUtc.AddHours(25)) &&
+                  !UpdateCore.ShouldAutoCheck(updModsDir, "daily", nowUtc.AddHours(2)) &&
+                  UpdateCore.ShouldAutoCheck(updModsDir, "daily", nowUtc.AddHours(25)) &&
+                  UpdateCore.ShouldAutoCheck(updModsDir, "always", nowUtc.AddMinutes(1)) &&
+                  UpdateCore.IsPendingRestart(updModsDir, out pendVer) && pendVer == "1.1.0",
+                  "cached=" + cachedVer + " pending=" + pendVer);
         }
         catch (Exception ex)
         {

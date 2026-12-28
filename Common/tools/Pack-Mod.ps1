@@ -14,11 +14,29 @@ param(
   [string]$Version = ''
 )
 $ErrorActionPreference = 'Stop'
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $ModPath = [System.IO.Path]::GetFullPath($ModPath).TrimEnd('\', '/')
 if (-not (Test-Path -LiteralPath $ModPath -PathType Container)) { throw "Mod 目录不存在: $ModPath" }
+
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+& (Join-Path $PSScriptRoot 'Test-ModMeta.ps1') -RepoRoot $repoRoot -ModPath $ModPath
+if ($LASTEXITCODE -ne 0) { throw "打包中止：modinfo.txt 未通过元数据守卫校验 ($ModPath)" }
+
+$fwVer = '1.0.0'; $fwApi = '1'; $fwGame = '1.0.3.1'
+$verFile = Join-Path $repoRoot 'Common\version.txt'
+if (Test-Path -LiteralPath $verFile -PathType Leaf) {
+  foreach ($raw in [System.IO.File]::ReadAllLines($verFile, [System.Text.Encoding]::UTF8)) {
+    $t = $raw.Trim(); if ($t.Length -eq 0 -or $t.StartsWith('#')) { continue }
+    $eq = $t.IndexOf('='); if ($eq -le 0) { continue }
+    $k = $t.Substring(0, $eq).Trim().ToLowerInvariant(); $v = $t.Substring($eq + 1).Trim()
+    if ($k -eq 'framework_version' -and $v) { $fwVer = $v }
+    elseif ($k -eq 'api_version' -and $v) { $fwApi = $v }
+    elseif ($k -eq 'game_version' -and $v) { $fwGame = $v }
+  }
+}
 
 $modId = Split-Path -Leaf $ModPath
 $ver = $Version
@@ -80,9 +98,25 @@ try {
 
   if ($copied -eq 0) { throw "未在 $ModPath 中发现可打包的 Mod 运行时文件" }
 
+  # 确保打包副本含当前 sdk_version / min_api 基准（不篡改作者已手填的声明）
+  $stagedInfo = Join-Path $stage 'modinfo.txt'
+  if (Test-Path -LiteralPath $stagedInfo -PathType Leaf) {
+    $rawInfo = [System.IO.File]::ReadAllText($stagedInfo, [System.Text.Encoding]::UTF8)
+    $addLines = New-Object System.Collections.Generic.List[string]
+    if ($rawInfo -notmatch '(?m)^(min_api|api_version)\s*=') { [void]$addLines.Add("min_api=$fwApi") }
+    if ($rawInfo -notmatch '(?m)^sdk_version\s*=') { [void]$addLines.Add("sdk_version=$fwVer") }
+    if ($rawInfo -notmatch '(?m)^game_version\s*=') { [void]$addLines.Add("game_version=$fwGame") }
+    if ($addLines.Count -gt 0) {
+      $sep = if ($rawInfo.EndsWith("`n")) { '' } else { "`r`n" }
+      [System.IO.File]::WriteAllText($stagedInfo, $rawInfo + $sep + ($addLines.ToArray() -join "`r`n") + "`r`n", $utf8NoBom)
+    }
+  }
+
   [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+  $hash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLower()
+  [System.IO.File]::WriteAllText("$zipPath.sha256", "$hash *$zipName`r`n", $utf8NoBom)
   $len = (Get-Item -LiteralPath $zipPath).Length
-  Write-Host "OK: 已打包分发包 -> $zipPath ($len bytes)" -ForegroundColor Green
+  Write-Host "OK: 已打包分发包 -> $zipPath ($len bytes, sha256=$($hash.Substring(0,12)))" -ForegroundColor Green
 } finally {
   Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 }
