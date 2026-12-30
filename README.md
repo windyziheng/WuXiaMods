@@ -12,7 +12,7 @@
 
 | 你属于哪类玩家 / 开发者？ | 推荐怎么用？ | 必看指南 |
 |---|---|---|
-| **1. 纯小白玩家**<br>（不想装编译环境，只想开箱即用 & 看攻略） | 前往 **GitHub Releases** 下载最新的 `WuXiaMods-vX.Y.Z-Release.zip`，解压后双击 **`一键安装.bat`** 即可；同目录 **`侠客风云传全攻略手册.html`** 双击直接看全攻略并全文检索。 | [**纯小白安装与使用指南**](docs/PLAYER_GUIDE.md)<br>[**全攻略线上目录**](Common/docs/guides/README.md) |
+| **1. 纯小白玩家**<br>（不想装编译环境，只想开箱即用 & 看攻略） | 前往 **GitHub Releases** 下载最新的 `WuXiaMods-vX.Y.Z-Release.zip`，解压后双击 **`一键安装.bat`** 即可；同目录 **`侠客风云传全攻略手册.html`** 双击直接看全攻略并全文检索。 | [**纯小白安装与使用指南**](docs/PLAYER_GUIDE.md)<br>[**在线全攻略手册**](https://wuxiamods.pages.dev/)<br>[**全攻略 Markdown 目录**](Common/docs/guides/README.md) |
 | **2. 进阶玩家**<br>（希望拉取 GitHub 最新源码自己编译） | `git clone` 本仓库到**任意目录**（或直接放进 `<游戏目录>\Mods`），双击 **`编译并安装.bat`** 或运行 `.\Build-And-Install.ps1`；无需 Visual Studio，仅靠 Windows 自带组件全自动编译并增量部署。 | [**源码自编译与部署指南**](docs/BUILD_GUIDE.md) |
 | **3. 硬核玩家 / Mod 作者**<br>（开发新 Mod、提交 PR 或制作三方 Mod 包） | 用 `New-Mod.ps1` 生成骨架：<br>• **提 PR 入库 (`community`)**：`Set-AuthorProfile.ps1` 配署名 → `New-Mod.ps1 -Mode InRepo` 提交 PR，随官方 Release 一同自动更新；<br>• **独立发布 (`third_party`)**：`Build-ThirdPartyMod.ps1` + `Pack-Mod.ps1` 打包 `.wuxiamod.zip`，玩家按 **F9 → 导入 Mod** 一键装入。 | [**硬核 Mod 开发与 SDK 指南**](docs/MOD_DEV_GUIDE.md)<br>[**版本署名与双轨治理规范**](docs/MOD_GOVERNANCE.md)<br>[**示例 Mod (HelloWuxia)**](Examples/HelloWuxia/README.md)<br>[**开源贡献指南**](CONTRIBUTING.md) |
 
@@ -57,6 +57,8 @@
 
 ## 《侠客风云传》v1.0.3.1 实测全攻略库
 
+> 🌐 **在线即点即看**：[**《侠客风云传》全攻略手册（Cloudflare Pages）**](https://wuxiamods.pages.dev/) — 无需下载，手机/电脑浏览器打开即可切换 01\~10 十章、深青/宣纸双主题与毫秒级全书检索；Release 安装包内同时附带一致的离线单文件 HTML。
+
 以下攻略全部基于 Steam v1.0.3.1 游戏真实运行数据整理验证，通俗易懂且含常见误区避坑提醒（维护者使用 `.\Export-Release.ps1` 会自动打包为可离线全文搜索的单文件 HTML 手册）：
 
 | 编号 | 篇章 | 核心内容 |
@@ -88,7 +90,7 @@ WuXiaMods/
 │  ├─ src/                                  # 公共 SDK（Mod/Runner/UiKit/HotkeyClient/ModBus/ModPackage/SemVer/CompatChecker/DataMod/ZipCreate/MemProbe）
 │  ├─ builder/                              # 注入壳 (Mod.il/Shim.cs) 与离线契约单测
 │  ├─ release/                              # 一键安装包内置安装器 (一键安装.bat / Install-Release.ps1)
-│  ├─ tools/                                # Resolve-GameRoot / Set-AuthorProfile / Add-Contributor / New-Mod / Pack-Mod / Test-ModMeta / Test-Isolation / Test-Docs / Export-Release
+│  ├─ tools/                                # Resolve-GameRoot / Set-AuthorProfile / Add-Contributor / New-Mod / Pack-Mod / Test-ModMeta / Test-Isolation / Test-Docs / Publish-Guides / Export-Release
 │  └─ docs/                                 # 架构说明 / intel 机制库 / guides 玩家攻略库
 ├─ Examples/HelloWuxia/                     # 官方可运行三方 Mod 最小示例
 ├─ docs/                                    # 小白指南 / 编译指南 / 三方 Mod SDK 开发指南 / 版本治理规范

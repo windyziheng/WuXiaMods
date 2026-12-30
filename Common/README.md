@@ -42,13 +42,13 @@ Mods\
       Mod.il               ilasm 原生导出壳（_HelloWorld@0）
       Shim.cs              csc 引导：链式保留原版 Hook、延迟清理/.next 升级、按清单加载所有 Mod
       MiniDebugger.cs / TestDllHost.cs / TestManifest.cs / TestPayloads.cs / TestManager.cs
-    tools\                 25 个构建/调试/回归/署名治理工具：
+    tools\                 26 个构建/调试/回归/署名治理工具：
                            Send-Cmd.ps1 / Get-ModLog.ps1 / Test-ModHealth.ps1 / Test-Manager.ps1 / Test-Isolation.ps1 / Test-Docs.ps1 / Test-ModMeta.ps1
                            Install-ModDll.ps1 / Resolve-GameRoot.ps1 / Advance-Dialogue.ps1
                            Resolve-Author.ps1 / Set-AuthorProfile.ps1 / Add-Contributor.ps1
                            New-Mod.ps1 / Build-ThirdPartyMod.ps1 / Pack-Mod.ps1 / Import-Mod.ps1
                            Import-DataMod.ps1 / Set-DataMod.ps1 / Test-DataMod.ps1
-                           Build-Guides.ps1 / Export-Release.ps1 / Dump-Assembly.ps1 / Get-GameModules.ps1 / Get-PEInfo.ps1
+                           Build-Guides.ps1 / Publish-Guides.ps1 / Export-Release.ps1 / Dump-Assembly.ps1 / Get-GameModules.ps1 / Get-PEInfo.ps1
                            gametools\（截图与键鼠注入）
       intel\              取证、提取与校验脚本（extract-codex.js / build-codex-pack.js / build-map-pack.js / validate-intel.js / send.ps1 / dump-movies.ps1
                            / analyze-movies.js / movielib.js / gen-develop-catalog.js / trace-heroines.js

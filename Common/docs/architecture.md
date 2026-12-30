@@ -179,7 +179,7 @@ AnswerHighlight|AnswerHighlight\payload\AnswerHighlight.dll|AnswerHighlight
 | `tools\Import-Mod.ps1` | 统一三方 Mod 离线导入/卸载/列表（支持代码/数据/混合包，与游戏内 F9 同源） |
 | `tools\New-Mod.ps1` / `Build-ThirdPartyMod.ps1` / `Pack-Mod.ps1` | 三方 Mod 开发者 SDK：骨架生成 / 仓库外独立编译校验 / 打 `.wuxiamod.zip` 分发包 |
 | `tools\Resolve-GameRoot.ps1` | 游戏目录自动发现（命令行/环境变量/本地缓存/原地目录/Steam 注册表与 VDF/图形选框） |
-| `tools\Build-Guides.ps1` / `tools\Export-Release.ps1` | 零依赖生成单文件离线全攻略手册 HTML / 一键构建+审计导出小白 Release 包 |
+| `tools\Build-Guides.ps1` / `tools\Publish-Guides.ps1` / `tools\Export-Release.ps1` | 零依赖生成单文件离线全攻略手册 HTML / 一键构建并推送 `gh-pages`（Cloudflare Pages）且同步 GitHub Deployment 状态 / 一键构建+审计导出小白 Release 包 |
 | `tools\intel\` | 情报取证脚本：`send.ps1`(REPL 客户端)、`dump-movies.ps1`、`analyze-movies.js`、`movielib.js`、`gen-develop-catalog.js`、`trace-heroines.js`、`trace-routes.js`、`audit-groups.js`、`check-graph.js`（证据落 `docs\intel\reverse\`，仅本地） |
 | `build-all.ps1` | 按 `mods.txt` 一键编译全部 Mod 负载（`-Entry` 构建并安装入口，`-Tools` 重建工具，`-Deploy` 异地增量同步） |
 | `build-entry.ps1` | 构建+安装共用原生入口（`-Tools` 连带重建诊断与契约单测 exe） |
